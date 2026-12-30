@@ -25,6 +25,7 @@ for (const p of [
   '/', '/app/', '/admin/', '/iot/', '/robot/', '/download/', '/api/system/health',
   '/favicon.ico', '/favicon.png', '/app/static/anban-icon.png', '/shared/i18n.js', '/site.css',
   '/shots/dev-tooling-zh.png', '/shots/dev-tooling-en.png',
+  '/shots/full-flow-zh.png', '/shots/full-flow-en.png',
   '/download/anban-icon.png', '/download/anban-health-icon.png',
   '/download/anban-service-icon.png', '/download/anban-guanjia-icon.png',
   '/design/anban-family-icon-gemini.jpg', '/design/anban-guanjia-icon-gemini.jpg',
@@ -125,6 +126,16 @@ ok(siteHtml.includes('id="dev-tooling"') && siteHtml.includes('Node / Python 辅
 ok(siteHtml.includes('/shots/dev-tooling-zh.png') && siteHtml.includes('/shots/dev-tooling-en.png')
   && siteHtml.includes('data-visible-lang="zh"') && siteHtml.includes('data-visible-lang="en"'),
   '官网展示辅助脚本运行证据截图且中英按语言切换')
+ok(siteHtml.includes('id="full-flow"') && siteHtml.includes('全流程证据')
+  && siteHtml.includes('docs/full-flow-evidence-20261231.md')
+  && siteHtml.includes('scripts/full-flow/full_flow_check.py')
+  && siteHtml.includes('summary.json'),
+  '官网新增全流程真实测试证据板块并链接仓内证据与脚本')
+const fullFlowHtml = siteHtml.slice(siteHtml.indexOf('id="full-flow"'))
+ok(siteHtml.includes('/shots/full-flow-zh.png') && siteHtml.includes('/shots/full-flow-en.png')
+  && (fullFlowHtml.match(/data-visible-lang="zh"/g) || []).length >= 2
+  && (fullFlowHtml.match(/data-visible-lang="en"/g) || []).length >= 2,
+  '官网全流程证据截图与输出摘录中英按语言切换')
 ok((await get('/shared/i18n.js')).buf.toString('utf8').includes('data-visible-lang'),
   '共享 i18n 内核支持中英显式显隐切换')
 const h5Bundle = (appHtml.match(/\/app\/assets\/index-[^"']+\.js/) || [])[0]

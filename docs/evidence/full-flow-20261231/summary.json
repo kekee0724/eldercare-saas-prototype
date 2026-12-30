@@ -1,0 +1,736 @@
+{
+  "started": "2026-12-31 02:56:16",
+  "base": "https://eldercare.0520888.xyz",
+  "tenant": "T-FLOW-20261231",
+  "passed": 54,
+  "failed": 0,
+  "cleaned": true,
+  "orderNo": "EC-20261231-C45717",
+  "ids": {
+    "ELDER": 200,
+    "FAMILY": 201,
+    "CAREGIVER": 202
+  },
+  "metrics": [
+    {
+      "recordType": "BLOOD_PRESSURE",
+      "field": "systolic",
+      "expect": "128",
+      "question": "帮我查一下最近一次血压"
+    },
+    {
+      "recordType": "BLOOD_GLUCOSE",
+      "field": "glucoseValue",
+      "expect": "6.1",
+      "question": "帮我查一下最近一次血糖"
+    },
+    {
+      "recordType": "BLOOD_OXYGEN",
+      "field": "spo2",
+      "expect": "98",
+      "question": "帮我查一下血氧"
+    },
+    {
+      "recordType": "BODY_TEMPERATURE",
+      "field": "temperature",
+      "expect": "36.5",
+      "question": "帮我查一下体温"
+    },
+    {
+      "recordType": "HEART_RATE",
+      "field": "heartRate",
+      "expect": "70",
+      "question": "帮我查一下心率"
+    }
+  ],
+  "steps": [
+    {
+      "phase": "0. 基线",
+      "name": "公网健康检查",
+      "method": "GET",
+      "path": "/api/system/health",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "status=UP, mysql=UP, redis=UP",
+      "result": "PASS"
+    },
+    {
+      "phase": "0. 基线",
+      "name": "主链路演示身份登录",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "tenantId=T-DEMO-001, role=STAFF（令牌不打印）",
+      "result": "PASS"
+    },
+    {
+      "phase": "0. 基线",
+      "name": "主链路血压基线",
+      "method": "GET",
+      "path": "/api/health/elder/1/latest?recordType=BLOOD_PRESSURE",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "梁秀兰血压基线 138/86",
+      "result": "PASS"
+    },
+    {
+      "phase": "0. 基线",
+      "name": "主链路数据计数快照",
+      "method": "-",
+      "path": "-",
+      "status": "-",
+      "expect": [],
+      "summary": "T-DEMO-001 sys_user=7, service_order=3, appointment=4",
+      "result": "INFO"
+    },
+    {
+      "phase": "1. 租户开通",
+      "name": "平台创建隔离演示机构",
+      "method": "POST",
+      "path": "/api/platform/tenants",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "tenantId=T-FLOW-20261231, status=ACTIVE, adminUsername=flow_admin_025622",
+      "result": "PASS"
+    },
+    {
+      "phase": "1. 租户开通",
+      "name": "新租户管理员登录",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "tenantId=T-FLOW-20261231, role=TENANT_ADMIN（令牌不打印）",
+      "result": "PASS"
+    },
+    {
+      "phase": "1. 租户开通",
+      "name": "测试租户角色账号初始化",
+      "method": "-",
+      "path": "-",
+      "status": "-",
+      "expect": [],
+      "summary": "仅向新建隔离租户 sys_account 插入 3 个测试账号（家属/护工/长辈），密码哈希复用公开演示账号，证据不含任何凭证",
+      "result": "INFO"
+    },
+    {
+      "phase": "1. 租户开通",
+      "name": "家属账号登录",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "tenantId=T-FLOW-20261231, username=flow_family_025627, role=STAFF",
+      "result": "PASS"
+    },
+    {
+      "phase": "1. 租户开通",
+      "name": "护工账号登录",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "tenantId=T-FLOW-20261231, username=flow_caregiver_025627, role=STAFF",
+      "result": "PASS"
+    },
+    {
+      "phase": "1. 租户开通",
+      "name": "老人本人账号登录",
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "tenantId=T-FLOW-20261231, username=flow_elder_025627, role=ELDER",
+      "result": "PASS"
+    },
+    {
+      "phase": "1. 租户开通",
+      "name": "创建 ELDER 业务档案",
+      "method": "POST",
+      "path": "/api/users",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "userId=200, role=ELDER, tenantId=T-FLOW-20261231",
+      "result": "PASS"
+    },
+    {
+      "phase": "1. 租户开通",
+      "name": "创建 FAMILY 业务档案",
+      "method": "POST",
+      "path": "/api/users",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "userId=201, role=FAMILY, tenantId=T-FLOW-20261231",
+      "result": "PASS"
+    },
+    {
+      "phase": "1. 租户开通",
+      "name": "创建 CAREGIVER 业务档案",
+      "method": "POST",
+      "path": "/api/users",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "userId=202, role=CAREGIVER, tenantId=T-FLOW-20261231",
+      "result": "PASS"
+    },
+    {
+      "phase": "2. 家属预约",
+      "name": "家属提交预约",
+      "method": "POST",
+      "path": "/api/appointments",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "appointmentId=170, requestKey=FLOW-20261231025637-1231, status=BOOKED, serviceDate=2026-12-31",
+      "result": "PASS"
+    },
+    {
+      "phase": "2. 家属下单",
+      "name": "家属创建服务订单",
+      "method": "POST",
+      "path": "/api/orders",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "orderId=169, orderNo=EC-20261231-C45717, status=PENDING, familyUserId=201, elderUserId=200",
+      "result": "PASS"
+    },
+    {
+      "phase": "3. 护工服务",
+      "name": "护理任务准备",
+      "method": "-",
+      "path": "-",
+      "status": "-",
+      "expect": [],
+      "summary": "在新租户内关联订单 EC-20261231-C45717 建立 ASSIGNED 护理任务 taskId=153（仅测试租户 DB 准备）",
+      "result": "INFO"
+    },
+    {
+      "phase": "3. 护工服务",
+      "name": "护工接单",
+      "method": "POST",
+      "path": "/api/care-tasks/153/accept",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "taskStatus=ACCEPTED, caregiverUserId=202",
+      "result": "PASS"
+    },
+    {
+      "phase": "3. 护工服务",
+      "name": "接单后订单状态",
+      "method": "GET",
+      "path": "/api/orders/169",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "orderNo=EC-20261231-C45717, status=ACCEPTED, caregiverUserId=202",
+      "result": "PASS"
+    },
+    {
+      "phase": "3. 护工服务",
+      "name": "开始服务",
+      "method": "POST",
+      "path": "/api/orders/169/status",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "orderNo=EC-20261231-C45717, status=IN_SERVICE",
+      "result": "PASS"
+    },
+    {
+      "phase": "3. 护工服务",
+      "name": "提交服务记录并完成任务",
+      "method": "POST",
+      "path": "/api/care-tasks/153/record",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "taskStatus=COMPLETED, serviceNote=全流程验收：完成助浴与陪伴，生命体征平稳, 132/82, 74bpm, 6.3mmol/L",
+      "result": "PASS"
+    },
+    {
+      "phase": "3. 护工服务",
+      "name": "订单完成状态",
+      "method": "GET",
+      "path": "/api/orders/169",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "orderNo=EC-20261231-C45717, status=COMPLETED, caregiverUserId=202",
+      "result": "PASS"
+    },
+    {
+      "phase": "4. 安伴健康上报",
+      "name": "上报 BLOOD_PRESSURE",
+      "method": "POST",
+      "path": "/api/iot/readings",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "deviceId=FLOW-MONITOR-025649, recordType=BLOOD_PRESSURE, systolic=128, protocol=MQTT",
+      "result": "PASS"
+    },
+    {
+      "phase": "4. 安伴健康上报",
+      "name": "上报 BLOOD_GLUCOSE",
+      "method": "POST",
+      "path": "/api/iot/readings",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "deviceId=FLOW-MONITOR-025649, recordType=BLOOD_GLUCOSE, glucoseValue=6.1, protocol=MQTT",
+      "result": "PASS"
+    },
+    {
+      "phase": "4. 安伴健康上报",
+      "name": "上报 BLOOD_OXYGEN",
+      "method": "POST",
+      "path": "/api/iot/readings",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "deviceId=FLOW-MONITOR-025649, recordType=BLOOD_OXYGEN, spo2=98, protocol=MQTT",
+      "result": "PASS"
+    },
+    {
+      "phase": "4. 安伴健康上报",
+      "name": "上报 BODY_TEMPERATURE",
+      "method": "POST",
+      "path": "/api/iot/readings",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "deviceId=FLOW-MONITOR-025649, recordType=BODY_TEMPERATURE, temperature=36.5, protocol=MQTT",
+      "result": "PASS"
+    },
+    {
+      "phase": "4. 安伴健康上报",
+      "name": "上报 HEART_RATE",
+      "method": "POST",
+      "path": "/api/iot/readings",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "deviceId=FLOW-MONITOR-025649, recordType=HEART_RATE, heartRate=70, protocol=MQTT",
+      "result": "PASS"
+    },
+    {
+      "phase": "5. 老人本人查询",
+      "name": "ELDER 身份读取最新 BLOOD_PRESSURE",
+      "method": "GET",
+      "path": "/api/health/elder/200/latest?recordType=BLOOD_PRESSURE",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "systolic=128（与上报 128 一致）",
+      "result": "PASS"
+    },
+    {
+      "phase": "5. 老人本人查询",
+      "name": "ELDER 语音/AI 查询 BLOOD_PRESSURE",
+      "method": "POST",
+      "path": "/api/voice/query",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "intent=LATEST_BLOOD_PRESSURE, answer 含 128, 声明=AI 生成说明：基于规则与关键词解析，数值来自数据库真实演示记录，非医疗诊断依据",
+      "result": "PASS"
+    },
+    {
+      "phase": "5. 老人本人查询",
+      "name": "ELDER 身份读取最新 BLOOD_GLUCOSE",
+      "method": "GET",
+      "path": "/api/health/elder/200/latest?recordType=BLOOD_GLUCOSE",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "glucoseValue=6.1（与上报 6.1 一致）",
+      "result": "PASS"
+    },
+    {
+      "phase": "5. 老人本人查询",
+      "name": "ELDER 语音/AI 查询 BLOOD_GLUCOSE",
+      "method": "POST",
+      "path": "/api/voice/query",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "intent=LATEST_BLOOD_GLUCOSE, answer 含 6.1, 声明=AI 生成说明：基于规则与关键词解析，数值来自数据库真实演示记录，非医疗诊断依据",
+      "result": "PASS"
+    },
+    {
+      "phase": "5. 老人本人查询",
+      "name": "ELDER 身份读取最新 BLOOD_OXYGEN",
+      "method": "GET",
+      "path": "/api/health/elder/200/latest?recordType=BLOOD_OXYGEN",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "spo2=98（与上报 98 一致）",
+      "result": "PASS"
+    },
+    {
+      "phase": "5. 老人本人查询",
+      "name": "ELDER 语音/AI 查询 BLOOD_OXYGEN",
+      "method": "POST",
+      "path": "/api/voice/query",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "intent=LATEST_BLOOD_OXYGEN, answer 含 98, 声明=AI 生成说明：基于规则与关键词解析，数值来自数据库真实演示记录，非医疗诊断依据",
+      "result": "PASS"
+    },
+    {
+      "phase": "5. 老人本人查询",
+      "name": "ELDER 身份读取最新 BODY_TEMPERATURE",
+      "method": "GET",
+      "path": "/api/health/elder/200/latest?recordType=BODY_TEMPERATURE",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "temperature=36.5（与上报 36.5 一致）",
+      "result": "PASS"
+    },
+    {
+      "phase": "5. 老人本人查询",
+      "name": "ELDER 语音/AI 查询 BODY_TEMPERATURE",
+      "method": "POST",
+      "path": "/api/voice/query",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "intent=LATEST_BODY_TEMPERATURE, answer 含 36.5, 声明=AI 生成说明：基于规则与关键词解析，数值来自数据库真实演示记录，非医疗诊断依据",
+      "result": "PASS"
+    },
+    {
+      "phase": "5. 老人本人查询",
+      "name": "ELDER 身份读取最新 HEART_RATE",
+      "method": "GET",
+      "path": "/api/health/elder/200/latest?recordType=HEART_RATE",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "heartRate=70（与上报 70 一致）",
+      "result": "PASS"
+    },
+    {
+      "phase": "5. 老人本人查询",
+      "name": "ELDER 语音/AI 查询 HEART_RATE",
+      "method": "POST",
+      "path": "/api/voice/query",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "intent=LATEST_HEART_RATE, answer 含 70, 声明=AI 生成说明：基于规则与关键词解析，数值来自数据库真实演示记录，非医疗诊断依据",
+      "result": "PASS"
+    },
+    {
+      "phase": "6. 家属/后台一致",
+      "name": "家属视角订单状态",
+      "method": "GET",
+      "path": "/api/orders?elderUserId=200",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "orderNo=EC-20261231-C45717, status=COMPLETED, caregiverUserId=202",
+      "result": "PASS"
+    },
+    {
+      "phase": "6. 家属/后台一致",
+      "name": "家属视角预约记录",
+      "method": "GET",
+      "path": "/api/appointments?elderUserId=200",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "appointmentId=170, 共 1 条预约, status=BOOKED",
+      "result": "PASS"
+    },
+    {
+      "phase": "6. 家属/后台一致",
+      "name": "家属视角健康记录",
+      "method": "GET",
+      "path": "/api/health/records?elderUserId=200&limit=50",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "共 8 条（含护工服务记录 3 条与安伴健康上报 5 条）",
+      "result": "PASS"
+    },
+    {
+      "phase": "6. 家属/后台一致",
+      "name": "后台(租户管理员视角)订单状态",
+      "method": "GET",
+      "path": "/api/orders",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "orderNo=EC-20261231-C45717, status=COMPLETED",
+      "result": "PASS"
+    },
+    {
+      "phase": "6. 家属/后台一致",
+      "name": "后台(租户管理员视角)健康记录",
+      "method": "GET",
+      "path": "/api/health/records?elderUserId=200&limit=50",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "共 8 条, 血糖 6.1 出现 1 次",
+      "result": "PASS"
+    },
+    {
+      "phase": "6. 家属/后台一致",
+      "name": "后台(平台管理令牌视角)订单状态",
+      "method": "GET",
+      "path": "/api/orders",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "orderNo=EC-20261231-C45717, status=COMPLETED",
+      "result": "PASS"
+    },
+    {
+      "phase": "6. 家属/后台一致",
+      "name": "后台(平台管理令牌视角)健康记录",
+      "method": "GET",
+      "path": "/api/health/records?elderUserId=200&limit=50",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "共 8 条, 血糖 6.1 出现 1 次",
+      "result": "PASS"
+    },
+    {
+      "phase": "6. 家属/后台一致",
+      "name": "护理任务服务记录",
+      "method": "GET",
+      "path": "/api/care-tasks?caregiverUserId=202",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "taskId=153, status=COMPLETED, systolic=132, diastolic=82",
+      "result": "PASS"
+    },
+    {
+      "phase": "7. 异常分支",
+      "name": "重复预约防重（同 requestKey）",
+      "method": "POST",
+      "path": "/api/appointments",
+      "status": 409,
+      "expect": [
+        409
+      ],
+      "summary": "message=重复预约请求已拦截（requestKey=FLOW-20261231025637-1231）",
+      "result": "PASS"
+    },
+    {
+      "phase": "7. 异常分支",
+      "name": "非法状态流转拒绝（COMPLETED→ACCEPTED）",
+      "method": "POST",
+      "path": "/api/orders/169/status",
+      "status": 409,
+      "expect": [
+        409
+      ],
+      "summary": "message=非法状态流转: COMPLETED -> ACCEPTED",
+      "result": "PASS"
+    },
+    {
+      "phase": "7. 异常分支",
+      "name": "非法状态流转拒绝（PENDING→COMPLETED 跳级）",
+      "method": "POST",
+      "path": "/api/orders/170/status",
+      "status": 409,
+      "expect": [
+        409
+      ],
+      "summary": "orderId=170, message=非法状态流转: PENDING -> COMPLETED",
+      "result": "PASS"
+    },
+    {
+      "phase": "7. 异常分支",
+      "name": "越权拒绝：家属 JWT 伪造 X-Tenant-Id",
+      "method": "GET",
+      "path": "/api/orders",
+      "status": 403,
+      "expect": [
+        403
+      ],
+      "summary": "message=越权拒绝：X-Tenant-Id 与已认证租户不一致",
+      "result": "PASS"
+    },
+    {
+      "phase": "7. 异常分支",
+      "name": "越权拒绝：ELDER 身份执行业务写操作",
+      "method": "POST",
+      "path": "/api/orders",
+      "status": 403,
+      "expect": [
+        403
+      ],
+      "summary": "message=越权拒绝：长辈本人身份仅可查询本人健康与语音助手",
+      "result": "PASS"
+    },
+    {
+      "phase": "7. 异常分支",
+      "name": "租户隔离：跨租户健康列表返回空集（不泄露主链路数据）",
+      "method": "GET",
+      "path": "/api/health/records?elderUserId=1",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "data=[]（空数组，MyBatis 行级过滤生效）",
+      "result": "PASS"
+    },
+    {
+      "phase": "7. 异常分支",
+      "name": "租户隔离：跨租户读取主链路老人档案返回 404",
+      "method": "GET",
+      "path": "/api/users/1",
+      "status": 404,
+      "expect": [
+        404
+      ],
+      "summary": "message=用户不存在: 1",
+      "result": "PASS"
+    },
+    {
+      "phase": "7. 异常分支",
+      "name": "租户隔离：跨租户读取主链路订单返回 404",
+      "method": "GET",
+      "path": "/api/orders/1",
+      "status": 404,
+      "expect": [
+        404
+      ],
+      "summary": "message=订单不存在: 1",
+      "result": "PASS"
+    },
+    {
+      "phase": "7. 异常分支",
+      "name": "未认证访问拒绝",
+      "method": "GET",
+      "path": "/api/orders/169",
+      "status": 401,
+      "expect": [
+        401
+      ],
+      "summary": "message=未认证：需要 *** 或有效的管理令牌",
+      "result": "PASS"
+    },
+    {
+      "phase": "8. 隔离清理",
+      "name": "停用测试租户并吊销其 refresh token",
+      "method": "PUT",
+      "path": "/api/platform/tenants/T-FLOW-20261231/status",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "tenantId=T-FLOW-20261231, status=DISABLED",
+      "result": "PASS"
+    },
+    {
+      "phase": "8. 隔离清理",
+      "name": "测试租户数据清零且主链路计数不变",
+      "method": "SQL(仅测试租户)",
+      "path": "tenant_id=T-FLOW-20261231",
+      "status": 0,
+      "expect": [
+        0
+      ],
+      "summary": "T-FLOW 残留=0; T-DEMO-001 sys_user=7(基线7), service_order=3(基线3), appointment=4(基线4)",
+      "result": "PASS"
+    },
+    {
+      "phase": "8. 隔离清理",
+      "name": "清理后公网健康",
+      "method": "GET",
+      "path": "/api/system/health",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "status=UP, mysql=UP, redis=UP",
+      "result": "PASS"
+    },
+    {
+      "phase": "8. 隔离清理",
+      "name": "主链路血压基线 138/86 未被污染",
+      "method": "GET",
+      "path": "/api/health/elder/1/latest?recordType=BLOOD_PRESSURE",
+      "status": 200,
+      "expect": [
+        200
+      ],
+      "summary": "梁秀兰血压=138/86",
+      "result": "PASS"
+    },
+    {
+      "phase": "8. 隔离清理",
+      "name": "Redis 临时键说明",
+      "method": "-",
+      "path": "-",
+      "status": "-",
+      "expect": [],
+      "summary": "预约防重锁与按测试老人 ID 分键的健康最新缓存均随 TTL 自然过期，测试租户已停用且数据清零，不污染面试主链路",
+      "result": "INFO"
+    }
+  ]
+}

@@ -31,6 +31,7 @@
         <a href="#requirements" data-i18n data-i18n-zh="岗位要求对照" data-i18n-en="Requirements">岗位要求对照</a>
         <a href="#demo" data-i18n data-i18n-zh="演示入口" data-i18n-en="Live Demo">演示入口</a>
         <a href="#dev-tooling" data-i18n data-i18n-zh="辅助开发" data-i18n-en="Dev Tooling">辅助开发</a>
+        <a href="#full-flow" data-i18n data-i18n-zh="全流程证据" data-i18n-en="Full Flow">全流程证据</a>
       </nav>
       <button class="lang-btn" data-lang-toggle data-i18n data-i18n-zh="切换英文" data-i18n-en="Switch to Chinese">切换英文</button>
     </div>
@@ -513,6 +514,70 @@ Result: PASS - 16 lightweight checks passed
 [PASS 03] Voice glucose lookup matches DB value with source disclaimer
 Result: PASS - 8 ASR and voice query checks passed</pre>
           <p class="ev-note" data-i18n data-i18n-zh="上表为本地化摘录；原始运行输出见仓内证据路径。" data-i18n-en="Localized excerpts above; raw sanitized outputs are in the repository evidence path.">上表为本地化摘录；原始运行输出见仓内证据路径。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="full-flow">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n data-i18n-zh="真实接口 · 全流程验收" data-i18n-en="Live API · End-to-End Verification">真实接口 · 全流程验收</span>
+          <h2 data-i18n data-i18n-zh="全业务流程真实测试证据" data-i18n-en="End-to-End Business Flow Evidence">全业务流程真实测试证据</h2>
+          <p data-i18n data-i18n-zh="在公网真实后端、MySQL 与 Redis 上创建新隔离租户并跑通完整业务链路：家属预约下单、护工接单开始服务并提交服务记录完成订单、安伴健康上报五项指标、老人本人语音与最新缓存读到同一数值、家属视角与后台订单和健康记录一致；含重复下单防重、越权 403/404 与非法状态流转拒绝，测试后停用并清零测试租户，不污染主链路血压基线 138/86。共 54 项通过、0 项失败。" data-i18n-en="A new isolated tenant was provisioned on the live backend, MySQL and Redis to run the complete business flow: family booking and order creation, caregiver acceptance, service start, service record submission and order completion, five-metric Anban Health reporting, elder-owned voice and latest-cache lookup of the same values, and matching family / admin views of orders and health records. Duplicate booking prevention, 403/404 authorization rejection and illegal state transitions were verified. The test tenant was then disabled and purged without affecting the main 138/86 baseline: 54 checks passed, 0 failed.">在公网真实后端、MySQL 与 Redis 上创建新隔离租户并跑通完整业务链路：家属预约下单、护工接单开始服务并提交服务记录完成订单、安伴健康上报五项指标、老人本人语音与最新缓存读到同一数值、家属视角与后台订单和健康记录一致；含重复下单防重、越权 403/404 与非法状态流转拒绝，测试后停用并清零测试租户，不污染主链路血压基线 138/86。共 54 项通过、0 项失败。</p>
+        </div>
+        <div class="grid-2 dev-tooling-grid">
+          <article class="card feature">
+            <h3 data-i18n data-i18n-zh="链路与一致性" data-i18n-en="Flow & Consistency">链路与一致性</h3>
+            <ul class="script-list">
+              <li><span data-i18n data-i18n-zh="新租户开通 → 家属预约 BOOKED → 下单 PENDING" data-i18n-en="Tenant provisioning → family appointment BOOKED → order PENDING">新租户开通 → 家属预约 BOOKED → 下单 PENDING</span></li>
+              <li><span data-i18n data-i18n-zh="护工接单 ACCEPTED → 开始服务 IN_SERVICE → 提交服务记录 COMPLETED" data-i18n-en="Caregiver ACCEPTED → IN_SERVICE → service record COMPLETED">护工接单 ACCEPTED → 开始服务 IN_SERVICE → 提交服务记录 COMPLETED</span></li>
+              <li><span data-i18n data-i18n-zh="安伴健康上报血压 128/78、血糖 6.1 mmol/L、血氧 98%、体温 36.5℃、心率 70" data-i18n-en="Anban Health reports BP 128/78, glucose 6.1 mmol/L, SpO2 98%, temperature 36.5 C, heart rate 70">安伴健康上报血压 128/78、血糖 6.1 mmol/L、血氧 98%、体温 36.5℃、心率 70</span></li>
+              <li><span data-i18n data-i18n-zh="老人本人 ELDER 语音查询与最新缓存读到同一数值，回复声明数值来自数据库" data-i18n-en="ELDER voice queries and latest cache read the same values, with a database-source disclaimer">老人本人 ELDER 语音查询与最新缓存读到同一数值，回复声明数值来自数据库</span></li>
+              <li><span data-i18n data-i18n-zh="家属 H5 视角、租户管理员后台与平台管理令牌后台状态与 8 条健康记录一致" data-i18n-en="Family H5 view, tenant admin console and platform admin view agree on status and 8 health records">家属 H5 视角、租户管理员后台与平台管理令牌后台状态与 8 条健康记录一致</span></li>
+            </ul>
+            <p class="cmd"><code>python3 scripts/full-flow/full_flow_check.py</code></p>
+          </article>
+          <article class="card feature">
+            <h3 data-i18n data-i18n-zh="异常分支与隔离清理" data-i18n-en="Negative Paths & Cleanup">异常分支与隔离清理</h3>
+            <ul class="script-list">
+              <li><span data-i18n data-i18n-zh="重复预约防重（同 requestKey）→ 409" data-i18n-en="Duplicate appointment with same requestKey → 409">重复预约防重（同 requestKey）→ 409</span></li>
+              <li><span data-i18n data-i18n-zh="非法状态流转（COMPLETED→ACCEPTED 与 PENDING→COMPLETED 跳级）→ 409" data-i18n-en="Illegal state transitions (COMPLETED→ACCEPTED and PENDING→COMPLETED) → 409">非法状态流转（COMPLETED→ACCEPTED 与 PENDING→COMPLETED 跳级）→ 409</span></li>
+              <li><span data-i18n data-i18n-zh="伪造租户头与长辈写操作 → 403；跨租户读取用户与订单 → 404；未认证 → 401" data-i18n-en="Forged tenant header and elder write → 403; cross-tenant user / order read → 404; unauthenticated → 401">伪造租户头与长辈写操作 → 403；跨租户读取用户与订单 → 404；未认证 → 401</span></li>
+              <li><span data-i18n data-i18n-zh="停用测试租户、吊销 refresh token、清零业务数据并复核 138/86 基线" data-i18n-en="Disable test tenant, revoke refresh tokens, purge business rows and recheck 138/86 baseline">停用测试租户、吊销 refresh token、清零业务数据并复核 138/86 基线</span></li>
+            </ul>
+            <div class="design-links" style="margin-top:14px;">
+              <a href="https://github.com/kekee0724/eldercare-saas-prototype/blob/main/docs/full-flow-evidence-20261231.md" rel="noopener" data-i18n data-i18n-zh="查看完整逐步证据文档" data-i18n-en="Open full step-by-step evidence">查看完整逐步证据文档</a>
+              <a href="https://github.com/kekee0724/eldercare-saas-prototype/blob/main/scripts/full-flow/full_flow_check.py" rel="noopener"><code>scripts/full-flow/full_flow_check.py</code></a>
+              <a href="https://github.com/kekee0724/eldercare-saas-prototype/blob/main/docs/evidence/full-flow-20261231/summary.json" rel="noopener"><code>summary.json</code></a>
+            </div>
+          </article>
+        </div>
+        <div class="dev-evidence card">
+          <h3 data-i18n data-i18n-zh="逐步真接口输出摘录与截图" data-i18n-en="Step-by-Step Live API Output & Screenshots">逐步真接口输出摘录与截图</h3>
+          <p data-i18n data-i18n-zh="以下为脱敏输出摘录与证据总览渲染图（非实拍，数值与状态码来自真接口）；完整逐步表格见仓内证据文档。模拟测量·演示数据·非医疗诊断。" data-i18n-en="Sanitized output excerpts and a rendered evidence overview (not a device photo; values and status codes come from live APIs). Full step-by-step tables are in the repository evidence document. Simulated measurement, demo data, not medical diagnosis.">以下为脱敏输出摘录与证据总览渲染图（非实拍，数值与状态码来自真接口）；完整逐步表格见仓内证据文档。模拟测量·演示数据·非医疗诊断。</p>
+          <div class="dev-ev-shot">
+            <img data-visible-lang="zh" src="/shots/full-flow-zh.png" alt="全业务流程真接口证据总览（渲染，非实拍）">
+            <img data-visible-lang="en" src="/shots/full-flow-en.png" alt="End-to-end live API evidence overview (rendered, not a device photo)">
+          </div>
+          <pre class="ev-pre" data-visible-lang="zh">[PASS] 家属提交预约 POST /api/appointments → 200 | status=BOOKED
+[PASS] 家属创建服务订单 POST /api/orders → 200 | status=PENDING
+[PASS] 护工接单 → ACCEPTED | 开始服务 → IN_SERVICE | 提交服务记录 → COMPLETED
+[PASS] 安伴健康上报 BLOOD_GLUCOSE → 200 | glucoseValue=6.1
+[PASS] ELDER 语音/AI 查询血糖 → 200 | 与最新缓存 6.1 一致，声明数值来自数据库
+[PASS] 家属视角与后台一致：8 条健康记录，订单状态 COMPLETED
+[PASS] 重复预约 409 | 非法状态流转 409 | 越权 403 | 跨租户 404 | 未认证 401
+[PASS] 测试租户停用清零，主链路血压基线 138/86 未覆盖
+结论：54 PASS / 0 FAIL（不含令牌、验证码与 Cookie）</pre>
+          <pre class="ev-pre" data-visible-lang="en">[PASS] Family appointment POST /api/appointments -&gt; 200 | status=BOOKED
+[PASS] Family order POST /api/orders -&gt; 200 | status=PENDING
+[PASS] Caregiver ACCEPTED | IN_SERVICE | service record COMPLETED
+[PASS] Anban Health BLOOD_GLUCOSE -&gt; 200 | glucoseValue=6.1
+[PASS] ELDER voice query glucose -&gt; 200 | matches latest cache 6.1 with DB-source disclaimer
+[PASS] Family and admin views match: 8 health records, order COMPLETED
+[PASS] Duplicate booking 409 | illegal transition 409 | unauthorized 403 | cross-tenant 404 | no auth 401
+[PASS] Test tenant disabled and purged; main BP baseline 138/86 preserved
+Result: 54 PASS / 0 FAIL (no tokens, codes or cookies)</pre>
+          <p class="ev-note" data-i18n data-i18n-zh="主链路 H5 与后台页面实拍见 docs/screenshots/full-flow-20261231/；测试租户数据已清理，页面展示为主链路演示数据。" data-i18n-en="Live H5 and admin page captures are in docs/screenshots/full-flow-20261231/; the test tenant was purged, so those pages show main demo data.">主链路 H5 与后台页面实拍见 docs/screenshots/full-flow-20261231/；测试租户数据已清理，页面展示为主链路演示数据。</p>
         </div>
       </div>
     </section>

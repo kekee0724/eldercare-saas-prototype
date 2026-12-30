@@ -67,8 +67,8 @@
 
 ## 9. 公网复测与证据
 
-- `node deploy/verify-final-release.mjs` → **206 / 206 PASS**（含追加 Node/Python 辅助开发板块 6 项校验），脱敏证据 `docs/final-release-public-evidence.txt`（不含令牌、Cookie、验证码）。
-- 覆盖：`/`、`/app/`、`/admin/`、`/iot/`、`/robot/`、`/download/`、`/api/system/health`、`/site.css`、`/shots/dev-tooling-{zh,en}.png` 全 200；四 appKey `latest` 与 `history` 字段完整、历史数真实、旧别名兼容、分段比较、未知 404、非法版本 400；10 个 APK 直链字节数与 SHA-256 与本地、下载页三方一致；下载页旧名主区清零、中英 100 组、debug 门控；四图标哈希互异；官网辅助开发板块脚本路径链接、中英显隐与 i18n 内核查验；手机号预绑定登录、refresh 轮换与旧 refresh 作废、长辈越权上报 403、多指标上报/缓存/历史/语音同值、异常告警家属通知、血压基线 138/86 不覆盖。
+- `node deploy/verify-final-release.mjs` → **210 / 210 PASS**（含追加 Node/Python 辅助开发板块 6 项与全流程证据板块 4 项校验），脱敏证据 `docs/final-release-public-evidence.txt`（不含令牌、Cookie、验证码）。
+- 覆盖：`/`、`/app/`、`/admin/`、`/iot/`、`/robot/`、`/download/`、`/api/system/health`、`/site.css`、`/shots/dev-tooling-{zh,en}.png`、`/shots/full-flow-{zh,en}.png` 全 200；四 appKey `latest` 与 `history` 字段完整、历史数真实、旧别名兼容、分段比较、未知 404、非法版本 400；10 个 APK 直链字节数与 SHA-256 与本地、下载页三方一致；下载页旧名主区清零、中英 100 组、debug 门控；四图标哈希互异；官网辅助开发板块脚本路径链接、中英显隐与 i18n 内核查验；手机号预绑定登录、refresh 轮换与旧 refresh 作废、长辈越权上报 403、多指标上报/缓存/历史/语音同值、异常告警家属通知、血压基线 138/86 不覆盖。
 
 ## 10. 截图清单（`docs/screenshots/batch-20261231/`）
 
@@ -118,3 +118,30 @@
    - 输出不含令牌、验证码、Cookie 或真实个人信息；不读取浏览器 Cookie、钥匙串、密码管理器与凭证存储；模拟测量·演示数据·非医疗诊断。
    - 默认目标 `https://eldercare.0520888.xyz`，可用 `ELDERCARE_BASE` 切换；Python 默认直连，如需系统代理设 `ELDERCARE_USE_PROXY=1`。
    - **本地与公网验收**：后端单测复跑 `32/32 PASS`；`deploy/verify-final-release.mjs` 复跑 `206/206 PASS`（含新增官网板块与证据截图校验）；Node 与 Python 辅助脚本逐项实跑全部 PASS，血压基线 `138/86` 未变。
+
+## 14. 追加：全业务流程真实测试与证据（单列）
+
+**结论**：`python3 scripts/full-flow/full_flow_check.py` 在公网真实后端、MySQL 与 Redis 上创建隔离测试租户 `T-FLOW-20261231`，跑通完整业务链路与异常分支，**54 PASS / 0 FAIL**；测试后停用并清零测试租户，演示主链路 `T-DEMO-001` 用户/订单/预约计数不变，梁秀兰血压基线 `138/86` 未覆盖。
+
+1. **主链路真接口结果（每步状态码/订单号/状态流转/数值一致）**
+   - 基线：`GET /api/system/health` → `200`（`UP / mysql=UP / redis=UP`）；主链路血压基线 `138/86`；`T-DEMO-001` 计数快照 `sys_user=7, service_order=3, appointment=4`。
+   - 租户开通：`POST /api/platform/tenants` → `200`，`tenantId=T-FLOW-20261231`，`status=ACTIVE`；管理员/家属/护工/老人账号分别 `/api/auth/login` → `200`；`POST /api/users` 创建 `ELDER / FAMILY / CAREGIVER` 业务档案 → `200`。
+   - 家属预约与下单：`POST /api/appointments` → `200`（`status=BOOKED`）；`POST /api/orders` → `200`（`orderNo=EC-20261231-C45717`，`status=PENDING`）。
+   - 护工服务：`POST /api/care-tasks/{id}/accept` → `200`（订单 `ACCEPTED`）；`POST /api/orders/{id}/status` → `200`（`IN_SERVICE`）；`POST /api/care-tasks/{id}/record` → `200`（服务记录 `132/82`、`74 bpm`、`6.3 mmol/L`，任务与订单均 `COMPLETED`）。
+   - 安伴健康上报：`POST /api/iot/readings` 五项指标各 `200`——血压 `128/78`、血糖 `6.1 mmol/L（FASTING）`、血氧 `98%`、体温 `36.5℃`、心率 `70 bpm`。
+   - 老人本人查询：`ELDER` 身份 `GET /api/health/elder/{id}/latest` 与 `POST /api/voice/query` 五项指标全部读到同一数值，语音回复声明「数值来自数据库真实演示记录，非医疗诊断依据」。
+   - 家属 H5 与后台一致：家属视角订单 `COMPLETED`、预约 `BOOKED`、健康记录 `8` 条；租户管理员后台与平台管理令牌后台订单状态与健康记录条数一致；护理任务服务记录 `132/82` 落库一致。
+2. **异常分支（全部按预期拒绝）**
+   - 重复预约防重（同 `requestKey`）→ `409`；非法状态流转 `COMPLETED→ACCEPTED` 与 `PENDING→COMPLETED` 跳级 → `409` 各一。
+   - 越权：伪造 `X-Tenant-Id` → `403`；`ELDER` 身份业务写操作 → `403`；跨租户读取用户与订单 → `404`；跨租户健康列表返回空数组 `[]`；未认证访问 → `401`。
+3. **隔离清理与基线复核**
+   - `PUT /api/platform/tenants/T-FLOW-20261231/status` → `200`（`DISABLED`，吊销该租户 refresh token）；按 `tenant_id` 清零该测试租户全部业务表与账号；复核 `T-DEMO-001` 计数与基线 `138/86` 不变，清理后公网健康 `UP`。
+4. **证据、截图与入口**
+   - 逐步真接口证据：`docs/full-flow-evidence-20261231.md`（54 项表格、脱敏）；结构化摘要 `docs/evidence/full-flow-20261231/summary.json`；复跑脚本 `scripts/full-flow/full_flow_check.py`。
+   - 截图 `docs/screenshots/full-flow-20261231/`：证据总览渲染图 `01-full-flow-evidence-{zh,en}.png`（**渲染，非实拍；数值与状态码来自真接口**）、官网板块公网实拍 `02-full-flow-section-{zh,en}.png`、主链路 H5 真数据页公网实拍 `03-h5-main-live.png`、后台入口实拍 `04-admin-entry.png`（后台一致性由真接口核验，脚本不保存演示账号密码）。
+   - 官网新增 `#full-flow` 板块与导航「全流程证据 / Full Flow」，链接证据文档、脚本与 `summary.json`；中英不混排，Node/Python 与路径不翻译；README 第 18 节新增全流程证据入口。
+5. **诚实边界**
+   - 演示系统中家属/护工以 `STAFF` 系统账号进入 H5 对应端，业务身份由 `sys_user` 的 `FAMILY`/`CAREGIVER` 档案体现；新租户非公开演示目录租户，`elderProfileFor` 不返回绑定档案，老人本人查询显式传本租户绑定老人编号，租户归属由 JWT `tid` 与 MyBatis-Plus 行级过滤保证。
+   - 测试租户 `sys_account` 三个角色账号与关联订单的 `ASSIGNED` 护理任务属于新建隔离租户的测试准备，仅写测试租户，测试结束完整清理；所有业务流转与查询均为公网真接口。
+   - 健康最新值缓存键当前为 `eldercare:health:latest:{recordType}:{elderUserId}`，未包含 `tenant_id`；本轮跨租户验收使用带行级过滤的列表/用户/订单接口，未跨租户调用最新值缓存接口；后续加固建议将 `tenant_id` 纳入缓存键。
+   - 测试租户停用后少量 Redis 临时键（预约防重锁、按测试老人 ID 分键的最新缓存）随 TTL 自然过期，不指向主链路老人。证据不含令牌、验证码、Cookie 或数据库口令；未读取浏览器 Cookie、钥匙串、密码管理器与凭证存储。

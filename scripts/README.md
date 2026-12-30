@@ -66,3 +66,13 @@ python3 scripts/python/voice_query_check.py --text '帮我查一下最近一次�
 - `https://github.com/kekee0724/eldercare-saas-prototype/blob/main/scripts/python/common.py`
 - `https://github.com/kekee0724/eldercare-saas-prototype/blob/main/scripts/python/mock_health_report.py`
 - `https://github.com/kekee0724/eldercare-saas-prototype/blob/main/scripts/python/voice_query_check.py`
+
+## 全业务流程真实测试（非辅助工具，主链路验收）
+
+`scripts/full-flow/full_flow_check.py` 使用 Python 标准库 + `pymysql`，在公网真实后端上创建隔离测试租户并跑通「租户开通 → 家属预约下单 → 护工接单/开始服务/提交服务记录/完成订单 → 安伴健康五指标上报 → 老人本人语音与最新缓存同值 → 家属 H5/后台一致」及异常分支，测试后停用并清零测试租户：
+
+```bash
+python3 scripts/full-flow/full_flow_check.py
+```
+
+逐步真接口证据见 `docs/full-flow-evidence-20261231.md`，结构化摘要见 `docs/evidence/full-flow-20261231/summary.json`，截图见 `docs/screenshots/full-flow-20261231/`，官网「全流程证据」板块提供入口。凭据从 `~/.eldercare-demo/env` 读取，仅存内存，不打印或写入证据。
