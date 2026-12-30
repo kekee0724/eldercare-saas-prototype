@@ -1,0 +1,12 @@
+FROM maven:3.9-eclipse-temurin-17 AS build
+WORKDIR /src
+COPY admin-erupt/pom.xml ./admin-erupt/pom.xml
+COPY admin-erupt/src ./admin-erupt/src
+RUN mvn -f admin-erupt/pom.xml -B -DskipTests package
+
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY --from=build /src/admin-erupt/target/eldercare-admin-erupt-1.0.0.jar app.jar
+ENV ADMIN_ADDRESS=0.0.0.0 ADMIN_PORT=8083
+EXPOSE 8083
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

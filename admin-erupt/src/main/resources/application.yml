@@ -1,6 +1,8 @@
 server:
+  address: ${ADMIN_ADDRESS:127.0.0.1}
   port: ${ADMIN_PORT:8083}
   servlet:
+    context-path: /admin
     encoding:
       charset: UTF-8
       force: true

@@ -58,12 +58,36 @@ def log_event(kind, detail):
         del EVENTS[:-20]
 
 
+DEMO_TOKEN = {"value": ""}
+DEMO_TOKEN_LOCK = threading.Lock()
+
+
+def demo_token(force=False):
+    with DEMO_TOKEN_LOCK:
+        if DEMO_TOKEN["value"] and not force:
+            return DEMO_TOKEN["value"]
+        req = urllib.request.Request(BACKEND + "/api/auth/demo-login", data=b"{}", method="POST",
+                                     headers={"Content-Type": "application/json"})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            resp = json.load(r)
+        DEMO_TOKEN["value"] = resp["data"]["accessToken"]
+        return DEMO_TOKEN["value"]
+
+
 def backend_request(method, path, body=None, timeout=10):
     data = json.dumps(body, ensure_ascii=False).encode("utf-8") if body is not None else None
-    req = urllib.request.Request(BACKEND + path, data=data, method=method,
-                                 headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.load(r)
+    headers = {"Content-Type": "application/json", "Authorization": "Bearer " + demo_token()}
+    req = urllib.request.Request(BACKEND + path, data=data, method=method, headers=headers)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        if e.code == 401:
+            headers["Authorization"] = "Bearer " + demo_token(force=True)
+            req = urllib.request.Request(BACKEND + path, data=data, method=method, headers=headers)
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.load(r)
+        raise
 
 
 def topic_matches(sub, topic):
@@ -143,7 +167,12 @@ def handle_mqtt_topic(topic, payload):
 def mqtt_broker_loop(host, port):
     srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-    srv.bind((host, port))
+    try:
+        srv.bind((host, port))
+    except OSError as exc:
+        print("MQTT broker disabled (port %s:%s in use): %s" % (host, port, exc), flush=True)
+        log_event("broker", "MQTT bind failed on %s:%s; HTTP console still available" % (host, port))
+        return
     srv.listen(32)
     log_event("broker", "minimal MQTT 3.1.1 broker listening on %s:%s" % (host, port))
     while True:
@@ -259,6 +288,8 @@ class Handler(BaseHTTPRequestHandler):
                 self.send_header("Content-Length", str(len(raw)))
                 self.end_headers()
                 self.wfile.write(raw)
+            elif path == "/api/auth/demo-token":
+                self._json(200, {"accessToken": demo_token()})
             elif path == "/api/health":
                 self._json(200, {"status": "UP", "backend": BACKEND, "deviceId": DEVICE_ID,
                                  "mqttPort": MQTT_PORT, "httpPort": HTTP_PORT,
@@ -356,16 +387,17 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     global HTTP_PORT, MQTT_PORT
     ap = argparse.ArgumentParser(description="IoT 服务端模拟器（MQTT + HTTP）")
-    ap.add_argument("--http-port", type=int, default=int(os.environ.get("IOT_HTTP_PORT", "8090")))
-    ap.add_argument("--mqtt-port", type=int, default=int(os.environ.get("IOT_MQTT_PORT", "1883")))
+    ap.add_argument("--http-port", type=int, default=int(os.environ.get("IOT_HTTP_PORT", "18090")))
+    ap.add_argument("--mqtt-port", type=int, default=int(os.environ.get("IOT_MQTT_PORT", "18830")))
+    ap.add_argument("--bind", default=os.environ.get("IOT_BIND", "127.0.0.1"))
     args = ap.parse_args()
     HTTP_PORT, MQTT_PORT = args.http_port, args.mqtt_port
 
     threading.Thread(target=mqtt_broker_loop, args=(MQTT_HOST, MQTT_PORT), daemon=True).start()
-    httpd = ThreadingHTTPServer(("0.0.0.0", HTTP_PORT), Handler)
-    log_event("http", "console listening on 0.0.0.0:%s, backend=%s" % (HTTP_PORT, BACKEND))
-    print("IoT simulator UP: HTTP 0.0.0.0:%s | MQTT %s:%s | backend %s" % (
-        HTTP_PORT, MQTT_HOST, MQTT_PORT, BACKEND), flush=True)
+    httpd = ThreadingHTTPServer((args.bind, HTTP_PORT), Handler)
+    log_event("http", "console listening on %s:%s, backend=%s" % (args.bind, HTTP_PORT, BACKEND))
+    print("IoT simulator UP: HTTP %s:%s | MQTT %s:%s | backend %s" % (
+        args.bind, HTTP_PORT, MQTT_HOST, MQTT_PORT, BACKEND), flush=True)
     httpd.serve_forever()
 
 

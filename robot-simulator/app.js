@@ -1,6 +1,9 @@
 // 智慧养老机器人 Web 模拟器：真实调用后端 API，无后端时明确报错，不使用假数据
 const $ = (id) => document.getElementById(id)
-const apiBase = () => ($('apiBase').value || 'http://127.0.0.1:8081/api').replace(/\/$/, '')
+// 同源相对路径，经 Nginx 单入口网关；也允许在输入框手动覆盖用于本地直连调试
+const apiBase = () => ($('apiBase').value || '/api').replace(/\/$/, '')
+let demoToken = ''
+let authPromise = null
 
 function setStatus(text, kind = '') {
   const el = $('statusLine')
@@ -15,11 +18,25 @@ function showPanel(name) {
   if (name === 'health') loadHealth()
 }
 
+async function ensureAuth() {
+  if (demoToken) return demoToken
+  if (!authPromise) {
+    authPromise = fetch(apiBase() + '/auth/demo-login', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }
+    }).then(async (r) => {
+      const body = await r.json()
+      demoToken = body?.data?.accessToken || ''
+      if (!demoToken) throw new Error(body.message || '演示租户认证失败')
+      return demoToken
+    }).finally(() => { authPromise = null })
+  }
+  return authPromise
+}
+
 async function api(path, options = {}) {
-  const res = await fetch(apiBase() + path, {
-    headers: { 'Content-Type': 'application/json' },
-    ...options
-  })
+  const token = await ensureAuth()
+  const headers = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, ...(options.headers || {}) }
+  const res = await fetch(apiBase() + path, { ...options, headers })
   const body = await res.json()
   if (!res.ok || body.code !== 0) {
     throw new Error(body.message || `HTTP ${res.status}`)

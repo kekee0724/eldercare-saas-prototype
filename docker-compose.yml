@@ -1,23 +1,26 @@
+# 智慧养老 SaaS 全栈容器编排（可迁移部署；Mac 本机无 Docker，已人工核对 YAML 与 Dockerfile）
+# 使用前：cp deploy/env.example .env 并填入随机密钥；仅 nginx 暴露到宿主回环 127.0.0.1:18088
 services:
   mysql:
     image: mysql:8.0
     container_name: eldercare-mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: demo_root_only
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?set in .env}
       MYSQL_DATABASE: eldercare
-      MYSQL_USER: eldercare
-      MYSQL_PASSWORD: demo_only_pass
+      MYSQL_USER: ${MYSQL_USER:-eldercare}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set in .env}
       TZ: Asia/Shanghai
-    ports:
-      - "3306:3306"
-    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    # 不映射宿主端口：数据库仅容器内网可达
+    expose: ["3306"]
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --bind-address=0.0.0.0 --mysqlx=OFF
     volumes:
       - mysql-data:/var/lib/mysql
       - ./backend/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./backend/src/main/resources/db/data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+      - ./backend/src/main/resources/db/production.sql:/docker-entrypoint-initdb.d/03-production.sql:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pdemo_root_only"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -26,14 +29,95 @@ services:
     image: redis:7-alpine
     container_name: eldercare-redis
     restart: unless-stopped
-    ports:
-      - "6379:6379"
+    # 不映射宿主端口：缓存仅容器内网可达
+    expose: ["6379"]
     command: ["redis-server", "--appendonly", "no"]
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 10
+
+  backend:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.backend
+    container_name: eldercare-backend
+    restart: unless-stopped
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_DB: eldercare
+      MYSQL_USER: ${MYSQL_USER:-eldercare}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set in .env}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+      JWT_SECRET: ${JWT_SECRET:?set in .env}
+      DEMO_ADMIN_TOKEN: ${DEMO_ADMIN_TOKEN:?set in .env}
+      PLATFORM_ADMIN_PASSWORD: ${PLATFORM_ADMIN_PASSWORD:?set in .env}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://eldercare.0520888.xyz}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+    expose: ["8081"]
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8081/api/system/health | grep -q '\"status\":\"UP\"' || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  admin-erupt:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.admin
+    container_name: eldercare-admin-erupt
+    restart: unless-stopped
+    depends_on:
+      mysql: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment:
+      ADMIN_ADDRESS: 0.0.0.0
+      ADMIN_PORT: "8083"
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_DB: eldercare
+      MYSQL_USER: ${MYSQL_USER:-eldercare}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?set in .env}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    expose: ["8083"]
+
+  iot:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.iot
+    container_name: eldercare-iot
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      ELDERCARE_BACKEND: http://backend:8081
+      IOT_BIND: 0.0.0.0
+      IOT_HTTP_PORT: "18090"
+      IOT_MQTT_HOST: 0.0.0.0
+      IOT_MQTT_PORT: "18830"
+    expose: ["18090", "18830"]
+
+  nginx:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile.nginx
+    container_name: eldercare-nginx
+    restart: unless-stopped
+    depends_on:
+      - backend
+      - admin-erupt
+      - iot
+    # 唯一对外入口：仅绑定宿主回环，由 Cloudflare Tunnel / 外部反代接入
+    ports:
+      - "127.0.0.1:${NGINX_PORT:-18088}:80"
 
 volumes:
   mysql-data:

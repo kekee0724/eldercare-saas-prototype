@@ -233,13 +233,21 @@ function bindRange(range, num){ $(range).addEventListener('input', () => { $(num
 bindRange('sysRange','sysNum'); bindRange('diaRange','diaNum'); bindRange('pulseRange','pulseNum');
 ['sysNum','diaNum','pulseNum'].forEach(id => $(id).addEventListener('input', syncInputs));
 
+let DEMO_TOKEN = '';
+async function authHeaders(){
+  if(!DEMO_TOKEN){
+    try{ const a = await (await fetch('/iot-api/auth/demo-token')).json(); DEMO_TOKEN = a.accessToken || ''; }catch(e){}
+  }
+  return DEMO_TOKEN ? {'Authorization':'Bearer ' + DEMO_TOKEN} : {};
+}
 async function post(path, body){
-  const r = await fetch(path, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  const headers = Object.assign({'Content-Type':'application/json'}, path.startsWith('/api/') ? await authHeaders() : {});
+  const r = await fetch(path, {method:'POST',headers,body:JSON.stringify(body||{})});
   return r.json();
 }
 async function refresh(){
   try{
-    const st = await (await fetch('/api/device/status')).json();
+    const st = await (await fetch('/iot-api/device/status')).json();
     $('deviceStatus').innerHTML = (st.devices||[]).map(d =>
       `<div class="status-item"><span>${d.deviceId} · ${d.model||'DEMO-BP'} · 老人 #${d.elderUserId}</span>
        <span class="badge ${d.online?'ok':'warn'}">${d.online?'在线':'离线'}</span></div>`).join('') || '<div class="muted">尚无设备心跳记录</div>';
@@ -247,7 +255,7 @@ async function refresh(){
       `<div class="note-item"><span class="badge ${n.severity==='HIGH'?'danger':'warn'}">${n.alertType}</span><strong>${n.title}</strong>
        <div class="muted">${n.content}</div><div class="muted">${n.createdAt} · 家属 #${n.familyUserId} · 站内通知记录</div></div>`).join('')
       || '<div class="muted">暂无告警通知</div>';
-    const ev = await (await fetch('/api/events')).json();
+    const ev = await (await fetch('/iot-api/events')).json();
     $('events').textContent = (ev||[]).slice(-8).reverse().map(e => `[${e.time}] ${e.kind}: ${e.detail}`).join('\n');
   }catch(e){ $('events').textContent = '刷新失败：' + e.message; }
 }
@@ -273,8 +281,8 @@ async function submitReport(measuredAt){
   $('resStatus').textContent = '上报中…';
   $('resTarget').textContent = elderName + ' / ' + deviceId;
   try{
-    await post('/api/device/heartbeat', {deviceId, elderUserId:elderId, model:body.model});
-    const res = await post('/api/device/report', body);
+    await post('/iot-api/device/heartbeat', {deviceId, elderUserId:elderId, model:body.model});
+    const res = await post('/iot-api/device/report', body);
     const voice = await post('/api/voice/query', {text:'帮我查一下上次量的血压', elderUserId:elderId, mode:'rule'});
     const data = res.data || res;
     const alert = data.alert || null;
@@ -355,11 +363,11 @@ $('autoInterval').onchange = () => { if($('autoToggle').checked){ clearInterval(
 $('btnMeasure').onclick = measureCountdown;
 $('btnDirect').onclick = () => submitReport();
 $('btnHeartbeat').onclick = async() => {
-  const r = await post('/api/device/heartbeat', {deviceId:$('deviceSelect').value, elderUserId:+$('elderSelect').value, model:selectedDevice().model});
+  const r = await post('/iot-api/device/heartbeat', {deviceId:$('deviceSelect').value, elderUserId:+$('elderSelect').value, model:selectedDevice().model});
   $('resStatus').textContent = '心跳已发送'; $('resVoice').textContent = '设备在线：' + (r.data?.online ?? true);
   await refresh();
 };
-$('oneClick').onclick = async() => { $('resVoice').textContent = '一键演示执行中…'; const r = await post('/api/demo/one-click',{systolic:152,diastolic:96,heartRate:88});
+$('oneClick').onclick = async() => { $('resVoice').textContent = '一键演示执行中…'; const r = await post('/iot-api/demo/one-click',{systolic:152,diastolic:96,heartRate:88});
   $('resStatus').textContent = '一键演示完成'; $('resBp').textContent = '152/96 mmHg · 心率 88';
   $('resAlert').innerHTML = '<span class="badge danger">血压偏高阈值提醒（演示）</span>';
   $('resVoice').textContent = '🔊 ' + (r.voice?.answer||'—'); await refresh(); };
@@ -367,8 +375,9 @@ $('normalReport').onclick = async() => { $('sysNum').value=128; $('diaNum').valu
 
 (async function init(){
   try{
-    PANEL = await (await fetch('/api/panel/config')).json();
-    const health = await (await fetch('/api/health')).json();
+    await authHeaders();
+    PANEL = await (await fetch('/iot-api/panel/config')).json();
+    const health = await (await fetch('/iot-api/health')).json();
     $('pillBackend').textContent = '后端 8081 · ' + (health.backend||'UP');
     $('pillMqtt').textContent = 'MQTT ' + health.mqttPort;
     populate();

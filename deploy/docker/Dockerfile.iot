@@ -1,0 +1,6 @@
+FROM python:3.13-alpine
+WORKDIR /app
+COPY iot-simulator /app
+ENV IOT_BIND=0.0.0.0 IOT_HTTP_PORT=18090 IOT_MQTT_HOST=0.0.0.0 IOT_MQTT_PORT=18830
+EXPOSE 18090 18830
+ENTRYPOINT ["python3", "/app/server.py", "--bind", "0.0.0.0", "--http-port", "18090", "--mqtt-port", "18830"]

@@ -1,0 +1,75 @@
+verify source IP (synthetic): 198.51.100.60
+
+=== 1. 单入口静态与共享健康 ===
+GET / -> 200
+GET /api/system/ping -> {"code":0,"message":"ok","data":{"service":"eldercare-backend","mysql":"UP:26.10.0","redis":"UP:PONG"},"timestamp":"2026-12-30 14:10:33"}
+
+GET /api/system/health -> {"code":0,"message":"ok","data":{"status":"UP","mysql":"UP","redis":"UP","auth":"JWT+Refresh/RBAC enabled","tenantInterceptor":"MyBatis-Plus TenantLineInnerInterceptor"},"timestamp":"2026-12-30 14:10:33"}
+
+GET /robot/ -> 200
+GET /iot/ -> 200
+
+=== 2. JWT 强鉴权与业务演示链路 ===
+POST /api/auth/demo-login -> pass=True (token masked)
+GET /api/auth/me -> {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-001","username":"demo","role":"STAFF","demoAdminToken":false},"timestamp":"2026-12-30 14:10:34"}
+
+GET /api/users -> count=5
+POST /api/orders -> {"code":0,"message":"ok","data":{"id":16,"orderNo":"EC-20261230-42CFB7","familyUserId":2,"elderUserId":1,"caregiverUserId":null,"serviceType":"验证助浴","timeSlot":"2026-12-31 
+
+POST /api/voice/query -> {"code":0,"message":"ok","data":{"intent":"LATEST_BLOOD_PRESSURE","answer":"最近一次血压为 136 比 86 毫米汞柱，测量时间 2026年12月30日 14:09。","data":{"id":55,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":13
+
+POST /api/iot/readings -> {"code":0,"message":"ok","data":{"record":{"id":62,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":136,"diastolic":86,"heartRate":76,"glucoseValue":null,"measuredAt":"2026-12-30 14:10:34","so
+
+
+=== 3. IoT 面板专用前缀 /iot-api/ ===
+GET /iot-api/device/status -> {"devices": [{"deviceId": "BP-DEMO-001", "elderUserId": 1, "deviceType": "BLOOD_PRESSURE_MONITOR", "model": null, "lastHeartbeatAt": "2026-12-30 14:10:35", "createdAt": "2026-12-30
+
+POST /iot-api/demo/one-click -> {"flow": "heartbeat(HTTP) -> blood-pressure(MQTT) -> backend /api/iot/readings -> Redis cache -> /api/voice/query -> notification", "heartbeat": {"deviceId": "BP-DEMO-001", "elderU
+
+
+=== 4. APK 下载页与 SHA256 校验 ===
+GET /download/ -> 200
+GET /download/eldercare-robot-1.0.0.apk -> 8df7150ca564ce6c90199ee685c4214791428d6728796a8aa6139944e5806738
+source APK SHA256            -> 8df7150ca564ce6c90199ee685c4214791428d6728796a8aa6139944e5806738
+GET /download/qr.svg -> 200
+
+=== 5. erupt 后台鉴权与只读越权 ===
+GET /admin/ (未登录) -> 200 (登录页，不含业务数据)
+GET /admin/erupt-api/menu (未登录) -> 401
+POST /admin/erupt-api/login demo -> pass=True
+GET /admin/erupt-api/menu (demo) -> codes=$home,$manager,ElderCareProfileErupt
+POST /admin/erupt-api/data/table/EruptUser (demo 越权访问系统用户管理) -> 403
+POST /admin/erupt-api/data/table/ElderCareProfileErupt (demo 只读查看业务档案) -> 200
+
+=== 6. 敏感/破坏性接口鉴权 ===
+DELETE /api/users/1 (无凭证) -> 401
+PUT /api/users/1 (无凭证) -> 401
+DELETE /api/users/1 (仅 demo JWT) -> 403
+POST /api/platform/tenants (仅 demo JWT) -> 403
+GET /api/platform/tenants (错误管理令牌) -> 401
+GET /api/platform/tenants (有效管理令牌) -> 200
+GET /api/users (JWT + 伪造 X-Tenant-Id) -> 403
+
+=== 7. 网关安全头与 CORS 白名单 ===
+Server: nginx
+X-Content-Type-Options: nosniff
+X-Frame-Options: SAMEORIGIN
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: geolocation=(), microphone=(), camera=()
+Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'
+CORS allowed origin: Access-Control-Allow-Origin: https://eldercare.0520888.xyz
+CORS disallowed origin header count: 0
+
+=== 8. 限流触发 429（网关写接口连续 20 次） ===
+statuses: 200 200 200 200 200 200 429 429 429 429 429 429 429 429 429 429 429 429 429 429
+429 count: 14
+
+=== 9. 内部端口回环绑定（lsof） ===
+mysqld    36025 xiaole   28u  IPv4 0x65da9af3ee1d6519      0t0  TCP 127.0.0.1:3307 (LISTEN)
+redis-ser 36031 xiaole   10u  IPv4 0xd20f43e0e426154a      0t0  TCP 127.0.0.1:6380 (LISTEN)
+python3.1 36967 xiaole    5u  IPv4 0x7b67c25ca2ae6262      0t0  TCP 127.0.0.1:18830 (LISTEN)
+python3.1 36967 xiaole    6u  IPv4 0x95ed29b9113d5b7e      0t0  TCP 127.0.0.1:18090 (LISTEN)
+java      49807 xiaole   24u  IPv6 0xa1ecdc8bec8b8ff0      0t0  TCP 127.0.0.1:8083 (LISTEN)
+nginx     51650 xiaole   10u  IPv4 0x6498372b67939a83      0t0  TCP 127.0.0.1:18088 (LISTEN)
+nginx     51661 xiaole   10u  IPv4 0x6498372b67939a83      0t0  TCP 127.0.0.1:18088 (LISTEN)
+java      52335 xiaole   16u  IPv6 0xa045162cf0dad9e7      0t0  TCP 127.0.0.1:8081 (LISTEN)
