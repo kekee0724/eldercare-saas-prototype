@@ -115,6 +115,7 @@
 - 真跑截图：`docs/screenshots/01-family-h5.png` ~ `04-voice-bp-result.png`、`05-erupt-admin.png`、`05-iot-panel.png`
 - 真联调响应：`docs/curl-evidence.txt`（12 组，含重复预约 HTTP 409、Redis 缓存、Erupt CRUD 一致性、DeepSeek 可选模式）
 - IoT 真联调响应：`docs/iot-evidence.txt`（11 组，含 MQTT 心跳、一键上报 152/96 → 语音读到 152/96、MQTT 告警广播、HTTP 正常上报无告警、心跳超时离线与恢复）；`docs/iot-panel-evidence.txt`（5 组，含面板配置、自定义老人 #4 / 设备 `BP-DEMO-002` 危急 182/112/112 上报 → 家属 #5 告警广播 → 语音读到 182 比 112）
-- 测试：`cd backend && mvn test` → 9/9 全绿（真 MySQL + 真 Redis）
+- 测试：`cd backend && MYSQL_PORT=3307 REDIS_PORT=6380 mvn test` → 11/11 全绿（真 MySQL + 真 Redis）；`admin-erupt` 工具测试 1/1 通过
+- 补充 14 验收证据：`docs/acceptance-evidence.txt`（MyBatis-Plus / Spring AI / erupt-ai / `tenant_id`）、`docs/android-build-evidence.txt`（Android SDK 35 真编译出 APK）
 - 构建：`npm run build:h5` / `build:mp-weixin` / `build:mp-alipay` 全部通过
 - 详细对照与边界：`README.md` §2、§3、§7、§8；`REPORT.md`

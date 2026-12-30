@@ -163,10 +163,11 @@ docker compose up -d
 
 如本机没有 Docker daemon，可直接用本机 MySQL 8+/Redis 并导入上述 SQL，通过环境变量覆盖端口。
 
-### 6.2 业务后端（Java 17 + Maven，纯 MyBatis）
+### 6.2 业务后端（Java 17 + Maven，MyBatis-Plus 基于 MyBatis）
 ```bash
 cd backend
-mvn test                       # 9 项真 MySQL + 真 Redis 集成测试（需先启动基础设施）
+mvn test                       # 11 项真 MySQL + 真 Redis 集成测试（需先启动基础设施）
+MYSQL_PORT=3307 REDIS_PORT=6380 mvn test   # 隔离端口示例（本机验证方式）
 mvn package -DskipTests
 java -jar target/eldercare-backend-1.0.0.jar
 # 默认 http://127.0.0.1:8081/api；可用 MYSQL_PORT / REDIS_PORT / SERVER_PORT 覆盖
