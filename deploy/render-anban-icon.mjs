@@ -63,13 +63,12 @@ ico[0].save(repo + '/deploy/www/site/favicon.ico', format='ICO', sizes=[(s, s) f
 ico[0].save(repo + '/deploy/download/favicon.ico', format='ICO', sizes=[(s, s) for s in ico_sizes])
 print('生成: favicon.ico x3', ico_sizes)
 
-# Android 传统 mipmap 各密度（原生版与 uni-app 跨端壳工程同步）
+# Android 传统 mipmap 各密度（仅安伴原生版；uni-app 跨端版「安伴家属」由 render-anban-family-icon.mjs 独立派生）
 for folder, size in [
     ('mipmap-mdpi', 48), ('mipmap-hdpi', 72), ('mipmap-xhdpi', 96),
     ('mipmap-xxhdpi', 144), ('mipmap-xxxhdpi', 192),
 ]:
     save(orig, repo + '/android-robot/app/src/main/res/' + folder + '/ic_launcher.png', size)
-    save(orig, repo + '/frontend-uniapp/android-shell/app/src/main/res/' + folder + '/ic_launcher.png', size)
 
 # Android 8+ 自适应图标前景：432x432 画布，中央 288x288 落在 72dp 安全区；
 # 原图四角白色圆角底替换为青绿，避免被系统圆形裁切时露出白角。
@@ -85,10 +84,7 @@ fg_canvas.paste(rgba.resize((288, 288), Image.LANCZOS), (72, 72))
 fg_path = repo + '/android-robot/app/src/main/res/drawable-nodpi/anban_icon_foreground.png'
 os.makedirs(os.path.dirname(fg_path), exist_ok=True)
 fg_canvas.save(fg_path)
-shell_fg = repo + '/frontend-uniapp/android-shell/app/src/main/res/drawable/anban_icon_foreground.png'
-fg_canvas.save(shell_fg)
 print('生成:', fg_path, fg_canvas.size, 'bg=', bg)
-print('生成:', shell_fg, fg_canvas.size, 'bg=', bg)
 `
 await run('python3', ['-c', py])
 

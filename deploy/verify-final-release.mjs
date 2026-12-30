@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 双版本安伴 / uni-app 跨端版发布公网复测（脱敏证据，不记录令牌）。
+ * 安伴原生版 / 安伴家属 · uni-app跨端版（Anban Family）发布公网复测（脱敏证据，不记录令牌）。
  * 用法：node deploy/verify-final-release.mjs
  */
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs'
@@ -32,7 +32,7 @@ const TMP = mkdtempSync(resolve(tmpdir(), 'eldercare-verify-'))
 function curlGet(path, outName) {
   const out = resolve(TMP, outName)
   const hdr = resolve(TMP, outName + '.hdr')
-  execFileSync('curl', ['-fsSL', '--max-time', '150', '-o', out, '-D', hdr, BASE + path], { stdio: 'pipe' })
+  execFileSync('curl', ['-fsSL', '--connect-timeout', '30', '--max-time', '600', '--retry', '1', '-o', out, '-D', hdr, BASE + path], { stdio: 'pipe' })
   const headerText = readFileSync(hdr, 'utf8')
   const codes = [...headerText.matchAll(/HTTP\/\S+\s+(\d+)/g)].map(m => Number(m[1]))
   const status = codes.length ? codes[codes.length - 1] : 0
@@ -42,7 +42,7 @@ function curlGet(path, outName) {
 
 const local = p => readFileSync(resolve(REPO, p))
 
-lines.push('安伴双版本发布（原生版 2.0.2 + uni-app 跨端版 1.0.0）公网复测证据（脱敏，2026-12-30）')
+lines.push('安伴双版本发布（安伴原生版 2.0.2 + 安伴家属 · uni-app跨端版 / Anban Family 1.0.0）公网复测证据（脱敏，2026-12-30）')
 lines.push(`Base: ${BASE}`)
 lines.push('')
 
@@ -50,9 +50,10 @@ lines.push('--- 1. 页面与接口 200 ---')
 for (const p of [
   '/', '/app/', '/download/', '/robot/', '/iot/', '/admin/', '/api/system/health',
   '/favicon.ico', '/favicon.png', '/app/static/anban-icon.png',
-  '/download/anban-icon.png', '/download/favicon.ico', '/shared/i18n.js',
+  '/download/anban-icon.png', '/download/anban-family-icon.png', '/download/favicon.ico', '/shared/i18n.js',
   '/design/anban-icon-gemini-horizontal-eave.jpg', '/design/anban-icon-512.png',
-  '/design/anban-icon-192.png', '/design/anban-icon-preview.html'
+  '/design/anban-icon-192.png', '/design/anban-icon-preview.html',
+  '/design/anban-family-icon.svg', '/design/anban-family-icon-512.png', '/design/anban-family-icon-192.png'
 ]) {
   const r = await get(p)
   ok(r.status === 200, `GET ${p} → 200`, `${r.buf.length} bytes`)
@@ -61,9 +62,9 @@ for (const p of [
 lines.push('')
 lines.push('--- 2. APK 直链、字节数、SHA-256 与页面标注三方一致 ---')
 const APKS = [
+  ['/download/eldercare-uniapp-1.0.0.apk', '.runtime/apks/eldercare-uniapp-1.0.0.apk', 'eldercare-uniapp-1.0.0.apk'],
   ['/download/anban-2.0.2.apk', '.runtime/apks/anban-2.0.2.apk', 'anban-2.0.2.apk'],
   ['/download/anban-2.0.1.apk', '.runtime/apks/anban-2.0.1.apk', 'anban-2.0.1.apk'],
-  ['/download/eldercare-uniapp-1.0.0.apk', '.runtime/apks/eldercare-uniapp-1.0.0.apk', 'eldercare-uniapp-1.0.0.apk'],
   ['/download/anban-bp-simulator-1.0.0.apk', 'deploy/download/anban-bp-simulator-1.0.0.apk', 'anban-bp-simulator-1.0.0.apk']
 ]
 const dl = await get('/download/')
@@ -87,17 +88,28 @@ for (const [url, localPath] of [
   ['/favicon.png', 'deploy/www/site/favicon.png'],
   ['/app/static/anban-icon.png', 'frontend-uniapp/dist/build/h5/static/anban-icon.png'],
   ['/design/anban-icon-512.png', 'docs/design/anban-icon-512.png'],
-  ['/design/anban-icon-gemini-horizontal-eave.jpg', 'docs/design/anban-icon-gemini-horizontal-eave.jpg']
+  ['/design/anban-icon-gemini-horizontal-eave.jpg', 'docs/design/anban-icon-gemini-horizontal-eave.jpg'],
+  ['/download/anban-family-icon.png', 'deploy/download/anban-family-icon.png'],
+  ['/design/anban-family-icon-512.png', 'docs/design/anban-family-icon-512.png'],
+  ['/design/anban-family-icon-192.png', 'docs/design/anban-family-icon-192.png']
 ]) {
   const r = await get(url)
   const h = sha(r.buf)
   ok(h === sha(local(localPath)), `${url} 与本地派生图一致`, h)
   ok(h !== OLD_ICON_SHA, `${url} 不是错版派生图`, h)
 }
+const nativeIcon = sha((await get('/download/anban-icon.png')).buf)
+const familyIcon = sha((await get('/download/anban-family-icon.png')).buf)
+ok(familyIcon !== nativeIcon, '安伴家属「安家」图标与安伴原生版「安伴」图标明确区分', `${familyIcon} != ${nativeIcon}`)
 
 lines.push('')
 lines.push('--- 4. 下载页与官网文案、双语与 debug 门控 ---')
-for (const needle of ['安伴原生版', 'uni-app 跨端版', '横排屋檐字形版', '2.0.2', '1.0.0', 'c02bf85df24467e6ce3d9eae535d4615fd7ec3e94412e0191d676375b0862387', '7e7775b59f27a0c9d375b8bf9912232075e4d410e2402d9f5772f14a823db04f']) {
+for (const needle of [
+  '安伴原生版', '安伴家属 · uni-app跨端版', 'Anban Family', '安家', '横排屋檐字形版',
+  '2.0.2', '1.0.0', '1,315,540 字节', '/download/anban-family-icon.png',
+  'c02bf85df24467e6ce3d9eae535d4615fd7ec3e94412e0191d676375b0862387',
+  '33741fcbee28897303b52685c9a4a3d50e2650e47aabcdceeb6b298476602fd5'
+]) {
   ok(dlHtml.includes(needle), `下载页包含 ${needle}`)
 }
 ok((dlHtml.match(/data-i18n-zh=/g) || []).length >= 30, '下载页中英双语 data-i18n 覆盖完整', `${(dlHtml.match(/data-i18n-zh=/g) || []).length} zh / ${(dlHtml.match(/data-i18n-en=/g) || []).length} en`)

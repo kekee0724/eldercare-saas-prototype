@@ -581,7 +581,7 @@ docker compose up -d --build
 - **定版原图**：`docs/design/anban-icon-gemini-horizontal-eave.jpg`（Gemini 横排屋檐字形版：青绿底、白色屋檐弧线 + 白色「安伴」横排字形，无额外装饰圆点，SHA-256 `79e39db50e277a5244b83e96a8d7c48a3abf27e3fafb3223df7dc79313ac7a40`）。此前误用的错版原图（见 Git 历史）与心形微笑预览图标 `anban-icon.svg` 均已从仓库与部署目录移除。
 - **一键重生成**：`node deploy/render-anban-icon.mjs` 从原图等比缩放输出 `docs/design/anban-icon-512.png`、`anban-icon-192.png`、`anban-icon-favicon.ico`、Android 各密度 `mipmap-*dpi/ic_launcher.png` 与自适应图标前景、H5 `src/static/anban-icon.png`、官网 `favicon.png/.ico`、下载页 `anban-icon.png/.ico`，并渲染 `docs/design/anban-icon-preview.html` 与两张预览截图。
 - **预览与对照**：`docs/design/anban-icon-preview.html`；截图 `docs/screenshots/ai-label-20261230/15-anban-selected-icon.png`（渲染）、`16-anban-download-page.png`（公网实拍）、`17-anban-android-icon.png`（渲染）。
-- **定版发布与勘误**：安伴原生版 `2.0.2`（versionCode 4，含横排屋檐字形定版图标与语音修复）已上线 `https://eldercare.0520888.xyz/download/anban-2.0.2.apk`，18,738,722 字节，SHA-256 `c02bf85df24467e6ce3d9eae535d4615fd7ec3e94412e0191d676375b0862387`；历史 `2.0.1` 包字节未改动，保留直链；另新增「uni-app 跨端版」`1.0.0`（`eldercare-uniapp-1.0.0.apk`）。完整证据见 `REPORT-ai-label-20261230.md` 第十三节、`REPORT-uniapp-apk-20261230.md` 与 `docs/final-release-public-evidence.txt`。
+- **定版发布与勘误**：安伴原生版 `2.0.2`（versionCode 4，含横排屋檐字形定版图标与语音修复）已上线 `https://eldercare.0520888.xyz/download/anban-2.0.2.apk`，18,738,722 字节，SHA-256 `c02bf85df24467e6ce3d9eae535d4615fd7ec3e94412e0191d676375b0862387`；历史 `2.0.1` 包字节未改动，保留直链；另新增「安伴家属 · uni-app跨端版」（英文名 Anban Family，青绿底白色「安家」横排屋檐字形图标）`1.0.0`（`eldercare-uniapp-1.0.0.apk`，1,315,540 字节，SHA-256 `33741fcbee28897303b52685c9a4a3d50e2650e47aabcdceeb6b298476602fd5`）。完整证据见 `REPORT-ai-label-20261230.md` 第十三节、`REPORT-uniapp-apk-20261230.md` 与 `docs/final-release-public-evidence.txt`。
 
 ## 17. 模拟血压计安卓 App（独立工程，排在定版发布之后）
 

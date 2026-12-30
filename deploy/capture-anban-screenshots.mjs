@@ -4,9 +4,11 @@
  * - 09-anban-android-home.png  渲染图（按 Compose/Material3 视觉令牌渲染，源自真实接口数据）
  * - 10-anban-h5-brand.png      公网实拍（H5 品牌区）
  * - 11-anban-site-brand.png    公网实拍（官网品牌区与首屏）
- * - 16-anban-download-page.png 公网实拍（下载页：横排屋檐图标、安伴原生版 2.0.2 + uni-app 跨端版 1.0.0）
+ * - 16-anban-download-page.png 公网实拍（下载页：安伴原生版 2.0.2 + 安伴家属 · uni-app跨端版 / Anban Family 1.0.0）
  * - 17-anban-android-icon.png  渲染图（Android 桌面图标与首页品牌区对照）
  * - 18-anban-dual-edition-download.png 公网实拍（英文态双版本下载页）
+ * - 20-anban-family-download-card.png 公网实拍（安伴家属卡片局部：安家图标、名称、版本、大小、SHA256、构建方式）
+ * 19-anban-family-icon.png 由 deploy/render-anban-family-icon.mjs 渲染生成（安伴家属「安家」图标预览）。
  * 08-anban-icon-preview.png / 15-anban-selected-icon.png 由 deploy/render-anban-icon.mjs 渲染生成。
  */
 import { spawn, execFileSync } from 'node:child_process'
@@ -154,22 +156,28 @@ try {
   await sleep(700)
   await shot('10-anban-h5-brand.png')
 
-  // ===== 下载页（公网实拍，390×1500 含横排屋檐图标、安伴原生版 2.0.2 与 uni-app 跨端版 1.0.0）=====
+  // ===== 下载页（公网实拍，390×1500 含安伴原生版 2.0.2 与安伴家属 · uni-app跨端版 1.0.0）=====
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 1500, deviceScaleFactor: 1, mobile: true })
   await navigate(BASE + '/download/')
-  console.log('  download ready=' + await waitFor('uni-app 跨端版', 30), 'images=' + await waitImages())
+  console.log('  download ready=' + await waitFor('安伴家属 · uni-app跨端版', 30), 'images=' + await waitImages())
   await sleep(700)
   await shot('16-anban-download-page.png')
   // 同步官网画廊下载页双语截图
   fs.writeFileSync(path.join(REPO, 'docs/screenshots/i18n/12-download-zh.png'),
     Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data, 'base64'))
-  // 英文态（双版本标注）
-  await evalJs(`window.ElderI18n && window.ElderI18n.setLocale && window.ElderI18n.setLocale('en')`)
+  // 安伴家属卡片局部（公网实拍，390×900 滚动至家属版区块）
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 900, deviceScaleFactor: 1, mobile: true })
+  await evalJs(`(() => { const el = document.getElementById('anban-uniapp'); if (el) el.scrollIntoView({block:'start'}); })()`)
+  await sleep(500)
+  await shot('20-anban-family-download-card.png')
+  // 英文态（双版本标注，390×1500）
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 1500, deviceScaleFactor: 1, mobile: true })
+  await evalJs(`window.scrollTo(0,0); window.ElderI18n && window.ElderI18n.setLocale && window.ElderI18n.setLocale('en')`)
   await sleep(500)
   fs.writeFileSync(path.join(REPO, 'docs/screenshots/i18n/12-download-en.png'),
     Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data, 'base64'))
   await shot('18-anban-dual-edition-download.png')
-  console.log('captured(live) 12-download-zh/en.png, 18-anban-dual-edition-download.png')
+  console.log('captured(live) 12-download-zh/en.png, 16/18/20-anban-*')
 
   ws.close()
 } finally {

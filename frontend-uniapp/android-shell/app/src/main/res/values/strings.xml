@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">安伴跨端版</string>
+    <!-- 应用定名：安伴家属（英文名 Anban Family），对应「安家」字形图标 -->
+    <string name="app_name">安伴家属</string>
 </resources>

@@ -48,6 +48,7 @@
   .ver-card.uni { border-color:#c7d2fe; }
   .ver-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .ver-head h2 { margin:0; }
+  .ver-icon { width:44px; height:44px; border-radius:11px; display:block; flex:none; border:1px solid #e2e8f0; }
   .ver-badge { background:#ccfbf1; color:#0f766e; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; }
   .ver-badge.uni { background:#e0e7ff; color:#3730a3; }
   .ver-lead { margin:0 0 12px; font-size:13px; color:var(--muted); }
@@ -89,8 +90,8 @@
         <img src="/download/anban-icon.png" alt="安伴图标" width="64" height="64" style="width:64px;height:64px;border-radius:16px;display:block">
       </div>
       <div class="meta">
-        <b data-i18n data-i18n-zh="定版图标" data-i18n-en="Final Icon">定版图标</b><span data-i18n data-i18n-zh="横排屋檐字形版" data-i18n-en="Horizontal Eave Wordmark">横排屋檐字形版</span>
-        <b data-i18n data-i18n-zh="提供版本" data-i18n-en="Editions">提供版本</b><span data-i18n data-i18n-zh="安伴原生版 / uni-app 跨端版" data-i18n-en="Native Edition / uni-app Cross-Platform Edition">安伴原生版 / uni-app 跨端版</span>
+        <b data-i18n data-i18n-zh="定版图标" data-i18n-en="Final Icon">定版图标</b><span data-i18n data-i18n-zh="横排屋檐字形版（安伴 / 安家）" data-i18n-en="Horizontal Eave Wordmark (An Ban / An Jia)">横排屋檐字形版（安伴 / 安家）</span>
+        <b data-i18n data-i18n-zh="提供版本" data-i18n-en="Editions">提供版本</b><span data-i18n data-i18n-zh="安伴原生版 / 安伴家属 · uni-app跨端版" data-i18n-en="Anban Native Edition / Anban Family · uni-app Cross-Platform Edition">安伴原生版 / 安伴家属 · uni-app跨端版</span>
         <b data-i18n data-i18n-zh="系统要求" data-i18n-en="Requires">系统要求</b><span data-i18n data-i18n-zh="Android 8.0 及以上" data-i18n-en="Android 8.0 or later">Android 8.0 及以上</span>
       </div>
     </div>
@@ -98,6 +99,7 @@
 
   <section class="card ver-card" id="anban-native">
     <div class="ver-head">
+      <img class="ver-icon" src="/download/anban-icon.png" alt="安伴图标" width="44" height="44">
       <h2 data-i18n data-i18n-zh="安伴原生版" data-i18n-en="Anban Native Edition">安伴原生版</h2>
       <span class="ver-badge" data-i18n data-i18n-zh="推荐 · 功能更全" data-i18n-en="Recommended · Full Features">推荐 · 功能更全</span>
     </div>
@@ -108,7 +110,9 @@
       <b data-debug-only>版本编号</b><span data-debug-only>4 (versionCode 4)</span>
       <b data-debug-only>精确大小</b><span data-debug-only>18,738,722 字节</span>
       <b data-debug-only>包名</b><span data-debug-only><code>com.eldercare.robot</code></span>
-      <b data-i18n data-i18n-zh="安装后应用名" data-i18n-en="App Name">安装后应用名</b><span data-i18n data-i18n-zh="安伴" data-i18n-en="Anban">安伴</span>
+      <b data-i18n data-i18n-zh="安装后应用名" data-i18n-en="App Name">安装后应用名</b><span data-i18n data-i18n-zh="安伴（英文名 Anban）" data-i18n-en="Anban">安伴（英文名 Anban）</span>
+      <b data-i18n data-i18n-zh="图标" data-i18n-en="Icon">图标</b><span data-i18n data-i18n-zh="青绿底白色「安伴」横排屋檐字形" data-i18n-en="Teal with white horizontal 'An Ban' eave wordmark">青绿底白色「安伴」横排屋檐字形</span>
+      <b data-i18n data-i18n-zh="构建方式" data-i18n-en="Build">构建方式</b><span data-i18n data-i18n-zh="Kotlin + Jetpack Compose 原生构建" data-i18n-en="Native Kotlin + Jetpack Compose build">Kotlin + Jetpack Compose 原生构建</span>
     </div>
     <p class="hash">SHA256: c02bf85df24467e6ce3d9eae535d4615fd7ec3e94412e0191d676375b0862387</p>
     <a class="dl-btn" href="/download/anban-2.0.2.apk" download data-i18n data-i18n-zh="下载安伴原生版安装包" data-i18n-en="Download Native Edition APK">下载安伴原生版安装包</a>
@@ -123,28 +127,31 @@
 
   <section class="card ver-card uni" id="anban-uniapp">
     <div class="ver-head">
-      <h2 data-i18n data-i18n-zh="uni-app 跨端版" data-i18n-en="uni-app Cross-Platform Edition">uni-app 跨端版</h2>
-      <span class="ver-badge uni" data-i18n data-i18n-zh="与家属护理端同源" data-i18n-en="Shared Codebase">与家属护理端同源</span>
+      <img class="ver-icon" src="/download/anban-family-icon.png" alt="安伴家属图标" width="44" height="44">
+      <h2 data-i18n data-i18n-zh="安伴家属 · uni-app跨端版" data-i18n-en="Anban Family · uni-app Cross-Platform Edition">安伴家属 · uni-app跨端版</h2>
+      <span class="ver-badge uni" data-i18n data-i18n-zh="英文名 Anban Family · 与家属护理端同源" data-i18n-en="Anban Family · Shared Codebase">英文名 Anban Family · 与家属护理端同源</span>
     </div>
-    <p class="ver-lead" data-i18n data-i18n-zh="由 uni-app Vue3 + Vite 真构建 H5 产物内置 Android WebView 壳工程打包；内置页面接口基址指向公网，不含本机地址或端口。" data-i18n-en="Built from a real uni-app Vue3 + Vite H5 bundle embedded in an Android WebView shell; the embedded pages point their API base to the public domain, with no local host or port.">由 uni-app Vue3 + Vite 真构建 H5 产物内置 Android WebView 壳工程打包；内置页面接口基址指向公网，不含本机地址或端口。</p>
+    <p class="ver-lead" data-i18n data-i18n-zh="应用定名「安伴家属」（英文名 Anban Family）；由 uni-app Vue3 + Vite 真构建 H5 产物内置 Android WebView 壳工程打包，内置页面接口基址指向公网，不含本机地址或端口。" data-i18n-en="Officially named Anban Family (安伴家属); built from a real uni-app Vue3 + Vite H5 bundle embedded in an Android WebView shell. The embedded pages point their API base to the public domain, with no local host or port.">应用定名「安伴家属」（英文名 Anban Family）；由 uni-app Vue3 + Vite 真构建 H5 产物内置 Android WebView 壳工程打包，内置页面接口基址指向公网，不含本机地址或端口。</p>
     <div class="ver-meta">
       <b data-i18n data-i18n-zh="版本" data-i18n-en="Version">版本</b><span>1.0.0</span>
-      <b data-i18n data-i18n-zh="大小" data-i18n-en="Size">大小</b><span data-i18n data-i18n-zh="1.13 MB" data-i18n-en="1.13 MB">1.13 MB</span>
+      <b data-i18n data-i18n-zh="大小" data-i18n-en="Size">大小</b><span data-i18n data-i18n-zh="1.25 MB" data-i18n-en="1.25 MB">1.25 MB</span>
       <b data-debug-only>版本编号</b><span data-debug-only>1 (versionCode 1)</span>
-      <b data-debug-only>精确大小</b><span data-debug-only>1,186,495 字节</span>
+      <b data-debug-only>精确大小</b><span data-debug-only>1,315,540 字节</span>
       <b data-debug-only>包名</b><span data-debug-only><code>com.eldercare.uniapp</code></span>
-      <b data-i18n data-i18n-zh="安装后应用名" data-i18n-en="App Name">安装后应用名</b><span data-i18n data-i18n-zh="安伴跨端版" data-i18n-en="Anban Cross-Platform">安伴跨端版</span>
+      <b data-i18n data-i18n-zh="安装后应用名" data-i18n-en="App Name">安装后应用名</b><span data-i18n data-i18n-zh="安伴家属（英文名 Anban Family）" data-i18n-en="Anban Family (安伴家属)">安伴家属（英文名 Anban Family）</span>
+      <b data-i18n data-i18n-zh="图标" data-i18n-en="Icon">图标</b><span data-i18n data-i18n-zh="青绿底白色「安家」横排屋檐字形（与原生版「安伴」图标区分）" data-i18n-en="Teal with white horizontal 'An Jia' eave wordmark (distinct from the Native 'An Ban' icon)">青绿底白色「安家」横排屋檐字形（与原生版「安伴」图标区分）</span>
+      <b data-i18n data-i18n-zh="构建方式" data-i18n-en="Build">构建方式</b><span data-i18n data-i18n-zh="uni-app Vue3 + Vite 真构建 H5 内置 Android WebView 壳工程" data-i18n-en="uni-app Vue3 + Vite H5 bundle embedded in Android WebView shell">uni-app Vue3 + Vite 真构建 H5 内置 Android WebView 壳工程</span>
     </div>
-    <p class="hash">SHA256: 7e7775b59f27a0c9d375b8bf9912232075e4d410e2402d9f5772f14a823db04f</p>
-    <a class="dl-btn alt" href="/download/eldercare-uniapp-1.0.0.apk" download data-i18n data-i18n-zh="下载 uni-app 跨端版安装包" data-i18n-en="Download uni-app Edition APK">下载 uni-app 跨端版安装包</a>
-    <p class="ver-diff" data-i18n data-i18n-zh="与原生版区别：跨端版与家属护理端同源，一套代码覆盖 H5 / 小程序 / Android。" data-i18n-en="Difference: the cross-platform edition shares its codebase with the family & caregiver web app across H5 / mini programs / Android.">与原生版区别：跨端版与家属护理端同源，一套代码覆盖 H5 / 小程序 / Android。</p>
+    <p class="hash">SHA256: 33741fcbee28897303b52685c9a4a3d50e2650e47aabcdceeb6b298476602fd5</p>
+    <a class="dl-btn alt" href="/download/eldercare-uniapp-1.0.0.apk" download data-i18n data-i18n-zh="下载安伴家属 · uni-app跨端版安装包" data-i18n-en="Download Anban Family · uni-app Edition APK">下载安伴家属 · uni-app跨端版安装包</a>
+    <p class="ver-diff" data-i18n data-i18n-zh="与原生版区别：安伴家属与家属护理端同源、一套代码覆盖 H5 / 小程序 / Android；安伴原生版功能更全，独立实现语音与原生界面。" data-i18n-en="Difference: Anban Family shares its codebase with the family & caregiver web app across H5 / mini programs / Android, while the Anban Native Edition offers more complete native voice and UI features.">与原生版区别：安伴家属与家属护理端同源、一套代码覆盖 H5 / 小程序 / Android；安伴原生版功能更全，独立实现语音与原生界面。</p>
   </section>
 
   <section class="card">
     <h2 data-i18n data-i18n-zh="扫码与直链" data-i18n-en="QR Code & Direct Links">扫码与直链</h2>
     <div class="qr-box">
       <img src="/download/qr.svg" alt="下载二维码">
-      <p><span data-i18n data-i18n-zh="二维码指向本下载页，打开后可在「安伴原生版」与「uni-app 跨端版」之间选择；本页不接入第三方短链或统计。" data-i18n-en="The QR code opens this download page, where you can choose the Native Edition or the uni-app Cross-Platform Edition. No third-party short links or analytics.">二维码指向本下载页，打开后可在「安伴原生版」与「uni-app 跨端版」之间选择；本页不接入第三方短链或统计。</span>
+      <p><span data-i18n data-i18n-zh="二维码指向本下载页，打开后可在「安伴原生版」与「安伴家属 · uni-app跨端版」之间选择；本页不接入第三方短链或统计。" data-i18n-en="The QR code opens this download page, where you can choose the Anban Native Edition or Anban Family · uni-app Cross-Platform Edition. No third-party short links or analytics.">二维码指向本下载页，打开后可在「安伴原生版」与「安伴家属 · uni-app跨端版」之间选择；本页不接入第三方短链或统计。</span>
         <br><span data-debug-only style="font-size:11px;word-break:break-all">原生版 2.0.2：https://eldercare.0520888.xyz/download/anban-2.0.2.apk<br>跨端版 1.0.0：https://eldercare.0520888.xyz/download/eldercare-uniapp-1.0.0.apk</span>
       </p>
     </div>
@@ -155,8 +162,8 @@
     <div class="steps">
       <div class="step"><div class="no">1</div><div>
         <h3 data-i18n data-i18n-zh="下载安装包" data-i18n-en="Download the Installer">下载安装包</h3>
-        <p data-i18n data-i18n-zh="在上方按需选择「安伴原生版」或「uni-app 跨端版」；下载完成后在通知栏或「文件管理」中找到文件。" data-i18n-en="Choose the Native Edition or the uni-app Cross-Platform Edition above. Find the file in your notifications or file manager once downloaded.">在上方按需选择「安伴原生版」或「uni-app 跨端版」；下载完成后在通知栏或「文件管理」中找到文件。</p>
-        <svg viewBox="0 0 300 74" aria-hidden="true"><rect x="18" y="16" width="52" height="42" rx="8" fill="#ccfbf1"/><path d="M44 26v18m0 0-7-7m7 7 7-7" stroke="#0f766e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 37h54m0 0-8-8m8 8-8 8" stroke="#14b8a6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="152" y="14" width="46" height="46" rx="8" fill="#0f766e"/><text id="svg1" x="175" y="43" text-anchor="middle" fill="#fff" font-size="12" font-family="sans-serif">安装包</text><path d="M78 37h128" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="4 4"/><text id="svg1b" x="220" y="41" font-size="12" fill="#64748b" font-family="sans-serif">17.87 MB / 1.13 MB</text></svg>
+        <p data-i18n data-i18n-zh="在上方按需选择「安伴原生版」或「安伴家属 · uni-app跨端版」；下载完成后在通知栏或「文件管理」中找到文件。" data-i18n-en="Choose the Anban Native Edition or Anban Family · uni-app Cross-Platform Edition above. Find the file in your notifications or file manager once downloaded.">在上方按需选择「安伴原生版」或「安伴家属 · uni-app跨端版」；下载完成后在通知栏或「文件管理」中找到文件。</p>
+        <svg viewBox="0 0 300 74" aria-hidden="true"><rect x="18" y="16" width="52" height="42" rx="8" fill="#ccfbf1"/><path d="M44 26v18m0 0-7-7m7 7 7-7" stroke="#0f766e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 37h54m0 0-8-8m8 8-8 8" stroke="#14b8a6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="152" y="14" width="46" height="46" rx="8" fill="#0f766e"/><text id="svg1" x="175" y="43" text-anchor="middle" fill="#fff" font-size="12" font-family="sans-serif">安装包</text><path d="M78 37h128" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="4 4"/><text id="svg1b" x="220" y="41" font-size="12" fill="#64748b" font-family="sans-serif">17.87 MB / 1.25 MB</text></svg>
       </div></div>
       <div class="step"><div class="no">2</div><div>
         <h3 data-i18n data-i18n-zh="允许安装未知来源应用" data-i18n-en="Allow Installation from This Source">允许安装未知来源应用</h3>
@@ -165,7 +172,7 @@
       </div></div>
       <div class="step"><div class="no">3</div><div>
         <h3 data-i18n data-i18n-zh="完成安装并核对应用" data-i18n-en="Finish Installation">完成安装并核对应用</h3>
-        <p data-i18n data-i18n-zh="安装后在桌面找到「安伴」（原生版）或「安伴跨端版」（跨端版），均为青绿底白色屋檐与横排「安伴」字形图标；如需核对安装包指纹，可在上方 SHA256 查看。" data-i18n-en="Find Anban (Native Edition) or Anban Cross-Platform on your home screen, both using the teal icon with a white eave and horizontal Anban wordmark. Check the SHA256 above to verify the package.">安装后在桌面找到「安伴」（原生版）或「安伴跨端版」（跨端版），均为青绿底白色屋檐与横排「安伴」字形图标；如需核对安装包指纹，可在上方 SHA256 查看。</p>
+        <p data-i18n data-i18n-zh="安装后在桌面找到「安伴」（原生版，青绿底白色「安伴」横排屋檐图标）或「安伴家属」（跨端版，英文名 Anban Family，青绿底白色「安家」横排屋檐图标）；如需核对安装包指纹，可在上方 SHA256 查看。" data-i18n-en="Find Anban (Native Edition, teal icon with horizontal 'An Ban' eave wordmark) or Anban Family (安伴家属, cross-platform edition, teal icon with horizontal 'An Jia' eave wordmark) on your home screen. Check the SHA256 above to verify the package.">安装后在桌面找到「安伴」（原生版，青绿底白色「安伴」横排屋檐图标）或「安伴家属」（跨端版，英文名 Anban Family，青绿底白色「安家」横排屋檐图标）；如需核对安装包指纹，可在上方 SHA256 查看。</p>
         <svg viewBox="0 0 300 74" aria-hidden="true"><rect x="26" y="14" width="104" height="46" rx="9" fill="#f0fdfa" stroke="#99f6e4"/><circle cx="48" cy="37" r="11" fill="#14b8a6"/><path d="m43 37 4 4 7-8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text id="svg3" x="66" y="41" font-size="11" fill="#0f766e" font-family="sans-serif">安装完成</text><path d="M144 37h40" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="4 4"/><rect x="196" y="20" width="80" height="34" rx="7" fill="#f8fafc" stroke="#cbd5e1"/><text id="svg3b" x="236" y="41" text-anchor="middle" font-size="10" fill="#334155" font-family="sans-serif">校验通过</text></svg>
       </div></div>
       <div class="step"><div class="no">4</div><div>
@@ -181,7 +188,7 @@
       <h2 data-i18n data-i18n-zh="模拟血压计 · 安伴模拟血压计" data-i18n-en="BP Monitor Simulator · Anban BP Simulator">模拟血压计 · 安伴模拟血压计</h2>
       <span class="sim-badge" data-i18n data-i18n-zh="新增独立包" data-i18n-en="New Separate App">新增独立包</span>
     </div>
-    <p class="sim-lead" data-i18n data-i18n-zh="与上方两个安伴版本独立分发，包名不同、可同时安装；本包不替换安伴原生版或 uni-app 跨端版的安装包与图标。" data-i18n-en="Distributed separately from both Anban editions above: different package name, both can be installed side by side. This package does not replace the Native Edition or the uni-app Cross-Platform Edition APK or icon.">与上方两个安伴版本独立分发，包名不同、可同时安装；本包不替换安伴原生版或 uni-app 跨端版的安装包与图标。</p>
+    <p class="sim-lead" data-i18n data-i18n-zh="与上方两个安伴版本独立分发，包名不同、可同时安装；本包不替换安伴原生版或安伴家属 · uni-app跨端版的安装包与图标。" data-i18n-en="Distributed separately from both Anban editions above: different package name, both can be installed side by side. This package does not replace the Anban Native Edition or Anban Family · uni-app Cross-Platform Edition APK or icon.">与上方两个安伴版本独立分发，包名不同、可同时安装；本包不替换安伴原生版或安伴家属 · uni-app跨端版的安装包与图标。</p>
     <div class="sim-meta">
       <b data-i18n data-i18n-zh="版本" data-i18n-en="Version">版本</b><span>1.0.0 (versionCode 1)</span>
       <b data-i18n data-i18n-zh="大小" data-i18n-en="Size">大小</b><span data-i18n data-i18n-zh="16.59 MB（17,399,836 字节）" data-i18n-en="16.59 MB (17,399,836 bytes)">16.59 MB（17,399,836 字节）</span>
@@ -228,8 +235,8 @@
 <script>
 (function(){
   const SVG = {
-    zh: { svg1:'安装包', svg1b:'17.87 MB / 1.13 MB', svg2:'安装未知应用', svg2b:'允许本次', svg2c:'仅授权可信包', svg3:'安装完成', svg3b:'校验通过', svg4:'语音查血压 · 下单', svg4b:'自动登录演示账号' },
-    en: { svg1:'Installer', svg1b:'17.87 MB / 1.13 MB', svg2:'Unknown apps', svg2b:'Allow once', svg2c:'Trusted only', svg3:'Installed', svg3b:'Verified', svg4:'Voice BP · Booking', svg4b:'Auto sign-in' }
+    zh: { svg1:'安装包', svg1b:'17.87 MB / 1.25 MB', svg2:'安装未知应用', svg2b:'允许本次', svg2c:'仅授权可信包', svg3:'安装完成', svg3b:'校验通过', svg4:'语音查血压 · 下单', svg4b:'自动登录演示账号' },
+    en: { svg1:'Installer', svg1b:'17.87 MB / 1.25 MB', svg2:'Unknown apps', svg2b:'Allow once', svg2c:'Trusted only', svg3:'Installed', svg3b:'Verified', svg4:'Voice BP · Booking', svg4b:'Auto sign-in' }
   };
   function applySvg(){
     const d = SVG[window.ElderI18n.getLocale()] || SVG.zh;

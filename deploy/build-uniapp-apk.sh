@@ -1,5 +1,5 @@
 #!/bin/bash
-# 一键构建 uni-app 跨端版 Android APK：
+# 一键构建「安伴家属 / Anban Family」uni-app 跨端版 Android APK：
 # 1) uni-app H5 真构建（接口基址指向公网 https://eldercare.0520888.xyz/api）
 # 2) 产物内置到 Android WebView 壳工程 assets/app/
 # 3) assembleDebug 输出 APK 到 .runtime/apks/（构建产物不进仓）

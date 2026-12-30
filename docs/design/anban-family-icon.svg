@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!--
+    「安伴家属 / Anban Family」定版图标（原创绘制）
+    沿用安伴品牌青绿底 #1FA88C、白色屋檐弧线与横排粗圆字形风格；
+    字形为「安家」，与安伴原生版「安伴」字形图标明确区分。
+    本地矢量原创绘制，不调用任何外部图像生成服务。
+  -->
+  <rect width="1024" height="1024" rx="224" fill="#1FA88C"/>
+  <path d="M 112 404 Q 512 -4 912 404" fill="none" stroke="#FFFFFF" stroke-width="38" stroke-linecap="round"/>
+  <g font-family="'Hiragino Sans GB','STHeiti Medium','PingFang SC',sans-serif"
+     font-size="440" font-weight="600" fill="#FFFFFF" stroke="#FFFFFF"
+     stroke-width="10" stroke-linejoin="round" paint-order="stroke">
+    <text x="146" y="858" textLength="338" lengthAdjust="spacingAndGlyphs">安</text>
+    <text x="540" y="858" textLength="338" lengthAdjust="spacingAndGlyphs">家</text>
+  </g>
+</svg>
