@@ -13,6 +13,7 @@
 - 只读静态快照演示（不连接后端、不接受写操作，防公开滥用），源自真跑 Spring Boot 3.5 + MySQL + Redis 导出的虚构数据；发布结果 `verified: true`，无头浏览器实测页面、快照 JSON 与 5 张截图全部加载正常。
 - **部署卡点**：应用发布沙箱仅提供单端口 HTTP 服务，不支持 Java/Maven/Gradle 运行时，也不提供 MySQL/Redis；因此无法把真实业务后端直接公开，采用只读快照方案，完整可写链路按 README 第 6 节本地启动。
 - **5 分钟演示脚本**：[docs/demo-script.md](docs/demo-script.md)；README 开头已明确写明「为智慧养老 SaaS 岗位 JD 逐条定制」并链接该演示与脚本。
+- 注：公开只读快照采集于补充 12 之前，展示的是 138/86 基线；IoT 一键上报写操作不进入公开链接，需在本地启动 `iot-simulator/` 演示。
 
 ## 2. Commit 列表
 
@@ -36,12 +37,16 @@
 | `8978991` | docs: add 5-minute interview demo script with commands and Q&A |
 | `5ceefd8` | docs: tailor README header to JD and link public demo and demo script |
 | `2c6796a` | docs: update delivery report with public demo link and deployment constraints |
+| `8df143e` | docs: finalize commit hashes in delivery report |
+| `67cbb20` | feat(backend): add IoT heartbeat, MQTT/HTTP readings and family in-app alert APIs |
+| `d554812` | feat(iot): add zero-dependency MQTT+HTTP server simulator with one-click demo |
+| `0ca3a4c` | docs: update JD IoT mapping, 5-minute demo script and add IoT evidence |
 
 ## 3. 测试与真联调证据
 
 - **后端 `mvn test`**（Java 17.0.14，真 MySQL 26.10.0 @3307 + 真 Redis 8.12.0 @6380）：
-  `Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS`
-  覆盖：系统健康检查、用户三角色 CRUD、订单状态机与非法流转 409、健康上报与 Redis 最新血压缓存、预约 SETNX 防重复提交 409、护理任务接单+服务记录落库、语音意图最近血压播报文本、无环境变量时 DeepSeek 模式诚实降级。
+  `Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS`
+  覆盖：系统健康检查、用户三角色 CRUD、订单状态机与非法流转 409、健康上报与 Redis 最新血压缓存、预约 SETNX 防重复提交 409、护理任务接单+服务记录落库、语音意图最近血压播报文本、无环境变量时 DeepSeek 模式诚实降级、IoT 心跳/MQTT 上报/异常阈值告警/语音读到新血压闭环。
 - **真 curl 联调**：`docs/curl-evidence.txt` 共 12 组真实响应；核心结果：
   - `/api/system/ping` → `mysql: UP:26.10.0`、`redis: UP:PONG`
   - `/api/health/elder/1/latest-blood-pressure` → `138/86 mmHg`（2026-12-30 08:30:00）
@@ -54,7 +59,12 @@
 - **Erupt 模块**：`mvn package -DskipTests` 成功，启动横幅 `Spring Boot v3.5.0 Erupt Engine v2.5.0`，UPMS 自动建 `e_upms_*` 权限表。
 - **Android Gradle Wrapper**：`./gradlew --version` → Gradle 8.9，Launcher JVM 17.0.14。
   `./gradlew :app:compileDebugKotlin` 失败：`SDK location not found. Define a valid SDK location with an ANDROID_HOME environment variable...`（本机未安装 Android SDK，如实记录）。
-- **公开只读演示与 5 分钟脚本**：`demo-public/data/snapshot.json` 由真跑后端 11 个只读 GET + 1 个规则模式 `POST /api/voice/query` 导出（仅虚构数据）；无头浏览器本地验证标题、快照状态、订单/健康渲染、语音回放、标签切换与 5 张截图全部通过；发布后线上实测 HTTP 200、`SNAP=object`、`IMG_OK=5`。`docs/demo-script.md` 提供 0:00–5:00 分段话术、可复制命令、实测预期（含订单非法跃迁 HTTP 409）、8 条追问应答与故障兜底。
+- **公开只读演示与 5 分钟脚本**：`demo-public/data/snapshot.json` 由真跑后端 11 个只读 GET + 1 个规则模式 `POST /api/voice/query` 导出（仅虚构数据）；无头浏览器本地验证标题、快照状态、订单/健康渲染、语音回放、标签切换与 5 张截图全部通过；发布后线上实测 HTTP 200、`SNAP=object`、`IMG_OK=5`。`docs/demo-script.md` 提供 0:00–5:00 分段话术、可复制命令、实测预期（含订单非法跃迁 HTTP 409）、IoT 一键演示、11 条追问应答与故障兜底。
+- **IoT 服务端模拟真联调（补充 12，`docs/iot-evidence.txt` 共 11 组）**：
+  - 独立 MQTT 客户端通过 `eldercare/device/BP-DEMO-001/heartbeat` 发布心跳，后端 `GET /api/iot/devices` 返回 `online=true`（Redis `eldercare:iot:heartbeat:BP-DEMO-001` TTL 90s；删除键后 `online=false`，恢复心跳后 `online=true`）。
+  - `./iot-simulator/one_click_demo.sh` 一键：HTTP 心跳 → MQTT 上报 `152/96` → 后端写入 `health_record`（`source=IOT:MQTT:BP-DEMO-001`）并刷新 Redis 最新血压缓存 → `POST /api/voice/query` 播报「最近一次血压为 **152 比 96** 毫米汞柱」→ 家属 `familyUserId=2` 新增 `BLOOD_PRESSURE_HIGH` 站内通知记录。
+  - MQTT 订阅 `eldercare/alert/2` 收到异常阈值广播（`channel: in-app-notification-record-only`）；HTTP 正常上报 `128/82` 返回 `alert=null`，不产生通知。
+  - 证据采集后已恢复 seed 基线（138/86），IoT 临时数据清空。
 
 ## 4. 真实截图路径
 
@@ -95,3 +105,4 @@
 7. **多租户与角色隔离预留**：演示库为单租户，业务 REST 尚未做 `tenant_id` 数据隔离与服务端 RBAC 鉴权；Erupt UPMS 的权限属于管理后台，不等同于业务侧多租户隔离。
 8. **合规主动提示**：健康数据属敏感个人信息，正式上线需遵循《个人信息保护法》《数据安全法》及健康管理服务规范（单独同意、加密、审计、脱敏、保留期限）；本项目全虚构数据，不构成医疗诊断依据。
 9. **Erupt 演示配置**：本地关闭传输加密与遥测以便验收，生产须恢复安全配置并修改官方默认演示账号密码；Erupt 的 JPA 仅存在于独立模块 `admin-erupt/`，业务后端 `backend/` 保持零 JPA/Hibernate。
+10. **IoT 服务端模拟边界（补充 12）**：异常阈值告警仅落 MySQL `notification` 表并广播到模拟 MQTT 主题，未接短信/邮件/APP 推送或电话外呼；`iot-simulator` 为演示级最小 MQTT 3.1.1 Broker（无 TLS、鉴权、持久化会话与集群），生产应替换为 EMQX/Mosquitto 并启用设备证书与 ACL；140/90 与 90/60 为可配置演示阈值，非医疗诊断标准；设备与数值全虚构。
