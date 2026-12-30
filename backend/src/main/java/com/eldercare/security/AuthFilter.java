@@ -27,7 +27,10 @@ import java.util.Set;
 public class AuthFilter extends OncePerRequestFilter {
     private static final Set<String> PUBLIC_PATHS = Set.of(
             "/api/system/ping", "/api/system/health",
-            "/api/auth/login", "/api/auth/refresh", "/api/auth/demo-login");
+            "/api/auth/login", "/api/auth/refresh", "/api/auth/demo-login",
+            "/api/auth/sms-code", "/api/auth/phone-login",
+            "/api/auth/wechat/status", "/api/auth/wechat/demo-bind",
+            "/api/public/tenant-types", "/api/public/tenants");
 
     private final JwtService jwt;
     private final AuthService authService;
@@ -71,7 +74,7 @@ public class AuthFilter extends OncePerRequestFilter {
                 String tenantId = claims.path("tid").asText();
                 String username = claims.path("sub").asText();
                 String role = claims.path("role").asText();
-                if (!authService.isTenantActive(tenantId)) throw new AuthService.AuthRejected(403, "租户已停用或不存在");
+                if (!authService.isTenantActive(tenantId)) throw new AuthService.AuthRejected(403, AuthService.TENANT_DISABLED_MESSAGE);
                 if (!isAccountActive(username, tenantId)) throw new AuthService.AuthRejected(401, "账号已停用");
                 principal = new Principal(tenantId, username, role, Set.of(), false, ip);
             } else {

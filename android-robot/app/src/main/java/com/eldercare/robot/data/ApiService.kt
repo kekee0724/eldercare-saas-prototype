@@ -2,28 +2,52 @@ package com.eldercare.robot.data
 
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface ApiService {
-    @POST("api/auth/demo-login")
-    suspend fun demoLogin(): ApiEnvelope<LoginData>
+    @GET("api/public/tenant-types")
+    suspend fun tenantTypes(): ApiEnvelope<TenantTypesData>
+
+    @GET("api/public/tenants")
+    suspend fun tenants(@Query("type") type: String? = null): ApiEnvelope<TenantDirectoryData>
+
+    @POST("api/auth/sms-code")
+    suspend fun smsCode(@Body request: SmsCodeRequest): ApiEnvelope<SmsCodeData>
+
+    @POST("api/auth/phone-login")
+    suspend fun phoneLogin(@Body request: PhoneLoginRequest): ApiEnvelope<PhoneLoginData>
+
+    @GET("api/auth/me")
+    suspend fun me(): ApiEnvelope<MeData>
+
+    @GET("api/auth/wechat/status")
+    suspend fun wechatStatus(): ApiEnvelope<WechatStatusData>
+
+    @POST("api/auth/wechat/demo-bind")
+    suspend fun wechatDemoBind(@Body request: WechatDemoBindRequest): ApiEnvelope<WechatDemoBindData>
 
     @GET("api/system/health")
     suspend fun serviceHealth(): ApiEnvelope<HealthStatusData>
 
     @GET("api/health/elder/{elderId}/latest-blood-pressure")
     suspend fun latestBloodPressure(
-        @Path("elderId") elderId: Long = ApiConstants.ELDER_ID,
+        @Path("elderId") elderId: Long,
+        @Header("X-Tenant-Id") tenantId: String? = null,
     ): ApiEnvelope<HealthRecordDto>
 
     @GET("api/health/records")
     suspend fun healthRecords(
-        @Query("elderUserId") elderUserId: Long = ApiConstants.ELDER_ID,
+        @Query("elderUserId") elderUserId: Long,
         @Query("limit") limit: Int = 8,
+        @Header("X-Tenant-Id") tenantId: String? = null,
     ): ApiEnvelope<List<HealthRecordDto>>
 
     @POST("api/voice/query")
-    suspend fun voiceQuery(@Body request: VoiceQueryRequest): ApiEnvelope<VoiceQueryData>
+    suspend fun voiceQuery(
+        @Body request: VoiceQueryRequest,
+        @Header("X-Tenant-Id") tenantId: String? = null,
+    ): ApiEnvelope<VoiceQueryData>
 }

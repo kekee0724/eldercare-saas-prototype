@@ -53,6 +53,9 @@ app:
     key-prefix: eldercare
     health-latest-ttl-seconds: 1800
     appointment-lock-ttl-seconds: 600
+  sms:
+    # 仅演示机构生效的固定演示码；生产须接入短信服务商并通过独立通道下发，当前未接通
+    demo-code: ${DEMO_SMS_CODE:246810}
   iot:
     heartbeat-ttl-seconds: 90
     thresholds:
@@ -72,5 +75,5 @@ app:
   rate-limit:
     read-per-minute: ${RL_READ:120}
     write-per-minute: ${RL_WRITE:40}
-    auth-per-minute: ${RL_AUTH:12}
+    auth-per-minute: ${RL_AUTH:30}
     window-seconds: 60

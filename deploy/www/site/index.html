@@ -228,7 +228,7 @@
               <tr>
                 <td>4</td>
                 <td data-i18n data-i18n-zh="原生 Android 助老机器人，真编译出 APK 并支持离线查看最近血压" data-i18n-en="Native Android companion robot with a real compiled APK and offline latest-BP cache">原生 Android 助老机器人，真编译出 APK 并支持离线查看最近血压</td>
-                <td data-i18n data-i18n-zh="编译证据入仓；安装页提供 APK 直链与分步安装指引" data-i18n-en="Build evidence recorded in the repo; the download page provides a direct APK link and step-by-step guide">编译证据入仓；安装页提供 APK 直链与分步安装指引</td>
+                <td data-i18n data-i18n-zh="编译证据入仓；多租户选类型、选机构与验证码登录为预览稿待确认，下载页 APK 未替换，仍提供既有直链与安装指引" data-i18n-en="Build evidence recorded; multi-tenant type/organisation selection and SMS code sign-in are preview-only pending approval; the download-page APK is unchanged with its existing direct link and guide">编译证据入仓；多租户选类型、选机构与验证码登录为预览稿待确认，下载页 APK 未替换，仍提供既有直链与安装指引</td>
               </tr>
               <tr>
                 <td>5</td>
@@ -265,6 +265,11 @@
                 <td data-i18n data-i18n-zh="服务端设备模拟、血压计控制面板与租户数据隔离" data-i18n-en="Server-side device simulation, BP monitor console and tenant data isolation">服务端设备模拟、血压计控制面板与租户数据隔离</td>
                 <td data-i18n data-i18n-zh="MQTT 消息代理加操作台告警闭环；租户行级过滤与越权拒绝均已测试" data-i18n-en="Minimal MQTT message broker plus console alert loop; tenant row-level filtering and cross-tenant rejection are tested">MQTT 消息代理加操作台告警闭环；租户行级过滤与越权拒绝均已测试</td>
               </tr>
+              <tr>
+                <td>12</td>
+                <td data-i18n data-i18n-zh="多租户 SaaS 登录边界：公开只读机构目录、双演示租户隔离、越权拒绝、手机号验证码与微信登录" data-i18n-en="Multi-tenant SaaS sign-in scope: public read-only directory, two isolated demo tenants, authorization rejection, SMS code and WeChat sign-in">多租户 SaaS 登录边界：公开只读机构目录、双演示租户隔离、越权拒绝、手机号验证码与微信登录</td>
+                <td data-i18n data-i18n-zh="3 类租户类型、4 个演示机构（含停用）；演示验证码固定 246810，存 Redis 带过期、次数与限流；微信登录未接通，仅演示绑定流程预览，生产短信服务商未接入" data-i18n-en="3 tenant types and 4 demo organisations (including a disabled one); demo code 246810 stored in Redis with expiry, attempt and rate limits; WeChat sign-in is not connected (demo binding preview only) and a production SMS provider is not integrated">3 类租户类型、4 个演示机构（含停用）；演示验证码固定 246810，存 Redis 带过期、次数与限流；微信登录未接通，仅演示绑定流程预览，生产短信服务商未接入</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -276,7 +281,7 @@
         <div class="section-head">
           <span class="eyebrow" data-i18n data-i18n-zh="现在就动手" data-i18n-en="Try It Now">现在就动手</span>
           <h2 data-i18n data-i18n-zh="真实演示入口" data-i18n-en="Live Demo Entries">真实演示入口</h2>
-          <p data-i18n data-i18n-zh="点击任意入口即进入真实可操作界面；业务端已自动登录演示租户，后台使用只读演示账号。" data-i18n-en="Click any entry to open an operable live interface; the business app auto-signs in to the demo tenant, and the admin console uses a read-only demo account.">点击任意入口即进入真实可操作界面；业务端已自动登录演示租户，后台使用只读演示账号。</p>
+          <p data-i18n data-i18n-zh="点击任意入口即进入真实可操作界面；网页业务端自动登录演示租户 T-DEMO-001（青松社区养老站），后台使用只读演示账号；Android 多租户选机构与验证码登录为预览稿，待确认后再决定是否更新下载页 APK。" data-i18n-en="Click any entry to open an operable live interface; the Web App auto-signs in to demo tenant T-DEMO-001 (Qingsong Community Station) and the admin console uses a read-only demo account; Android multi-tenant sign-in is preview-only pending approval before any download-page APK update.">点击任意入口即进入真实可操作界面；网页业务端自动登录演示租户 T-DEMO-001（青松社区养老站），后台使用只读演示账号；Android 多租户选机构与验证码登录为预览稿，待确认后再决定是否更新下载页 APK。</p>
         </div>
         <div class="grid-3">
           <article class="card entry-card primary-entry">
@@ -318,7 +323,7 @@
           </article>
         </div>
         <div class="demo-foot card">
-          <p data-i18n data-i18n-zh="演示账号：业务端自动登录；管理后台只读账号见项目说明。演示数据每 6 小时自动重置，真实租户隔离不受影响。" data-i18n-en="Demo access: the business app signs in automatically; the read-only admin account is listed in the project documentation. Demo data resets every 6 hours without affecting real tenants.">演示账号：业务端自动登录；管理后台只读账号见项目说明。演示数据每 6 小时自动重置，真实租户隔离不受影响。</p>
+          <p data-i18n data-i18n-zh="演示账号：网页业务端自动登录 T-DEMO-001，演示验证码 246810 仅演示机构可用；管理后台只读账号见项目说明。微信登录尚未接通，仅演示绑定流程预览；生产短信服务商未接入。演示数据每 6 小时自动重置，真实租户隔离不受影响。" data-i18n-en="Demo access: the Web App auto-signs in to T-DEMO-001, and demo code 246810 applies to demo organisations only; the read-only admin account is listed in the project documentation. WeChat sign-in is not connected (demo binding preview only) and a production SMS provider is not integrated. Demo data resets every 6 hours without affecting real tenants.">演示账号：网页业务端自动登录 T-DEMO-001，演示验证码 246810 仅演示机构可用；管理后台只读账号见项目说明。微信登录尚未接通，仅演示绑定流程预览；生产短信服务商未接入。演示数据每 6 小时自动重置，真实租户隔离不受影响。</p>
         </div>
       </div>
     </section>

@@ -10,26 +10,84 @@ import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import org.json.JSONObject
 import javax.inject.Inject
 import javax.inject.Singleton
 
 private val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore("eldercare_session")
+
+data class UserSession(
+    val tenantId: String,
+    val tenantName: String,
+    val tenantType: String,
+    val tenantTypeName: String,
+    val communityLabel: String,
+    val role: String,
+    val username: String,
+    val accessToken: String,
+    val refreshToken: String? = null,
+    val elderUserId: Long? = null,
+)
 
 @Singleton
 class TokenStore @Inject constructor(@ApplicationContext private val context: Context) {
     private object Keys {
         val ACCESS_TOKEN = stringPreferencesKey("access_token")
         val REFRESH_TOKEN = stringPreferencesKey("refresh_token")
+        val SESSION = stringPreferencesKey("session_json")
         val LARGE_TEXT = booleanPreferencesKey("large_text")
     }
 
     val accessToken: Flow<String?> = context.sessionDataStore.data.map { it[Keys.ACCESS_TOKEN] }
     val largeText: Flow<Boolean> = context.sessionDataStore.data.map { it[Keys.LARGE_TEXT] ?: true }
 
-    suspend fun saveTokens(access: String, refresh: String?) {
+    val session: Flow<UserSession?> = context.sessionDataStore.data.map { prefs ->
+        val raw = prefs[Keys.SESSION] ?: return@map null
+        try {
+            val json = JSONObject(raw)
+            UserSession(
+                tenantId = json.optString("tenantId"),
+                tenantName = json.optString("tenantName"),
+                tenantType = json.optString("tenantType"),
+                tenantTypeName = json.optString("tenantTypeName"),
+                communityLabel = json.optString("communityLabel"),
+                role = json.optString("role"),
+                username = json.optString("username"),
+                accessToken = json.optString("accessToken"),
+                refreshToken = json.optString("refreshToken").ifBlank { null },
+                elderUserId = if (json.isNull("elderUserId")) null else json.optLong("elderUserId"),
+            ).takeIf { it.tenantId.isNotBlank() && it.accessToken.isNotBlank() }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    suspend fun saveSession(value: UserSession) {
+        val json = JSONObject().apply {
+            put("tenantId", value.tenantId)
+            put("tenantName", value.tenantName)
+            put("tenantType", value.tenantType)
+            put("tenantTypeName", value.tenantTypeName)
+            put("communityLabel", value.communityLabel)
+            put("role", value.role)
+            put("username", value.username)
+            put("accessToken", value.accessToken)
+            put("refreshToken", value.refreshToken.orEmpty())
+            if (value.elderUserId != null) put("elderUserId", value.elderUserId) else put("elderUserId", JSONObject.NULL)
+        }
         context.sessionDataStore.edit { prefs ->
-            prefs[Keys.ACCESS_TOKEN] = access
-            if (!refresh.isNullOrBlank()) prefs[Keys.REFRESH_TOKEN] = refresh
+            prefs[Keys.ACCESS_TOKEN] = value.accessToken
+            if (!value.refreshToken.isNullOrBlank()) prefs[Keys.REFRESH_TOKEN] = value.refreshToken
+            prefs[Keys.SESSION] = json.toString()
+        }
+    }
+
+    /** 切换租户时清空令牌与会话，保留大字开关；Room 缓存由 SessionManager 一并清理。 */
+    suspend fun clearSession() {
+        context.sessionDataStore.edit { prefs ->
+            prefs.remove(Keys.ACCESS_TOKEN)
+            prefs.remove(Keys.REFRESH_TOKEN)
+            prefs.remove(Keys.SESSION)
         }
     }
 

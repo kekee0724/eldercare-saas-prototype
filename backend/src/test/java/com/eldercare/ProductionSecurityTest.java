@@ -171,7 +171,7 @@ class ProductionSecurityTest {
                 .andExpect(status().isOk());
         mockMvc.perform(get("/api/users").header("Authorization", "Bearer " + realAccess))
                 .andExpect(status().isForbidden())
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("租户已停用")));
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("这个服务站暂时停止服务了")));
         mockMvc.perform(get("/api/users").header("Authorization", "Bearer " + demoAccess))
                 .andExpect(status().isOk());
     }

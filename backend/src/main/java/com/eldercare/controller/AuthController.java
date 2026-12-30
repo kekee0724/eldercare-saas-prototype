@@ -6,6 +6,8 @@ import com.eldercare.security.AuthFilter;
 import com.eldercare.security.AuthService;
 import com.eldercare.security.Principal;
 import com.eldercare.security.SecurityContext;
+import com.eldercare.service.SmsCodeService;
+import com.eldercare.service.WechatOAuthService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.web.bind.annotation.*;
@@ -13,20 +15,30 @@ import org.springframework.web.bind.annotation.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** JWT + Refresh 强鉴权入口。 */
+/** JWT + Refresh 强鉴权入口，及演示手机号验证码登录与微信演示绑定预览。 */
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
     private final AuthService authService;
     private final AuditService auditService;
+    private final SmsCodeService smsCodeService;
+    private final WechatOAuthService wechatOAuthService;
 
-    public AuthController(AuthService authService, AuditService auditService) {
+    public AuthController(AuthService authService, AuditService auditService,
+                          SmsCodeService smsCodeService, WechatOAuthService wechatOAuthService) {
         this.authService = authService;
         this.auditService = auditService;
+        this.smsCodeService = smsCodeService;
+        this.wechatOAuthService = wechatOAuthService;
     }
 
     public record LoginRequest(@NotBlank String username, @NotBlank String password) {}
     public record RefreshRequest(String refreshToken) {}
+    public record SmsCodeRequest(@NotBlank String tenantId, @NotBlank String phone) {}
+    public record PhoneLoginRequest(@NotBlank String tenantId, @NotBlank String phone, @NotBlank String code) {}
+    public record WechatDemoBindRequest(@NotBlank String tenantId, @NotBlank String phone,
+                                        @NotBlank String code, String nickname) {}
+    public record WechatBindRequest(String code, String openid, String unionid) {}
 
     @PostMapping("/login")
     public ApiResponse<Map<String, Object>> login(@jakarta.validation.Valid @RequestBody LoginRequest req,
@@ -51,6 +63,21 @@ public class AuthController {
         return ApiResponse.ok(tokens);
     }
 
+    @PostMapping("/sms-code")
+    public ApiResponse<Map<String, Object>> smsCode(@jakarta.validation.Valid @RequestBody SmsCodeRequest req) {
+        return ApiResponse.ok(smsCodeService.sendCode(req.tenantId(), req.phone()));
+    }
+
+    @PostMapping("/phone-login")
+    public ApiResponse<Map<String, Object>> phoneLogin(@jakarta.validation.Valid @RequestBody PhoneLoginRequest req,
+                                                       HttpServletRequest request) {
+        Map<String, Object> tokens = authService.phoneLogin(req.tenantId(), req.phone(), req.code());
+        auditService.record((String) tokens.get("tenantId"), (String) tokens.get("username"),
+                (String) tokens.get("role"), "POST", "/api/auth/phone-login", 200, "SUCCESS",
+                "demo phone code login", AuthFilter.clientIp(request));
+        return ApiResponse.ok(tokens);
+    }
+
     @PostMapping("/refresh")
     public ApiResponse<Map<String, Object>> refresh(@RequestBody RefreshRequest req, HttpServletRequest request) {
         Map<String, Object> tokens = authService.refresh(req.refreshToken());
@@ -69,11 +96,47 @@ public class AuthController {
     @GetMapping("/me")
     public ApiResponse<Map<String, Object>> me() {
         Principal p = SecurityContext.get();
-        Map<String, Object> info = new LinkedHashMap<>();
-        info.put("tenantId", p.tenantId());
+        Map<String, Object> info = authService.tenantDisplay(p.tenantId());
         info.put("username", p.username());
         info.put("role", p.role());
         info.put("demoAdminToken", p.demoAdminToken());
         return ApiResponse.ok(info);
+    }
+
+    /** 微信登录真实状态：明确未接通，列出所需资质与预留字段。 */
+    @GetMapping("/wechat/status")
+    public ApiResponse<Map<String, Object>> wechatStatus() {
+        return ApiResponse.ok(wechatOAuthService.status());
+    }
+
+    /** 演示绑定流程预览：复用演示验证码确认机构与手机号，不签发 JWT、不伪造微信身份。 */
+    @PostMapping("/wechat/demo-bind")
+    public ApiResponse<Map<String, Object>> wechatDemoBind(
+            @jakarta.validation.Valid @RequestBody WechatDemoBindRequest req) {
+        Map<String, Object> dir = smsCodeService.requirePublicDemoTenant(req.tenantId());
+        smsCodeService.verifyCode(req.tenantId(), req.phone(), req.code());
+        String suffix = req.phone().substring(7);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("connected", false);
+        result.put("demoOnly", true);
+        result.put("stage", "DEMO_BINDING_PREVIEW");
+        result.put("tenantId", req.tenantId());
+        result.put("displayName", dir.get("display_name"));
+        result.put("maskedPhone", req.phone().substring(0, 3) + "****" + suffix);
+        result.put("wechatOpenid", "DEMO_OPENID_" + req.tenantId() + "_" + suffix);
+        result.put("wechatUnionid", "DEMO_UNIONID_" + req.tenantId() + "_" + suffix);
+        result.put("reservedAccountFields", new String[]{"wechat_openid", "wechat_unionid"});
+        result.put("notice", "这是演示绑定流程预览，未调用微信开放平台，也未获取真实微信身份；"
+                + "真实微信登录需微信开放平台资质与 AppID 审核。");
+        return ApiResponse.ok(result);
+    }
+
+    /** 真实微信绑定接口骨架（需已认证 JWT），未接通时返回 501，不写入伪造 openid。 */
+    @PostMapping("/wechat/bind")
+    public ApiResponse<Map<String, Object>> wechatBind(@RequestBody(required = false) WechatBindRequest req) {
+        Principal p = SecurityContext.get();
+        wechatOAuthService.bindAccount(p.tenantId(), p.username(),
+                req == null ? null : req.openid(), req == null ? null : req.unionid());
+        return ApiResponse.ok(wechatOAuthService.status());
     }
 }

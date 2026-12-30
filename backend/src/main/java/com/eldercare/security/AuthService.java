@@ -1,5 +1,7 @@
 package com.eldercare.security;
 
+import com.eldercare.common.BusinessException;
+import com.eldercare.service.SmsCodeService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -16,19 +18,24 @@ import java.util.Map;
 public class AuthService {
     private static final String REFRESH_PREFIX = "eldercare:auth:refresh:";
     private static final String DEMO_TENANT = "T-DEMO-001";
+    /** 面向老人的停用提示：不暴露 IP、端口、状态码或技术栈。 */
+    public static final String TENANT_DISABLED_MESSAGE = "这个服务站暂时停止服务了，请联系社区工作人员";
 
     private final JdbcTemplate jdbc;
     private final StringRedisTemplate redis;
     private final JwtService jwt;
+    private final SmsCodeService smsCodeService;
     private final long refreshTtlSeconds;
     private final String demoAdminToken;
 
     public AuthService(JdbcTemplate jdbc, StringRedisTemplate redis, JwtService jwt,
+                       SmsCodeService smsCodeService,
                        @Value("${app.security.refresh-token-ttl-seconds:604800}") long refreshTtlSeconds,
                        @Value("${app.security.demo-admin-token:}") String demoAdminToken) {
         this.jdbc = jdbc;
         this.redis = redis;
         this.jwt = jwt;
+        this.smsCodeService = smsCodeService;
         this.refreshTtlSeconds = refreshTtlSeconds;
         this.demoAdminToken = demoAdminToken;
     }
@@ -43,13 +50,69 @@ public class AuthService {
             throw new AuthRejected(401, "账号或密码错误");
         }
         String tenantId = (String) row.get("tenant_id");
-        if (!isTenantActive(tenantId)) throw new AuthRejected(403, "租户已停用或不存在");
+        if (!isTenantActive(tenantId)) throw new AuthRejected(403, TENANT_DISABLED_MESSAGE);
         return issuePair(tenantId, username, (String) row.get("role"));
     }
 
     /** 仅供 H5 / 模拟器自动登录演示租户使用；演示账号无平台权限、无跨租户权限。 */
     public Map<String, Object> demoLogin() {
         return login("demo", "ElderDemo@2026");
+    }
+
+    /** 手机号验证码登录：绑定所选租户类型/机构，JWT 含 tid + role，展示信息来自真实登录返回。 */
+    public Map<String, Object> phoneLogin(String tenantId, String phone, String code) {
+        Map<String, Object> dir = smsCodeService.requirePublicDemoTenant(tenantId);
+        if (phone == null || !phone.matches("1[3-9]\\d{9}")) {
+            throw BusinessException.badRequest("请输入正确的 11 位手机号码");
+        }
+        smsCodeService.verifyCode(tenantId, phone, code);
+        String username = (String) dir.get("demo_username");
+        String expectedRole = (String) dir.get("demo_role");
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                "SELECT username, role, status, display_name FROM sys_account WHERE tenant_id = ? AND username = ?",
+                tenantId, username);
+        if (rows.isEmpty()) throw new AuthRejected(401, "机构账号不存在，请联系社区工作人员");
+        Map<String, Object> account = rows.get(0);
+        if (!"ACTIVE".equals(account.get("status"))) throw new AuthRejected(403, TENANT_DISABLED_MESSAGE);
+        String role = (String) account.get("role");
+        if (expectedRole != null && !expectedRole.equals(role)) role = expectedRole;
+
+        Map<String, Object> tokens = issuePair(tenantId, (String) account.get("username"), role);
+        tokens.put("tenantName", dir.get("display_name"));
+        tokens.put("tenantType", dir.get("tenant_type"));
+        tokens.put("tenantTypeName", dir.get("type_name"));
+        tokens.put("communityLabel", dir.get("community_label"));
+        tokens.put("displayName", account.get("display_name"));
+        tokens.put("demo", true);
+        return tokens;
+    }
+
+    /** 当前认证租户的公开展示信息，供首页显著展示「所属机构 + 类型 + 角色 + 租户标识」。 */
+    public Map<String, Object> tenantDisplay(String tenantId) {
+        List<Map<String, Object>> rows = jdbc.queryForList("""
+                SELECT d.tenant_id, d.tenant_type, d.type_name, d.display_name, d.community_label, t.is_demo
+                FROM sys_tenant_directory d
+                JOIN sys_tenant t ON t.tenant_id = d.tenant_id
+                WHERE d.tenant_id = ? AND d.public_listed = 1
+                """, tenantId);
+        Map<String, Object> info = new LinkedHashMap<>();
+        if (rows.isEmpty()) {
+            info.put("tenantId", tenantId);
+            info.put("tenantName", "智慧养老演示租户");
+            info.put("tenantType", "COMMUNITY_STATION");
+            info.put("tenantTypeName", "社区养老站");
+            info.put("communityLabel", "演示社区");
+            info.put("isDemo", true);
+            return info;
+        }
+        Map<String, Object> row = rows.get(0);
+        info.put("tenantId", row.get("tenant_id"));
+        info.put("tenantName", row.get("display_name"));
+        info.put("tenantType", row.get("tenant_type"));
+        info.put("tenantTypeName", row.get("type_name"));
+        info.put("communityLabel", row.get("community_label"));
+        info.put("isDemo", ((Number) row.get("is_demo")).intValue() == 1);
+        return info;
     }
 
     public Map<String, Object> refresh(String refreshToken) {
@@ -60,7 +123,7 @@ public class AuthService {
         String[] parts = value.split("\\|", -1);
         if (parts.length != 3) throw new AuthRejected(401, "refresh token 格式错误");
         String tenantId = parts[0], username = parts[1], role = parts[2];
-        if (!isTenantActive(tenantId)) throw new AuthRejected(403, "租户已停用或不存在");
+        if (!isTenantActive(tenantId)) throw new AuthRejected(403, TENANT_DISABLED_MESSAGE);
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT role, status FROM sys_account WHERE username = ? AND tenant_id = ?", username, tenantId);
         if (rows.isEmpty() || !"ACTIVE".equals(rows.get(0).get("status"))) {

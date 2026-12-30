@@ -1,0 +1,90 @@
+package com.eldercare.controller;
+
+import com.eldercare.common.ApiResponse;
+import com.eldercare.common.BusinessException;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** 公开只读租户类型与演示机构目录：字段白名单，仅返回演示/公开字段，不泄漏真实租户隐私。 */
+@RestController
+@RequestMapping("/api/public")
+public class PublicTenantController {
+    private static final Set<String> TYPES = Set.of("COMMUNITY_STATION", "CARE_FACILITY", "HOME_SERVICE");
+
+    private final JdbcTemplate jdbc;
+
+    public PublicTenantController(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    @GetMapping("/tenant-types")
+    public ApiResponse<Map<String, Object>> tenantTypes() {
+        List<Map<String, Object>> items = List.of(
+                type("COMMUNITY_STATION", "社区养老站", "面向社区的日间照料与助老服务站"),
+                type("CARE_FACILITY", "养老机构", "面向机构入住老人的照护与康复服务"),
+                type("HOME_SERVICE", "居家服务商", "面向居家上门的护理与巡检服务")
+        );
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("publicReadOnly", true);
+        data.put("items", items);
+        return ApiResponse.ok(data);
+    }
+
+    @GetMapping("/tenants")
+    public ApiResponse<Map<String, Object>> tenants(@RequestParam(required = false) String type) {
+        if (type != null && !type.isBlank() && !TYPES.contains(type)) {
+            throw BusinessException.badRequest("无效的租户类型");
+        }
+        String sql = """
+                SELECT d.tenant_id, d.tenant_type, d.type_name, d.display_name, d.community_label,
+                       d.demo_phone, d.demo_code, d.demo_role, d.demo_username,
+                       t.status, t.is_demo, d.public_listed
+                FROM sys_tenant_directory d
+                JOIN sys_tenant t ON t.tenant_id = d.tenant_id
+                WHERE d.public_listed = 1
+                """;
+        List<Map<String, Object>> rows = (type == null || type.isBlank())
+                ? jdbc.queryForList(sql + " ORDER BY d.sort_order, d.tenant_id")
+                : jdbc.queryForList(sql + " AND d.tenant_type = ? ORDER BY d.sort_order, d.tenant_id", type);
+
+        List<Map<String, Object>> publicItems = rows.stream().map(row -> {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("tenantId", row.get("tenant_id"));
+            item.put("tenantType", row.get("tenant_type"));
+            item.put("tenantTypeName", row.get("type_name"));
+            item.put("displayName", row.get("display_name"));
+            item.put("communityLabel", row.get("community_label"));
+            item.put("status", row.get("status"));
+            item.put("isDemo", ((Number) row.get("is_demo")).intValue() == 1);
+            item.put("demoPhone", row.get("demo_phone"));
+            item.put("demoCode", row.get("demo_code"));
+            item.put("demoRole", row.get("demo_role"));
+            item.put("demoUsername", row.get("demo_username"));
+            item.put("publicListed", ((Number) row.get("public_listed")).intValue() == 1);
+            return item;
+        }).toList();
+
+        Map<String, Object> data = new LinkedHashMap<>();
+        data.put("publicReadOnly", true);
+        data.put("publicFieldsOnly", true);
+        data.put("privacyNote", "仅返回演示/公开字段；不返回真实租户联系人、账号哈希、令牌或内部地址");
+        data.put("items", publicItems);
+        return ApiResponse.ok(data);
+    }
+
+    private static Map<String, Object> type(String code, String name, String description) {
+        Map<String, Object> item = new LinkedHashMap<>();
+        item.put("code", code);
+        item.put("name", name);
+        item.put("description", description);
+        return item;
+    }
+}

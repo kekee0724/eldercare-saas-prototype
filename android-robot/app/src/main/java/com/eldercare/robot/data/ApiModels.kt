@@ -29,11 +29,114 @@ data class HealthRecordDto(
 
 data class VoiceQueryRequest(
     val text: String,
-    val elderUserId: Long = ApiConstants.ELDER_ID,
+    val elderUserId: Long? = null,
 )
 
 data class VoiceQueryData(
     val intent: String? = null,
     val answer: String? = null,
     val data: HealthRecordDto? = null,
+)
+
+data class TenantTypeDto(
+    val code: String = "",
+    val name: String = "",
+    val description: String = "",
+)
+
+data class TenantTypesData(
+    val publicReadOnly: Boolean = false,
+    val items: List<TenantTypeDto> = emptyList(),
+)
+
+data class TenantItemDto(
+    val tenantId: String = "",
+    val tenantType: String = "",
+    val tenantTypeName: String = "",
+    val displayName: String = "",
+    val communityLabel: String = "",
+    val status: String = "ACTIVE",
+    val isDemo: Boolean = false,
+    val demoPhone: String? = null,
+    val demoCode: String? = null,
+    val demoRole: String? = null,
+)
+
+data class TenantDirectoryData(
+    val publicReadOnly: Boolean = false,
+    val publicFieldsOnly: Boolean = false,
+    val items: List<TenantItemDto> = emptyList(),
+)
+
+data class SmsCodeRequest(
+    val tenantId: String,
+    val phone: String,
+)
+
+data class SmsCodeData(
+    val tenantId: String? = null,
+    val displayName: String? = null,
+    val maskedPhone: String? = null,
+    val demo: Boolean = false,
+    val demoCode: String? = null,
+    val expiresIn: Int = 0,
+    val demoHint: String? = null,
+    val productionBoundary: String? = null,
+)
+
+data class PhoneLoginRequest(
+    val tenantId: String,
+    val phone: String,
+    val code: String,
+)
+
+data class PhoneLoginData(
+    val accessToken: String? = null,
+    val refreshToken: String? = null,
+    val tenantId: String? = null,
+    val role: String? = null,
+    val username: String? = null,
+    val tenantName: String? = null,
+    val tenantType: String? = null,
+    val tenantTypeName: String? = null,
+    val communityLabel: String? = null,
+    val displayName: String? = null,
+    val demo: Boolean = false,
+)
+
+data class MeData(
+    val tenantId: String? = null,
+    val tenantName: String? = null,
+    val tenantType: String? = null,
+    val tenantTypeName: String? = null,
+    val communityLabel: String? = null,
+    val isDemo: Boolean = false,
+    val username: String? = null,
+    val role: String? = null,
+)
+
+data class WechatStatusData(
+    val connected: Boolean = false,
+    val mode: String? = null,
+    val message: String? = null,
+    val requirements: String? = null,
+    val reservedAccountFields: List<String> = emptyList(),
+)
+
+data class WechatDemoBindRequest(
+    val tenantId: String,
+    val phone: String,
+    val code: String,
+    val nickname: String = "演示用户",
+)
+
+data class WechatDemoBindData(
+    val connected: Boolean = false,
+    val demoOnly: Boolean = false,
+    val stage: String? = null,
+    val displayName: String? = null,
+    val maskedPhone: String? = null,
+    val wechatOpenid: String? = null,
+    val wechatUnionid: String? = null,
+    val notice: String? = null,
 )

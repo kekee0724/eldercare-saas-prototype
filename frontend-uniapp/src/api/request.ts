@@ -44,7 +44,12 @@ function rawRequest<T>(path: string, method: 'GET' | 'POST' | 'PUT' | 'DELETE' =
   })
 }
 
-/** 演示租户自动登录：JWT 仅驻留内存，不落 localStorage；租户与角色由服务端签发。 */
+/**
+ * 演示租户自动登录：JWT 仅驻留内存，不落 localStorage；租户与角色由服务端签发。
+ * 演示边界：网页端固定登录公开演示租户 T-DEMO-001（青松社区养老站，社区养老站）；
+ * 多租户选类型/选机构/验证码登录与切换隔离在 Android 预览版中提供（待界面确认）；
+ * 微信登录尚未接通，仅演示绑定流程预览；生产短信服务商未接入。
+ */
 export async function ensureAuth(): Promise<AuthTokens> {
   if (tokens?.accessToken) return tokens
   if (authPromise) return authPromise

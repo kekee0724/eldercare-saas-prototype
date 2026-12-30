@@ -4,7 +4,7 @@ import { onShow } from '@dcloudio/uni-app'
 import { api, HealthRecord } from '../../api/endpoints'
 import { request } from '../../api/request'
 import { elderMode } from '../../api/elder-mode'
-import { t, isDebug, mapValue, setNavTitle, voiceAnswerLocalized } from '../../i18n'
+import { t, locale, isDebug, mapValue, setNavTitle, voiceAnswerLocalized } from '../../i18n'
 import ElderToggle from '../../components/ElderToggle.vue'
 import LangToggle from '../../components/LangToggle.vue'
 
@@ -87,6 +87,16 @@ onMounted(load)
         <view v-if="debug" class="subtitle">{{ backend }} · {{ apiBase }}</view>
       </view>
 
+      <view class="card demo-boundary">
+        <text class="title">{{ locale === 'zh' ? '演示登录边界' : 'Demo Sign-in Scope' }}</text>
+        <text class="subtitle">{{ locale === 'zh'
+          ? '本网页端自动登录演示租户 T-DEMO-001（青松社区养老站，社区养老站），数据全部虚构。'
+          : 'This Web App auto-signs in to demo tenant T-DEMO-001 (Qingsong Community Station); all data is fictional.' }}</text>
+        <text class="subtitle">{{ locale === 'zh'
+          ? 'Android 预览版支持选类型、选机构、手机号验证码登录与切换隔离；微信登录未接通，仅演示绑定流程；生产短信服务商未接入。'
+          : 'The Android preview adds tenant type, organisation, SMS code sign-in and switch isolation; WeChat sign-in is not connected and production SMS is not integrated.' }}</text>
+      </view>
+
       <view class="card">
         <text class="title">{{ t('home.latestBp') }}</text>
         <view class="row" style="margin-top: 8px;">
@@ -137,6 +147,7 @@ onMounted(load)
   margin-top: 12px; background: #EAF6F3; border-left: 6px solid var(--brand);
   padding: 12px; border-radius: 8px; font-size: var(--fs-body); line-height: 1.6;
 }
+.demo-boundary .subtitle { display: block; margin-top: 6px; line-height: 1.5; }
 .order-mini { padding: 10px 0; border-top: 1px solid var(--border); }
 .order-mini:first-of-type { border-top: none; }
 </style>

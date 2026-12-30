@@ -2,11 +2,13 @@ package com.eldercare.robot.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.eldercare.robot.data.SessionManager
 import com.eldercare.robot.data.VoiceRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -14,6 +16,7 @@ import javax.inject.Inject
 @HiltViewModel
 class VoiceViewModel @Inject constructor(
     private val repository: VoiceRepository,
+    private val sessionManager: SessionManager,
 ) : ViewModel() {
     data class UiState(
         val listening: Boolean = false,
@@ -46,7 +49,8 @@ class VoiceViewModel @Inject constructor(
         }
         viewModelScope.launch {
             _ui.update { it.copy(busy = true, hint = "正在为您查询…", listening = false) }
-            val result = repository.ask(text)
+            val session = sessionManager.session.first()
+            val result = repository.ask(text, session?.elderUserId, session?.tenantId)
             _ui.update {
                 it.copy(
                     busy = false,

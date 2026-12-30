@@ -56,6 +56,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.eldercare.robot.data.UserFacingError
+import com.eldercare.robot.data.UserSession
 import com.eldercare.robot.ui.theme.ElderCareTokens
 import com.eldercare.robot.viewmodel.HomeViewModel
 
@@ -66,9 +68,13 @@ fun HomeScreen(
     onToggleLargeText: (Boolean) -> Unit,
     onOpenHealth: () -> Unit,
     onOpenVoice: () -> Unit,
+    onSwitchTenant: () -> Unit,
+    onLogout: () -> Unit,
+    session: UserSession? = null,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.ui.collectAsStateWithLifecycle()
+    val activeSession = session ?: state.session
     var showCallDialog by remember { mutableStateOf(false) }
     var callFeedback by remember { mutableStateOf<String?>(null) }
     val tokens = ElderCareTokens
@@ -175,6 +181,58 @@ fun HomeScreen(
                     }
                 }
 
+                if (state.disabledMessage != null) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(tokens.CardRadius),
+                        colors = CardDefaults.cardColors(containerColor = tokens.WarnSoft),
+                    ) {
+                        Column(Modifier.padding(tokens.CardPadding)) {
+                            Text(
+                                state.disabledMessage!!,
+                                style = MaterialTheme.typography.titleMedium,
+                                color = tokens.Warn,
+                                fontWeight = FontWeight.ExtraBold,
+                            )
+                            Spacer(Modifier.height(8.dp))
+                            Text(UserFacingError.SOURCE_REAL, style = MaterialTheme.typography.labelMedium, color = tokens.Muted)
+                            Spacer(Modifier.height(10.dp))
+                            Button(onClick = onSwitchTenant, colors = ButtonDefaults.buttonColors(containerColor = tokens.Warn)) {
+                                Text("重新选择机构", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+
+                if (activeSession != null) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(tokens.CardRadius),
+                        border = BorderStroke(1.dp, tokens.Line),
+                        colors = CardDefaults.cardColors(containerColor = tokens.Card),
+                    ) {
+                        Column(Modifier.padding(tokens.CardPadding)) {
+                            Text("所属机构与身份", style = MaterialTheme.typography.titleMedium, color = tokens.BrandDark)
+                            Spacer(Modifier.height(10.dp))
+                            Text(
+                                activeSession.tenantName,
+                                style = MaterialTheme.typography.headlineMedium,
+                                color = tokens.Ink,
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text("所属社区/院区：${activeSession.communityLabel}", style = MaterialTheme.typography.bodyLarge, color = tokens.Ink)
+                            Spacer(Modifier.height(4.dp))
+                            Text("租户类型：${activeSession.tenantTypeName}", style = MaterialTheme.typography.bodyMedium, color = tokens.Ink)
+                            Spacer(Modifier.height(4.dp))
+                            Text("当前角色：${roleLabel(activeSession.role)}", style = MaterialTheme.typography.bodyMedium, color = tokens.Ink)
+                            Spacer(Modifier.height(4.dp))
+                            Text("租户标识：${activeSession.tenantId}", style = MaterialTheme.typography.labelMedium, color = tokens.Muted)
+                            Spacer(Modifier.height(6.dp))
+                            Text("以上信息来自真实登录返回", style = MaterialTheme.typography.labelMedium, color = tokens.Brand)
+                        }
+                    }
+                }
+
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(
                         Modifier
@@ -226,6 +284,17 @@ fun HomeScreen(
                     }
                 }
 
+                Spacer(Modifier.height(4.dp))
+                OutlinedButton(
+                    onClick = onSwitchTenant,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp),
+                    shape = RoundedCornerShape(tokens.ButtonRadius),
+                ) {
+                    Text("切换机构（清缓存重登）", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = tokens.BrandDark)
+                }
+                TextButton(onClick = onLogout, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                    Text("退出登录", fontSize = 19.sp, color = tokens.Muted)
+                }
                 Text(
                     "演示数据全虚构 · 关键操作防误触",
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp),
@@ -311,4 +380,12 @@ private fun EntryCard(
             )
         }
     }
+}
+
+private fun roleLabel(role: String): String = when (role) {
+    "STAFF" -> "服务站工作人员"
+    "TENANT_ADMIN" -> "机构管理员"
+    "PLATFORM_ADMIN" -> "平台管理员"
+    "VIEWER" -> "只读演示角色"
+    else -> "演示角色"
 }

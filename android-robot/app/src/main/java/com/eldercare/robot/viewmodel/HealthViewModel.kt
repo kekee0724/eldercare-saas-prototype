@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eldercare.robot.data.HealthRecordDto
 import com.eldercare.robot.data.HealthRepository
+import com.eldercare.robot.data.SessionManager
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -15,6 +17,7 @@ import javax.inject.Inject
 @HiltViewModel
 class HealthViewModel @Inject constructor(
     private val repository: HealthRepository,
+    private val sessionManager: SessionManager,
 ) : ViewModel() {
     data class UiState(
         val loading: Boolean = true,
@@ -27,14 +30,13 @@ class HealthViewModel @Inject constructor(
     private val _ui = MutableStateFlow(UiState())
     val ui: StateFlow<UiState> = _ui.asStateFlow()
 
-    init {
-        load()
-    }
+    init { load() }
 
     fun load() {
         viewModelScope.launch {
             _ui.update { it.copy(loading = true) }
-            val bundle = repository.load()
+            val session = sessionManager.session.first()
+            val bundle = repository.load(session?.elderUserId, session?.tenantId)
             _ui.update {
                 UiState(
                     loading = false,
