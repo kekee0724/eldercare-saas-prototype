@@ -31,7 +31,7 @@ const messages: Record<Locale, Record<string, any>> = {
       bookingCreated: '预约成功：预约编号 {no}，当前状态：{status}'
     },
     nav: {
-      home: '智慧养老 · 家属与护理端',
+      home: '安伴 · 智慧养老服务',
       appointment: '上门服务预约',
       orders: '服务订单',
       orderDetail: '订单详情',
@@ -43,8 +43,8 @@ const messages: Record<Locale, Record<string, any>> = {
       tenantPhone: '手机号验证码登录'
     },
     home: {
-      heroTitle: '智慧养老 · 家属与护理端',
-      heroSub: '全部演示数据均为虚构',
+      heroTitle: '安伴',
+      heroSub: '智慧养老服务',
       serviceStatus: '服务状态',
       connected: '演示服务正常',
       latestBp: '梁秀兰 · 最近一次血压',
@@ -237,7 +237,7 @@ const messages: Record<Locale, Record<string, any>> = {
       bookingCreated: 'Booking confirmed: {no}, status: {status}'
     },
     nav: {
-      home: 'Elder Care · Family & Staff',
+      home: 'Anban · Elder Care Service',
       appointment: 'Home Visit Booking',
       orders: 'Service Orders',
       orderDetail: 'Order Details',
@@ -249,8 +249,8 @@ const messages: Record<Locale, Record<string, any>> = {
       tenantPhone: 'Phone Code Sign-in'
     },
     home: {
-      heroTitle: 'Elder Care · Family & Staff',
-      heroSub: 'All demo data is fictional',
+      heroTitle: 'Anban',
+      heroSub: 'Smart Elder Care Service',
       serviceStatus: 'Service Status',
       connected: 'Demo service ready',
       latestBp: 'Liang Xiulan · Latest Blood Pressure',

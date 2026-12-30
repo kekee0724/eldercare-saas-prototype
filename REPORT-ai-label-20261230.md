@@ -98,6 +98,10 @@
 | `05-android-ai-voice.png` | Android AI 语音助手界面 | **渲染**（按 Compose/Material3 视觉令牌 1:1 渲染，非模拟器实拍） |
 | `06-site-design-prototype.png` | 官网设计原型区（Gemini 摘录、架构图、原型图入口） | **公网实拍** |
 | `07-architecture-readme.png` | 真实部署架构图（README 与官网同图） | **渲染**（按 `docs/design/architecture.mmd` 绘制的 SVG 渲染，非实拍） |
+| `08-anban-icon-preview.png` | 「安伴」新图标预览页（主视觉、多尺寸、形状与深浅底适配） | **渲染**（由 `docs/design/anban-icon.svg` 浏览器渲染，非实拍） |
+| `09-anban-android-home.png` | Android 安伴首页（「安伴 / 智慧养老服务」+ 心形微笑标识） | **渲染**（按 Compose/Material3 视觉令牌渲染，非模拟器实拍） |
+| `10-anban-h5-brand.png` | H5 安伴品牌区（图标 + 安伴 + 智慧养老服务） | **公网实拍** |
+| `11-anban-site-brand.png` | 官网安伴品牌区（顶部 brand + 首屏品牌徽标） | **公网实拍** |
 
 补充：`docs/screenshots/android-saas-preview/09-ai-voice.png`（Android 第 9 屏 AI 语音助手，**渲染**）；`docs/screenshots/i18n/` 下 `01-h5-home-*`、`08-robot-home-*`、`10-robot-voice-*`、`ai-voice-bp-*`、`ai-health-summary-*` 中英双语改造后截图（**公网实拍**）。
 
@@ -119,3 +123,46 @@
 4. **微信登录与生产短信**：微信登录仍未接通，仅演示绑定流程预览；生产短信服务商未接入，演示码固定 `246810`。
 5. **架构图可编辑源**：提供 Mermaid `.mmd` 与矢量 `.svg` 两种可编辑源；本机无 `mmdc`，`architecture.svg` 按 `.mmd` 结构绘制并通过 `deploy/render-design.mjs` 渲染 PNG，README 已写明若安装 `mmdc` 可用 `npx @mermaid-js/mermaid-cli` 重新渲染 SVG。
 6. **英文态既有遗漏**：H5 选机构类型页的中文机构类别标题在英文态下仍显示中文（既有 i18n 覆盖不全）；本轮 AI 入口与回答卡已做中英双语，未扩大范围改动其余历史词条。
+
+---
+
+## 十、追加：安伴换名与新图标预览（2026-12-30 晚）
+
+### 10.1 待小乐确认图标预览（单列，确认前不发布下载页）
+
+- **确认项**：新图标「青绿底白色心形微笑」视觉效果与品牌名搭配。请过目预览图后明确是否采用；确认前下载页 APK 与图标保持现状不动。
+- **预览图（渲染）**：`docs/screenshots/ai-label-20261230/08-anban-icon-preview.png`（主视觉 512、96/64/48/32 多尺寸、圆角方形/圆形/方形及深浅底对比）。
+- **可编辑源文件**：`docs/design/anban-icon.svg`（512×512 矢量，青绿渐变 `#0F766E → #14B8A6`、白色心形、心形内青绿镂空双眼与微笑弧），可直接在浏览器 / Figma / Illustrator / Inkscape 打开编辑；`docs/design/anban-icon-preview.html` 为可编辑预览页；`deploy/render-anban-icon.mjs` 为渲染脚本，`node deploy/render-anban-icon.mjs` 可重出 PNG 与 Android 各密度图标。
+- **导出 PNG**：`docs/design/anban-icon-512.png`、`docs/design/anban-icon-192.png`；Android 各密度 `mipmap-*dpi/ic_launcher.png` 已由该源生成。
+- **红线执行证据**：`deploy/sync-anban-site.sh` 仅同步 `site / h5 / shared / design`，未触碰 `download/` 目录。部署前后公网下载页 HTML SHA-256 均为 `8c9799c1dc6cb49fb4f449ab9f5bf8ca9f88419855789de8dfb6fda303b5fa49`；公网 APK（`/download/eldercare-robot-2.0.0.apk`）SHA-256 均为 `a23f548b147b2e7f31089ab7820b874798ceaece755a7cb0c7b4bb47c11403dd`、大小 `18,512,020` 字节、`2.0.0`（versionCode 2），HTTP 200 且三方一致。
+
+### 10.2 三端换名一致：App 名「安伴」，副标题「智慧养老服务」
+
+| 端 | 改动位置 | 落点 |
+|---|---|---|
+| Android | `android-robot/app/src/main/res/values/strings.xml`、`AndroidManifest.xml`、`ui/HomeScreen.kt`、`deploy/capture-android-saas-preview.mjs` | 桌面名 `app_name=安伴`、新增 `app_subtitle=智慧养老服务`；首页标题「安伴」+ 副标题「智慧养老服务」+ 白色心形标识；`android:icon`/`roundIcon` 指向新 `mipmap/ic_launcher`；渲染预览稿同步 |
+| H5 | `frontend-uniapp/index.html`、`src/i18n/index.ts`、`src/pages/index/index.vue`、`src/static/anban-icon.png` | 页面标题「安伴 · 智慧养老服务」；导航与首页 Hero 中英双语同步（Anban / Smart Elder Care Service）；Hero 新增新图标 + 「安伴」+「智慧养老服务」品牌区 |
+| 官网 | `deploy/www/site/index.html`、`site.css` | `<title>`、meta description、body 标题、顶部 brand（新图标 + 安伴 / 智慧养老服务两行）、Hero 徽标、岗位要求段与页脚全部同步；英文态同步 Anban / Smart Elder Care Service |
+
+### 10.3 本地 Android 重打包验证（未替换下载页）
+
+- 命令：`ANDROID_HOME="$HOME/eldercare-saas-prototype/.runtime/android-sdk" ./gradlew :app:assembleDebug --no-daemon` → `BUILD SUCCESSFUL in 26s`。
+- 本地 APK：`android-robot/app/build/outputs/apk/debug/app-debug.apk`
+  - 版本：`2.0.0`（versionCode 2，包名 `com.eldercare.robot`）
+  - 大小：`18,934,722` 字节
+  - SHA-256：`71563e3d5680291da6ff839019540f61682da38e48182a577cf72d1446a5c344`
+- `aapt2 dump badging` 校验：`application-label:'安伴'`，图标资源为新 `ic_launcher`；该 APK 仅用于本地验收，**未上传、未替换下载页现有 APK**。
+- H5 `npm run build:h5` 构建通过。
+
+### 10.4 本轮部署与公网复测证据
+
+- 部署脚本：`deploy/sync-anban-site.sh`（红线保护，不覆盖 `download/`）。
+- 公网 200：`/`、`/app/`、`/robot/`、`/iot/`、`/download/`、`/admin/`、`/api/system/health`；新增 `/design/anban-icon.svg`、`/design/anban-icon-512.png`、`/design/anban-icon-192.png`、`/design/anban-icon-preview.html`、`/app/static/anban-icon.png` 全部 200。
+- served 内容：官网 homepage 含「安伴 · 智慧养老服务」，H5 JS 产物含「安伴」，「AI 语音助手」「AI 生成说明」均保留；AI 语音查血压与 AI 健康摘要真实接口复测均 HTTP 200（详见 `docs/ai-label-public-evidence.txt`）。
+- 截图复现：`node deploy/render-anban-icon.mjs`、`node deploy/capture-android-saas-preview.mjs`、`node deploy/capture-anban-screenshots.mjs`、`node deploy/capture-ai-label-screenshots.mjs`。
+
+### 10.5 本轮红线与积分
+
+- 模型全程保持 Hy4.1 flash new 0.03x，未切换更高费率、未绑卡、未自行加码；未触发频控或上限提示。WorkBuddy 界面显示的已消耗积分无法从工具侧读取，不臆测具体数字；本轮无付费生成能力调用。
+- 未读取浏览器 Cookie、钥匙串、密码管理器或任何凭证存储；2 个未跟踪 `.miora` 文件未动、未提交、未删除。
+- 诚实边界：Android 截图为按 Compose/Material3 视觉令牌渲染（本机无 Android 系统镜像与 AVD），图标预览为矢量渲染；下载页仍展示旧名「智慧养老助老机器人」与旧 APK，待小乐确认图标预览后再统一发布。

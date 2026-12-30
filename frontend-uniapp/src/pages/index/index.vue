@@ -97,8 +97,14 @@ onMounted(load)
     <LangToggle />
     <IdentityBar />
     <view class="hero">
-      <text class="hero-title">{{ t('home.heroTitle') }}</text>
-      <text class="hero-sub">{{ t('home.heroSub') }}</text>
+      <view class="brand-row">
+        <image class="brand-icon" src="/static/anban-icon.png" mode="aspectFit" />
+        <view class="brand-text">
+          <text class="hero-title">{{ t('home.heroTitle') }}</text>
+          <text class="hero-sub">{{ t('home.heroSub') }}</text>
+        </view>
+      </view>
+      <text class="hero-demo">{{ t('common.demoNotice') }}</text>
     </view>
 
     <ElderToggle />
@@ -178,8 +184,12 @@ onMounted(load)
   background: linear-gradient(135deg, #1E6F67, #0F4C46);
   color: #fff; border-radius: 16px; padding: 22px 18px; margin-bottom: 16px;
 }
+.brand-row { display: flex; align-items: center; gap: 12px; }
+.brand-icon { width: 52px; height: 52px; border-radius: 12px; flex-shrink: 0; }
+.brand-text { display: flex; flex-direction: column; }
 .hero-title { display: block; font-size: var(--fs-title); font-weight: 800; }
-.hero-sub { display: block; font-size: var(--fs-small); opacity: .88; margin-top: 6px; }
+.hero-sub { display: block; font-size: var(--fs-small); opacity: .92; margin-top: 4px; }
+.hero-demo { display: block; font-size: var(--fs-small); opacity: .78; margin-top: 10px; }
 .section-title { display: block; font-size: var(--fs-body); font-weight: 700; margin: 16px 0 8px; color: var(--brand); }
 .ai-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 .ai-actions .btn { flex: 1 1 150px; }

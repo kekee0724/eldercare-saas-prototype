@@ -22,6 +22,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.HealthAndSafety
 import androidx.compose.material.icons.filled.Mic
@@ -101,7 +102,7 @@ fun HomeScreen(
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                Icons.Default.HealthAndSafety,
+                                Icons.Default.Favorite,
                                 contentDescription = null,
                                 tint = Color.White,
                                 modifier = Modifier.size(30.dp),
@@ -110,12 +111,12 @@ fun HomeScreen(
                         Spacer(Modifier.width(12.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "智慧养老助老机器人",
+                                "安伴",
                                 color = Color.White,
-                                fontSize = (24 * if (largeText) 1.12f else 1f).sp,
+                                fontSize = (26 * if (largeText) 1.12f else 1f).sp,
                                 fontWeight = FontWeight.ExtraBold,
                             )
-                            Text("大字适老 · 一键查健康 · 防误触", color = Color.White.copy(alpha = 0.9f), fontSize = 15.sp)
+                            Text("智慧养老服务", color = Color.White.copy(alpha = 0.92f), fontSize = 15.sp)
                         }
                     }
                     Spacer(Modifier.height(16.dp))

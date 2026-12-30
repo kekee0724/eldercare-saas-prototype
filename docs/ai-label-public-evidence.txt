@@ -1,8 +1,8 @@
 === AI 标识改造 + 设计原型区公网硬验收（脱敏证据） ===
-time=2026-12-30T12:52:14.621Z base=https://eldercare.0520888.xyz
+time=2026-12-30T13:06:30.616Z base=https://eldercare.0520888.xyz
 
 --- 1. 入口与真实页面 200 ---
-GET / -> 200 (57279 bytes)
+GET / -> 200 (57912 bytes)
 GET /app/ -> 200 (534 bytes)
 GET /robot/ -> 200 (11823 bytes)
 GET /iot/ -> 200 (39851 bytes)
@@ -11,8 +11,8 @@ GET /admin/ -> 200 (49257 bytes)
 GET /api/system/health -> 200 (152 bytes)
 
 --- 2. 公网 served 内容含 AI 标识与 AI 生成说明 ---
-GET / -> 200 (57279 bytes) | contains "AI 语音助手": true
-GET / -> 200 (57279 bytes) | contains "AI 生成说明": true
+GET / -> 200 (57912 bytes) | contains "AI 语音助手": true
+GET / -> 200 (57912 bytes) | contains "AI 生成说明": true
 GET /robot/ -> 200 (11823 bytes) | contains "AI 语音助手": true
 GET /robot/app.js -> 200 (11622 bytes) | contains "AI 生成说明": true
 GET /download/ -> 200 (16180 bytes) | contains "2.0.0": true
@@ -33,9 +33,9 @@ GET /design/prototype-overview.html -> 200 (2432 bytes)
 GET /design/prototype-overview.png -> 200 (190085 bytes)
 
 --- 4. 官网 AI 场景截图与设计原型预览图 200 ---
-GET /shots/ai-voice-bp-zh.png -> 200 (77747 bytes)
-GET /shots/ai-health-summary-zh.png -> 200 (86092 bytes)
-GET /shots/01-h5-home-zh.png -> 200 (103766 bytes)
+GET /shots/ai-voice-bp-zh.png -> 200 (77106 bytes)
+GET /shots/ai-health-summary-zh.png -> 200 (85459 bytes)
+GET /shots/01-h5-home-zh.png -> 200 (105356 bytes)
 GET /shots/08-robot-home-zh.png -> 200 (53087 bytes)
 GET /shots/10-robot-voice-zh.png -> 200 (85074 bytes)
 

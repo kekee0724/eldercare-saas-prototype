@@ -124,7 +124,7 @@ try {
   const setLocale = async (locale) => {
     await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
     await navigate(BASE + '/')
-    await waitFor('智慧养老照护平台', 30)
+    await waitFor('安伴', 30)
     await sleep(300)
     const r = await evalJs(`(() => { try { localStorage.setItem('eldercare_locale', ${JSON.stringify(locale)}); return 'ok'; } catch (e) { return 'err:' + e.message; } })()`)
     console.log('  setLocale:', locale, r)

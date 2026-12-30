@@ -78,6 +78,9 @@ const icon = (name, size = 28, color = 'currentColor') => {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" aria-hidden="true">${paths[name] || ''}</svg>`
 }
 
+const anbanMark = (size = 30) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 386 C256 386 118 298 118 204 C118 154 157 116 205 116 C231 116 248 130 256 146 C264 130 281 116 307 116 C355 116 394 154 394 204 C394 298 256 386 256 386 Z" fill="#FFFFFF"/><circle cx="211" cy="213" r="14" fill="#0D9488"/><circle cx="301" cy="213" r="14" fill="#0D9488"/><path d="M194 256 Q256 320 318 256" fill="none" stroke="#0D9488" stroke-width="19" stroke-linecap="round"/></svg>`
+
 const typeIcon = (c) => c === 'COMMUNITY_STATION' ? 'apartment' : c === 'CARE_FACILITY' ? 'hospital' : 'home'
 const roleLabel = (r) => ({ STAFF: '服务站工作人员', TENANT_ADMIN: '机构管理员', VIEWER: '只读演示角色' }[r] || '演示角色')
 const topbar = (title, showBack = true) =>
@@ -140,7 +143,7 @@ const screens = {
     outBtn('返回手机号登录') +
     foot('未调用微信开放平台，未读取任何微信账号信息；与网页端、助老机器人共用同一机构与流程口径。')
   )),
-  home: screen('home', `<div class="hero"><div class="hero-top"><div class="brand-mark">${icon('health', 30, '#fff')}</div><div><h1>智慧养老助老机器人</h1><div class="sub">大字适老 · 一键查健康 · 防误触</div></div></div><div class="large-row"><span>大字模式</span><span class="sp"></span><small>已开启</small><span class="switch"><i></i></span></div></div>` + body(
+  home: screen('home', `<div class="hero"><div class="hero-top"><div class="brand-mark">${anbanMark(30)}</div><div><h1>安伴</h1><div class="sub">智慧养老服务</div></div></div><div class="large-row"><span>大字模式</span><span class="sp"></span><small>已开启</small><span class="switch"><i></i></span></div></div>` + body(
     `<div class="card status-card">${icon('check', 28, '#0F766E')}<span>演示服务正常，可以正常使用</span></div>` +
     `<div class="card identity"><div class="lab">所属机构与身份</div><div class="org-name">${esc(login1.tenantName)}</div><div class="d">所属社区/院区：${esc(login1.communityLabel)}</div><div class="d">机构类型：${esc(login1.tenantTypeName)}</div><div class="d">当前角色：${roleLabel(login1.role)}</div><div class="from">以上信息来自真实登录返回 · 演示数据</div></div>` +
     `<div class="section-label">常用功能</div>` +

@@ -1,3 +1,4 @@
 <resources>
-    <string name="app_name">智慧养老助老机器人</string>
+    <string name="app_name">安伴</string>
+    <string name="app_subtitle">智慧养老服务</string>
 </resources>
