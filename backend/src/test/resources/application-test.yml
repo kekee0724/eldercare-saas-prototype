@@ -1,0 +1,11 @@
+# 仅测试 profile 属性：固定测试密钥与限流阈值，绝不与运行时 ~/.eldercare-demo/env 共用
+app:
+  security:
+    jwt-secret: test-only-jwt-secret-key-at-least-32-chars-2026
+    demo-admin-token: test-only-admin-token-not-used-in-production
+    platform-admin-password: TestOnlyPlatformPassword2026!
+    cors-allowed-origins: https://eldercare.0520888.xyz
+  rate-limit:
+    read-per-minute: 1000
+    write-per-minute: 1000
+    auth-per-minute: 1000

@@ -9,14 +9,16 @@ import net.sf.jsqlparser.expression.StringValue;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+import java.util.Set;
+
 /**
- * MyBatis-Plus 插件：基于 MyBatis 的拦截器机制实现 tenant_id 自动行级过滤。
- * 7 张业务表的 SELECT/UPDATE/DELETE 自动追加 tenant_id = ?，INSERT 自动注入 tenant_id。
- * Mapper 继承 BaseMapper 使用 CRUD/条件构造器，同时保留原有 XML 复杂 SQL
- * （动态 WHERE、ON DUPLICATE KEY、ORDER BY FIELD、子查询）。
+ * MyBatis-Plus 强制 tenant_id 行级拦截器：7 张业务表与 sys_audit_log 的
+ * SELECT/UPDATE/DELETE 自动追加 tenant_id = ?，INSERT 自动注入 tenant_id。
+ * sys_account / sys_tenant 为平台认证与租户管理表，跨租户查询在 Java 层强制校验租户归属。
  */
 @Configuration
 public class MybatisPlusConfig {
+    private static final Set<String> PLATFORM_TABLES = Set.of("sys_account", "sys_tenant");
 
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
@@ -34,7 +36,7 @@ public class MybatisPlusConfig {
 
             @Override
             public boolean ignoreTable(String tableName) {
-                return false;
+                return PLATFORM_TABLES.contains(tableName.toLowerCase());
             }
         }));
         interceptor.addInnerInterceptor(new PaginationInnerInterceptor());

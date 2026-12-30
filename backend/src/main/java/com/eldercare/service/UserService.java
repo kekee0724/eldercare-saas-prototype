@@ -45,6 +45,7 @@ public class UserService {
     public SysUser create(RequestDtos.UserUpsert req) {
         SysUser user = new SysUser();
         apply(user, req);
+        user.setTenantId(com.eldercare.config.TenantContext.get());
         userMapper.insert(user);
         return user;
     }

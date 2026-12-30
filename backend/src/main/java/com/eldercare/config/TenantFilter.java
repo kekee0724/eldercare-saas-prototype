@@ -1,5 +1,6 @@
 package com.eldercare.config;
 
+import com.eldercare.security.SecurityContext;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,24 +11,19 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.regex.Pattern;
 
 /**
- * 从可选请求头 X-Tenant-Id 解析租户并绑定到当前线程；未传时使用单租户 seed 的 T-DEMO-001。
- * 严格白名单校验，避免 tenant_id 进入 SQL 时产生注入风险；请求结束必须清理 ThreadLocal。
+ * 将 AuthFilter 已解析的可信租户绑定到 TenantContext，供 MyBatis-Plus 行级拦截器使用。
+ * 不再读取客户端 X-Tenant-Id 作为身份来源，杜绝请求头伪造越权。
  */
 @Component
-@Order(Ordered.HIGHEST_PRECEDENCE)
+@Order(Ordered.HIGHEST_PRECEDENCE + 30)
 public class TenantFilter extends OncePerRequestFilter {
-    private static final Pattern SAFE_TENANT = Pattern.compile("[A-Za-z0-9_-]{1,32}");
-
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain chain) throws ServletException, IOException {
-        String header = request.getHeader("X-Tenant-Id");
-        String tenant = header != null && SAFE_TENANT.matcher(header.trim()).matches()
-                ? header.trim() : TenantContext.DEFAULT_TENANT;
-        TenantContext.set(tenant);
+        var principal = SecurityContext.get();
+        TenantContext.set(principal != null ? principal.tenantId() : TenantContext.DEFAULT_TENANT);
         try {
             chain.doFilter(request, response);
         } finally {

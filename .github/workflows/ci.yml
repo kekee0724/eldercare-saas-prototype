@@ -16,13 +16,13 @@ jobs:
       mysql:
         image: mysql:8.0
         env:
-          MYSQL_ROOT_PASSWORD: demo_only_pass
+          MYSQL_ROOT_PASSWORD: ci_only_pass
           MYSQL_DATABASE: eldercare
           MYSQL_USER: eldercare
-          MYSQL_PASSWORD: demo_only_pass
+          MYSQL_PASSWORD: ci_only_pass
         ports: ['3306:3306']
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -pdemo_only_pass"
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci_only_pass"
           --health-interval=10s --health-timeout=5s --health-retries=5
       redis:
         image: redis:7-alpine
@@ -38,14 +38,17 @@ jobs:
           cache: maven
       - name: Init schema and seed
         run: |
-          mysql -h127.0.0.1 -ueldercare -pdemo_only_pass eldercare < backend/src/main/resources/db/schema.sql
-          mysql -h127.0.0.1 -ueldercare -pdemo_only_pass eldercare < backend/src/main/resources/db/data.sql
+          mysql -h127.0.0.1 -ueldercare -pci_only_pass eldercare < backend/src/main/resources/db/schema.sql
+          mysql -h127.0.0.1 -ueldercare -pci_only_pass eldercare < backend/src/main/resources/db/data.sql
+          mysql -h127.0.0.1 -ueldercare -pci_only_pass eldercare < backend/src/main/resources/db/production.sql
       - name: Verify no JPA in business backend
         run: |
           if mvn -f backend/pom.xml dependency:tree | grep -qE 'spring-boot-starter-data-jpa|hibernate-core'; then
             echo 'JPA/Hibernate forbidden in backend'; exit 1
           fi
       - name: Build and test (real MySQL + Redis)
+        env:
+          MYSQL_PASSWORD: ci_only_pass
         run: mvn -f backend/pom.xml -B test
 
   frontend:

@@ -1,5 +1,7 @@
 package com.eldercare.common;
 
+import com.eldercare.security.AuthService;
+import com.eldercare.security.LogSanitizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DuplicateKeyException;
@@ -16,11 +18,19 @@ import java.util.stream.Collectors;
 public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    @ExceptionHandler(AuthService.AuthRejected.class)
+    public ResponseEntity<ApiResponse<Void>> handleAuth(AuthService.AuthRejected ex) {
+        return ResponseEntity.status(ex.getCode()).body(ApiResponse.fail(ex.getCode(), LogSanitizer.mask(ex.getMessage())));
+    }
+
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiResponse<Void>> handleBusiness(BusinessException ex) {
         HttpStatus status = switch (ex.getCode()) {
+            case 401 -> HttpStatus.UNAUTHORIZED;
+            case 403 -> HttpStatus.FORBIDDEN;
             case 404 -> HttpStatus.NOT_FOUND;
             case 409 -> HttpStatus.CONFLICT;
+            case 429 -> HttpStatus.TOO_MANY_REQUESTS;
             default -> HttpStatus.BAD_REQUEST;
         };
         return ResponseEntity.status(status).body(ApiResponse.fail(ex.getCode(), ex.getMessage()));
@@ -42,7 +52,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleOther(Exception ex) {
-        log.error("Unhandled exception", ex);
+        log.error("Unhandled exception: {}", LogSanitizer.mask(ex.toString()));
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponse.fail(500, "服务异常: " + ex.getClass().getSimpleName()));
     }

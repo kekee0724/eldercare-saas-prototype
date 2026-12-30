@@ -1,4 +1,5 @@
 server:
+  address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8081}
   servlet:
     encoding:
@@ -12,7 +13,7 @@ spring:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DB:eldercare}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
     username: ${MYSQL_USER:eldercare}
-    password: ${MYSQL_PASSWORD:demo_only_pass}
+    password: ${MYSQL_PASSWORD:change_me_in_env}
     hikari:
       maximum-pool-size: 10
       connection-timeout: 5000
@@ -41,7 +42,8 @@ mybatis-plus:
   type-package: com.eldercare.entity
   configuration:
     map-underscore-to-camel-case: true
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    # 关闭 StdOutImpl，避免 SQL 参数（含个人/凭证信息）打印到控制台；统一走 SLF4J 脱敏日志
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
   global-config:
     db-config:
       id-type: auto
@@ -58,3 +60,17 @@ app:
       high-diastolic: 90
       low-systolic: 90
       low-diastolic: 60
+  security:
+    # 生产必须注入 >=32 字符的随机密钥；缺省时进程内临时生成并在重启后失效
+    jwt-secret: ${JWT_SECRET:}
+    access-token-ttl-seconds: ${ACCESS_TOKEN_TTL:900}
+    refresh-token-ttl-seconds: ${REFRESH_TOKEN_TTL:604800}
+    platform-admin-password: ${PLATFORM_ADMIN_PASSWORD:}
+    # 敏感/破坏性接口的管理令牌，运行时从 0600 env 读取，不进仓
+    demo-admin-token: ${DEMO_ADMIN_TOKEN:}
+    cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:https://eldercare.0520888.xyz}
+  rate-limit:
+    read-per-minute: ${RL_READ:120}
+    write-per-minute: ${RL_WRITE:40}
+    auth-per-minute: ${RL_AUTH:12}
+    window-seconds: 60

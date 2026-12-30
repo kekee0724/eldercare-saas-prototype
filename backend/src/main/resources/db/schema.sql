@@ -117,3 +117,5 @@ CREATE TABLE IF NOT EXISTS notification (
   tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001' COMMENT '租户隔离字段（单租户 seed，MyBatis-Plus TenantLineInnerInterceptor 自动过滤）',
   INDEX idx_notification_family (family_user_id, created_at DESC), INDEX idx_notification_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 生产级 SaaS 表（租户/账号 RBAC/审计日志）见同目录 production.sql，初始化时一并执行
