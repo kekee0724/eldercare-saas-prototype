@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:background="#F4F7F6"
+    android:padding="20dp"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <Button
+        android:id="@+id/btnBack"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="← 返回首页"
+        android:textSize="20sp"
+        android:textAllCaps="false" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="健康记录（大字版）"
+        android:textSize="32sp"
+        android:textStyle="bold"
+        android:textColor="#1E6F67"
+        android:layout_marginTop="12dp" />
+
+    <TextView
+        android:id="@+id/latestBpText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="正在读取最近血压..."
+        android:textSize="30sp"
+        android:textStyle="bold"
+        android:textColor="#14524B"
+        android:background="#E7F5EE"
+        android:padding="18dp"
+        android:layout_marginTop="16dp" />
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="12dp">
+        <LinearLayout
+            android:id="@+id/recordContainer"
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </ScrollView>
+
+    <Button
+        android:id="@+id/btnRefresh"
+        android:layout_width="match_parent"
+        android:layout_height="80dp"
+        android:text="刷新健康数据"
+        android:textSize="26sp"
+        android:textAllCaps="false" />
+</LinearLayout>

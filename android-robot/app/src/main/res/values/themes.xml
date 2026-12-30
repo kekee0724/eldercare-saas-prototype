@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.ElderCareRobot" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">#1E6F67</item>
+        <item name="colorPrimaryDark">#14524B</item>
+        <item name="colorAccent">#E07A3F</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

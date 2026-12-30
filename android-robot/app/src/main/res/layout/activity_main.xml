@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:background="#F4F7F6"
+    android:padding="24dp"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="智慧养老助老机器人"
+        android:textSize="34sp"
+        android:textStyle="bold"
+        android:textColor="#1E6F67"
+        android:gravity="center"
+        android:paddingTop="16dp" />
+
+    <TextView
+        android:id="@+id/statusText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="正在连接后端..."
+        android:textSize="20sp"
+        android:textColor="#4C6562"
+        android:background="#E7F5EE"
+        android:padding="16dp"
+        android:layout_marginTop="20dp" />
+
+    <Button
+        android:id="@+id/btnCall"
+        android:layout_width="match_parent"
+        android:layout_height="110dp"
+        android:layout_marginTop="24dp"
+        android:text="亲情通话\n（点击或长按 2 秒二次确认）"
+        android:textSize="26sp"
+        android:textAllCaps="false"
+        android:backgroundTint="#E07A3F" />
+
+    <Button
+        android:id="@+id/btnHealth"
+        android:layout_width="match_parent"
+        android:layout_height="110dp"
+        android:layout_marginTop="18dp"
+        android:text="健康记录\n（大字列表）"
+        android:textSize="28sp"
+        android:textAllCaps="false"
+        android:backgroundTint="#1E6F67" />
+
+    <Button
+        android:id="@+id/btnVoice"
+        android:layout_width="match_parent"
+        android:layout_height="110dp"
+        android:layout_marginTop="18dp"
+        android:text="语音助手\n（语音查最近血压）"
+        android:textSize="28sp"
+        android:textAllCaps="false"
+        android:backgroundTint="#14524B" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:text="演示数据全虚构 · 大字适老界面 · 关键操作防误触"
+        android:textSize="18sp"
+        android:textColor="#5A706E"
+        android:gravity="center" />
+</LinearLayout>
