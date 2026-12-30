@@ -145,3 +145,7 @@
    - 测试租户 `sys_account` 三个角色账号与关联订单的 `ASSIGNED` 护理任务属于新建隔离租户的测试准备，仅写测试租户，测试结束完整清理；所有业务流转与查询均为公网真接口。
    - 健康最新值缓存键当前为 `eldercare:health:latest:{recordType}:{elderUserId}`，未包含 `tenant_id`；本轮跨租户验收使用带行级过滤的列表/用户/订单接口，未跨租户调用最新值缓存接口；后续加固建议将 `tenant_id` 纳入缓存键。
    - 测试租户停用后少量 Redis 临时键（预约防重锁、按测试老人 ID 分键的最新缓存）随 TTL 自然过期，不指向主链路老人。证据不含令牌、验证码、Cookie 或数据库口令；未读取浏览器 Cookie、钥匙串、密码管理器与凭证存储。
+6. **本地与公网验收及提交**
+   - 后端单测 `MYSQL_PORT=3307 REDIS_PORT=6380 mvn -B test` → **32/32 PASS**；全流程脚本 `python3 scripts/full-flow/full_flow_check.py` → **54 PASS / 0 FAIL**；`node deploy/verify-final-release.mjs` → **210/210 PASS**（含新增官网全流程板块与两张证据截图校验），证据 `docs/final-release-public-evidence.txt`。
+   - 主交付提交 `44e46e4` + 报告回填提交（见下方 `git log`），一次推送 GitHub `origin/main` 与 Gitee `gitee/main`，`ls-remote` 三方核对一致；两个未跟踪 `.miora` 文件未触碰。
+   - 计费继续 Hy4.1 flash new 0.03x、未切更高费率、未绑卡；界面不可见具体积分余额，如实说明不臆测。
