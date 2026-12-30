@@ -467,3 +467,32 @@ docker compose up -d --build
 | Logback 1.5.18 / jsqlparser 5.4 / Jakarta Annotation & Transaction API | LGPL-2.1-only / LGPL-2.1 OR Apache-2.0 / EPL-2.0 OR GPL-2.0+CPE | 独立传递依赖，未复制源码；双许可组件按 Apache-2.0 / EPL-2.0 分支使用 | QOS.ch、JSqlParser、Eclipse Foundation 等 |
 
 **核验结果**：实际运行时 Maven 依赖 197 个唯一工件（主要 Apache-2.0），前端 402 个 MIT / 24 个 Apache-2.0 / 若干 BSD、ISC、CC0、CC-BY-4.0；无任何 GPL 项目源码被 clone 或拷入本仓库。逐项版本、版权署名与许可原文链接见 **`docs/third-party-licenses.md`**。
+
+---
+
+## 14. 国际化：中英二选一、默认中文（补充六）
+
+### 14.1 切换机制与语言规则
+
+- **默认中文**：首次访问为中文；点击页面右上角「切换英文 / Switch to Chinese」切换，选择写入同源 `localStorage.eldercare_locale`，H5、机器人模拟器、语音页、IoT 面板、下载页共享同一语言状态，全站一致。
+- **绝不中英混排**：中文界面不含任何拉丁字母，计量单位本地化为「毫米汞柱 / 次/分 / 毫摩尔/升」；英文界面不含任何汉字，使用 `mmHg / bpm / mmol/L`。后端中文演示数据（服务类型、状态、姓名、地址、备注、告警标题与正文、语音播报文本）在前端按词条映射为单语展示，提交时还原规范中文值，不污染数据库。
+- **语音页重点**：中文态仅展示「播报：最近一次血压为 … 毫米汞柱」，英文态由前端本地化模板生成 "Your latest blood pressure is … mmHg"，识别语言随 `zh-CN / en-US` 切换；英文输入映射为中文规则查询词后仍调用真实后端，不出现 `Web Speech API`、`TTS`、`/api/voice/query`、`intent`、`engine` 等字样。
+
+### 14.2 技术字段 debug 门控
+
+正常界面不露出任何技术字段；仅当 URL 带 `?debug=1` 或 `localStorage.eldercare_debug=1` 时显示调试信息：
+
+| 隐藏内容 | 涉及页面 |
+| --- | --- |
+| API 地址与路径（`/api/*`、`/iot-api/*`）、MySQL / Redis / MQTT 端口与健康值 | H5 首页、机器人、IoT 面板 |
+| `requestKey`、订单/用户/设备/家属编号、`source`（`IOT:MQTT:...`）、`intent`、`engine`、事件流原始日志 | H5 预约/订单/健康/任务、机器人、IoT 面板 |
+| `SHA256`、包名、版本号编码、精确字节数、公网直链、演示账号密码 | APK 下载页 |
+
+### 14.3 实现文件与验收
+
+- H5 词条与状态：`frontend-uniapp/src/i18n/index.ts`、`components/LangToggle.vue`、7 个页面组件；
+- 静态页共享模块：`deploy/www/shared/i18n.js`（由 `deploy/sync-www.sh` 同步，Nginx `/shared/` 提供，Docker 同步入镜像）；
+- 逐页验收脚本：`deploy/verify-i18n.mjs`（无头 Chrome 基于公网入口运行），中英两态共 **12 页 × 2 语言 = 24 个页面状态** + `?debug=1` 门控抽验；
+- 证据：`docs/i18n-evidence.txt` 与 `docs/screenshots/i18n/*.png`（24 张双语截图 + 1 张 debug 截图），自动检测「中文态拉丁字母、英文态汉字、技术字段黑名单」，结果 **0 违规、24/24 页面就绪**。
+
+**诚实边界**：`/admin/` 为第三方 Erupt 管理后台（技术管理界面，保持上游自带语言），Android APK 内置原生界面未做应用内双语；本节的「全站」指全部业务 Web 入口（H5 7 页、机器人首页/健康/语音、IoT 面板、下载页）。

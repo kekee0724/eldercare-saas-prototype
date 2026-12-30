@@ -141,3 +141,14 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 - **核查结论**：本仓库**未 clone、未复制、未改写任何外部源码**；`deploy/download/index.html`、SVG 插画与 `deploy/download/qr.svg` 均为原创实现，仅只读参考公司专有项目 `app-down` 的下载首页结构，未复制代码、APK 或安装步骤图。
 - **本项目许可**：新增根目录 `LICENSE`（MIT）；新增 `docs/third-party-licenses.md` 登记 197 个运行时 Maven 工件与前端依赖的许可及署名；`README.md` 第 13 节列出来源与复用规则。
 - **GPL 家族边界**：唯一强 copyleft 运行时依赖为 `com.mysql:mysql-connector-j:9.2.0`（GPL-2.0 with Universal FOSS Exception v1.0），以未修改的独立 JDBC 驱动二进制包引入，未复制源码；另有 Logback（LGPL-2.1-only）、jsqlparser（LGPL-2.1 OR Apache-2.0，按 Apache-2.0）、Jakarta Annotation/Transaction API（EPL-2.0 OR GPL-2.0+CPE，按 EPL-2.0）均为包管理器独立依赖。核心框架 Spring Boot / Spring AI / MyBatis-Plus / Erupt 为 Apache-2.0，Vue / Vite 为 MIT，uni-app 为 Apache-2.0，二维码构建工具 `qrcode` 为 BSD-3-Clause。
+
+---
+
+## 13. 国际化与逐页验收（补充六）
+
+- **切换与默认**：全站业务界面默认中文，右上角「切换英文 / Switch to Chinese」一键切换；同源 `localStorage.eldercare_locale` 在 H5、机器人/语音页、IoT 面板、下载页之间同步，刷新与跨页保持。
+- **无混排**：中文态零拉丁字母（计量单位「毫米汞柱 / 次/分 / 毫摩尔/升」），英文态零汉字（`mmHg / bpm / mmol/L`）；后端中文演示数据与播报文本在前端按词条映射，语音页英文态由本地化模板生成播报，识别语言随 `zh-CN / en-US` 切换且仍调用真实后端。
+- **技术字段门控**：正常态隐藏 API 路径、端口、MySQL/Redis/MQTT 状态、`requestKey`、用户/订单/设备编号、`source`、`intent/engine`、事件流、SHA256、包名、versionCode、账号密码；仅 `?debug=1` 或 `localStorage.eldercare_debug=1` 显示。
+- **实现**：`frontend-uniapp/src/i18n/index.ts` + `components/LangToggle.vue` + 7 页；`deploy/www/shared/i18n.js`（Nginx `/shared/`、Docker 同步）；`deploy/nginx.conf`、`deploy/sync-www.sh`、`deploy/docker/*`；后端 `CORS_ALLOWED_ORIGINS` 增加回环同源以便本地验收（仍为精确白名单，无通配符）。
+- **验收证据**：公网入口运行 `deploy/verify-i18n.mjs`，**12 页 × 中英 2 态 = 24 个页面状态全部就绪，0 违规**（自动扫描中文态拉丁字母、英文态汉字、技术字段黑名单，含语音播报交互文本）；`?debug=1` 门控抽验通过。证据见 `docs/i18n-evidence.txt` 与 `docs/screenshots/i18n/`（25 张截图）。
+- **诚实边界**：`/admin/` 为第三方 Erupt 技术后台、Android APK 内置原生界面未做双语；「全站」指全部业务 Web 入口。
