@@ -1,0 +1,43 @@
+=== 第 5) 条本地静态验证门禁（脱敏） ===
+time=2026-12-30T14:50:44.991Z
+
+--- 1. 源文件与语法 ---
+[PASS 01] 文件存在且非空: deploy/www/site/index.html | 59483 bytes
+[PASS 02] 文件存在且非空: deploy/www/site/site.css | 12466 bytes
+[PASS 03] 文件存在且非空: deploy/www/site/site.js | 2321 bytes
+[PASS 04] 文件存在且非空: deploy/www/shared/i18n.js | 9017 bytes
+[PASS 05] 文件存在且非空: deploy/download/index.html | 23929 bytes
+[PASS 06] 文件存在且非空: deploy/nginx.conf | 6641 bytes
+[PASS 07] 文件存在且非空: deploy/download/anban-bp-simulator-1.0.0.apk | 17399836 bytes
+[PASS 08] 文件存在且非空: android-bp-simulator/app/build/outputs/apk/debug/app-debug.apk | 17399836 bytes
+[PASS 09] JS 语法通过: deploy/www/site/site.js
+[PASS 10] JS 语法通过: deploy/www/shared/i18n.js
+[PASS 11] 官网内联脚本语法通过 | 0 段
+[PASS 12] 下载页内联脚本语法通过 | 1 段
+
+--- 2. 中英双语属性完整性（本轮新增元素） ---
+[PASS 13] 官网包含新增区块锚点 class="card bp-demo-entry"
+[PASS 14] 官网新增区块 data-i18n 双语齐备 | 3 个元素
+[PASS 15] 下载页包含新增区块锚点 id="bp-simulator"
+[PASS 16] 下载页新增区块 data-i18n 双语齐备 | 21 个元素
+
+--- 3. 静态资源引用与新增入口一致性 ---
+[PASS 17] 下载页静态引用存在: /download/favicon.ico | deploy/download/favicon.ico
+[PASS 18] 下载页静态引用存在: /download/anban-icon.png | deploy/download/anban-icon.png
+[PASS 19] 下载页静态引用存在: /download/anban-2.0.1.apk | /Users/xiaole/.eldercare-demo/www/download/anban-2.0.1.apk
+[PASS 20] 运行态安伴 2.0.1 APK 哈希未变（红线）
+[PASS 21] 下载页静态引用存在: /download/qr.svg | deploy/download/qr.svg
+[PASS 22] 下载页静态引用存在: /download/anban-bp-simulator-1.0.0.apk | deploy/download/anban-bp-simulator-1.0.0.apk
+[PASS 23] 下载页静态引用存在: /shared/i18n.js | deploy/www/shared/i18n.js
+[PASS 24] 官网入口链接与下载页锚点一致
+[PASS 25] 新增区块样式存在
+[PASS 26] 仓库 Nginx 配置与运行态完全一致
+
+--- 4. APK 与图标哈希一致性（红线） ---
+[PASS 27] 血压计源 APK 与下载页副本 SHA 一致 | e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172
+[PASS 28] 安伴机器人图标未替换（红线）
+
+结论: PASS — 28 项本地静态验证全部通过。
+说明: H5 产物本轮未改动；后端源码自 2db75eb 以来零改动，避免重跑集成测试写演示库。
+证据: 不含令牌与隐私数据。
+

@@ -151,3 +151,29 @@
 - **公网实拍截图**：`docs/screenshots/bp-simulator/04-download-bp-card.png`（430×1200，新增独立卡）、`05-site-demo-entry.png`（1440×900，官网演示入口新链接），生成脚本 `deploy/capture-bp-download-card.mjs`，已同步截图镜像目录；与既有「渲染」截图区分，这两张为公网实拍。
 - **红线与积分**：保持 `Hy4.1 flash new 0.03x`，未切更高费率、未加码、未绑卡、未触发 429 频控；**本会话界面显示的已消耗积分工具侧无法读取，不作臆测，请小乐在界面核对**。未读取 Cookie、钥匙串、密码管理器或任何凭证存储。
 - **回滚**：恢复 `deploy/nginx.conf` 与 `deploy/download/index.html`、`deploy/www/site/index.html`、`deploy/www/site/site.css` 到 `8447e0a` 并重新 `sync-www.sh` + `nginx -s reload` 即可，不中断现有公网服务；安伴 2.0.1 APK 与图标从未替换。
+
+## 13. 第 5) 条最终门禁：本地测试绿再部署与真实上报回读（2026-12-30 22:52）
+
+按第 5) 条先本地验证、再公网复测与真实上报，验证后已恢复演示基线。开始前 `git status` 核对基线 `d85bca8`，两个既有未跟踪 `.miora` 文件未提交、未删除、未修改。
+
+### 13.1 本地测试与静态验证（部署前绿）
+
+| 范围 | 条件 | 执行结果 |
+|---|---|---|
+| 新 App `android-bp-simulator/` | `assembleDebug` + 单元测试 | `./gradlew testDebugUnitTest assembleDebug` **BUILD SUCCESSFUL**，JUnit **11/11**（`tests=11 skipped=0 failures=0 errors=0`）；APK `17,399,836` 字节，SHA-256 `e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172`，与下载页副本一致 |
+| 后端 | 后端改动则 `mvn test` | 自上次 `mvn -B test` **28/28** 通过（提交 `2db75eb`）以来 `backend/` 零改动（`git diff --stat 2db75eb..HEAD -- backend/` 为空）。故本轮**不重跑集成测试**——该套件会写演示库（如 `UPDATE care_task`、`UPDATE service_order`、删除 #1/#4 最新血压 Redis 缓存），重跑不利于面试前基线稳定 |
+| H5 / 官网 | 改动则 build / 静态验证 | H5 产物本轮未改动；官网与下载页新增内容通过 `deploy/verify-bp-static-gate.mjs` **28/28 PASS**（脱敏证据 `docs/bp-static-gate-evidence.txt`）：源文件非空、JS/内联脚本语法、新增区块中英双语属性（官网 3 个 / 下载页 21 个）、静态资源引用、官网入口锚点、Nginx 仓库与运行态一致、两包哈希红线 |
+
+### 13.2 公网复测与真实上报回读（脱敏）
+
+`deploy/verify-bp-final-gate.mjs` **28/28 PASS**，脱敏证据 `docs/bp-final-gate-evidence.txt`（`2026-12-30T14:51:38.536Z`；演示令牌仅存内存，证据不含令牌、地址、端口、账号密码或个人信息）：
+
+1. **公网入口**：`/`、`/download/`、`/iot/`、`/api/system/health`（以及 `/app/`、`/robot/`、`/admin/`）全部 200；下载页独立卡与官网 `#demo` 新链接在线。
+2. **基线只读**：面试主链路 `#1` 为 `138/86`；演示老人 `#4` / `BP-DEMO-002` 为 `152/96/88`（`IOT:MQTT:BP-DEMO-002`），语音查询读到「152 比 96」。
+3. **真实上报**：按血压计 App 同款网关链路先 `POST /iot-api/device/heartbeat`（`online=true`），再 `POST /iot-api/device/report`（`protocol=MQTT`）上报正常值 `136/84/76`；服务端发布 `eldercare/device/BP-DEMO-002/blood-pressure`，订阅端入库 `source=IOT:MQTT:BP-DEMO-002`。
+4. **回读验证**：`/api/health/elder/4/latest-blood-pressure` 读到 `136/84`；`/api/voice/query` 读到「最近一次血压为 136 比 84 毫米汞柱」并带「AI 生成说明：」；期间 `#1` 仍为 `138/86`。
+5. **恢复基线**：同链路上报 `#4` 验证前值 `152/96/88`，回读最新血压与语音查询均恢复「152 比 96」；`#1` 始终 `138/86`。
+
+- **数据影响说明**：本验证向演示老人 `#4` 新增 2 条演示健康记录（验证 1 条 + 恢复 1 条），恢复上报为偏高值会额外落 1 条家属站内通知记录；最新血压与语音读数已恢复到验证前值，面试主链路 `#1` 未变。演示数据每 6 小时自动重置，真实租户数据不受影响。
+- **红线与积分**：保持 `Hy4.1 flash new 0.03x`，未切更高费率、未加码、未绑卡、未触发 429 频控；**本会话界面显示的已消耗积分工具侧无法读取，不作臆测，请小乐在界面核对**。未读取 Cookie、钥匙串、密码管理器或任何凭证存储。
+- **回滚**：门禁脚本只新增文件，不改造部署；如需回滚本轮第 4、5) 条，按第 12 节恢复下载页/官网/Nginx 即可，安伴 2.0.1 APK 与图标从未替换。

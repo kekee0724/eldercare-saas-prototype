@@ -1,0 +1,45 @@
+=== 第 5) 条最终门禁：公网复测 + 真实上报回读 + 恢复基线（脱敏证据） ===
+time=2026-12-30T14:51:38.536Z base=https://eldercare.0520888.xyz
+
+--- 1. 部署后公网入口复测 ---
+[PASS 01] GET / -> 200 | 45152 chars
+[PASS 02] GET /download/ -> 200 | 19684 chars
+[PASS 03] GET /iot/ -> 200 | 37067 chars
+[PASS 04] GET /api/system/health -> 200 | 152 chars
+[PASS 05] GET /app/ -> 200 | 649 chars
+[PASS 06] GET /robot/ -> 200 | 10561 chars
+[PASS 07] GET /admin/ -> 200 | 49236 chars
+[PASS 08] 下载页新增独立卡在线
+[PASS 09] 官网演示入口新链接在线
+
+--- 2. 演示登录（令牌仅存内存）与基线只读查询 ---
+[PASS 10] POST /api/auth/demo-login 200 | 令牌已签发（不记录）
+[PASS 11] demo-login 响应脱敏（无地址/端口/令牌） | clean
+[PASS 12] 面试主链路 #1 基线 | 138/86
+[PASS 13] 演示老人 #4 基线 | 152/96/88 (IOT:MQTT:BP-DEMO-002)
+[PASS 14] latest-blood-pressure 响应脱敏（无地址/端口/令牌） | clean
+[PASS 15] 语音查询基线一致 | 最近一次血压为 152 比 96 毫米汞柱，测量时间 2026年12月30日 22:37。
+
+--- 3. 真实上报一笔演示数据（血压计 App 同款网关链路，先心跳再上报） ---
+[PASS 16] POST /iot-api/device/heartbeat 200 | online=true
+[PASS 17] POST /iot-api/device/report 200 | 服务端发布回环 MQTT 主题 | eldercare/device/BP-DEMO-002/blood-pressure
+[PASS 18] 服务端订阅入库并刷新最新值缓存 | source=IOT:MQTT:BP-DEMO-002
+[PASS 19] iot-api/device/report 响应脱敏（无地址/端口/令牌） | clean
+
+--- 4. 回读验证：最新血压与语音查询读到刚上报值 ---
+[PASS 20] GET /api/health/elder/4/latest-blood-pressure 读到刚上报值 | 136/84
+[PASS 21] POST /api/voice/query 读到刚上报值并带 AI 生成说明 | 最近一次血压为 136 比 84 毫米汞柱，测量时间 2026年12月30日 22:51。
+[PASS 22] voice/query 响应脱敏（无地址/端口/令牌） | clean
+[PASS 23] 验证期间 #1 主链路仍为 138/86
+
+--- 5. 恢复演示基线（同链路回写 #4 验证前最新值） ---
+[PASS 24] 恢复前心跳 200
+[PASS 25] 恢复上报成功 | 152/96/88
+[PASS 26] 回读确认 #4 最新血压已恢复到验证前 | 152/96
+[PASS 27] 语音查询恢复到验证前读数 | 最近一次血压为 152 比 96 毫米汞柱，测量时间 2026年12月30日 22:52。
+[PASS 28] 回读确认 #1 面试主链路始终为 138/86 | 138/86
+
+结论: PASS — 28 项最终门禁全部通过。
+数据说明: 本轮向演示老人 #4 / BP-DEMO-002 新增 2 条演示健康记录（验证 1 条 + 基线恢复 1 条）；
+最新血压与语音查询均已恢复到验证前值，#1 面试主链路 138/86 未变；演示数据每 6 小时自动重置。
+证据: 令牌仅存内存，未写入日志；不含地址、端口、账号密码或个人信息。
