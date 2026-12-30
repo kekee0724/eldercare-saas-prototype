@@ -79,8 +79,8 @@ onMounted(load)
     <view class="card">
       <text class="title">{{ locale === 'zh' ? '演示快捷登录' : 'Demo Quick Sign-in' }}</text>
       <text class="subtitle">{{ locale === 'zh'
-        ? '这是演示快捷入口，跳过选机构与验证码步骤，直接进入「榕安邻里照护站」；数据均为虚构演示数据。'
-        : 'Demo shortcut that skips organisation and code steps and enters Rong’an Neighbourhood Care Station directly. All data is fictional.' }}</text>
+        ? '这是演示快捷入口，跳过选机构与验证码步骤，直接进入「榕安邻里照护站」；数据均为演示数据，不含真实个人信息。'
+        : 'Demo shortcut that skips organisation and code steps and enters Rong’an Neighbourhood Care Station directly. All data is demo data, with no real personal information.' }}</text>
       <view class="btn secondary" :class="{ disabled: submitting }" @click="quickLogin">
         {{ submitting ? (locale === 'zh' ? '登录中…' : 'Signing in…') : (locale === 'zh' ? '演示快捷登录（进入榕安邻里照护站）' : 'Demo Quick Sign-in') }}
       </view>

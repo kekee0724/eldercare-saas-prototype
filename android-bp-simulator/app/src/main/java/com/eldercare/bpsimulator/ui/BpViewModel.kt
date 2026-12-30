@@ -336,7 +336,7 @@ class BpViewModel(
                     )
                 }
                 if (snapshot.voiceEnabled) {
-                    speak("本次模拟${metric.label}测量为 $expected ${metric.unit}。演示数据全虚构，非医疗诊断依据。")
+                    speak("本次模拟${metric.label}测量为 $expected ${metric.unit}。演示数据，非医疗诊断依据。")
                 }
             } catch (ex: Exception) {
                 _state.update {

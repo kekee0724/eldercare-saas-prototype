@@ -98,7 +98,7 @@ fun PhoneLoginScreen() {
                 style = MaterialTheme.typography.labelMedium,
                 color = tokens.Muted,
             )
-            DemoBoundaryFooter("演示手机号与验证码均为虚构，仅用于功能展示。")
+            DemoBoundaryFooter("演示手机号与验证码均为演示数据，仅用于功能展示。")
         }
     }
 }

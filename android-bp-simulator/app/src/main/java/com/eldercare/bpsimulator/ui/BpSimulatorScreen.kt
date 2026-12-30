@@ -432,7 +432,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel, onCheckUpdate: () -> Unit = {}) {
                         HorizontalDivider(color = Color(0xFFC7E3DE))
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            state.voiceDisclaimer ?: "AI 生成说明：演示数据全虚构，非医疗诊断依据",
+                            state.voiceDisclaimer ?: "AI 生成说明：演示数据，非医疗诊断依据",
                             fontSize = 13.sp,
                             color = AnbanColors.Muted,
                         )
@@ -447,7 +447,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel, onCheckUpdate: () -> Unit = {}) {
             colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7E6)),
         ) {
             Text(
-                "演示边界：老人、设备与数值全虚构；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。",
+                "演示边界：老人、设备与数值均为演示数据；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。",
                 fontSize = 13.sp,
                 color = Color(0xFF8A5A00),
                 modifier = Modifier.padding(14.dp),

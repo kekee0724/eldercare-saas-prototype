@@ -14,7 +14,7 @@
       "role": "ELDER",
       "contactCode": "DEMO-E-001",
       "address": "演示小区 1 号楼 101",
-      "remark": "虚构演示数据",
+      "remark": "演示数据",
       "createdAt": "2026-12-30 12:00:25"
     },
     {
@@ -23,7 +23,7 @@
       "role": "FAMILY",
       "contactCode": "DEMO-F-001",
       "address": "演示小区 1 号楼 101",
-      "remark": "虚构演示数据",
+      "remark": "演示数据",
       "createdAt": "2026-12-30 12:00:25"
     },
     {
@@ -32,7 +32,7 @@
       "role": "CAREGIVER",
       "contactCode": "DEMO-C-001",
       "address": "演示服务站 A",
-      "remark": "虚构演示数据",
+      "remark": "演示数据",
       "createdAt": "2026-12-30 12:00:25"
     },
     {
@@ -41,7 +41,7 @@
       "role": "ELDER",
       "contactCode": "DEMO-E-002",
       "address": "演示小区 2 号楼 202",
-      "remark": "虚构演示数据",
+      "remark": "演示数据",
       "createdAt": "2026-12-30 12:00:25"
     },
     {
@@ -50,7 +50,7 @@
       "role": "FAMILY",
       "contactCode": "DEMO-F-002",
       "address": "演示小区 2 号楼 202",
-      "remark": "虚构演示数据",
+      "remark": "演示数据",
       "createdAt": "2026-12-30 12:00:25"
     }
   ],
@@ -65,7 +65,7 @@
       "timeSlot": "2026-12-29 10:00-11:00",
       "address": "演示小区 2 号楼 202",
       "status": "COMPLETED",
-      "remark": "虚构演示订单",
+      "remark": "演示订单",
       "createdAt": "2026-12-30 12:00:25",
       "updatedAt": "2026-12-30 12:00:25"
     },
@@ -79,7 +79,7 @@
       "timeSlot": "2026-12-31 09:00-10:00",
       "address": "演示小区 1 号楼 101",
       "status": "PENDING",
-      "remark": "虚构演示订单",
+      "remark": "演示订单",
       "createdAt": "2026-12-30 12:00:25",
       "updatedAt": "2026-12-30 12:00:25"
     },
@@ -93,7 +93,7 @@
       "timeSlot": "2026-12-30 14:00-15:00",
       "address": "演示小区 1 号楼 101",
       "status": "IN_SERVICE",
-      "remark": "虚构演示订单",
+      "remark": "演示订单",
       "createdAt": "2026-12-30 12:00:25",
       "updatedAt": "2026-12-30 12:00:25"
     }
@@ -182,7 +182,7 @@
       "serviceDate": "2026-12-31",
       "timeSlot": "09:00-10:00",
       "address": "演示小区 1 号楼 101",
-      "remark": "虚构演示预约",
+      "remark": "演示预约",
       "status": "BOOKED",
       "createdAt": "2026-12-30 12:00:25"
     }
@@ -237,6 +237,6 @@
       "createdAt": "2026-12-30 12:00:25"
     },
     "engine": "rule-keywords-prototype",
-    "disclaimer": "原型说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据"
+    "disclaimer": "原型说明：基于规则与关键词解析，演示数据，非医疗诊断依据"
   }
 }

@@ -154,7 +154,7 @@ fun SecondaryButton(text: String, enabled: Boolean = true, onClick: () -> Unit) 
 }
 
 @Composable
-fun DemoBoundaryFooter(extra: String = "演示数据全部虚构，不含真实个人信息。") {
+fun DemoBoundaryFooter(extra: String = "全部为演示数据，不含真实个人信息。") {
     val tokens = ElderCareTokens
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 10.dp, bottom = 16.dp),

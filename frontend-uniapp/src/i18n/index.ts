@@ -20,7 +20,7 @@ const messages: Record<Locale, Record<string, any>> = {
       cancel: '取消',
       none: '无',
       empty: '暂无记录',
-      demoNotice: '全部演示数据均为虚构',
+      demoNotice: '全部为演示数据，不含真实个人信息',
       retryFailed: '加载失败，请稍后重试',
       medicalDisclaimer: '模拟测量·演示数据·非医疗诊断',
       confirmCancel: '确认取消',
@@ -82,7 +82,7 @@ const messages: Record<Locale, Record<string, any>> = {
     },
     appointment: {
       title: '家属上门服务预约',
-      subtitle: '全部演示数据均为虚构',
+      subtitle: '全部为演示数据，不含真实个人信息',
       serviceType: '服务类型',
       serviceDate: '服务日期',
       serviceSlot: '服务时段',
@@ -216,7 +216,7 @@ const messages: Record<Locale, Record<string, any>> = {
         '松和长者颐养中心': '松和长者颐养中心'
       },
       notes: {
-        '虚构演示数据': '虚构演示数据', '虚构演示订单': '虚构演示订单', '虚构演示预约': '虚构演示预约',
+        '演示数据': '演示数据', '演示订单': '演示订单', '演示预约': '演示预约',
         '已完成上门护理，测量生命体征并叮嘱按时用药': '已完成上门护理，测量生命体征并叮嘱按时用药'
       }
     }
@@ -236,7 +236,7 @@ const messages: Record<Locale, Record<string, any>> = {
       cancel: 'Cancel',
       none: 'None',
       empty: 'No records yet',
-      demoNotice: 'All demo data is fictional',
+      demoNotice: 'Demo data only, no real personal information',
       retryFailed: 'Failed to load. Please try again.',
       medicalDisclaimer: 'Simulated measurement · Demo data · Not medical diagnosis',
       confirmCancel: 'Confirm cancel',
@@ -298,7 +298,7 @@ const messages: Record<Locale, Record<string, any>> = {
     },
     appointment: {
       title: 'Book a Home Visit',
-      subtitle: 'All demo data is fictional',
+      subtitle: 'Demo data only, no real personal information',
       serviceType: 'Service Type',
       serviceDate: 'Service Date',
       serviceSlot: 'Time Slot',
@@ -434,7 +434,7 @@ const messages: Record<Locale, Record<string, any>> = {
         '松和长者颐养中心': 'Songhe Senior Care Centre'
       },
       notes: {
-        '虚构演示数据': 'Fictional demo data', '虚构演示订单': 'Fictional demo order', '虚构演示预约': 'Fictional demo booking',
+        '演示数据': 'Demo data', '演示订单': 'Demo order', '演示预约': 'Demo booking',
         '已完成上门护理，测量生命体征并叮嘱按时用药': 'Home care completed; vital signs checked and medication reminders given',
         '待接单': 'Awaiting acceptance', '待提交服务记录': 'Pending care record', '公网真实下单验收': 'Public live order verification'
       }
@@ -503,9 +503,9 @@ export function t(path: string, params?: Record<string, string | number>): strin
 
 export function canonicalNote(value: string): string {
   const enToZh: Record<string, string> = {
-    'Fictional demo data': '虚构演示数据',
-    'Fictional demo order': '虚构演示订单',
-    'Fictional demo booking': '虚构演示预约',
+    'Demo data': '演示数据',
+    'Demo order': '演示订单',
+    'Demo booking': '演示预约',
     'Home care completed; vital signs checked and medication reminders given': '已完成上门护理，测量生命体征并叮嘱按时用药'
   }
   return enToZh[value] || value

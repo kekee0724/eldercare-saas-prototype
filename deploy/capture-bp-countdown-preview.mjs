@@ -94,7 +94,7 @@ function screenHtml(key, cfg) {
     <div class="chips" style="opacity:.7"><div class="chip">正常<br>128/82</div><div class="chip on">偏高<br>152/96</div><div class="chip">危急<br>182/112</div><div class="chip">偏低<br>85/55</div></div>
     <div class="note">展示「偏高 152/96/88」预设进入两段动画的瞬间；数值为模拟演示输入，非真实袖带测量。</div>
   </div>
-  <div class="boundary">演示边界：老人、设备与数值全虚构；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
+  <div class="boundary">演示边界：老人、设备与数值均为演示数据；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
   <div class="render-tag">按 Compose / Material3 视觉令牌渲染 · 非模拟器实拍 · 图标待确认</div>
 </section>`
 }

@@ -1,7 +1,7 @@
 # 5 分钟面试演示脚本（智慧养老 SaaS JD 定制原型）
 
 > 用途：面试官要求「现场演示原型」时，按本脚本 5 分钟走完技术栈、业务闭环与诚实边界。
-> 数据与截图全部虚构/真跑采集；公网入口 https://eldercare.0520888.xyz/ 打开即为**真实可操作界面并直连真实后端**（非静态快照），支持现场下单、语音与 IoT 上报。
+> 数据与截图全部为演示数据/真跑采集；公网入口 https://eldercare.0520888.xyz/ 打开即为**真实可操作界面并直连真实后端**（非静态快照），支持现场下单、语音与 IoT 上报。
 
 ## 演示前准备（30 秒）
 
@@ -29,7 +29,7 @@
   - Erupt 的 UPMS 传递引入 JPA，因此**独立进程 8083** 承担管理后台 CRUD/RBAC，不污染 JD 业务栈；与 `backend/` 共享 `sys_user` 表，5 张业务表结构零改动。
 
 ### 01:15–02:00｜三角色 CRUD 与订单状态机
-- `curl -s 'http://127.0.0.1:8081/api/users?role=CAREGIVER'` → 返回虚构护理员列表。
+- `curl -s 'http://127.0.0.1:8081/api/users?role=CAREGIVER'` → 返回演示护理员列表。
 - 展示 `service/OrderService.java` 的四态状态机：`PENDING → ACCEPTED → IN_SERVICE → COMPLETED`。
 - 现场演示非法跃迁被拒（只读命令，不会修改数据；订单列表见 `docs/curl-evidence.txt` §3）：
   ```bash
@@ -72,7 +72,7 @@
   1. 语音默认规则关键词匹配，**不是大模型**；DeepSeek 可选模式也仅做意图枚举分类，数值始终来自 MySQL。
   2. 亲情通话占位、未接 RTC。
   3. 生产级清单已实现 JWT + Refresh、RBAC、tenant_id 强制拦截、审计日志、日志脱敏、双层限流与演示/真实租户隔离；未实现多区域容灾、独立数据库实例、短信/APP 真实推送与生产级 MQTT Broker（详见 README §12.2）。
-  4. 健康数据合规：《个人信息保护法》《数据安全法》、单独同意、加密、审计、脱敏；当前全为虚构演示数据。
+  4. 健康数据合规：《个人信息保护法》《数据安全法》、单独同意、加密、审计、脱敏；当前全为演示数据。
   5. Android SDK 35 已安装并真编译出 Debug APK（`docs/android-build-evidence.txt`），但未在真机运行语音识别与 TTS。
   6. 微信/支付宝小程序三端构建通过但未真机运行；H5 为完整可运行端。
   7. docker-compose 按 JD 用 `mysql:8.0`；本机 Docker daemon 未运行，真跑采用本机 MySQL 26.10.0 / Redis 8.12.0（3307/6380 隔离）。
@@ -92,7 +92,7 @@
 | 语音用了大模型吗？ | 默认是规则关键词原型，不包装为大模型。可选 DeepSeek 仅做 7 类意图枚举分类，数值与播报文本由本地 MySQL 记录拼装，密钥只读本地环境变量、不入库不入仓。 |
 | 亲情通话能打吗？ | 不能，是防误触入口占位，生产需另接 RTC；已在 README 与页面明确标注。 |
 | 多租户/权限为什么没做全？ | 作为架构预留，当前演示聚焦 JD 功能与栈对齐；Erupt UPMS 权限属于管理后台，业务 API 未做完整租户隔离与鉴权，属于明确的诚实边界。 |
-| 健康数据如何合规？ | 真实上线需单独同意、传输与存储加密、审计日志、脱敏与最小必要采集；本项目演示数据全部虚构，未接入任何真实个人健康信息。 |
+| 健康数据如何合规？ | 真实上线需单独同意、传输与存储加密、审计日志、脱敏与最小必要采集；本项目全部为演示数据，未接入任何真实个人健康信息。 |
 | Android APK 真编译了吗？ | 已安装 Android SDK 35 并 `./gradlew :app:assembleDebug` 真编译出 `app-debug.apk`（`docs/android-build-evidence.txt`）；但未在真实设备运行语音识别与 TTS，离线缓存用 SharedPreferences 而非 Room。 |
 | IoT 告警真的推到家属手机了吗？ | 没有。仅落 MySQL `notification` 表并广播到模拟 MQTT 主题，诚实标注为站内通知记录；生产需另接短信/APP 推送网关、频次控制与用户授权。 |
 | 为什么自己写 MQTT Broker 而不用 EMQX/Mosquitto？ | 为了零外部依赖、可一键启动面试演示；实现为最小 MQTT 3.1.1（CONNECT/PUBLISH/SUBSCRIBE/PINGREQ），不支持 TLS、鉴权、持久化会话和集群，生产应替换为成熟 Broker 并加设备证书与 ACL。 |

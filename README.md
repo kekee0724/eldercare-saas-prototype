@@ -17,7 +17,7 @@
 
 技术栈：Java 17 + Spring Boot 3.5 + MyBatis（**业务后端零 JPA/Hibernate**）+ MySQL 8 + Redis；uni-app（Vue3 + Vite）一套代码覆盖微信小程序 / 支付宝小程序 / H5；Android 原生 Kotlin 助老机器人工程 + Web 机器人模拟器语音查血压；另以独立模块集成 Erupt 2.5.0 管理后台承担后台 CRUD 与权限。
 
-> **演示数据全部虚构**：老人（如「梁秀兰」）、家属（如「梁志远」）、机构（如「榕安邻里照护站」「榕安社区 1 号楼 101」）与全部健康数值（如血压 138/86 mmHg）均为虚构演示，不含任何真实个人信息、真实联系方式或凭证；血压、健康、告警、IoT 与语音结果就地标注「模拟测量·演示数据·非医疗诊断」。公网已接通 DeepSeek 真调，负责意图理解与回答组织；**AI 基于演示数据库真实查询回答，不编造数值、非医疗诊断**，回答经数字守卫校验，远端不可用时自动降级关键词规则引擎。亲情通话仅为入口占位，未接真实通话；微信登录未接通，仅演示绑定流程预览。
+> **演示数据**：老人（如「梁秀兰」）、家属（如「梁志远」）、机构（如「榕安邻里照护站」「榕安社区 1 号楼 101」）与全部健康数值（如血压 138/86 mmHg）均为演示数据，不含任何真实个人信息、真实联系方式或凭证；血压、健康、告警、IoT 与语音结果就地标注「模拟测量·演示数据·非医疗诊断」。公网已接通 DeepSeek 真调，负责意图理解与回答组织；**AI 基于演示数据库真实查询回答，不编造数值、非医疗诊断**，回答经数字守卫校验，远端不可用时自动降级关键词规则引擎。亲情通话仅为入口占位，未接真实通话；微信登录未接通，仅演示绑定流程预览。
 
 ---
 
@@ -267,18 +267,18 @@ node docs/capture-iot-panel.mjs
 
 ## 8. 诚实边界与遗留问题（不删，逐条保留并补充）
 
-1. **语音意图与 DeepSeek 真调边界**：`POST /api/voice/query` 在公网已接通 DeepSeek 真调：`mode=auto`（默认）与 `mode=deepseek` 由 DeepSeek 负责**意图理解与回答组织**（`engine: deepseek-intent-and-answer`，实测模型 `deepseek-flash`）；所有健康数值与测量时间先由 MySQL/MyBatis 真实查询形成事实，再交给模型组织口语回答，并经数字守卫校验（回答中出现的任何数字都必须来自数据库事实），模型**不得编造数值或诊断结论**，回答统一附「AI 生成说明」。环境变量未设置、超时或鉴权失败时自动降级关键词规则引擎（`engine: rule-keywords-prototype`），`mode=rule` 可强制走规则兜底，不虚构结果。密钥**只从进程环境变量读取**，未写入仓库、报告或对话。两类引擎的测量值均仅作演示，不构成医疗诊断依据。
+1. **语音意图与 DeepSeek 真调边界**：`POST /api/voice/query` 在公网已接通 DeepSeek 真调：`mode=auto`（默认）与 `mode=deepseek` 由 DeepSeek 负责**意图理解与回答组织**（`engine: deepseek-intent-and-answer`，实测模型 `deepseek-flash`）；所有健康数值与测量时间先由 MySQL/MyBatis 真实查询形成事实，再交给模型组织口语回答，并经数字守卫校验（回答中出现的任何数字都必须来自数据库事实），模型**不得编造数值或诊断结论**，回答统一附「AI 生成说明」。环境变量未设置、超时或鉴权失败时自动降级关键词规则引擎（`engine: rule-keywords-prototype`），`mode=rule` 可强制走规则兜底，不编造结果。密钥**只从进程环境变量读取**，未写入仓库、报告或对话。两类引擎的测量值均仅作演示，不构成医疗诊断依据。
 2. **亲情通话占位与 RTC 边界**：Android 与 Web 模拟器中的「亲情通话」均为**入口占位**，带防误触二次确认/长按确认，**不接通真实通话**。如需真实通话，需另行接入 RTC 服务（如声网 Agora、腾讯云 TRTC 或 WebRTC）及信令、号码隐私保护、录制合规等，当前工程未实现。
 3. **多租户与角色隔离边界（补充 14⑥ 更新）**：7 张业务表已加入 `tenant_id` 字段与索引，seed 为单租户 `T-DEMO-001`；MyBatis-Plus `TenantLineInnerInterceptor` 对 SELECT/UPDATE/DELETE 自动追加 `tenant_id = ?`、INSERT 自动注入租户，支持请求头 `X-Tenant-Id` 白名单切换演示隔离（如 `T-OTHER` 可见 0 条用户）。但这**不是生产级鉴权**：尚未接入登录态与服务端 RBAC，租户身份可经请求头指定，也未做多 schema / 租户级密钥隔离；Erupt UPMS 的权限仅属管理后台。正式 SaaS 化需引入认证网关、租户绑定令牌与数据范围中间件。
-4. **合规主动提示**：血压/心率/血糖等健康数据属于敏感个人信息。若面向真实用户上线，须遵循《个人信息保护法》《数据安全法》及健康管理服务相关监管要求，落实最小必要采集、单独同意、传输与存储加密、访问审计、脱敏展示与数据保留/删除策略；本项目演示数据全虚构，**未采集任何真实个人健康信息**，不可直接用于医疗场景。
+4. **合规主动提示**：血压/心率/血糖等健康数据属于敏感个人信息。若面向真实用户上线，须遵循《个人信息保护法》《数据安全法》及健康管理服务相关监管要求，落实最小必要采集、单独同意、传输与存储加密、访问审计、脱敏展示与数据保留/删除策略；本项目全部为演示数据，**未采集任何真实个人健康信息**，不可直接用于医疗场景。
 5. **Android 编译与真机（补充 14⑤ 更新）**：已下载安装 Android SDK 35 + build-tools 35.0.0（位于工程 `.runtime/android-sdk`，不入库），执行 `./gradlew :app:assembleDebug` **成功产出 APK** `android-robot/app/build/outputs/apk/debug/app-debug.apk`（证据 `docs/android-build-evidence.txt`）；新增 `HealthCacheStore.kt` 用 SharedPreferences 缓存最近血压，断网时标注「离线缓存」展示/播报，不造假数据。边界：未在真实 Android 设备/模拟器上运行语音识别与 TTS（需真机麦克风与语音服务）；离线缓存为 SharedPreferences 而非 Room，后续数据量大时可迁移。
 6. **MySQL 版本说明**：`docker-compose.yml` 按 JD 使用 `mysql:8.0`；本机 Docker daemon 未运行，真跑验证使用的是 Homebrew 本机 MySQL `26.10.0`（兼容 MySQL 8 协议与 SQL）与本地 Redis `8.12.0`，端口 3307/6380 隔离，避免干扰其他任务。截图与测试证据均来自该真实实例。
 7. **小程序构建**：三端构建均通过，但微信小程序/支付宝小程序未在真机开发者工具中运行（需要各自 AppID 与开发者工具）；H5 为可运行演示端。
 8. **公网入口与写入边界（补充七、补充八更新，已无静态快照）**：唯一公开演示入口为 https://eldercare.0520888.xyz/ ，`/` 为产品官网并可一键进入 `/app/`，`/app/` 与机器人 / IoT 均为真实可操作界面并直连真实后端（Spring Boot 3.5 + MySQL + Redis + IoT 模拟服务），支持真实预约下单、订单状态流转、语音查血压与 IoT 上报；不再使用只读静态快照链接。写入安全由 JWT + Refresh、RBAC、`tenant_id` 强制拦截、Nginx/Redis 双层限流、CORS 白名单与演示租户隔离保障；演示数据每 6 小时重置，真实租户不受影响。边界：服务托管在个人 Mac 本机并依赖 Cloudflare Tunnel 与保活脚本，非高可用集群；公网仅供演示，勿录入真实个人信息。
 9. **隐私与 Erupt 演示配置**：无真实姓名、电话、身份证、token、Cookie 或凭证采集；Erupt 管理后台仅本地演示关闭传输加密与遥测，生产须恢复安全配置。
 10. **DeepSeek 密钥边界**：密钥由尚安智能体代码库应用 JSON 配置文件的 `DeepSeek:ApiKey` 项定位，仅注入本地 shell 环境变量 `DEEPSEEK_API_KEY` 使用，代码只读 `System.getenv`；密钥值不进入聊天、报告、README、截图、curl 证据与任何 Git commit。若需公开部署，应改用服务端密钥管理与调用审计，不得在前端或客户端暴露。
-11. **IoT 服务端模拟边界（补充 12）**：异常阈值告警**仅落 MySQL `notification` 表并广播到模拟 MQTT 主题**，未接入短信、邮件、微信/APP 推送或电话外呼，不声称真实消息送达；`iot-simulator` 内嵌的是**演示级最小 MQTT 3.1.1 Broker**（无 TLS、鉴权、持久化会话与集群），生产应替换为 EMQX/Mosquitto 并启用设备证书与 ACL；140/90 与 90/60 为可配置演示阈值，非医疗诊断标准；设备与数值全虚构，真实设备接入需身份校验与防重放。
-12. **IoT 控制面板边界（补充 13）**：面板中的「充气/放气倒计时」是**演示动画**（5 秒），并非连接真实袖带压力传感器；「定时自动上报」是**浏览器端 setInterval 演示定时器**，关闭页面即停止，非设备固件定时任务；异常值预设（正常/偏高/危急/偏低）仅用于快速填充演示数值，危急 182/112 不构成医疗分级或急救触发；老人/设备目录与测量值全虚构。
+11. **IoT 服务端模拟边界（补充 12）**：异常阈值告警**仅落 MySQL `notification` 表并广播到模拟 MQTT 主题**，未接入短信、邮件、微信/APP 推送或电话外呼，不声称真实消息送达；`iot-simulator` 内嵌的是**演示级最小 MQTT 3.1.1 Broker**（无 TLS、鉴权、持久化会话与集群），生产应替换为 EMQX/Mosquitto 并启用设备证书与 ACL；140/90 与 90/60 为可配置演示阈值，非医疗诊断标准；设备与数值均为演示数据，真实设备接入需身份校验与防重放。
+12. **IoT 控制面板边界（补充 13）**：面板中的「充气/放气倒计时」是**演示动画**（5 秒），并非连接真实袖带压力传感器；「定时自动上报」是**浏览器端 setInterval 演示定时器**，关闭页面即停止，非设备固件定时任务；异常值预设（正常/偏高/危急/偏低）仅用于快速填充演示数值，危急 182/112 不构成医疗分级或急救触发；老人/设备目录与测量值均为演示数据。
 
 ---
 
@@ -443,7 +443,7 @@ java -jar ~/.eldercare-demo/arthas/dist/arthas-client.jar 127.0.0.1 3658 -c 'sto
 
 **使用边界与实测证据**：
 - `watch` 仅观察 `params[1]`（`elderUserId`）与 `#cost`，**不采集查询文本、令牌、验证码或密钥**；证据落盘前执行密钥/令牌/验证码形态守卫。
-- 仅限本机回环与虚构演示环境排查，**严禁把 `3658/8563` 映射到公网，或用于真实个人数据处理**；诊断结束执行 `stop` 卸载 agent 释放端口，不影响 launchd 保活与公网服务。
+- 仅限本机回环与演示环境排查，**严禁把 `3658/8563` 映射到公网，或用于真实个人数据处理**；诊断结束执行 `stop` 卸载 agent 释放端口，不影响 launchd 保活与公网服务。
 - 实测证据 `docs/evidence/arthas-20261231/arthas-diagnose.txt`：从零 attach 成功，`trace` 捕获 `VoiceIntentService:query()` 耗时 `2.215459 ms`，`watch` 输出 `@Long[1]` 与 `1.34375 ms`；脱敏守卫通过，回环端口已释放，公网 `/api/system/health` 返回 `UP`。官网 `#arthas-diagnostics` 板块同步说明能力、命令与边界。
 
 ### 12.4 Docker Compose 全栈启动（可迁移）
@@ -598,7 +598,7 @@ docker compose up -d --build
 | `prototype-overview.html` / `prototype-overview.png` | 四端原型总览页与总览预览图（渲染，非实拍） | 浏览器打开 HTML；PNG 由 `deploy/render-design.mjs` 生成 |
 | `../gemini-design-20261230.md` | Gemini 技术设计稿原文（官网设计原型区摘录要点并链接，不整篇堆砌） | 任意 Markdown 编辑器 |
 
-所有源文件均不含密钥、真实个人信息或凭证；页面中的姓名、血压与机构名均为仓库既有虚构演示数据。
+所有源文件均不含密钥、真实个人信息或凭证；页面中的姓名、血压与机构名均为仓库既有演示数据。
 
 ### 16.5 怎么修改与重新渲染
 
@@ -619,7 +619,7 @@ docker compose up -d --build
 - **工程**：`android-bp-simulator/`（包名 `com.eldercare.bpsimulator`，`1.0.0` / versionCode 1），独立 Gradle + Kotlin + Compose 工程，未改动 `android-robot/` 与安伴 `2.0.1` 主卡/图标；第 4) 条仅在下载页新增独立卡并同步官网演示入口与 Nginx 精确 APK 路由。
 - **功能**：适老 LCD 大数字读数；滑块 + ±2 步进 + 数字输入（收缩压 60–260 / 舒张压 40–160 / 心率 40–180 且收缩>舒张，非法实时诚实提示）；正常/偏高/危急/偏低 4 组预设一键填；两段充气加压 3 秒 → 放气测量 2 秒动画与倒计时（可取消、防重复点击）；老人/设备从公网 `GET /api/users`（ELDER）与 `/api/iot/devices` 拉取，失败时内置目录兜底并显式标注；**先心跳再上报双模式**（默认 MQTT：`/iot-api/device/heartbeat` → `/iot-api/device/report`，由服务端发布回环 MQTT 主题并订阅入库；可选 HTTP：`/api/iot/heartbeat` → `/api/iot/readings` 直连）；成功后回读最新血压与语音查询验证；告警触发时显示「已通知家属（演示）」；失败保留填写并可重试；定时自动上报（默认关，1/5/15 分钟可选，明确开关）；设备语音朗读与 `AI 语音查血压`（含「AI 回答」与「AI 生成说明」）。
 - **验证**：`./gradlew testDebugUnitTest assembleDebug` 通过（11/11 单元测试，APK 17,399,836 字节，SHA-256 `e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172`）；详见 `REPORT-bp-simulator-20261230.md` 第 10、11 节与 `android-bp-simulator/README.md`。
-- **边界**：老人/设备/数值全虚构；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP，两种模式最终写入同一演示库；告警仅落站内通知记录，非真实推送，非医疗诊断依据；真机测量/上报/回读/失败重试/定时自动上报待小乐实测，定时开启后会持续写入演示库。
+- **边界**：老人/设备/数值均为演示数据；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP，两种模式最终写入同一演示库；告警仅落站内通知记录，非真实推送，非医疗诊断依据；真机测量/上报/回读/失败重试/定时自动上报待小乐实测，定时开启后会持续写入演示库。
 - **补齐功能硬验收**：`deploy/verify-bp-simulator.mjs` 执行 47/47 PASS，脱敏证据 `docs/bp-simulator-acceptance-evidence.txt`；写链路仅使用演示老人 #4 / `BP-DEMO-002` 上报 `152/96/88`，保持 #1 的 `138/86` 面试主链路不变；界面渲染截图 `docs/screenshots/bp-simulator/01-main-lcd.png`、`02-result-ai.png`（标注「渲染 · 图标待确认」，可编辑预览稿 `docs/bp-simulator-preview.html`），详见 `REPORT-bp-simulator-20261230.md` 第 8、10、11 节。
 - **图标预览待确认（未定版）**：沿用安伴字形风格出 A/B/C 三方案预览稿 `docs/bp-simulator-icon-preview.html` 与渲染截图 `docs/screenshots/bp-simulator/03-icon-preview.png`（标注「渲染 · 待确认」），当前工程 mipmap 为方案 B 预览实现；确认前不宣称定版、不替换安伴 2.0.1 下载页与官网 favicon，详见 `REPORT-bp-simulator-20261230.md` 第 9 节。
 - **下载页独立卡与官网入口（第 4) 条）**：`/download/#bp-simulator` 新增独立 APK 卡（版本 1.0.0 / 16.59 MB / 17,399,836 字节 / SHA-256 `e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172` / 安装说明 / 「血压计上报→系统→安伴语音查」关系说明 / 图标待确认标注），文件 `/download/anban-bp-simulator-1.0.0.apk`；官网 `#demo` 同步加直达链接；Nginx 精确区分两个 APK 的下载文件名；`deploy/verify-bp-download-live.mjs` 32/32 PASS，证据 `docs/bp-download-public-evidence.txt`，公网实拍 `docs/screenshots/bp-simulator/04-download-bp-card.png`、`05-site-demo-entry.png`；血压计包字节未受后续轮次影响；安伴原生版与定版图标的后续更新见 `REPORT-uniapp-apk-20261230.md`，详见 `REPORT-bp-simulator-20261230.md` 第 12 节。

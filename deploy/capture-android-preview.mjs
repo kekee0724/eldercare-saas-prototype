@@ -157,7 +157,7 @@ body.capture .toolbar{display:none}body.capture .phone{margin:0;box-shadow:none}
     <div class="card entry"><div class="ic amber">${ico('call', 32, '#B45309')}</div><div class="txt"><div class="t">亲情通话</div><div class="d">点击后需再确认一次，防止误触</div></div>${ico('chevron', 28, '#64748B')}</div>
     <div class="card entry"><div class="ic teal">${ico('heart', 32, '#0F766E')}</div><div class="txt"><div class="t">健康记录</div><div class="d">查看最近血压与健康记录</div></div>${ico('chevron', 28, '#64748B')}</div>
     <div class="card entry"><div class="ic teal">${ico('mic', 32, '#0F766E')}</div><div class="txt"><div class="t">语音助手</div><div class="d">说出来或打字，查最近血压</div></div>${ico('chevron', 28, '#64748B')}</div>
-    <div class="foot">演示数据全虚构 · 关键操作防误触</div>
+    <div class="foot">演示数据 · 关键操作防误触</div>
   </div>
   <div class="overlay ${previewScreen === 'dialog' ? 'show' : ''}">
     <div class="dialog"><h2>要给家人打电话吗？</h2><p>这是演示入口，不会真的拨通电话。确认后仅展示防误触提示。</p>

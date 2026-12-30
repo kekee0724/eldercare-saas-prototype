@@ -159,7 +159,7 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
     <div class="note">范围：收缩压 60–260，舒张压 40–160，心率 40–180，且收缩压须大于舒张压；越界会提示且不能上报。</div>
   </div>
   ${autoCard}
-  <div class="boundary">演示边界：老人、设备与数值全虚构；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
+  <div class="boundary">演示边界：老人、设备与数值均为演示数据；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
   <div class="render-tag">按 Compose / Material3 视觉令牌渲染 · 非模拟器实拍 · 图标待确认</div>
 </section>
 <section class="screen" data-key="result">
@@ -186,7 +186,7 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
     <div class="btn outline" style="margin-top:10px">AI 语音查血压</div>
     <div class="ai"><div class="at">AI 回答</div><div class="ab">${esc(answer)}</div><div class="ad">${esc(disclaimer)}</div></div>
   </div>
-  <div class="boundary">演示边界：老人、设备与数值全虚构；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
+  <div class="boundary">演示边界：老人、设备与数值均为演示数据；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
   <div class="render-tag">按 Compose / Material3 视觉令牌渲染 · 非模拟器实拍 · 图标待确认</div>
 </section>
 </div><script>

@@ -9,7 +9,7 @@
 | 需求输入 | 逐条列出 JD / 补充要求，明确「必须实现」与「诚实边界」，禁止把占位写成已实现 | `README.md` §2 逐条对照表、§8 诚实边界 |
 | 技术选型 | 先核实坐标与兼容性再引入，不硬凑版本 | `xyz.erupt:erupt-spring-boot-starter:2.5.0`、`erupt-ai:2.5.0`、`mybatis-plus-spring-boot3-starter:3.5.19`、`spring-ai-bom:1.1.2` 均经 Maven Central + 真跑验证 |
 | 代码生成 | 后端零 JPA/Hibernate；每个生成文件必须能编译、能跑测试；Mapper 继承 `BaseMapper` 且保留复杂 XML SQL | `backend/pom.xml`、`backend/src/main/resources/mapper/*.xml`、`ElderCareIntegrationTest` 11/11 |
-| 密钥与隐私 | 密钥仅读进程环境变量，禁止入库、入仓、入聊天、入截图；演示数据全虚构 | `DEEPSEEK_API_KEY`（`System.getenv` + `@Conditional`）、隐私扫描 0 命中 |
+| 密钥与隐私 | 密钥仅读进程环境变量，禁止入库、入仓、入聊天、入截图；全部为演示数据 | `DEEPSEEK_API_KEY`（`System.getenv` + `@Conditional`）、隐私扫描 0 命中 |
 | 验证闭环 | 每轮改动都跑真 MySQL/Redis 集成测试 + 真 curl/无头浏览器截图，失败如实记录 | `mvn test`、`docs/curl-evidence.txt`、`docs/iot-evidence.txt`、`docs/iot-panel-evidence.txt`、`docs/screenshots/` |
 | 交付同步 | README / REPORT / 演示脚本 / 双仓 HEAD 同步，攒批 commit 后核对远端一致 | GitHub `kekee0724` / Gitee `kekeeTop` |
 

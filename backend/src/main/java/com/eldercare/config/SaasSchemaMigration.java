@@ -47,7 +47,7 @@ public class SaasSchemaMigration implements ApplicationRunner {
                   type_name VARCHAR(64) NOT NULL COMMENT '租户类型名称',
                   display_name VARCHAR(128) NOT NULL COMMENT '公开机构/社区名称',
                   community_label VARCHAR(128) NOT NULL COMMENT '所属社区或机构片区',
-                  demo_phone VARCHAR(32) DEFAULT NULL COMMENT '虚构演示手机号',
+                  demo_phone VARCHAR(32) DEFAULT NULL COMMENT '演示手机号',
                   demo_code VARCHAR(16) DEFAULT NULL COMMENT '仅演示租户使用的固定验证码',
                   demo_role VARCHAR(32) DEFAULT NULL COMMENT '演示登录后角色',
                   demo_username VARCHAR(64) DEFAULT NULL COMMENT '演示账号名',
@@ -251,18 +251,18 @@ public class SaasSchemaMigration implements ApplicationRunner {
         }
     }
 
-    /** 第二个演示租户的独立虚构业务数据；ID 从 101 起，与 T-DEMO-001 完全隔离。 */
+    /** 第二个演示租户的独立演示业务数据；ID 从 101 起，与 T-DEMO-001 完全隔离。 */
     private void seedDemoTenantTwoData() {
         Map<String, Object> row = jdbc.queryForMap("SELECT COUNT(*) AS c FROM sys_user WHERE tenant_id='T-DEMO-002'");
         if (((Number) row.get("c")).intValue() > 0) return;
 
         jdbc.update("""
                 INSERT IGNORE INTO sys_user (id, name, role, contact_code, address, remark, tenant_id) VALUES
-                (101, '顾秋兰', 'ELDER', 'DEMO2-E-001', '松和院区 1 号楼 101', '虚构演示数据', 'T-DEMO-002'),
-                (102, '顾明轩', 'FAMILY', 'DEMO2-F-001', '松和院区 1 号楼 101', '虚构演示数据', 'T-DEMO-002'),
-                (103, '林晓燕', 'CAREGIVER', 'DEMO2-C-001', '松和长者颐养中心', '虚构演示数据', 'T-DEMO-002'),
-                (104, '许玉琴', 'ELDER', 'DEMO2-E-002', '松和院区 2 号楼 202', '虚构演示数据', 'T-DEMO-002'),
-                (105, '许建平', 'FAMILY', 'DEMO2-F-002', '松和院区 2 号楼 202', '虚构演示数据', 'T-DEMO-002')
+                (101, '顾秋兰', 'ELDER', 'DEMO2-E-001', '松和院区 1 号楼 101', '演示数据', 'T-DEMO-002'),
+                (102, '顾明轩', 'FAMILY', 'DEMO2-F-001', '松和院区 1 号楼 101', '演示数据', 'T-DEMO-002'),
+                (103, '林晓燕', 'CAREGIVER', 'DEMO2-C-001', '松和长者颐养中心', '演示数据', 'T-DEMO-002'),
+                (104, '许玉琴', 'ELDER', 'DEMO2-E-002', '松和院区 2 号楼 202', '演示数据', 'T-DEMO-002'),
+                (105, '许建平', 'FAMILY', 'DEMO2-F-002', '松和院区 2 号楼 202', '演示数据', 'T-DEMO-002')
                 """);
         jdbc.update("""
                 INSERT IGNORE INTO health_record
@@ -276,13 +276,13 @@ public class SaasSchemaMigration implements ApplicationRunner {
         jdbc.update("""
                 INSERT IGNORE INTO service_order
                   (id, order_no, family_user_id, elder_user_id, caregiver_user_id, service_type, time_slot, address, status, remark, tenant_id) VALUES
-                (101, 'EC2-20261230-0001', 102, 101, 103, '康复理疗', '2026-12-30 15:00-16:00', '松和院区 1 号楼 101', 'IN_SERVICE', '虚构演示订单', 'T-DEMO-002'),
-                (102, 'EC2-20261231-0002', 102, 101, NULL, '血压巡检', '2026-12-31 09:00-10:00', '松和院区 1 号楼 101', 'PENDING', '虚构演示订单', 'T-DEMO-002')
+                (101, 'EC2-20261230-0001', 102, 101, 103, '康复理疗', '2026-12-30 15:00-16:00', '松和院区 1 号楼 101', 'IN_SERVICE', '演示订单', 'T-DEMO-002'),
+                (102, 'EC2-20261231-0002', 102, 101, NULL, '血压巡检', '2026-12-31 09:00-10:00', '松和院区 1 号楼 101', 'PENDING', '演示订单', 'T-DEMO-002')
                 """);
         jdbc.update("""
                 INSERT IGNORE INTO appointment
                   (id, request_key, elder_user_id, family_user_id, service_type, service_date, time_slot, address, remark, status, tenant_id) VALUES
-                (101, 'demo2-key-001', 101, 102, '康复理疗', '2026-12-31', '10:00-11:00', '松和院区 1 号楼 101', '虚构演示预约', 'BOOKED', 'T-DEMO-002')
+                (101, 'demo2-key-001', 101, 102, '康复理疗', '2026-12-31', '10:00-11:00', '松和院区 1 号楼 101', '演示预约', 'BOOKED', 'T-DEMO-002')
                 """);
         jdbc.update("""
                 INSERT IGNORE INTO care_task

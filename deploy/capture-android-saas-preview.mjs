@@ -91,7 +91,7 @@ const steps = (n) => `<div class="steps">${[1, 2, 3].map(i =>
 const infoCard = (text, warn = false) => `<div class="card info ${warn ? 'warn' : ''}">${esc(text)}</div>`
 const bigBtn = (text, warn = false) => `<div class="btn ${warn ? 'warn' : ''}">${esc(text)}</div>`
 const outBtn = (text) => `<div class="btn out">${esc(text)}</div>`
-const foot = (text = '演示数据全部虚构，不含真实个人信息。') => `<div class="foot">${esc(text)}</div>`
+const foot = (text = '全部为演示数据，不含真实个人信息。') => `<div class="foot">${esc(text)}</div>`
 const body = (inner) => `<div class="body">${inner}</div>`
 
 const screen = (key, inner) => `<div class="screen ${key === 'type' ? 'active' : ''}" data-key="${key}">${inner}</div>`
@@ -103,13 +103,13 @@ const screens = {
     `<div class="h-title">您在哪里接受服务？</div><div class="h-sub">请选择服务机构类型，下一步再选具体社区或机构。</div>` +
     infoCard('服务类型与机构列表来自公开只读接口，仅展示演示机构，不显示真实租户信息。') +
     types.map(t => `<div class="card type-item"><div class="ic">${icon(typeIcon(t.code), 32, '#0F766E')}</div><div class="txt"><div class="t">${esc(t.name)}</div><div class="d">${esc(t.description)}</div></div>${icon('chevron', 28, '#64748B')}</div>`).join('') +
-    foot('演示机构数据全部虚构；真实机构开通需平台管理员审核。')
+    foot('演示机构数据全部为演示数据；真实机构开通需平台管理员审核。')
   )),
   org: screen('org', topbar('选择具体机构') + body(
     steps(2) +
     `<div class="h-title">选择社区养老站</div><div class="h-sub">下面是该类型的演示机构，请选择您所属机构或社区。</div>` +
     infoCard('机构状态与演示标记均来自真实接口；停用机构暂不能登录。') +
-    orgItems.map(o => `<div class="card org-item ${o.status !== 'ACTIVE' ? 'disabled' : ''}"><div class="row"><div class="t">${esc(o.displayName)}</div><div class="badge ${o.status !== 'ACTIVE' ? 'off' : ''}">${o.status === 'ACTIVE' ? '可登录' : '已停用'}</div></div><div class="d">所属社区/院区：${esc(o.communityLabel)}</div><div class="d">${o.isDemo ? '演示机构 · 演示数据全部虚构' : '正式机构'}</div></div>`).join('') +
+    orgItems.map(o => `<div class="card org-item ${o.status !== 'ACTIVE' ? 'disabled' : ''}"><div class="row"><div class="t">${esc(o.displayName)}</div><div class="badge ${o.status !== 'ACTIVE' ? 'off' : ''}">${o.status === 'ACTIVE' ? '可登录' : '已停用'}</div></div><div class="d">所属社区/院区：${esc(o.communityLabel)}</div><div class="d">${o.isDemo ? '演示机构 · 全部为演示数据' : '正式机构'}</div></div>`).join('') +
     foot('切换机构会清除本机缓存并要求重新登录。')
   )),
   phone: screen('phone', topbar('手机号登录') + body(
@@ -121,7 +121,7 @@ const screens = {
     bigBtn('获取验证码') +
     `<div class="btn out wechat">${icon('chat', 24, '#0B5A54')}<span>微信登录（演示绑定流程）</span></div>` +
     `<div class="muted small">微信登录尚未接通，入口仅演示绑定流程，不会冒充已登录。</div>` +
-    foot('演示手机号与验证码均为虚构，仅用于功能展示。')
+    foot('演示手机号与验证码均为演示数据，仅用于功能展示。')
   )),
   code: screen('code', topbar('输入验证码') + body(
     steps(3) +
@@ -178,9 +178,9 @@ const screens = {
     `<div class="field"><div class="label">也可以直接输入查询内容</div><div class="value">帮我查一下上次量的血压</div></div>` +
     `<div class="btn ai-dark">查询并播报</div>` +
     `<div class="card ai-result"><div class="ai-title">AI 回答</div><div class="ai-answer">${esc(voice1.answer)}</div>` +
-    `<div class="ai-note">${esc(voice1.disclaimer || 'AI 生成说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据')}</div>` +
+    `<div class="ai-note">${esc(voice1.disclaimer || 'AI 生成说明：基于规则与关键词解析，演示数据，非医疗诊断依据')}</div>` +
     `<div class="ai-medical">模拟测量·演示数据·非医疗诊断</div></div>` +
-    foot('演示数据全部虚构，不含真实个人信息。')
+    foot('全部为演示数据，不含真实个人信息。')
   )),
 }
 

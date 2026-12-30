@@ -189,12 +189,27 @@
    - 证据文件：`docs/evidence/arthas-20261231/arthas-diagnose.txt`。
    - 关键结果：`attach 状态：本次 attach 成功`；`dashboard` 输出 JVM 内存、GC 与线程概览；`thread -n 3` 输出 Top CPU 线程；`trace com.eldercare.service.VoiceIntentService query` 捕获 `VoiceIntentService:query()` 耗时 `2.215459 ms` 及 `ruleDetect / buildByIntent / finalize` 子调用；`watch` 输出 `@Long[1]` 与 `1.34375 ms`；`脱敏守卫：PASS`；`诊断收尾：已执行 stop 卸载 agent，回环端口 3658/8563 已释放`；`公网健康检查：UP`。
 5. **官网与 README 演示数据口径及 Arthas 文案位置**
-   - 官网首屏 `.hero-note`（`#` 顶部）：就近标注「演示数据全部虚构：老人、家属、机构与健康数值均为虚构演示；模拟测量·演示数据·非医疗诊断；AI 基于演示数据库真实查询回答，不编造数值」。
-   - 官网 `#ai-capabilities`：导语、场景一/二/三与 `.ai-boundary` 统一口径——演示数据库真实查询、不编造数值、非医疗诊断，DeepSeek 真调负责意图理解与回答组织并经数字守卫校验，DeepSeek 不可用时降级关键词规则引擎；虚构演示长辈梁秀兰、虚构演示家属梁志远、虚构演示机构榕安邻里照护站就近标注。
-   - 官网 `#features` 身份归属段与 `#demo` 演示入口 `.demo-foot`：就近标注老人/家属/机构/健康数值全部虚构与 AI 演示数据库真实查询不编造数值；页脚保留虚构演示声明。
+   - 官网首屏 `.hero-note`（`#` 顶部）：就近标注「演示数据：老人、家属、机构与健康数值均为演示数据，不含真实个人信息；模拟测量·演示数据·非医疗诊断；AI 基于演示数据库真实查询回答，不编造数值」。
+   - 官网 `#ai-capabilities`：导语、场景一/二/三与 `.ai-boundary` 统一口径——演示数据库真实查询、不编造数值、非医疗诊断，DeepSeek 真调负责意图理解与回答组织并经数字守卫校验，DeepSeek 不可用时降级关键词规则引擎；演示长辈梁秀兰、演示家属梁志远、演示机构榕安邻里照护站就近标注。
+   - 官网 `#features` 身份归属段与 `#demo` 演示入口 `.demo-foot`：就近标注老人/家属/机构/健康数值均为演示数据与 AI 演示数据库真实查询不编造数值；页脚保留演示数据声明。
    - 官网新增 `#arthas-diagnostics` 板块与导航「在线诊断」：写明 Arthas 4.3.6、回环端口、attach 命令示例、实测结果与仅本机回环/禁止公网映射/不用于真实个人数据的使用边界。
-   - `README.md`：顶部演示数据口径块同步「老人/家属/机构/健康数值全部虚构、AI 基于演示数据库真实查询不编造数值、非医疗诊断、DeepSeek 真调 + 规则兜底」；新增 `§12.3.1 Arthas 本机在线诊断（仅回环，不公网暴露）` 写明版本、SHA-256、命令、边界与证据路径。
+   - `README.md`：顶部演示数据口径块同步「老人/家属/机构/健康数值均为演示数据、AI 基于演示数据库真实查询不编造数值、非医疗诊断、DeepSeek 真调 + 规则兜底」；新增 `§12.3.1 Arthas 本机在线诊断（仅回环，不公网暴露）` 写明版本、SHA-256、命令、边界与证据路径。
    - 中英单语核验：公网官网 233 组中英 `data-i18n-zh / data-i18n-en` 属性一一对应，英文段 0 中文字符，中文段无普通英文混排，`AI / DeepSeek / Arthas` 不翻译；「当前公网未配置」「仅做意图枚举分类」旧口径为 0。
 6. **验收与红线**
    - 本轮未修改 Java 业务代码，沿用后端 `mvn -B package` **37/37 PASS**；`bash deploy/sync-www.sh` 同步静态产物，四 App APK SHA 不变；`node deploy/verify-final-release.mjs` **210/210 PASS**，`node deploy/verify-deepseek-live.mjs` **39/39 PASS**。
+   - 计费继续 Hy4.1 flash new 0.03x、未切更高、未绑卡；界面不可见具体积分余额如实说明；未读取 Cookie、钥匙串、密码管理器或凭证存储，未打印 key/token/验证码；2 个未跟踪 `.miora` 未动。
+
+## 17. 全站演示数据口径统一（覆盖前条）
+
+1. **统一措辞**
+   - 中文统一为「演示数据」，就近搭配「演示数据·非医疗诊断」「AI 基于演示数据库真实查询回答，不编造数值」；英文统一为 `demo data`，旧措辞中英全站清零。
+   - 覆盖范围：官网 `deploy/www/site/index.html`（首屏 `.hero-note`、`#ai-capabilities`、`#features`、`#demo`、`#arthas-diagnostics`、页脚）、`deploy/www/shared/i18n.js`、`deploy/download/index.html`、H5 `frontend-uniapp/src/i18n/index.ts` 与页面、安伴与安伴健康源码及 README、后端种子 `data.sql` / `SaasSchemaMigration.java` / `schema.sql`、`admin-erupt` 注释、`demo-public` 静态快照、IoT 与机器人模拟器、截图脚本与预览 HTML、演示话术与规范文档、`README.md`。
+   - 线上演示库演示租户 `sys_user`（11 行）、`service_order`（5 行）、`appointment`（3 行）`remark` 同步改为「演示数据 / 演示订单 / 演示预约」，与 `data.sql` 种子一致；每 6 小时自动重置后仍为新口径。
+   - 官网 `/shots/` 双语实拍与 AI 场景截图按新 H5 文案重拍（`deploy/capture-ai-label-screenshots.mjs`，同步适配绑定老人后的按钮文案），`ai-voice-bp-zh.png` 等回答卡显示「AI 生成说明：DeepSeek 负责意图理解与回答组织，数值来自数据库真实演示记录，非医疗诊断依据」与「模拟测量·演示数据·非医疗诊断」。
+2. **历史报告与历史证据除外**
+   - 全仓旧措辞检索仅剩 13 份当时记录，作为历史原始证据保留原文、不改写：`REPORT.md`、`REPORT-android-saas.md`、`REPORT-ai-label-20261230.md`、`REPORT-bp-simulator-20261230.md`、`REPORT-deploy.md`；`docs/curl-evidence.txt`、`docs/i18n-evidence.txt`、`docs/ai-label-public-evidence.txt`、`docs/bp-simulator-acceptance-evidence.txt`、`docs/iot-evidence.txt`、`docs/iot-panel-evidence.txt`、`docs/mvp-loop-evidence.txt`、`docs/voice-fix-public-evidence.txt`。
+   - 第 16 节描述现行官网与 README 的措辞已同步更新；Arthas 4.3.6 本机回环诊断、DeepSeek 真调 + 规则兜底、演示数据非医疗诊断口径完全不变。
+3. **验收与红线**
+   - 后端 `mvn -B package` **37/37 PASS**；H5 `npm run build:h5` 成功；安伴与安伴健康 `:app:compileDebugKotlin` 均成功；`bash deploy/sync-www.sh` 同步静态产物，四 App APK SHA 不变。
+   - 公网 `deploy/verify-final-release.mjs` **210/210 PASS**、`deploy/verify-deepseek-live.mjs` **39/39 PASS**；公网 `/`、`/download/`、`/iot/`、`/robot/`、`/app/`、`/shared/i18n.js` 旧措辞 0 命中，官网 233 组中英 `data-i18n-zh / data-i18n-en` 一一对应、英文段 0 中文字符。
    - 计费继续 Hy4.1 flash new 0.03x、未切更高、未绑卡；界面不可见具体积分余额如实说明；未读取 Cookie、钥匙串、密码管理器或凭证存储，未打印 key/token/验证码；2 个未跟踪 `.miora` 未动。

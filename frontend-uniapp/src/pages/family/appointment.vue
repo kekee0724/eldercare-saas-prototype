@@ -65,7 +65,7 @@ async function submit() {
         serviceDate: serviceDate.value,
         timeSlot: slots[slotIndex.value],
         address: address.value,
-        remark: remark.value || '虚构演示预约'
+        remark: remark.value || '演示预约'
       })
       // 成功后回读列表与状态，不凭空编造结果
       await load()
@@ -86,7 +86,7 @@ async function submit() {
         serviceType: rawServices[serviceIndex.value],
         timeSlot: `${serviceDate.value} ${slots[slotIndex.value]}`,
         address: address.value,
-        remark: remark.value || '虚构演示订单'
+        remark: remark.value || '演示订单'
       })
       // 回读订单号与状态
       const fresh = await api.order(created.id)

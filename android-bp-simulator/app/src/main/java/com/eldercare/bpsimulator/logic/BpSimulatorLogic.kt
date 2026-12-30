@@ -155,9 +155,9 @@ object BpSimulatorLogic {
 
     fun speechText(systolic: Int, diastolic: Int, heartRate: Int, level: BpLevel): String =
         "本次模拟测量为 $systolic 比 $diastolic 毫米汞柱，心率 $heartRate 次每分，${level.label}。" +
-            "演示数据全虚构，非医疗诊断依据。"
+            "演示数据，非医疗诊断依据。"
 
-    /** 当前指标预设：均为虚构演示数值，覆盖正常与异常场景。 */
+    /** 当前指标预设：均为演示数值，覆盖正常与异常场景。 */
     fun presetsOf(metric: Metric): List<Triple<String, Int, Int>> = when (metric) {
         Metric.BLOOD_PRESSURE -> listOf("正常" to 128, "偏高" to 152, "偏低" to 85)
         Metric.BLOOD_GLUCOSE -> listOf("空腹正常" to 56, "空腹偏高" to 82, "餐后偏高" to 118)

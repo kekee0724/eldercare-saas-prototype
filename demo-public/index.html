@@ -78,7 +78,7 @@
   <p>面向「智慧养老 SaaS 全栈/移动端」岗位 JD 逐条定制的可展示原型：Java 17 + Spring Boot 3.5 + MyBatis（业务后端零 JPA）+ MySQL 8 + Redis，uni-app 一套代码覆盖微信小程序 / 支付宝小程序 / H5，Android 原生 Kotlin 助老机器人 + Web 语音模拟器，独立 Erupt 2.5.0 管理后台。</p>
   <div class="badges">
     <span class="badge ro">只读公开演示 · 不接受写操作</span>
-    <span class="badge">演示数据全部虚构</span>
+    <span class="badge">全部为演示数据</span>
     <span class="badge">快照源自真跑 MySQL + Redis</span>
     <span class="badge" id="genAt">—</span>
   </div>
@@ -91,7 +91,7 @@
 </header>
 
 <div class="notice" id="notice">
-  <strong>只读演示说明：</strong>本公开链接为纯静态只读快照，数据由真跑的 Spring Boot 3.5 + MySQL + Redis 后端导出（虚构演示数据），<strong>不连接数据库、不提供任何新增/修改/删除接口</strong>，防止公开链接被写滥用。完整可写链路请按 README 本地启动。血压等数值仅为演示，不构成医疗诊断依据。
+  <strong>只读演示说明：</strong>本公开链接为纯静态只读快照，数据由真跑的 Spring Boot 3.5 + MySQL + Redis 后端导出（演示数据），<strong>不连接数据库、不提供任何新增/修改/删除接口</strong>，防止公开链接被写滥用。完整可写链路请按 README 本地启动。血压等数值仅为演示，不构成医疗诊断依据。
 </div>
 
 <div class="toolbar">
@@ -250,7 +250,7 @@
       <li><strong>语音意图</strong>：默认是规则 + 关键词匹配，不是大模型；DeepSeek 可选模式也仅做 7 类意图枚举分类，不生成医疗数值或诊断结论。</li>
       <li><strong>亲情通话</strong>：仅为入口占位，未接真实通话；生产需另接 RTC（声网 / 腾讯云 TRTC / WebRTC）。</li>
       <li><strong>多租户与角色隔离</strong>：架构预留，Erupt UPMS 权限仅属管理后台；业务侧未实现完整多租户数据隔离与登录鉴权。</li>
-      <li><strong>健康数据合规</strong>：真实上线涉及《个人信息保护法》《数据安全法》，需单独同意、传输/存储加密、审计日志与脱敏，当前仅为虚构演示数据。</li>
+      <li><strong>健康数据合规</strong>：真实上线涉及《个人信息保护法》《数据安全法》，需单独同意、传输/存储加密、审计日志与脱敏，当前仅为演示数据。</li>
       <li><strong>Android SDK 35 缺失</strong>：本机无法编译 APK，源码、Manifest、布局与 Gradle Wrapper 完整，需在有 SDK 环境编译。</li>
       <li><strong>小程序真机</strong>：微信/支付宝三端构建通过，未在各自开发者工具真机运行；H5 为完整可运行演示端。</li>
       <li><strong>MySQL 版本差异</strong>：docker-compose 按 JD 使用 <code>mysql:8.0</code>；本机 Docker daemon 未运行，真跑验证采用本机 MySQL 26.10.0 与 Redis 8.12.0（3307/6380 隔离）。</li>
@@ -259,7 +259,7 @@
   </div>
 </section>
 
-<footer>智慧养老 JD 定制原型 · 演示数据全部虚构 · 公开只读快照生成于 <span id="footAt">—</span></footer>
+<footer>智慧养老 JD 定制原型 · 演示数据 · 公开只读快照生成于 <span id="footAt">—</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 

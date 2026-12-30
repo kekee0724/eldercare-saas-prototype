@@ -17,7 +17,7 @@ const batch = 'BATCH-' + new Date().toISOString().replace(/[-:T]/g, '').slice(0,
 const lines = ['# 真实 MVP 闭环公网验收证据（补充十 / ChatGPT 双审）', '', `批次: ${batch}`]
 lines.push(`时间: ${new Date().toISOString()}`, `Base: ${BASE}`)
 lines.push('Git HEAD: ' + spawnSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).stdout.trim())
-lines.push('说明: 全部经 Cloudflare Tunnel 公网入口执行；演示数据均虚构，状态与凭据不写入证据。', '')
+lines.push('说明: 全部经 Cloudflare Tunnel 公网入口执行；均为演示数据，状态与凭据不写入证据。', '')
 let failures = 0
 
 function req(method, pathname, body = null, token = null, extraHeaders = {}) {

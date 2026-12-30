@@ -178,7 +178,7 @@ try {
   await shot('01-h5-home-zh.png', I18N)
 
   // ===== 2. 核心 02：H5 AI 回答卡（含 AI 生成说明，公网实拍）=====
-  const r1 = await askH5('AI 语音助手 · 查血压', 'AI 生成说明')
+  const r1 = await askH5('AI 语音助手 · 查梁秀兰的血压', 'AI 生成说明')
   console.log('  01-h5-ai-answer ready=' + r1)
   await scrollToSelector('.voice-result', 90)
   await shot('02-h5-ai-answer.png')
@@ -186,7 +186,7 @@ try {
 
   // ===== 3. H5 AI 健康摘要（含 AI 生成说明，公网实拍）=====
   await enterH5('zh')
-  const r2 = await askH5('AI 健康摘要', 'AI 健康摘要：')
+  const r2 = await askH5('AI 健康摘要 · 梁秀兰', 'AI 生成说明')
   console.log('  ai-health-summary ready=' + r2)
   await scrollToSelector('.voice-result', 90)
   await shot('ai-health-summary-zh.png', I18N)
@@ -194,11 +194,11 @@ try {
   // ===== 4. 英文态 H5 双语截图（公网实拍）=====
   await enterH5('en')
   await shot('01-h5-home-en.png', I18N)
-  await askH5('AI Voice Assistant · Check BP', 'AI generation note')
+  await askH5('AI Voice Assistant · Liang Xiulan’s BP', 'AI generation note')
   await scrollToSelector('.voice-result', 90)
   await shot('ai-voice-bp-en.png', I18N)
   await enterH5('en')
-  await askH5('AI Health Summary', 'AI generation note')
+  await askH5('AI Health Summary · Liang Xiulan', 'AI generation note')
   await scrollToSelector('.voice-result', 90)
   await shot('ai-health-summary-en.png', I18N)
 

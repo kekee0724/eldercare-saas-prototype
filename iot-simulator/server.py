@@ -36,7 +36,7 @@ EVENTS = []           # 最近设备事件，供控制台展示
 EVENTS_LOCK = threading.Lock()
 LAST_ALERTS = {}      # deviceId -> (measuredAt, alert)，供 HTTP/MQTT 上报响应回传告警摘要
 
-# 补充 13：控制面板可选的虚构演示老人/设备目录与异常值预设
+# 补充 13：控制面板可选的演示老人/设备目录与异常值预设
 DEVICE_CATALOG = [
     {"deviceId": "BP-DEMO-001", "elderUserId": 1, "model": "DEMO-BP-100"},
     {"deviceId": "BP-DEMO-002", "elderUserId": 4, "model": "DEMO-BP-200"},
@@ -324,7 +324,7 @@ class Handler(BaseHTTPRequestHandler):
                     "thresholds": {"highSystolic": ALERT_HIGH_SYS, "highDiastolic": ALERT_HIGH_DIA},
                     "defaultDeviceId": DEVICE_ID, "defaultElderUserId": ELDER_USER_ID,
                     "onlineDeviceIds": sorted(online_ids),
-                    "honestNote": "老人与设备目录均为虚构演示数据；充气动画与定时上报为浏览器端演示，告警仅落站内通知记录。",
+                    "honestNote": "老人与设备目录均为演示数据；充气动画与定时上报为浏览器端演示，告警仅落站内通知记录。",
                 })
             elif path == "/api/device/status":
                 qs = self.path.split("?", 1)[1] if "?" in self.path else ""

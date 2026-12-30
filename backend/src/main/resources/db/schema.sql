@@ -1,4 +1,4 @@
--- 智慧养老 JD 原型：MySQL 8 表结构（演示数据全部虚构）
+-- 智慧养老 JD 原型：MySQL 8 表结构（全部为演示数据）
 CREATE DATABASE IF NOT EXISTS eldercare DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE eldercare;
 
@@ -12,7 +12,7 @@ DROP TABLE IF EXISTS sys_user;
 
 CREATE TABLE sys_user (
   id BIGINT AUTO_INCREMENT PRIMARY KEY,
-  name VARCHAR(64) NOT NULL COMMENT '虚构演示名称',
+  name VARCHAR(64) NOT NULL COMMENT '演示名称',
   role VARCHAR(20) NOT NULL COMMENT 'ELDER/FAMILY/CAREGIVER',
   contact_code VARCHAR(32) DEFAULT NULL COMMENT '演示编号，非真实联系方式',
   address VARCHAR(255) DEFAULT NULL,

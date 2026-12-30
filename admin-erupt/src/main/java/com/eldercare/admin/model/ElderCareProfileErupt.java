@@ -21,7 +21,7 @@ import java.time.LocalDateTime;
 /**
  * Erupt 管理后台的演示档案维护入口，直接映射到 backend 模块 MyBatis 使用的 sys_user 表。
  * 管理端 CRUD 走 Erupt；小程序 / 机器人业务接口仍走 backend 的 Spring Boot + MyBatis REST API。
- * 所有数据均为虚构演示数据，不含真实个人信息。
+ * 所有数据均为演示数据，不含真实个人信息。
  */
 @Erupt(name = "演示档案（老人/家属/护理员）", power = @Power(export = true))
 @Table(name = "sys_user")
