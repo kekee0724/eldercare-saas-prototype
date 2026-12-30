@@ -105,6 +105,11 @@
 - 双仓推送：该提交已分别一次推送至 GitHub `origin`（`kekee0724/eldercare-saas-prototype`）与 Gitee `gitee`（`kekeeTop/eldercare-saas-prototype`）的 `main` 分支；`git ls-remote` 核对本地 / origin / gitee 三方一致 `03ef6e086861c5423669258451caf84a5b454474`。
 - 本节补记本身随后续文档同步提交推送，最终三方一致哈希见对话收尾汇报。
 
+### 9.1 追加定名与「安家」图标提交（2026-12-30 深夜）
+
+- 交付提交：`1429f4f87be149d8867f5667e5dbad2fcee80c32`（36 files changed：本地原创 SVG 与「安家」多端派生图标、安伴家属应用名与中英 Android 资源、manifest 同步、重打包下载页与说明、71/71 公网复测证据、截图及报告主体）。APK 二进制、构建产物与 2 个未跟踪 `.miora` 文件均未进仓。
+- 该提交与本节补记合并攒批后分别一次推送至 GitHub `origin` 与 Gitee `gitee` 的 `main` 分支；最终 `git ls-remote` 三方一致哈希见对话收尾汇报。
+
 ## 10. 追加定名：「安伴家属 / Anban Family」与「安家」图标（2026-12-30 深夜追加）
 
 - **定名**：小乐追加确定 uni-app 安卓版应用名称为「安伴家属」，英文名 **Anban Family**（下载页与 Android 英文资源均注明）。
