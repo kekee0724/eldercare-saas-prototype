@@ -84,7 +84,8 @@
 
 ## 11. 双仓提交与推送
 
-（见下方交付提交记录；本地攒批提交后一次推送 GitHub `origin/main` 与 Gitee `gitee/main`，`ls-remote` 三方核对一致；两个未跟踪 `.miora` 文件未触碰。）
+- 主交付提交：`a9ef3f2`（103 files changed，3,793 insertions / 1,163 deletions，包含四 App 源码、后端版本中心与多指标能力、下载页四卡、官网/README、截图与报告主体）；本报告回填提交紧随其后。
+- 推送策略：本地攒批后一次推送 GitHub `origin/main` 与 Gitee `gitee/main`，`git ls-remote` 三方核对一致；两个未跟踪 `.miora` 文件未触碰。
 
 ## 12. 计费、安全边界与待真机复测项
 
