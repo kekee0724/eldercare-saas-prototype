@@ -7,9 +7,10 @@
 
 | 项 | 本地完整演示 | 公开只读演示 |
 | --- | --- | --- |
-| 入口 | `http://127.0.0.1:5174/`（H5）、`http://127.0.0.1:8082/`（机器人模拟器）、`http://127.0.0.1:8083/`（Erupt 后台） | 见 README 顶部「公开演示链接」 |
+| 入口 | `http://127.0.0.1:5174/`（H5）、`http://127.0.0.1:8082/`（机器人模拟器）、`http://127.0.0.1:8083/`（Erupt 后台）、`http://127.0.0.1:8090/`（IoT 控制台） | 见 README 顶部「公开演示链接」 |
 | 基础设施 | MySQL `:3307` + Redis `:6380`（或 `docker-compose up -d`） | 不需要，快照已内置 |
 | 后端 | `java -jar backend/target/eldercare-backend-1.0.0.jar`（`MYSQL_PORT=3307 REDIS_PORT=6380`） | 不连接后端，写操作禁用 |
+| IoT 模拟器 | `python3 iot-simulator/server.py`（MQTT `:1883` + HTTP `:8090`） | 不参与只读快照，IoT 演示切本地 |
 | 健康检查 | `curl http://127.0.0.1:8081/api/system/ping` → `mysql: UP:26.10.0`、`redis: UP:PONG` | 页面顶部显示相同快照状态 |
 
 ---
@@ -38,33 +39,34 @@
   实测响应：`{"code":409,"message":"非法状态流转: PENDING -> COMPLETED"}` + HTTP 409。
 - 补充：H5 家属端订单详情有推进按钮；护理员端接单与订单联动。
 
-### 02:00–02:45｜Redis 两处实处（不是装饰性接入）
+### 02:00–02:45｜Redis 三处实处（不是装饰性接入）
 - **最新值缓存**：`service/HealthService.java`，key `eldercare:health:latest:BLOOD_PRESSURE:1`，TTL 1800s；上报时按测量时间刷新缓存，读取优先缓存、未命中查 MySQL 回填，Redis 异常降级直查 MySQL。
   ```bash
   redis-cli -p 6380 get 'eldercare:health:latest:BLOOD_PRESSURE:1'
   ```
 - **预约防重复提交**：`service/AppointmentService.java`，`SETNX + TTL 600s` + DB `request_key` 唯一索引兜底；同 `requestKey` 第二次提交返回 HTTP 409（证据 `docs/curl-evidence.txt` §9）。
+- **IoT 设备心跳在线状态**：`service/IotService.java`，key `eldercare:iot:heartbeat:{deviceId}`，TTL 90s；删除该键模拟离线，`GET /api/iot/devices` 立即返回 `online=false`。
 
-### 02:45–03:30｜健康到语音闭环（核心亮点）
-- 展示链路：`护理任务提交服务记录 / 健康上报 → health_record + Redis 缓存 → GET /api/health/elder/1/latest-blood-pressure → POST /api/voice/query → 播报文本 → TTS 朗读`。
-- 现场执行：
+### 02:45–03:30｜IoT 一键设备上报 → 语音读到新血压（补充 12，核心亮点）
+- 演示前基线：`curl -s http://127.0.0.1:8081/api/health/elder/1/latest-blood-pressure` → `138/86 mmHg`。
+- 一键执行（心跳 HTTP → MQTT 上报 152/96 → 后端写 MySQL + 刷新 Redis → 语音查询 → 家属站内通知）：
   ```bash
-  curl -s http://127.0.0.1:8081/api/health/elder/1/latest-blood-pressure
-  curl -s -X POST http://127.0.0.1:8081/api/voice/query \
-    -H 'Content-Type: application/json' \
-    -d '{"text":"帮我查一下上次量的血压","elderUserId":1,"mode":"auto"}'
+  ./iot-simulator/one_click_demo.sh 152 96 88
+  # 等价：curl -s -X POST http://127.0.0.1:8090/api/demo/one-click -H 'Content-Type: application/json' -d '{"systolic":152,"diastolic":96,"heartRate":88}'
   ```
-  预期：最近血压 `138/86 mmHg（2026-12-30 08:30）`；播报「最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。」
+- 预期：`voice.answer` = 「最近一次血压为 **152 比 96** 毫米汞柱，测量时间 …」；`latestBloodPressure.source` = `IOT:MQTT:BP-DEMO-001`；`familyNotificationsTop3[0].alertType` = `BLOOD_PRESSURE_HIGH`；`GET /api/notifications?familyUserId=2` 可见站内通知记录。
+- 补充演示 MQTT 告警广播：订阅 `eldercare/alert/2` 后触发异常上报，可收到 `channel: in-app-notification-record-only` 的告警消息（`python3 iot-simulator/mqtt_client.py --mode subscribe --topic 'eldercare/alert/2'`）。
 - 打开机器人模拟器（`http://127.0.0.1:8082/`）→ 点「语音助手」→ 文本兜底或语音输入 → 点击播报，对应截图 `docs/screenshots/04-voice-bp-result.png`。
 - 说明可选 `mode=deepseek`（仅读本地环境变量 `DEEPSEEK_API_KEY` 做 7 类意图枚举分类，**不生成数值、不诊断**），`mode=rule` 走默认规则引擎；环境变量未配置或远端失败自动降级。
 
-### 03:30–04:20｜适老数值与防误触
+### 03:30–04:15｜适老数值与防误触
 - H5 顶栏点「大字适老模式」：字号 **16px → 22px**、提高对比度、加大按钮，状态持久化（`api/elder-mode.ts`、`App.vue`）。
+- IoT 控制台 `http://127.0.0.1:8090/` 同为大字按钮，可现场点击「一键模拟设备上报并语音查询」替代命令行。
 - 机器人大字首页三入口（亲情通话 / 健康记录 / 语音助手）：
   - 亲情通话点击弹出二次确认，长按 2 秒同样触发确认，触摸抬起取消计时（`android-robot/.../MainActivity.kt`、`robot-simulator/app.js`）。
   - 明确说明：**亲情通话是入口占位，未接 RTC**，真实通话需另接声网 / 腾讯云 TRTC / WebRTC。
 
-### 04:20–05:00｜诚实边界收尾（主动讲，别等追问）
+### 04:15–05:00｜诚实边界收尾（主动讲，别等追问）
 - 逐条念 README §8 核心边界：
   1. 语音默认规则关键词匹配，**不是大模型**；DeepSeek 可选模式也仅做意图枚举分类，数值始终来自 MySQL。
   2. 亲情通话占位、未接 RTC。
@@ -74,6 +76,7 @@
   6. 微信/支付宝小程序三端构建通过但未真机运行；H5 为完整可运行端。
   7. docker-compose 按 JD 用 `mysql:8.0`；本机 Docker daemon 未运行，真跑采用本机 MySQL 26.10.0 / Redis 8.12.0（3307/6380 隔离）。
   8. 公开演示链接因沙箱不支持 Java/MySQL/Redis，为只读静态快照，不接受写操作。
+  9. IoT 告警仅落 MySQL `notification` 表并广播到模拟主题，**未接短信/APP 推送**；MQTT Broker 为演示级最小实现（无 TLS/鉴权/集群），阈值为演示规则非医疗诊断标准。
 
 ---
 
@@ -89,6 +92,9 @@
 | 多租户/权限为什么没做全？ | 作为架构预留，当前演示聚焦 JD 功能与栈对齐；Erupt UPMS 权限属于管理后台，业务 API 未做完整租户隔离与鉴权，属于明确的诚实边界。 |
 | 健康数据如何合规？ | 真实上线需单独同意、传输与存储加密、审计日志、脱敏与最小必要采集；本项目演示数据全部虚构，未接入任何真实个人健康信息。 |
 | Android 为什么没 APK？ | 本机无 Android SDK 35，`./gradlew :app:compileDebugKotlin` 报 `SDK location not found`；源码结构完整，装 SDK 后即可编译。 |
+| IoT 告警真的推到家属手机了吗？ | 没有。仅落 MySQL `notification` 表并广播到模拟 MQTT 主题，诚实标注为站内通知记录；生产需另接短信/APP 推送网关、频次控制与用户授权。 |
+| 为什么自己写 MQTT Broker 而不用 EMQX/Mosquitto？ | 为了零外部依赖、可一键启动面试演示；实现为最小 MQTT 3.1.1（CONNECT/PUBLISH/SUBSCRIBE/PINGREQ），不支持 TLS、鉴权、持久化会话和集群，生产应替换为成熟 Broker 并加设备证书与 ACL。 |
+| 血压阈值 140/90 是医疗标准吗？ | 不是，只是 `application.yml` 中可配置的演示阈值，用于触发站内通知闭环，不构成医疗诊断或告警合规依据。 |
 
 ---
 
@@ -98,11 +104,14 @@
 2. **麦克风不可用 / 浏览器不支持 Web Speech API**：模拟器提供文本输入兜底，直接输入「帮我查一下上次量的血压」。
 3. **公开演示链接误以为可写**：说明只读快照是为防写滥用，写操作演示切本地 H5 与后端。
 4. **DeepSeek 不可用**：`mode=rule` 或默认 `mode=auto` 自动降级规则引擎，链路不受影响。
+5. **IoT 模拟器端口冲突**：用 `python3 iot-simulator/server.py --http-port 8091 --mqtt-port 1884` 覆盖端口，并通过 `ELDERCARE_BACKEND` / `IOT_MQTT_HOST` 指向对应服务；一键脚本用 `IOT_SIM_URL` 覆盖地址。
+6. **演示前想恢复基线 138/86**：重新导入 `backend/src/main/resources/db/{schema,data}.sql` 并删除 Redis 键 `eldercare:health:latest:BLOOD_PRESSURE:1`、`eldercare:iot:heartbeat:BP-DEMO-001`。
 
 ## 证据索引
 
 - 真跑截图：`docs/screenshots/01-family-h5.png` ~ `05-erupt-admin.png`
 - 真联调响应：`docs/curl-evidence.txt`（12 组，含重复预约 HTTP 409、Redis 缓存、Erupt CRUD 一致性、DeepSeek 可选模式）
-- 测试：`cd backend && mvn test` → 8/8 全绿（真 MySQL + 真 Redis）
+- IoT 真联调响应：`docs/iot-evidence.txt`（11 组，含 MQTT 心跳、一键上报 152/96 → 语音读到 152/96、MQTT 告警广播、HTTP 正常上报无告警、心跳超时离线与恢复）
+- 测试：`cd backend && mvn test` → 9/9 全绿（真 MySQL + 真 Redis）
 - 构建：`npm run build:h5` / `build:mp-weixin` / `build:mp-alipay` 全部通过
 - 详细对照与边界：`README.md` §2、§3、§7、§8；`REPORT.md`

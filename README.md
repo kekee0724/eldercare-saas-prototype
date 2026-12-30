@@ -34,7 +34,7 @@
 
 ---
 
-## 2. JD 11 条要求 → 实现位置 → 演示方式（逐条对照）
+## 2. JD 11 条要求 + 补充 12 IoT 要求 → 实现位置 → 演示方式（逐条对照）
 
 | # | JD 要求 | 实现位置（目录 / 文件） | 演示方式 |
 | --- | --- | --- | --- |
@@ -49,6 +49,7 @@
 | 9 | 护理任务：护理员任务列表、接单、提交服务记录（文字 + 健康测量值） | `controller/CareTaskController.java`、`service/CareTaskService.java` | H5 护理员端「护理任务」→ 确认接单 → 提交服务记录；测量值自动写入健康档案并刷新 Redis 缓存 |
 | 10 | AI 语音意图接口：`POST /api/voice/query` 文本意图解析（规则 + 关键词即可，诚实标注原型） | `controller/VoiceController.java`、`service/VoiceIntentService.java`（默认/无环境变量返回 `engine: rule-keywords-prototype` 与免责声明）；`service/DeepSeekIntentClient.java`（可选 DeepSeek 意图枚举分类，仅读环境变量 `DEEPSEEK_API_KEY`） | 请求「帮我查一下上次量的血压」→ 返回 `intent=LATEST_BLOOD_PRESSURE`、播报文本与 MySQL 记录；`mode=auto/rule/deepseek` 可切换，模拟器 TTS 读出 |
 | 11 | 前端家属端 / 护理员端页面、大字适老开关、调真实后端 API 不造假；机器人大字首页三入口 / 健康大字列表 / 防误触 / 语音查血压；Web 模拟器；真截图 | `frontend-uniapp/src/pages/family/*`、`pages/caregiver/*`、`api/{request,endpoints,elder-mode}.ts`、`components/ElderToggle.vue`；`android-robot/app/src/main/.../{MainActivity,HealthRecordActivity,VoiceAssistantActivity}.kt`；`robot-simulator/{index.html,app.js}`；`docs/screenshots/01~05.png` | 见第 1 节 5 张真跑截图；停掉后端时前端与模拟器显示明确错误提示，无假数据冒充；首页亲情通话点击/长按 2s 触发二次确认 |
+| 12（补充 12，非原始 JD 条款） | **IoT 服务端模拟**：MQTT/HTTP 设备接入模拟血压计上报、心跳在线状态、异常阈值告警推送家属（站内通知记录，诚实标注） | `iot-simulator/{server.py,mqtt_client.py,one_click_demo.sh,README.md}`（内嵌最小 MQTT 3.1.1 Broker 1883 + HTTP 8090）；后端 `controller/IotController.java`、`controller/NotificationController.java`、`service/IotService.java`、`mapper/{IotDeviceMapper,NotificationMapper}.xml`、`db/schema.sql`（`iot_device`、`notification` 表） | `./iot-simulator/one_click_demo.sh` 一键：心跳(HTTP) → MQTT 上报 152/96 → 写 MySQL + 刷新 Redis → `/api/voice/query` 读到 **152 比 96** → 家属站内通知；证据 `docs/iot-evidence.txt`；内置独立 MQTT 客户端可订阅 `eldercare/alert/2` 收到告警广播 |
 
 ---
 
@@ -66,6 +67,7 @@
 | Web 机器人模拟器 | 原生 HTML/CSS/JS + Web Speech API + `speechSynthesis`，静态页独立端口 | `robot-simulator/` |
 | 附加：Erupt 管理后台 | `xyz.erupt:erupt-spring-boot-starter:2.5.0`（Maven Central 已核实，见下） | `admin-erupt/` |
 | 附加：可选 DeepSeek 意图分类 | JDK 11+ `java.net.http.HttpClient` 调用 `https://api.deepseek.com/v1/chat/completions`（`model=deepseek-chat`），仅读进程环境变量 `DEEPSEEK_API_KEY`，不新增依赖 | `backend/src/main/java/com/eldercare/service/DeepSeekIntentClient.java` |
+| 附加（补充 12）：IoT 服务端模拟器 | Python 3 标准库（零第三方依赖）：最小 MQTT 3.1.1 Broker `:1883` + HTTP `:8090`；后端复用 MyBatis + Redis 心跳 TTL 90s | `iot-simulator/`、`backend/.../service/IotService.java` |
 
 ### Erupt 2.5.0 与 JD 栈的关系（坐标核实与边界）
 
@@ -84,7 +86,7 @@
 
 1. **栈对齐**：JD 每一项技术栈都有明确版本与文件落点；业务后端 `backend` 零 JPA/Hibernate，Mapper XML 手写 SQL；Erupt 2.5.0 作为独立管理后台补齐 CRUD/权限，且坐标经过 Maven Central 核验与真跑验证，不硬凑。
 2. **订单状态机**：`PENDING → ACCEPTED → IN_SERVICE → COMPLETED` 四态严格流转，非法跃迁直接拒绝（如不能从 PENDING 跳到 COMPLETED），接单与护理任务联动，避免订单状态被前端随意改写。
-3. **健康到语音闭环**：护理员提交服务记录 / 健康上报 → 写入 `health_record` 并刷新 Redis 最新值缓存 → `GET /api/health/elder/{id}/latest-blood-pressure` → `POST /api/voice/query` 意图解析（默认规则关键词；注入本地环境变量 `DEEPSEEK_API_KEY` 后可选用 DeepSeek 仅做意图枚举分类）→ 由本地 MySQL 记录生成播报文本 → Android `TextToSpeech` / 浏览器 `speechSynthesis` 读出「测量时间 + 血压值」，形成可演示的完整链路。
+3. **IoT→健康→语音闭环**：护理员提交服务记录 / 健康上报，或 IoT 血压计经 **MQTT/HTTP** 上报（`BP-DEMO-001`）→ 写入 `health_record` 并刷新 Redis 最新值缓存 → `GET /api/health/elder/{id}/latest-blood-pressure` → `POST /api/voice/query` 意图解析（默认规则关键词；注入本地环境变量 `DEEPSEEK_API_KEY` 后可选用 DeepSeek 仅做意图枚举分类）→ 由本地 MySQL 记录生成播报文本 → Android `TextToSpeech` / 浏览器 `speechSynthesis` 读出「测量时间 + 血压值」；同时设备心跳在线状态写 Redis TTL 90s，异常阈值自动落家属站内通知记录，形成设备到语音的完整可演示链路。
 4. **适老数值**：前端大字适老开关将正文字号从 **16px 放大到 22px**、提高对比度并加大按钮（`api/elder-mode.ts`、`App.vue` CSS 变量），持久化到 uni storage；机器人端大字首页三入口，亲情通话等关键操作采用**点击二次确认 + 长按 2 秒**双重防误触（`MainActivity.kt`、`robot-simulator/app.js`）。
 5. **Redis 实处**：缓存与防重两处均为业务必需路径——最新值缓存 TTL 1800s 并带异常降级，预约 SETNX 锁 TTL 600s 配合 DB 唯一索引，重复请求实测 HTTP 409，而非装饰性接入。
 
@@ -112,15 +114,21 @@ flowchart LR
     UPMS["UPMS 登录 / RBAC / 菜单"]
     ERU["@Erupt 演示档案 CRUD"]
   end
+  subgraph IOT["IoT 服务端模拟器 (iot-simulator, 补充 12)"]
+    MQ["最小 MQTT 3.1.1 Broker :1883<br/>血压计上报 / 心跳 / 告警广播"]
+    IH["HTTP 设备接入 + 控制台 :8090<br/>一键演示"]
+  end
   subgraph DATA["存储"]
-    MY["MySQL 8<br/>5 业务表 + 演示 seed<br/>+ e_upms_* 权限表"]
-    RD["Redis<br/>最新血压缓存 + 预约 SETNX 防重"]
+    MY["MySQL 8<br/>5 业务表 + iot_device + notification<br/>+ 演示 seed + e_upms_* 权限表"]
+    RD["Redis<br/>最新血压缓存 + 预约 SETNX 防重<br/>+ 设备心跳在线状态 TTL 90s"]
   end
   H5 --> CTRL
   MPW --> CTRL
   MPA --> CTRL
   AND --> CTRL
   SIM --> CTRL
+  MQ --> CTRL
+  IH --> CTRL
   CTRL --> SVC --> MP --> MY
   SVC --> RD
   UPMS --> ERU --> MY
@@ -143,7 +151,7 @@ docker compose up -d
 ### 6.2 业务后端（Java 17 + Maven，纯 MyBatis）
 ```bash
 cd backend
-mvn test                       # 8 项真 MySQL + 真 Redis 集成测试（需先启动基础设施）
+mvn test                       # 9 项真 MySQL + 真 Redis 集成测试（需先启动基础设施）
 mvn package -DskipTests
 java -jar target/eldercare-backend-1.0.0.jar
 # 默认 http://127.0.0.1:8081/api；可用 MYSQL_PORT / REDIS_PORT / SERVER_PORT 覆盖
@@ -195,7 +203,16 @@ cd android-robot
 ```
 默认后端地址 `http://10.0.2.2:8081/api`（模拟器访问宿主机），真机在 `ApiClient.kt` 改为电脑局域网 IP。
 
-### 6.7 真实截图复现
+### 6.7 IoT 服务端模拟器（补充 12，MQTT + HTTP 设备接入）
+```bash
+cd iot-simulator
+python3 server.py --http-port 8090 --mqtt-port 1883   # 内嵌最小 MQTT 3.1.1 Broker + HTTP 控制台
+./one_click_demo.sh                                   # 一键：心跳→MQTT 上报 152/96→语音读到新血压→家属站内通知
+# 浏览器打开 http://127.0.0.1:8090/ 查看大字控制台、设备在线状态、通知与事件流
+```
+独立 MQTT 客户端验证：`python3 mqtt_client.py --mode publish --topic eldercare/device/BP-DEMO-001/heartbeat --payload '{"deviceId":"BP-DEMO-001","elderUserId":1}'`；订阅告警：`python3 mqtt_client.py --mode subscribe --topic 'eldercare/alert/2'`。完整说明见 `iot-simulator/README.md` 与 `docs/iot-evidence.txt`。
+
+### 6.8 真实截图复现
 在后端 + MySQL + Redis + H5(5174) + 模拟器(8082) + Erupt(8083) 均启动后：
 ```bash
 node docs/capture.mjs
@@ -207,13 +224,14 @@ node docs/capture-erupt.mjs
 
 ## 7. 验证证据
 
-- **后端集成测试**：`mvn test` → `Tests run: 8, Failures: 0, Errors: 0, Skipped: 0`，真连 MySQL 与 Redis，覆盖系统健康检查、用户 CRUD、订单状态机、健康上报与 Redis 最新值缓存、预约 SETNX 防重复、护理任务接单+服务记录、语音查血压意图与无环境变量时的 DeepSeek 诚实降级。测试事务回滚，不污染演示 seed。
+- **后端集成测试**：`mvn test` → `Tests run: 9, Failures: 0, Errors: 0, Skipped: 0`，真连 MySQL 与 Redis，覆盖系统健康检查、用户 CRUD、订单状态机、健康上报与 Redis 最新值缓存、预约 SETNX 防重复、护理任务接单+服务记录、语音查血压意图与无环境变量时的 DeepSeek 诚实降级，以及 IoT 心跳/MQTT 上报/异常告警/语音读到新血压闭环。测试事务回滚，不污染演示 seed。
 - **三端构建**：`npm run build:h5`、`npm run build:mp-weixin`、`npm run build:mp-alipay` 均 `DONE Build complete.`
 - **真联调 curl 证据**：`docs/curl-evidence.txt`（12 组真实响应，含重复预约 HTTP 409、Redis 缓存内容、Erupt 登录/菜单/CRUD 与后端 MyBatis 数据一致性、DeepSeek 可选意图分类三种模式）。
 - **DeepSeek 可选能力调通**：配置文件位置类型为尚安智能体代码库的应用 JSON 配置文件 `DeepSeek:ApiKey` 项，密钥仅注入本地环境变量 `DEEPSEEK_API_KEY`（不出现在聊天、报告、仓库、commit）。直连验证 HTTP 200（`deepseek-chat` 请求返回 `deepseek-flash`）；后端 `mode=auto`/`mode=deepseek` 返回 `engine=deepseek-intent-classifier`，`mode=rule` 返回 `engine=rule-keywords-prototype`，三组返回的血压均为 MySQL 真实记录 `138/86`（`docs/curl-evidence.txt` §12）。
 - **Erupt 模块**：`mvn package -DskipTests` 成功，`Spring Boot v3.5.0 Erupt Engine v2.5.0` 真跑，UPMS 建 `e_upms_*` 表，业务表结构零改动。
 - **Gradle Wrapper**：`./gradlew --version` 输出 Gradle 8.9 (Launcher JVM 17.0.14)，Wrapper 可执行。
 - **公开只读演示**：`demo-public/` 无头浏览器验证通过（快照加载、四视图切换、5 张截图），发布链接 `verified: true` 且 HTTP 200，可直接发给面试官；5 分钟演示脚本见 [docs/demo-script.md](docs/demo-script.md)。
+- **IoT 服务端模拟真联调**：`docs/iot-evidence.txt`（11 组响应）覆盖 MQTT 心跳、一键上报 152/96 → 语音读到「152 比 96」、MQTT 告警主题 `eldercare/alert/2` 广播、HTTP 正常上报 128/82 无告警、Redis 心跳键删除后离线与恢复；`/api/iot/devices`、`/api/notifications` 均连真 MySQL + Redis。
 
 ---
 
@@ -229,6 +247,7 @@ node docs/capture-erupt.mjs
 8. **公开演示链接与部署卡点**：应用发布沙箱仅提供单端口 HTTP 服务，**不支持 Java/Maven/Gradle 运行时，也不提供 MySQL/Redis**，因此无法把真实业务后端直接公开。已发布的公开链接为 `demo-public/` **只读静态快照演示**（由真跑后端导出虚构数据，不连库、不接受任何写操作，防止公开滥用），包含四端只读交互、5 张真跑截图、JD 11 条对照、5 亮点与本节边界；完整可写链路与实时联调请按第 6 节本地启动。
 9. **隐私与 Erupt 演示配置**：无真实姓名、电话、身份证、token、Cookie 或凭证采集；Erupt 管理后台仅本地演示关闭传输加密与遥测，生产须恢复安全配置。
 10. **DeepSeek 密钥边界**：密钥由尚安智能体代码库应用 JSON 配置文件的 `DeepSeek:ApiKey` 项定位，仅注入本地 shell 环境变量 `DEEPSEEK_API_KEY` 使用，代码只读 `System.getenv`；密钥值不进入聊天、报告、README、截图、curl 证据与任何 Git commit。若需公开部署，应改用服务端密钥管理与调用审计，不得在前端或客户端暴露。
+11. **IoT 服务端模拟边界（补充 12）**：异常阈值告警**仅落 MySQL `notification` 表并广播到模拟 MQTT 主题**，未接入短信、邮件、微信/APP 推送或电话外呼，不声称真实消息送达；`iot-simulator` 内嵌的是**演示级最小 MQTT 3.1.1 Broker**（无 TLS、鉴权、持久化会话与集群），生产应替换为 EMQX/Mosquitto 并启用设备证书与 ACL；140/90 与 90/60 为可配置演示阈值，非医疗诊断标准；设备与数值全虚构，真实设备接入需身份校验与防重放。
 
 ---
 
@@ -242,12 +261,14 @@ eldercare-saas-prototype/
 ├── frontend-uniapp/                   # uni-app Vue3 + Vite 一套代码（mp-weixin / mp-alipay / h5）
 ├── android-robot/                     # Android 原生 Kotlin 助老机器人 Gradle 工程
 ├── robot-simulator/                   # Web 语音模拟器（Web Speech API + TTS + 文本兜底）
+├── iot-simulator/                     # IoT 服务端模拟器（最小 MQTT 1883 + HTTP 8090 + 一键演示）
 ├── demo-public/                       # 公开只读静态演示（快照 JSON + 截图 + 只读交互，不发写请求）
 ├── docs/
 │   ├── demo-script.md                 # 5 分钟面试演示脚本（时间轴 + 命令 + 追问应答）
 │   ├── screenshots/01~05.png          # 真跑环境无头浏览器截图
 │   ├── capture.mjs / capture-erupt.mjs# 截图复现脚本
-│   └── curl-evidence.txt              # 全接口真联调证据（12 组，含 DeepSeek 可选意图分类）
+│   ├── curl-evidence.txt              # 全接口真联调证据（12 组，含 DeepSeek 可选意图分类）
+│   └── iot-evidence.txt               # IoT 服务端模拟真联调证据（11 组）
 ├── README.md                          # 本文件
 └── REPORT.md                          # 交付报告（双仓链接、commit、证据、积分、遗留问题）
 ```

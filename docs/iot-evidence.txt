@@ -1,0 +1,295 @@
+# 补充 12：IoT 服务端模拟真联调证据（2026-12-30）
+
+说明：设备 BP-DEMO-001 与老人甲/家属乙均为虚构演示数据；阈值 140/90 为演示规则，非医疗诊断标准；
+告警仅落 MySQL `notification` 表并广播到模拟 MQTT 主题，**未发送短信/APP 推送**；
+内嵌 MQTT Broker 为演示级最小实现，非 EMQX/Mosquitto 生产 Broker。
+
+### 0) 环境
+{
+  "backend": "http://127.0.0.1:8081",
+  "simulator": "http://127.0.0.1:8090",
+  "mqtt": "127.0.0.1:1883",
+  "mysql": "3307",
+  "redis": "6380",
+  "device": "BP-DEMO-001",
+  "elderUserId": 1,
+  "familyUserId": 2,
+  "data": "全部虚构"
+}
+
+### 1) GET /api/health (IoT 模拟器健康)
+{
+  "status": "UP",
+  "backend": "http://127.0.0.1:8081",
+  "deviceId": "BP-DEMO-001",
+  "mqttPort": 1883,
+  "httpPort": 8090,
+  "alertThresholds": {
+    "highSystolic": 140,
+    "highDiastolic": 90
+  }
+}
+
+### 2) POST /api/iot/heartbeat (HTTP 心跳)
+{
+  "code": 0,
+  "message": "ok",
+  "data": {
+    "deviceId": "BP-DEMO-001",
+    "elderUserId": 1,
+    "deviceType": "BLOOD_PRESSURE_MONITOR",
+    "model": "DEMO-BP-100",
+    "lastHeartbeatAt": "2026-12-30 12:46:24",
+    "createdAt": "2026-12-30 12:44:55",
+    "online": true
+  },
+  "timestamp": "2026-12-30 12:46:24"
+}
+
+### 3) GET /api/iot/devices (Redis TTL 90s 在线状态)
+{
+  "code": 0,
+  "message": "ok",
+  "data": [
+    {
+      "deviceId": "BP-DEMO-001",
+      "elderUserId": 1,
+      "deviceType": "BLOOD_PRESSURE_MONITOR",
+      "model": "DEMO-BP-100",
+      "lastHeartbeatAt": "2026-12-30 12:46:24",
+      "createdAt": "2026-12-30 12:44:55",
+      "online": true
+    }
+  ],
+  "timestamp": "2026-12-30 12:46:24"
+}
+
+### 4) MQTT 独立客户端发布心跳后设备状态
+{
+  "code": 0,
+  "message": "ok",
+  "data": [
+    {
+      "deviceId": "BP-DEMO-001",
+      "elderUserId": 1,
+      "deviceType": "BLOOD_PRESSURE_MONITOR",
+      "model": "DEMO-BP-100",
+      "lastHeartbeatAt": "2026-12-30 12:46:24",
+      "createdAt": "2026-12-30 12:44:55",
+      "online": true
+    }
+  ],
+  "timestamp": "2026-12-30 12:46:24"
+}
+
+### 5) POST /api/demo/one-click (一键：心跳→MQTT 上报 152/96→语音查询读到 152/96→家属站内通知)
+{
+  "flow": "heartbeat(HTTP) -> blood-pressure(MQTT) -> backend /api/iot/readings -> Redis cache -> /api/voice/query -> notification",
+  "heartbeat": {
+    "deviceId": "BP-DEMO-001",
+    "elderUserId": 1,
+    "deviceType": "BLOOD_PRESSURE_MONITOR",
+    "model": "DEMO-BP-100",
+    "lastHeartbeatAt": "2026-12-30 12:46:24",
+    "createdAt": "2026-12-30 12:44:55",
+    "online": true
+  },
+  "reported": {
+    "deviceId": "BP-DEMO-001",
+    "elderUserId": 1,
+    "systolic": 152,
+    "diastolic": 96,
+    "heartRate": 88,
+    "measuredAt": "2026-12-30 12:46:24",
+    "model": "DEMO-BP-100"
+  },
+  "voice": {
+    "intent": "LATEST_BLOOD_PRESSURE",
+    "answer": "最近一次血压为 152 比 96 毫米汞柱，测量时间 2026年12月30日 12:46。",
+    "data": {
+      "id": 33,
+      "elderUserId": 1,
+      "recordType": "BLOOD_PRESSURE",
+      "systolic": 152,
+      "diastolic": 96,
+      "heartRate": 88,
+      "glucoseValue": null,
+      "measuredAt": "2026-12-30 12:46:24",
+      "source": "IOT:MQTT:BP-DEMO-001",
+      "createdAt": null
+    },
+    "engine": "rule-keywords-prototype",
+    "disclaimer": "原型说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据"
+  },
+  "latestBloodPressure": {
+    "id": 33,
+    "elderUserId": 1,
+    "recordType": "BLOOD_PRESSURE",
+    "systolic": 152,
+    "diastolic": 96,
+    "heartRate": 88,
+    "glucoseValue": null,
+    "measuredAt": "2026-12-30 12:46:24",
+    "source": "IOT:MQTT:BP-DEMO-001",
+    "createdAt": null
+  },
+  "familyNotificationsTop3": [
+    {
+      "id": 4,
+      "familyUserId": 2,
+      "elderUserId": 1,
+      "deviceId": "BP-DEMO-001",
+      "alertType": "BLOOD_PRESSURE_HIGH",
+      "severity": "HIGH",
+      "title": "血压偏高阈值提醒（演示）",
+      "content": "设备 BP-DEMO-001（MQTT）上报血压 152/96 mmHg，超过演示阈值 140/90；测量时间 2026-12-30T12:46:24。仅站内通知记录，非医疗诊断依据。",
+      "status": "UNREAD",
+      "createdAt": "2026-12-30 12:46:24"
+    },
+    {
+      "id": 3,
+      "familyUserId": 2,
+      "elderUserId": 1,
+      "deviceId": "BP-DEMO-001",
+      "alertType": "BLOOD_PRESSURE_HIGH",
+      "severity": "HIGH",
+      "title": "血压偏高阈值提醒（演示）",
+      "content": "设备 BP-DEMO-001（MQTT）上报血压 158/98 mmHg，超过演示阈值 140/90；测量时间 2026-12-30T12:46:04。仅站内通知记录，非医疗诊断依据。",
+      "status": "UNREAD",
+      "createdAt": "2026-12-30 12:46:04"
+    },
+    {
+      "id": 2,
+      "familyUserId": 2,
+      "elderUserId": 1,
+      "deviceId": "BP-DEMO-001",
+      "alertType": "BLOOD_PRESSURE_HIGH",
+      "severity": "HIGH",
+      "title": "血压偏高阈值提醒（演示）",
+      "content": "设备 BP-DEMO-001（MQTT）上报血压 152/96 mmHg，超过演示阈值 140/90；测量时间 2026-12-30T12:45:54。仅站内通知记录，非医疗诊断依据。",
+      "status": "UNREAD",
+      "createdAt": "2026-12-30 12:45:54"
+    }
+  ],
+  "honestNote": "站内通知仅落 MySQL notification 表，未发送短信/APP 推送；MQTT Broker 为演示级最小实现。"
+}
+
+### 6) MQTT 告警主题 eldercare/alert/2 订阅收到的异常阈值广播
+{
+  "received": [
+    {
+      "topic": "eldercare/alert/2",
+      "payload": "{\"alertType\": \"BLOOD_PRESSURE_HIGH\", \"severity\": \"HIGH\", \"title\": \"血压偏高阈值提醒（演示）\", \"content\": \"设备 BP-DEMO-001（MQTT）上报血压 158/98 mmHg，超过演示阈值 140/90；测量时间 2026-12-30T12:46:25。仅站内通知记录，非医疗诊断依据。\", \"familyUserId\": 2, \"notificationIds\": [5], \"channel\": \"in-app-notification-record-only\"}"
+    }
+  ]
+}
+
+### 7) POST /api/device/report HTTP 正常上报 128/82（无告警）
+{
+  "alert": null,
+  "record": {
+    "id": 35,
+    "elderUserId": 1,
+    "recordType": "BLOOD_PRESSURE",
+    "systolic": 128,
+    "diastolic": 82,
+    "heartRate": null,
+    "glucoseValue": null,
+    "measuredAt": "2026-12-30 12:46:29",
+    "source": "IOT:HTTP:BP-DEMO-001",
+    "createdAt": null
+  }
+}
+
+### 8) GET /api/notifications?familyUserId=2（家属站内通知记录）
+{
+  "code": 0,
+  "message": "ok",
+  "data": [
+    {
+      "id": 5,
+      "familyUserId": 2,
+      "elderUserId": 1,
+      "deviceId": "BP-DEMO-001",
+      "alertType": "BLOOD_PRESSURE_HIGH",
+      "severity": "HIGH",
+      "title": "血压偏高阈值提醒（演示）",
+      "content": "设备 BP-DEMO-001（MQTT）上报血压 158/98 mmHg，超过演示阈值 140/90；测量时间 2026-12-30T12:46:25。仅站内通知记录，非医疗诊断依据。",
+      "status": "UNREAD",
+      "createdAt": "2026-12-30 12:46:25"
+    },
+    {
+      "id": 4,
+      "familyUserId": 2,
+      "elderUserId": 1,
+      "deviceId": "BP-DEMO-001",
+      "alertType": "BLOOD_PRESSURE_HIGH",
+      "severity": "HIGH",
+      "title": "血压偏高阈值提醒（演示）",
+      "content": "设备 BP-DEMO-001（MQTT）上报血压 152/96 mmHg，超过演示阈值 140/90；测量时间 2026-12-30T12:46:24。仅站内通知记录，非医疗诊断依据。",
+      "status": "UNREAD",
+      "createdAt": "2026-12-30 12:46:24"
+    },
+    {
+      "id": 3,
+      "familyUserId": 2,
+      "elderUserId": 1,
+      "deviceId": "BP-DEMO-001",
+      "alertType": "BLOOD_PRESSURE_HIGH",
+      "severity": "HIGH",
+      "title": "血压偏高阈值提醒（演示）",
+      "content": "设备 BP-DEMO-001（MQTT）上报血压 158/98 mmHg，超过演示阈值 140/90；测量时间 2026-12-30T12:46:04。仅站内通知记录，非医疗诊断依据。",
+      "status": "UNREAD",
+      "createdAt": "2026-12-30 12:46:04"
+    },
+    {
+      "id": 2,
+      "familyUserId": 2,
+      "elderUserId": 1,
+      "deviceId": "BP-DEMO-001",
+      "alertType": "BLOOD_PRESSURE_HIGH",
+      "severity": "HIGH",
+      "title": "血压偏高阈值提醒（演示）",
+      "content": "设备 BP-DEMO-001（MQTT）上报血压 152/96 mmHg，超过演示阈值 140/90；测量时间 2026-12-30T12:45:54。仅站内通知记录，非医疗诊断依据。",
+      "status": "UNREAD",
+      "createdAt": "2026-12-30 12:45:54"
+    }
+  ],
+  "timestamp": "2026-12-30 12:46:29"
+}
+
+### 9) 删除 Redis 心跳键模拟离线（TTL 90s 过期语义）
+{
+  "code": 0,
+  "message": "ok",
+  "data": [
+    {
+      "deviceId": "BP-DEMO-001",
+      "elderUserId": 1,
+      "deviceType": "BLOOD_PRESSURE_MONITOR",
+      "model": "DEMO-BP-100",
+      "lastHeartbeatAt": "2026-12-30 12:46:29",
+      "createdAt": "2026-12-30 12:44:55",
+      "online": false
+    }
+  ],
+  "timestamp": "2026-12-30 12:46:29"
+}
+
+### 10) 恢复心跳后在线
+{
+  "code": 0,
+  "message": "ok",
+  "data": [
+    {
+      "deviceId": "BP-DEMO-001",
+      "elderUserId": 1,
+      "deviceType": "BLOOD_PRESSURE_MONITOR",
+      "model": "DEMO-BP-100",
+      "lastHeartbeatAt": "2026-12-30 12:46:29",
+      "createdAt": "2026-12-30 12:44:55",
+      "online": true
+    }
+  ],
+  "timestamp": "2026-12-30 12:46:29"
+}
