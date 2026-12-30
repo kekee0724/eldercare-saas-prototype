@@ -494,7 +494,7 @@ docker compose up -d --build
 ### 14.1 切换机制与语言规则
 
 - **默认中文**：首次访问为中文；点击页面右上角「切换英文 / Switch to Chinese」切换，选择写入同源 `localStorage.eldercare_locale`，H5、机器人模拟器、语音页、IoT 面板、下载页共享同一语言状态，全站一致。
-- **普通文案绝不中英混排，技术专有名词保留原文**：仅翻译普通文案，中文界面不含普通拉丁字母（计量单位本地化为「毫米汞柱 / 次/分 / 毫摩尔/升」），英文界面不含任何汉字（使用 `mmHg / bpm / mmol/L`）；`Java`、`Spring Boot`、`MyBatis`、`MySQL`、`Redis`、`Android`、`uni-app`、`API`、`IoT`、`JPA`、`Hibernate`、`MQTT`、`APK`、`MB`、`TTL`、`SETNX`、`XML SQL`、`BaseMapper` 等技术专有名词与技术名称在两种语言中均保留原文，不做「爪哇语言」「启动框架」「安卓」「兆字节」等生硬意译（补充十一）。后端中文演示数据（服务类型、状态、姓名、地址、备注、告警标题与正文、语音播报文本）在前端按词条映射为单语展示，提交时还原规范中文值，不污染数据库。
+- **普通文案绝不中英混排，技术专有名词与版本号/数字/单位保留原样**：仅翻译普通文案，中文界面不含普通拉丁字母，英文界面不含任何汉字；`Java`、`Spring Boot`、`MyBatis`、`MySQL`、`Redis`、`Android`、`uni-app`、`API`、`IoT`、`JPA`、`Hibernate`、`MQTT`、`APK`、`MB`、`TTL`、`SETNX`、`XML SQL`、`BaseMapper` 等技术专有名词与技术名称在两种语言中均保留原文，不做「爪哇语言」「启动框架」「安卓」「兆字节」等生硬意译（补充十一）。版本号、数字与规格单位一律保留阿拉伯数字与原单位（`Java 17`、`Spring Boot 3.5`、`MySQL 8`、`Android 8.0`、`1.0.0`、`5.62 MB`、`6 小时`、`4 步`、`3 端`、`11 条`），不译中文数字（如「三点五」「六小时」「四步」）（补充十二）。医学计量单位中文态按补充六本地化为「毫米汞柱 / 次/分 / 毫摩尔/升」，英文态使用 `mmHg / bpm / mmol/L`。后端中文演示数据（服务类型、状态、姓名、地址、备注、告警标题与正文、语音播报文本）在前端按词条映射为单语展示，提交时还原规范中文值，不污染数据库。
 - **语音页重点**：中文态仅展示「播报：最近一次血压为 … 毫米汞柱」，英文态由前端本地化模板生成 "Your latest blood pressure is … mmHg"，识别语言随 `zh-CN / en-US` 切换；英文输入映射为中文规则查询词后仍调用真实后端，不出现 `Web Speech API`、`TTS`、`/api/voice/query`、`intent`、`engine` 等字样。
 
 ### 14.2 技术字段 debug 门控
@@ -512,7 +512,7 @@ docker compose up -d --build
 - H5 词条与状态：`frontend-uniapp/src/i18n/index.ts`、`components/LangToggle.vue`、7 个页面组件；
 - 静态页共享模块：`deploy/www/shared/i18n.js`（由 `deploy/sync-www.sh` 同步，Nginx `/shared/` 提供，Docker 同步入镜像）；
 - 逐页验收脚本：`deploy/verify-i18n.mjs`（无头 Chrome 经 Nginx 单入口 `127.0.0.1:18088` 运行），中英两态共 **13 页 × 2 语言 = 26 个页面状态**（含官网 `/` 与 `/app/` 迁移后的 H5 全页）+ `?debug=1` 门控抽验；
-- 证据：`docs/i18n-evidence.txt` 与 `docs/screenshots/i18n/*.png`（26 张双语截图 + 1 张 debug 截图），自动检测「中文态普通文案拉丁字母（白名单放行技术专有名词）、技术名意译黑名单、英文态汉字、debug 技术字段黑名单」，结果 **0 违规、26/26 页面就绪**；针对真操作写入的动态中文数据，前端词条兜底避免英文态露汉字；
+- 证据：`docs/i18n-evidence.txt` 与 `docs/screenshots/i18n/*.png`（26 张双语截图 + 1 张 debug 截图），自动检测「中文态普通文案拉丁字母（白名单放行技术专有名词）、技术名意译黑名单、中文数字规格黑名单、英文态汉字、debug 技术字段黑名单」，结果 **0 违规、26/26 页面就绪**；针对真操作写入的动态中文数据，前端词条兜底避免英文态露汉字；
 - 官网视觉与逐区块验收：`deploy/verify-site.mjs` → `docs/site-evidence.txt` 与 `docs/screenshots/site/`（17 张，桌面/移动端中英全页 + 6 个区块 × 2 语言 + 一键进演示 + 双态放大），校验品牌主色 `#0f766e`、卡片圆角 `16px`、零横向溢出、8 组双语截图随语言同步、跨页语言一致，结果 **PASS**。
 
 **诚实边界**：`/admin/` 为第三方 Erupt 管理后台（技术管理界面，保持上游自带语言），Android APK 内置原生界面未做应用内双语；本节的「全站」指全部业务 Web 入口（H5 7 页、机器人首页/健康/语音、IoT 面板、下载页）。

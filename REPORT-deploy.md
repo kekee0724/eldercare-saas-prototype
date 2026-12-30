@@ -158,7 +158,7 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 ## 13. 国际化与逐页验收（补充六）
 
 - **切换与默认**：全站业务界面默认中文，右上角「切换英文 / Switch to Chinese」一键切换；同源 `localStorage.eldercare_locale` 在 H5、机器人/语音页、IoT 面板、下载页之间同步，刷新与跨页保持。
-- **普通文案无混排 + 技术专有名词保留原文**：中文态普通文案零拉丁字母（计量单位「毫米汞柱 / 次/分 / 毫摩尔/升」），英文态零汉字（`mmHg / bpm / mmol/L`）；`Java`、`Spring Boot`、`MyBatis`、`MySQL`、`Redis`、`Android`、`uni-app`、`API`、`IoT` 等技术名称保留原文，不做生硬意译（补充十一，详见 §18）；后端中文演示数据与播报文本在前端按词条映射，语音页英文态由本地化模板生成播报，识别语言随 `zh-CN / en-US` 切换且仍调用真实后端。
+- **普通文案无混排 + 技术专有名词、版本号/数字/单位保留原样**：中文态普通文案零拉丁字母，英文态零汉字；`Java`、`Spring Boot`、`MyBatis`、`MySQL`、`Redis`、`Android`、`uni-app`、`API`、`IoT` 等技术名称保留原文，不做生硬意译（补充十一，详见 §18）；版本号、数字与规格单位一律保留阿拉伯数字与原单位（`Spring Boot 3.5`、`Android 8.0`、`5.62 MB`、`6 小时`、`4 步`、`3 端`），不译中文数字（补充十二，详见 §19）。医学计量单位中文态为「毫米汞柱 / 次/分 / 毫摩尔/升」、英文态为 `mmHg / bpm / mmol/L`。后端中文演示数据与播报文本在前端按词条映射，语音页英文态由本地化模板生成播报，识别语言随 `zh-CN / en-US` 切换且仍调用真实后端。
 - **技术字段门控**：正常态隐藏 API 路径、端口、MySQL/Redis/MQTT 状态、`requestKey`、用户/订单/设备编号、`source`、`intent/engine`、事件流、SHA256、包名、versionCode、账号密码；仅 `?debug=1` 或 `localStorage.eldercare_debug=1` 显示。
 - **实现**：`frontend-uniapp/src/i18n/index.ts` + `components/LangToggle.vue` + 7 页；`deploy/www/shared/i18n.js`（Nginx `/shared/`、Docker 同步）；`deploy/nginx.conf`、`deploy/sync-www.sh`、`deploy/docker/*`；后端 `CORS_ALLOWED_ORIGINS` 增加回环同源以便本地验收（仍为精确白名单，无通配符）。
 - **验收证据**：公网入口运行 `deploy/verify-i18n.mjs`，**13 页 × 中英 2 态 = 26 个页面状态全部就绪，0 违规**（自动扫描中文态普通文案拉丁字母、技术名意译黑名单、英文态汉字、debug 技术字段黑名单，含语音播报交互文本）；`?debug=1` 门控抽验通过。证据见 `docs/i18n-evidence.txt` 与 `docs/screenshots/i18n/`（27 张截图）。
@@ -290,3 +290,38 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 | `deploy/verify-i18n.mjs` | `08:19:07Z` | PASS（26 态、0 违规、debug 门控通过） | `docs/i18n-evidence.txt`、`docs/screenshots/i18n/`（27 张） |
 | `deploy/verify-site.mjs` | `08:21:39Z` | PASS（官网中英/桌面移动端/逐区块/放大/语言同步全部通过，违规 NONE） | `docs/site-evidence.txt`、`docs/screenshots/site/`（17 张，含 `05-requirements-zh.png`、`11-requirements-en.png`） |
 | `deploy/verify-site-links.mjs` | `08:21:21Z` | PASS（18 个按钮地址合规、6 个唯一公网入口 200） | `docs/site-links-evidence.txt` |
+
+---
+
+## 19. 版本号、数字与规格单位保留原样（补充十二）
+
+**规则**：版本号不译中文数字（「三点五版」这类表述消除），全站版本号、计数数字与规格单位保留阿拉伯数字与原单位；中文/英文仅翻译普通文案。此前 §18 已落实的 `Java 17`、`Spring Boot 3.5`、`MySQL 8`、`Android 8.0`、`1.0.0`、`5.62 MB`、`6 小时` 口径在本轮扩展到全站其余中文数字表达。
+
+### 19.1 逐页修正清单
+
+| 页面 / 位置 | 修正前 | 修正后（中 / 英对齐） |
+| --- | --- | --- |
+| 官网首屏统计第 4 项 | `六` + `小时演示数据定时重置` | `6` + `小时演示数据定时重置` / `6` + `hours demo data reset cycle` |
+| 官网 `#highlights` 03 | 普通文案不混排，技术专有名词保留原文 | 普通文案不混排，**版本号、数字与单位保留原样**，技术字段仅在调试态显示 / `version numbers, figures and units stay as-is` |
+| 官网 `#features` 机器人卡片 | 大字三入口与亲情通话防误触确认 | 大字 **3** 入口与亲情通话防误触确认 / `Large-text 3-entry home...` |
+| 官网 `#gallery` 机器人卡片 | 助老机器人首页 · 大字三入口与防误触 | 助老机器人首页 · 大字 **3** 入口与防误触 / `Robot Home · 3 Large-Text Entries & Guard` |
+| 官网 `#requirements` 第 3 条 | uni-app 一套代码 / 三端构建全部通过 | uni-app **1** 套代码 / **3** 端构建全部通过 / `1 uni-app codebase` / `All 3 builds pass` |
+| 官网 `#requirements` 第 5 条 | 老人、家属、护理员三类角色档案 | 老人、家属、护理员 **3** 类角色档案 / `CRUD for 3 roles: Senior, Family and Caregiver` |
+| 官网 `#requirements` 第 6 条 | 四态状态机 | **4** 态状态机 / `4-state machine` |
+| 官网 `#requirements` 第 8 条实现 | 同请求标识二次提交 | 同请求标识 **2** 次提交 / `a 2nd submission with the same request key` |
+| 官网 `#demo` 演示说明 | 演示数据每六小时自动重置 | 演示数据每 **6** 小时自动重置 / `every 6 hours` |
+| `/download/` 安装步骤标题 | 四步完成安装 | **4** 步完成安装 / `4 Steps to Install` |
+
+已核对全站其余版本号与规格数字均为原样：`Java 17`、`Spring Boot 3.5`、`MySQL 8`、`Android 8.0`、`1.0.0`、`5.62 MB`、`6 小时`、`11 条`、`6 个`、`3 端`，计时器 `每 10/30/60 秒`。固定中文词组（「一键」「二选一」「二次确认」「第三方」「每一位」「同一份」）属普通文案，不作机械替换。
+
+**边界说明**：临床计量单位中文态仍按补充六本地化为「毫米汞柱 / 次/分 / 毫摩尔/升」（英文态 `mmHg / bpm / mmol/L`），以避免适老中文界面出现拉丁字母；规格单位（MB）与版本号（3.5 / 8.0）则一律保留原样。
+
+### 19.2 规则升级与重采证据
+
+`deploy/verify-i18n.mjs` 与 `deploy/verify-site.mjs` 的 `TRANSLATED_TECH` 增加中文数字规格黑名单（`三点五`、`十七版`、`八版`、`六小时`、`四步`、`三端构建`、`三类角色`、`四态`、`三入口`、`一套代码`、`二次提交`），防止后续回退；debug 门控与技术名白名单保持不变。
+
+| 验收 | 时间（UTC） | 结果 | 证据 |
+| --- | --- | --- | --- |
+| `deploy/verify-i18n.mjs` | `08:26:38Z` | PASS（26 态、0 违规、debug 门控通过） | `docs/i18n-evidence.txt`、`docs/screenshots/i18n/`（27 张） |
+| `deploy/verify-site.mjs` | `08:28:10Z` | PASS（官网中英/桌面移动端/逐区块/放大/语言同步全部通过，违规 NONE） | `docs/site-evidence.txt`、`docs/screenshots/site/`（17 张） |
+| `deploy/verify-site-links.mjs` | `08:29:08Z` | PASS（18 个按钮地址合规、6 个唯一公网入口 200） | `docs/site-links-evidence.txt` |
