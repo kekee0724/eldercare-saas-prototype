@@ -23,20 +23,24 @@
 | `7ad719b` | feat(admin): integrate verified Erupt 2.5.0 standalone admin console for CRUD and RBAC |
 | `cc23686` | docs: add Erupt admin real screenshot, capture script and CRUD curl evidence |
 | `914ea6c` | docs: restructure README with 11 JD items, 5 highlights, honest boundaries and Erupt relation |
-| 报告更新 | docs: update delivery report with Erupt coordinate verification and 5 screenshots |
+| `b93b2a7` | docs: update delivery report with Erupt coordinate verification and 5 screenshots |
+| `c8cb071` | feat(backend): optional DeepSeek intent classifier reading DEEPSEEK_API_KEY env only |
+| `202c126` | docs: document optional DeepSeek intent mode and real curl verification |
+| 报告更新 | docs: update delivery report with DeepSeek env injection and verification |
 
 ## 3. 测试与真联调证据
 
 - **后端 `mvn test`**（Java 17.0.14，真 MySQL 26.10.0 @3307 + 真 Redis 8.12.0 @6380）：
-  `Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS`
-  覆盖：系统健康检查、用户三角色 CRUD、订单状态机与非法流转 409、健康上报与 Redis 最新血压缓存、预约 SETNX 防重复提交 409、护理任务接单+服务记录落库、语音意图最近血压播报文本。
-- **真 curl 联调**：`docs/curl-evidence.txt` 共 11 组真实响应；核心结果：
+  `Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, BUILD SUCCESS`
+  覆盖：系统健康检查、用户三角色 CRUD、订单状态机与非法流转 409、健康上报与 Redis 最新血压缓存、预约 SETNX 防重复提交 409、护理任务接单+服务记录落库、语音意图最近血压播报文本、无环境变量时 DeepSeek 模式诚实降级。
+- **真 curl 联调**：`docs/curl-evidence.txt` 共 12 组真实响应；核心结果：
   - `/api/system/ping` → `mysql: UP:26.10.0`、`redis: UP:PONG`
   - `/api/health/elder/1/latest-blood-pressure` → `138/86 mmHg`（2026-12-30 08:30:00）
   - `/api/voice/query`「帮我查一下上次量的血压」→ `intent=LATEST_BLOOD_PRESSURE`，`answer=最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。`
   - 同 `requestKey` 连续提交预约 → 第一次 HTTP 200，第二次 HTTP 409（Redis 拦截）
   - Redis key `eldercare:health:latest:BLOOD_PRESSURE:1` 内容与 MySQL 一致
   - **Erupt 2.5.0 管理后台（8083）**：`/erupt-api/erupt-app` 显示 `version: 2.5.0`；`/erupt-api/login` 通过；`/erupt-api/menu` 返回 UPMS 权限菜单（含「演示档案」）；`/erupt-api/data/table/ElderCareProfileErupt` 读取同一张 `sys_user`；Erupt 新增档案后 `GET /api/users` 立即可见，Erupt 删除后同步消失；5 张业务表的列/索引/约束零改动。
+  - **DeepSeek 可选意图分类（补充 8）**：密钥位置类型为尚安智能体代码库的应用 JSON 配置文件 `DeepSeek:ApiKey` 项，仅注入本地环境变量 `DEEPSEEK_API_KEY` 使用，代码只读 `System.getenv`；直连 DeepSeek API 返回 HTTP 200（`deepseek-chat` 请求返回模型 `deepseek-flash`，回复正常）。后端带该环境变量启动后：`mode=auto` 与 `mode=deepseek` 均返回 `engine=deepseek-intent-classifier`，`mode=rule` 返回 `engine=rule-keywords-prototype`，三组血压均为 MySQL 真实记录 `138/86`（`docs/curl-evidence.txt` §12）。密钥值未出现在聊天、报告、README、截图、证据文件或任何 commit 中。
 - **前端三端构建**：`npm run build:h5`、`npm run build:mp-weixin`、`npm run build:mp-alipay` 均 `DONE Build complete.`
 - **Erupt 模块**：`mvn package -DskipTests` 成功，启动横幅 `Spring Boot v3.5.0 Erupt Engine v2.5.0`，UPMS 自动建 `e_upms_*` 权限表。
 - **Android Gradle Wrapper**：`./gradlew --version` → Gradle 8.9，Launcher JVM 17.0.14。
@@ -58,8 +62,9 @@
 
 ## 5. 隐私与合规扫描
 
-- 项目全目录扫描（手机号、身份证号、邮箱、API Key / Bearer token 等敏感模式）：**0 命中**（新增 Erupt 模块与 README 改版后已重扫）。
+- 项目全目录扫描（手机号、身份证号、邮箱、API Key / Bearer token 等敏感模式）：**0 命中**（新增 Erupt 模块、DeepSeek 可选能力、README 改版后重扫）。
 - 演示数据全部虚构（演示老人甲/乙、演示小区、DEMO-* 编号），不含真实个人信息、真实联系方式或凭证。
+- 补充 8 的 DeepSeek 密钥仅由尚安智能体代码库应用 JSON 配置文件定位并注入本地 shell 环境变量，代码只读环境变量；密钥值未进入聊天、报告、README、截图、curl 证据、仓库或 commit。
 - 全程未读取浏览器 Cookie、钥匙串、密码管理器或任何凭证存储；凭证/验证码/二维码未经过本任务；远程空仓创建通过已登录浏览器 UI 完成，未接触会话凭证。
 - `~/erupt-732*` 目录与 8080 端口上的其他任务进程未做任何改动。
 
@@ -75,7 +80,7 @@
 2. **小程序真机未运行**：三端构建均通过，但微信/支付宝小程序未在开发者工具真机运行（需替换 `mp-weixin.appid` 占位并配置合法域名）；H5 为完整可运行演示端。
 3. **MySQL 版本差异**：`docker-compose.yml` 按 JD 使用 `mysql:8.0`；本机 Docker daemon 未运行，真跑验证使用 Homebrew MySQL `26.10.0`（兼容 MySQL 8 协议与 SQL）+ Redis `8.12.0`，端口 3307/6380 隔离。
 4. **公开演示链接**：未部署公网只读演示（写接口防滥用），本地按 README 第 6 节启动即可。
-5. **语音意图不是大模型**：`/api/voice/query` 为规则+关键词匹配（`engine: rule-keywords-prototype`），不包装为 LLM/NLP 能力。
+5. **语音意图不是大模型**：`/api/voice/query` 默认引擎为规则+关键词匹配（`engine: rule-keywords-prototype`），不包装为 LLM/NLP 能力；注入本地环境变量 `DEEPSEEK_API_KEY` 后可选启用 DeepSeek 仅做 7 类意图枚举分类（`engine: deepseek-intent-classifier`），数值与播报文本始终来自本地 MySQL/MyBatis 真实记录，不让大模型生成健康数值或诊断结论，未配置环境变量时自动降级规则引擎。
 6. **亲情通话占位与 RTC**：Android 与模拟器亲情通话仅为防误触入口占位，未接真实通话；真实通话需另接 RTC（声网/腾讯云 TRTC/WebRTC）与信令、号码隐私保护。
 7. **多租户与角色隔离预留**：演示库为单租户，业务 REST 尚未做 `tenant_id` 数据隔离与服务端 RBAC 鉴权；Erupt UPMS 的权限属于管理后台，不等同于业务侧多租户隔离。
 8. **合规主动提示**：健康数据属敏感个人信息，正式上线需遵循《个人信息保护法》《数据安全法》及健康管理服务规范（单独同意、加密、审计、脱敏、保留期限）；本项目全虚构数据，不构成医疗诊断依据。
