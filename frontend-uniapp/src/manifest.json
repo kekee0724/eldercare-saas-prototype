@@ -23,7 +23,7 @@
     "title": "智慧养老 · 家属与护理员端",
     "router": {
       "mode": "hash",
-      "base": "./"
+      "base": "/app/"
     },
     "sdkConfigs": {}
   }

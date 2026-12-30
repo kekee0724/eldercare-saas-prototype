@@ -118,7 +118,7 @@ try {
 
   // 场景 1：H5 预约下单（真实写 MySQL appointment 表）
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
-  await send('Page.navigate', { url: BASE + '/#/pages/family/appointment' })
+  await send('Page.navigate', { url: BASE + '/app/#/pages/family/appointment' })
   const readyAppointment = await waitFor(`document.body && document.body.innerText.includes('家属上门服务预约')`, 25000)
   const clickedSubmit = await evalJs(`(() => {
     const btns = [...document.querySelectorAll('.btn, button')]

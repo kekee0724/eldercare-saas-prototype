@@ -321,14 +321,15 @@ function alertLabel(title){
 }
 function notifContent(n){
   const c = L();
-  const m = String(n.content || '').match(/(\d+)\/(\d+).*?(\d+)\/(\d+).*?(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})/);
+  const m = String(n.content || '').match(/(\d+)\/(\d+).*?(\d+)\/(\d+).*?(\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2})/);
   if (!m) return I18n.loc('notes', n.content);
   const high = n.title && n.title.indexOf('偏高') >= 0;
   const dev = I18n.isDebug() ? n.content.match(/设备 ([^（]+)/)?.[1] : deviceLabel(n.content.match(/设备 ([^（]+)/)?.[1] || '');
+  const when = String(m[5]).replace('T', ' ');
   if (I18n.getLocale() === 'zh') {
-    return `设备 ${dev} 上报血压 ${m[1]}/${m[2]} 毫米汞柱，${high ? '超过' : '低于'}演示阈值 ${m[3]}/${m[4]}；测量时间 ${m[5]}。仅站内通知，非医疗诊断依据。`;
+    return `设备 ${dev} 上报血压 ${m[1]}/${m[2]} 毫米汞柱，${high ? '超过' : '低于'}演示阈值 ${m[3]}/${m[4]}；测量时间 ${when}。仅站内通知，非医疗诊断依据。`;
   }
-  return `Demo Monitor ${dev.replace(/\D/g, '') || '1'} reported ${m[1]}/${m[2]} mmHg, ${high ? 'above' : 'below'} the demo threshold ${m[3]}/${m[4]}. Measured at ${m[5]}. In-app notification only, not a medical diagnosis.`;
+  return `Demo Monitor ${dev.replace(/\D/g, '') || '1'} reported ${m[1]}/${m[2]} mmHg, ${high ? 'above' : 'below'} the demo threshold ${m[3]}/${m[4]}. Measured at ${when}. In-app notification only, not a medical diagnosis.`;
 }
 
 function refresh(){
@@ -340,7 +341,7 @@ function refresh(){
     (I18n.isDebug() ? lastDevices.map(d => `<div class="status-item"><span>${d.deviceId} / ${d.elderUserId}</span><span>${d.online?c.online:c.offline}</span></div>`).join('') : '');
   $('notifications').innerHTML = lastNotif.length ? lastNotif.map(n =>
     `<div class="note-item"><span class="badge ${n.severity==='HIGH'?'danger':'warn'}">${alertLabel(n.title)}</span>
-     <div class="muted">${notifContent(n)}</div><div class="muted">${n.createdAt} · ${c.familyLabel} · ${c.noteItemMeta}</div></div>`).join('')
+     <div class="muted">${notifContent(n)}</div><div class="muted">${String(n.createdAt || '').replace('T', ' ')} · ${c.familyLabel} · ${c.noteItemMeta}</div></div>`).join('')
     : `<div class="muted">${c.noNotif}</div>`;
   $('events').textContent = (lastEvents||[]).slice(-8).reverse().map(e => `[${e.time}] ${e.kind}: ${e.detail}`).join('\n');
 }

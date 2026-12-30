@@ -353,7 +353,8 @@ const messages: Record<Locale, Record<string, any>> = {
     map: {
       services: {
         '助浴护理': 'Bathing Care', '康复按摩': 'Rehabilitation Massage',
-        '上门测血压': 'Home Blood Pressure Check', '陪伴问诊': 'Companion Consultation'
+        '上门测血压': 'Home Blood Pressure Check', '陪伴问诊': 'Companion Consultation',
+        '验证助浴': 'Verified Bathing Care'
       },
       statuses: {
         PENDING: 'Awaiting Acceptance', ACCEPTED: 'Accepted', IN_SERVICE: 'In Service', COMPLETED: 'Completed',
@@ -372,11 +373,13 @@ const messages: Record<Locale, Record<string, any>> = {
       addresses: {
         '演示小区 1 号楼 101': 'Demo Community, Bldg 1, Unit 101',
         '演示小区 2 号楼 202': 'Demo Community, Bldg 2, Unit 202',
-        '演示服务站 A': 'Demo Service Station A'
+        '演示服务站 A': 'Demo Service Station A',
+        '演示地址': 'Demo Address'
       },
       notes: {
         '虚构演示数据': 'Fictional demo data', '虚构演示订单': 'Fictional demo order', '虚构演示预约': 'Fictional demo booking',
-        '已完成上门护理，测量生命体征并叮嘱按时用药': 'Home care completed; vital signs checked and medication reminders given'
+        '已完成上门护理，测量生命体征并叮嘱按时用药': 'Home care completed; vital signs checked and medication reminders given',
+        '待接单': 'Awaiting acceptance', '待提交服务记录': 'Pending care record', '公网真实下单验收': 'Public live order verification'
       }
     }
   }
@@ -454,7 +457,11 @@ export function canonicalNote(value: string): string {
 export function mapValue(group: 'services' | 'statuses' | 'recordTypes' | 'sources' | 'names' | 'addresses' | 'notes', value?: string | null): string {
   if (!value) return ''
   const table = messages[locale.value].map[group] || {}
-  return table[value] || value
+  const mapped = table[value]
+  if (mapped) return mapped
+  // 英文态遇到未登记的中文演示数据时回退中性文案，避免界面中英混排
+  if (locale.value === 'en' && /[\u4e00-\u9fff]/.test(value)) return 'Demo record'
+  return value
 }
 
 export function setNavTitle(key: string) {

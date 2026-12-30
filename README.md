@@ -2,10 +2,12 @@
 
 > **本仓库是为「智慧养老 SaaS」岗位 JD 逐条定制的面试展示原型**：JD 11 条要求逐条对应实现位置与演示方式（见第 2 节对照表），技术栈按 JD 版本一一对应（见第 3 节），非通用模板堆砌。
 
-- **真实可写公网演示入口（Nginx 单入口 + Cloudflare Tunnel，Mac 本机回环隔离；打开即真实可操作界面并直连真实后端，非静态快照）**：https://eldercare.0520888.xyz/
-  - `/` H5 家属/护理端 · `/api/` 业务后端 · `/admin/` Erupt 管理后台 · `/iot/` IoT 血压计面板 · `/robot/` 机器人模拟器 · `/download/` APK 下载页
+- **产品官网与真实可写公网演示入口（Nginx 单入口 + Cloudflare Tunnel，Mac 本机回环隔离）**：https://eldercare.0520888.xyz/
+  - `/` 产品官网（卖点 / 功能矩阵 / 界面实拍 / 岗位要求对照 / 一键进真实演示）· `/app/` H5 家属与护理端 · `/api/` 业务后端 · `/admin/` Erupt 管理后台 · `/iot/` IoT 血压计面板 · `/robot/` 机器人模拟器 · `/download/` APK 下载页
+  - 官网与业务界面均支持中英二选一、默认中文不混排、同源语言同步；点击官网「一键进入真实演示」即直达 `/app/` 真实可操作界面并连真实后端（非静态快照）。
   - 演示租户业务账号：`demo` / `ElderDemo@2026`（H5 自动登录）；后台只读账号 `demo` / `ElderDemo@2026`；后端只读角色账号 `viewer` / `ElderView@2026`。演示数据每 6 小时自动重置，真实租户隔离不受影响。详见 §12。
-  - 公网真操作验收（H5 下单 / 语音查血压 / IoT 上报写库回读全通过）：`docs/public-live-evidence.txt`，截图 `docs/screenshots/11~13-public-live-*.png`；复现 `node deploy/verify-public-live.mjs`。
+  - 公网真操作验收（`/app/` 下单 / 语音查血压 / IoT 上报写库回读全通过）：`docs/public-live-evidence.txt`，截图 `docs/screenshots/11~13-public-live-*.png`；复现 `node deploy/verify-public-live.mjs`。
+  - 官网逐页/逐区块中英截图与视觉规范验收：`docs/site-evidence.txt`、`docs/screenshots/site/`（15 张）；复现 `node deploy/verify-site.mjs`。
 - **5 分钟演示脚本**：[docs/demo-script.md](docs/demo-script.md)（时间轴、逐条命令、预期输出、常见追问应答、故障兜底）
 - **源码双仓**：[GitHub kekee0724](https://github.com/kekee0724/eldercare-saas-prototype) · [Gitee kekeeTop](https://gitee.com/kekeeTop/eldercare-saas-prototype)
 
@@ -253,7 +255,7 @@ node docs/capture-iot-panel.mjs
 - **Erupt 模块**：`mvn package -DskipTests` 成功，`Spring Boot v3.5.0 Erupt Engine v2.5.0` 真跑，UPMS 建 `e_upms_*` 表，业务表结构零改动。
 - **Gradle Wrapper 与 Android 真编译**：`./gradlew --version` 输出 Gradle 8.9 (Launcher JVM 17.0.14)；安装 Android SDK 35 + build-tools 35.0.0 后 `./gradlew :app:assembleDebug --no-daemon` → `BUILD SUCCESSFUL`（33 tasks），产出 `android-robot/app/build/outputs/apk/debug/app-debug.apk`（5.6 MB，SHA-256 见 `docs/android-build-evidence.txt`）。
 - **补充 14 验收证据**：`docs/acceptance-evidence.txt`（由 `docs/acceptance-verify.py` 采集）记录 MyBatis-Plus 依赖树零 JPA、Spring AI 三模式真跑、erupt-ai `QUERY_LATEST_BP` 工具测试 1/1 与 `tenant_id` 行级隔离演示。
-- **公网真实可操作验收（补充七）**：`deploy/verify-public-live.mjs` 通过 https://eldercare.0520888.xyz/ 用无头 Chrome 真实点击 H5「确认预约」下单、机器人「查询并播报」语音查血压、IoT 面板「偏高预设 → 开始测量并上报」，记录全部 XHR/Fetch 真请求，并由公网 API 回读预约、订单、最新血压、告警通知与设备在线状态一致，结果 **PASS**；证据 `docs/public-live-evidence.txt` 与截图 `docs/screenshots/11-public-live-h5-order.png`、`12-public-live-voice.png`、`13-public-live-iot.png`。5 分钟演示脚本见 [docs/demo-script.md](docs/demo-script.md)。
+- **公网真实可操作验收（补充七）**：`deploy/verify-public-live.mjs` 通过 https://eldercare.0520888.xyz/ 用无头 Chrome 真实点击 `/app/` 的「确认预约」下单、机器人「查询并播报」语音查血压、IoT 面板「偏高预设 → 开始测量并上报」，记录全部 XHR/Fetch 真请求，并由公网 API 回读预约、订单、最新血压、告警通知与设备在线状态一致，结果 **PASS**；证据 `docs/public-live-evidence.txt` 与截图 `docs/screenshots/11-public-live-h5-order.png`、`12-public-live-voice.png`、`13-public-live-iot.png`。5 分钟演示脚本见 [docs/demo-script.md](docs/demo-script.md)。
 - **IoT 服务端模拟真联调**：`docs/iot-evidence.txt`（11 组响应）覆盖 MQTT 心跳、一键上报 152/96 → 语音读到「152 比 96」、MQTT 告警主题 `eldercare/alert/2` 广播、HTTP 正常上报 128/82 无告警、Redis 心跳键删除后离线与恢复；`/api/iot/devices`、`/api/notifications` 均连真 MySQL + Redis。
 - **IoT 控制面板真联调（补充 13）**：`docs/iot-panel-evidence.txt`（5 组）覆盖 `/api/panel/config` 老人/设备目录与 4 组异常值预设、自定义老人 #4 + 设备 `BP-DEMO-002` 经 MQTT 上报危急 182/112/112 → `alert` 回传与家属 #5 `eldercare/alert/5` 广播 → 语音读到「182 比 112」→ Redis 心跳在线与家属站内通知；`docs/capture-iot-panel.mjs` 无头浏览器真跑验证预设一键填值、充气/放气两段倒计时动画、测量结果上报与语音播报、定时开关启停，并生成 `docs/screenshots/05-iot-panel.png`。
 
@@ -268,7 +270,7 @@ node docs/capture-iot-panel.mjs
 5. **Android 编译与真机（补充 14⑤ 更新）**：已下载安装 Android SDK 35 + build-tools 35.0.0（位于工程 `.runtime/android-sdk`，不入库），执行 `./gradlew :app:assembleDebug` **成功产出 APK** `android-robot/app/build/outputs/apk/debug/app-debug.apk`（证据 `docs/android-build-evidence.txt`）；新增 `HealthCacheStore.kt` 用 SharedPreferences 缓存最近血压，断网时标注「离线缓存」展示/播报，不造假数据。边界：未在真实 Android 设备/模拟器上运行语音识别与 TTS（需真机麦克风与语音服务）；离线缓存为 SharedPreferences 而非 Room，后续数据量大时可迁移。
 6. **MySQL 版本说明**：`docker-compose.yml` 按 JD 使用 `mysql:8.0`；本机 Docker daemon 未运行，真跑验证使用的是 Homebrew 本机 MySQL `26.10.0`（兼容 MySQL 8 协议与 SQL）与本地 Redis `8.12.0`，端口 3307/6380 隔离，避免干扰其他任务。截图与测试证据均来自该真实实例。
 7. **小程序构建**：三端构建均通过，但微信小程序/支付宝小程序未在真机开发者工具中运行（需要各自 AppID 与开发者工具）；H5 为可运行演示端。
-8. **公网入口与写入边界（补充七更新，已无静态快照）**：唯一公开演示入口为 https://eldercare.0520888.xyz/ ，打开即为真实 H5 / 机器人 / IoT 可操作界面并直连真实后端（Spring Boot 3.5 + MySQL + Redis + IoT 模拟服务），支持真实预约下单、订单状态流转、语音查血压与 IoT 上报；不再使用只读静态快照链接。写入安全由 JWT + Refresh、RBAC、`tenant_id` 强制拦截、Nginx/Redis 双层限流、CORS 白名单与演示租户隔离保障；演示数据每 6 小时重置，真实租户不受影响。边界：服务托管在个人 Mac 本机并依赖 Cloudflare Tunnel 与保活脚本，非高可用集群；公网仅供演示，勿录入真实个人信息。
+8. **公网入口与写入边界（补充七、补充八更新，已无静态快照）**：唯一公开演示入口为 https://eldercare.0520888.xyz/ ，`/` 为产品官网并可一键进入 `/app/`，`/app/` 与机器人 / IoT 均为真实可操作界面并直连真实后端（Spring Boot 3.5 + MySQL + Redis + IoT 模拟服务），支持真实预约下单、订单状态流转、语音查血压与 IoT 上报；不再使用只读静态快照链接。写入安全由 JWT + Refresh、RBAC、`tenant_id` 强制拦截、Nginx/Redis 双层限流、CORS 白名单与演示租户隔离保障；演示数据每 6 小时重置，真实租户不受影响。边界：服务托管在个人 Mac 本机并依赖 Cloudflare Tunnel 与保活脚本，非高可用集群；公网仅供演示，勿录入真实个人信息。
 9. **隐私与 Erupt 演示配置**：无真实姓名、电话、身份证、token、Cookie 或凭证采集；Erupt 管理后台仅本地演示关闭传输加密与遥测，生产须恢复安全配置。
 10. **DeepSeek 密钥边界**：密钥由尚安智能体代码库应用 JSON 配置文件的 `DeepSeek:ApiKey` 项定位，仅注入本地 shell 环境变量 `DEEPSEEK_API_KEY` 使用，代码只读 `System.getenv`；密钥值不进入聊天、报告、README、截图、curl 证据与任何 Git commit。若需公开部署，应改用服务端密钥管理与调用审计，不得在前端或客户端暴露。
 11. **IoT 服务端模拟边界（补充 12）**：异常阈值告警**仅落 MySQL `notification` 表并广播到模拟 MQTT 主题**，未接入短信、邮件、微信/APP 推送或电话外呼，不声称真实消息送达；`iot-simulator` 内嵌的是**演示级最小 MQTT 3.1.1 Broker**（无 TLS、鉴权、持久化会话与集群），生产应替换为 EMQX/Mosquitto 并启用设备证书与 ACL；140/90 与 90/60 为可配置演示阈值，非医疗诊断标准；设备与数值全虚构，真实设备接入需身份校验与防重放。
@@ -348,7 +350,8 @@ eldercare-saas-prototype/
 
 | 路径 | 内容 | 后端落点（均只绑 127.0.0.1） |
 | --- | --- | --- |
-| `/` | uni-app H5 真构建产物（同源 `/api`，JWT 自动登录） | 静态 `~/.eldercare-demo/www/h5` |
+| `/` | 中英双语产品官网（卖点 / 功能矩阵 / 界面实拍 / 岗位要求对照 / 演示入口） | 静态 `~/.eldercare-demo/www/site` |
+| `/app/` | uni-app H5 真构建产物（`base: /app/`，同源 `/api`，JWT 自动登录） | 静态 `~/.eldercare-demo/www/h5` |
 | `/api/` | 业务 REST API（JWT + Refresh + RBAC + tenant_id 强制过滤） | `127.0.0.1:8081` |
 | `/admin/` | Erupt 2.5.0 管理后台（context-path=/admin，强制登录） | `127.0.0.1:8083` |
 | `/iot/` | IoT 血压计控制面板静态页 | 静态 `~/.eldercare-demo/www/iot` |
@@ -361,7 +364,8 @@ eldercare-saas-prototype/
    │ Cloudflare Tunnel (mac-mini, 仅转发 443)
    ▼
 Nginx 单入口 127.0.0.1:18088  ── 限流 / CORS 白名单 / 安全头 / 隐藏版本号
-   ├─ /            → H5 静态
+   ├─ /            → 产品官网静态（一键直达 /app/）
+   ├─ /app/        → H5 静态（base=/app/，同源 /api）
    ├─ /api/        → backend 127.0.0.1:8081 ── MySQL 127.0.0.1:3307 + Redis 127.0.0.1:6380
    ├─ /admin/      → erupt   127.0.0.1:8083 ── 同一 MySQL/Redis
    ├─ /iot-api/    → iot     127.0.0.1:18090 ── MQTT 127.0.0.1:18830
@@ -417,7 +421,11 @@ docker compose up -d --build
 
 ### 12.5 部署截图（公网入口无头浏览器采集）
 
-| H5 家属端（真实后端数据） | Erupt 后台登录（未登录拦截） |
+| 产品官网首页 · 中文态 | 产品官网首页 · 英文态 |
+| --- | --- |
+| ![官网中文](docs/screenshots/site/01-site-home-zh-desktop.png) | ![官网英文](docs/screenshots/site/07-site-home-en-desktop.png) |
+
+| H5 家属端 `/app/`（真实后端数据） | Erupt 后台登录（未登录拦截） |
 | --- | --- |
 | ![部署 H5](docs/screenshots/06-deploy-h5.png) | ![后台登录](docs/screenshots/07-deploy-admin-login.png) |
 
@@ -445,7 +453,7 @@ docker compose up -d --build
 - **端口说明**：8090 与 1883 已被既有回环 Python 进程占用，未杀旧进程；IoT 模拟器改用回环 `18090 / 18830`，公网无直达。
 - **DeepSeek key**：未配置到运行时环境，语音走规则关键词模式（诚实标注）；设置 `DEEPSEEK_API_KEY` 环境变量即可启用意图分类。
 - **APK 下载页**：只读参考 `/Volumes/software/workspace/WebProjects_/app-down`（移动端下载首页 + APK 直链 + 分步安装图文结构），页面、SVG 插画与二维码均为本项目原创实现，未复制任何公司代码或素材（详见第 13 节）。
-- **完整验收证据**：`REPORT-deploy.md`、`docs/deploy-curl-evidence.txt`、`docs/public-live-evidence.txt`（公网真操作下单/语音/IoT）。
+- **完整验收证据**：`REPORT-deploy.md`、`docs/deploy-curl-evidence.txt`、`docs/public-live-evidence.txt`（公网真操作下单/语音/IoT）、`docs/site-evidence.txt`（官网逐页/逐区块中英截图与视觉规范）。
 
 ---
 
@@ -501,7 +509,8 @@ docker compose up -d --build
 
 - H5 词条与状态：`frontend-uniapp/src/i18n/index.ts`、`components/LangToggle.vue`、7 个页面组件；
 - 静态页共享模块：`deploy/www/shared/i18n.js`（由 `deploy/sync-www.sh` 同步，Nginx `/shared/` 提供，Docker 同步入镜像）；
-- 逐页验收脚本：`deploy/verify-i18n.mjs`（无头 Chrome 基于公网入口运行），中英两态共 **12 页 × 2 语言 = 24 个页面状态** + `?debug=1` 门控抽验；
-- 证据：`docs/i18n-evidence.txt` 与 `docs/screenshots/i18n/*.png`（24 张双语截图 + 1 张 debug 截图），自动检测「中文态拉丁字母、英文态汉字、技术字段黑名单」，结果 **0 违规、24/24 页面就绪**。
+- 逐页验收脚本：`deploy/verify-i18n.mjs`（无头 Chrome 基于公网入口运行），中英两态共 **14 页 × 2 语言 = 28 个页面状态**（含官网 `/` 与 `/app/` 迁移后的 H5 全页）+ `?debug=1` 门控抽验；
+- 证据：`docs/i18n-evidence.txt` 与 `docs/screenshots/i18n/*.png`（28 张双语截图 + 1 张 debug 截图），自动检测「中文态拉丁字母、英文态汉字、技术字段黑名单」，结果 **0 违规、28/28 页面就绪**；针对真操作写入的动态中文数据，前端词条兜底避免英文态露汉字；
+- 官网视觉与逐区块验收：`deploy/verify-site.mjs` → `docs/site-evidence.txt` 与 `docs/screenshots/site/`（15 张，桌面/移动端中英全页 + 6 个区块 × 2 语言 + 一键进演示），校验品牌主色 `#0f766e`、卡片圆角 `16px`、零横向溢出、8 组双语截图随语言同步、跨页语言一致，结果 **PASS**。
 
 **诚实边界**：`/admin/` 为第三方 Erupt 管理后台（技术管理界面，保持上游自带语言），Android APK 内置原生界面未做应用内双语；本节的「全站」指全部业务 Web 入口（H5 7 页、机器人首页/健康/语音、IoT 面板、下载页）。

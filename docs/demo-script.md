@@ -7,7 +7,7 @@
 
 | 项 | 本地完整演示 | 公网真实演示（推荐，免本机启动） |
 | --- | --- | --- |
-| 入口 | `http://127.0.0.1:5174/`（H5）、`http://127.0.0.1:8082/`（机器人模拟器）、`http://127.0.0.1:8083/`（Erupt 后台）、`http://127.0.0.1:8090/`（IoT 血压计控制面板） | https://eldercare.0520888.xyz/ （`/`、`/robot/`、`/admin/`、`/iot/`、`/download/` 单入口） |
+| 入口 | `http://127.0.0.1:5174/`（H5）、`http://127.0.0.1:8082/`（机器人模拟器）、`http://127.0.0.1:8083/`（Erupt 后台）、`http://127.0.0.1:8090/`（IoT 血压计控制面板） | https://eldercare.0520888.xyz/ （产品官网 `/`，一键进真实演示 `/app/`；另有 `/robot/`、`/admin/`、`/iot/`、`/download/`、`/api/`） |
 | 基础设施 | MySQL `:3307` + Redis `:6380`（或 `docker-compose up -d`） | Mac 本机回环 `3307 / 6380`，经 Nginx `18088` + Cloudflare Tunnel 转发 |
 | 后端 | `java -jar backend/target/eldercare-backend-1.0.0.jar`（`MYSQL_PORT=3307 REDIS_PORT=6380`） | 真实 Spring Boot 3.5 后端，JWT + Refresh + RBAC + tenant_id 强制过滤 |
 | IoT 模拟器 | `python3 iot-simulator/server.py`（MQTT `:1883` + HTTP `:8090`） | 回环 `18090` + MQTT `18830`，经 `/iot-api/` 上报并写真实 MySQL/Redis |

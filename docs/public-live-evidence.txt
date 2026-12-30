@@ -1,7 +1,7 @@
 # 公网真实可操作验收证据（非静态快照）
 
 Base: https://eldercare.0520888.xyz
-时间: 2026-12-30T06:50:43.510Z
+时间: 2026-12-30T07:01:10.874Z
 说明：以下所有操作均由公网域名入口发起，浏览器真实加载 H5/机器人/IoT 页面并点击，
       请求经 Cloudflare Tunnel → 127.0.0.1:18088 Nginx → 真实后端/MySQL/Redis/IoT 模拟服务。
 
@@ -11,23 +11,23 @@ Base: https://eldercare.0520888.xyz
 - 点击「确认预约」: OK
 - 页面成功回执: 预约成功：助浴护理 2026-12-31 14:00-15:00
 - 截图: docs/screenshots/11-public-live-h5-order.png
-- 公网回读预约: HTTP 200，共 5 条：id=16 助浴护理 2026-12-31 14:00-15:00; id=15 助浴护理 2026-12-31 14:00-15:00; id=14 助浴护理 2026-12-31 14:00-15:00; id=13 助浴护理 2026-12-31 14:00-15:00; id=1 助浴护理 2026-12-31 09:00-10:00
+- 公网回读预约: HTTP 200，共 2 条：id=17 助浴护理 2026-12-31 14:00-15:00; id=1 助浴护理 2026-12-31 09:00-10:00
 - 公网回读订单: HTTP 200，共 5 条，含公网新单 {"id":20,"orderNo":"EC-20261230-EE62FF","familyUserId":2,"elderUserId":1,"caregiverUserId":3,"serviceType":"上门测血压","timeSlot":"15:00-16:00","address":"演示小区 1 号楼 101","status":"ACCEPTED","remark":"公网真实下单验收","createdAt":"2026-12-30 14:41:59","updatedAt":"2026-12
 
 ## 2. 机器人模拟器语音查血压（真实后端规则意图 + MySQL 最新值）
 
 - 服务连接状态: 服务已连接
-- 点击「语音助手」→「查询并播报」: 播报：最近一次血压为 152 比 96 毫米汞柱，测量时间 2026年12月30日 14:49。
+- 点击「语音助手」→「查询并播报」: 播报：最近一次血压为 152 比 96 毫米汞柱，测量时间 2026年12月30日 14:51。
 - 截图: docs/screenshots/12-public-live-voice.png
 
 ## 3. IoT 血压计面板真实测量上报（5 秒充气动画 → MQTT/后端 → 告警 + 语音播报）
 
 - 面板数据加载: OK（老人/设备目录 + 站内通知来自真库）
-- 点击「偏高」预设 →「开始测量并上报」: {"status":"上报成功","bp":"152/96 毫米汞柱 · 心率 88 次/分","alert":"血压偏高阈值提醒（演示）","voice":"🔊 最近一次血压为 152 比 96 毫米汞柱，测量时间 2026年12月30日 14:51。"}
+- 点击「偏高」预设 →「开始测量并上报」: {"status":"上报成功","bp":"152/96 毫米汞柱 · 心率 88 次/分","alert":"血压偏高阈值提醒（演示）","voice":"🔊 最近一次血压为 152 比 96 毫米汞柱，测量时间 2026年12月30日 15:01。"}
 - 截图: docs/screenshots/13-public-live-iot.png
-- 公网回读最新血压: HTTP 200 {"id":83,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":152,"diastolic":96,"heartRate":88,"glucoseValue":null,"measuredAt":"2026-12-30 14:51:07","source":"IOT:MQTT:BP-DEMO-001","createdAt":null,"tenantId":null}
-- 公网回读站内通知: HTTP 200，共 7 条，最新 {"id":20,"familyUserId":2,"elderUserId":1,"deviceId":"BP-DEMO-001","alertType":"BLOOD_PRESSURE_HIGH","severity":"HIGH","title":"血压偏高阈值提醒（演示）","content":"设备 BP-DEMO-001（MQTT）上报血压 152/96 mmHg，超过演示阈值 140/90；测量时间 2026-12-30T14:51:07。仅站内通知记录，非医疗诊断依据。","status":"UNR
-- 公网回读设备在线: HTTP 200 [{"deviceId":"BP-DEMO-001","elderUserId":1,"deviceType":"BLOOD_PRESSURE_MONITOR","model":"DEMO-BP-100","lastHeartbeatAt":"2026-12-30 14:51:14","createdAt":"2026-12-30 14:38:44","online":true,"tenantId":"T-DEMO-001"}]
+- 公网回读最新血压: HTTP 200 {"id":84,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":152,"diastolic":96,"heartRate":88,"glucoseValue":null,"measuredAt":"2026-12-30 15:01:37","source":"IOT:MQTT:BP-DEMO-001","createdAt":null,"tenantId":null}
+- 公网回读站内通知: HTTP 200，共 8 条，最新 {"id":21,"familyUserId":2,"elderUserId":1,"deviceId":"BP-DEMO-001","alertType":"BLOOD_PRESSURE_HIGH","severity":"HIGH","title":"血压偏高阈值提醒（演示）","content":"设备 BP-DEMO-001（MQTT）上报血压 152/96 mmHg，超过演示阈值 140/90；测量时间 2026-12-30T15:01:37。仅站内通知记录，非医疗诊断依据。","status":"UNR
+- 公网回读设备在线: HTTP 200 [{"deviceId":"BP-DEMO-001","elderUserId":1,"deviceType":"BLOOD_PRESSURE_MONITOR","model":"DEMO-BP-100","lastHeartbeatAt":"2026-12-30 15:01:44","createdAt":"2026-12-30 14:38:44","online":true,"tenantId":"T-DEMO-001"}]
 
 ## 4. 浏览器实际发出的网络请求（证明连真实后端，非静态快照）
 
@@ -52,5 +52,5 @@ Base: https://eldercare.0520888.xyz
 - 200 XHR/Fetch /iot-api/events
 
 结论: PASS（3 个场景浏览器真操作全部成功，写库与回读一致）
-验收后清理: 通过公网 DELETE /api/appointments/{13..16} 删除重复验收预约，保留 seed id=1；
+验收后清理: 通过公网 DELETE /api/appointments/17 删除本次验收预约，保留 seed id=1；
             订单 #20 与 IoT 血压/告警记录保留为真操作留痕，演示租户每 6 小时自动重置。

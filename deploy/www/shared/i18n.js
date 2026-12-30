@@ -50,7 +50,7 @@
     zh: {
       langToggle: '切换英文',
       serviceTypes: {
-        '助浴护理': '助浴护理', '康复按摩': '康复按摩', '上门测血压': '上门测血压', '陪伴问诊': '陪伴问诊',
+        '助浴护理': '助浴护理', '康复按摩': '康复按摩', '上门测血压': '上门测血压', '陪伴问诊': '陪伴问诊', '验证助浴': '验证助浴',
         'BATH_CARE': '助浴护理', 'REHAB_MASSAGE': '康复按摩', 'HOME_BP': '上门测血压', 'COMPANION': '陪伴问诊'
       },
       statuses: {
@@ -63,10 +63,11 @@
         '演示老人甲': '演示老人甲', '演示老人乙': '演示老人乙', '演示老人丁': '演示老人丁',
         '演示家属乙': '演示家属乙', '演示家属戊': '演示家属戊', '演示护理员丙': '演示护理员丙'
       },
-      addresses: { '演示小区 1 号楼 101': '演示小区 1 号楼 101', '演示小区 2 号楼 202': '演示小区 2 号楼 202', '演示服务站 A': '演示服务站 A' },
+      addresses: { '演示小区 1 号楼 101': '演示小区 1 号楼 101', '演示小区 2 号楼 202': '演示小区 2 号楼 202', '演示服务站 A': '演示服务站 A', '演示地址': '演示地址' },
       notes: {
         '虚构演示数据': '虚构演示数据', '虚构演示订单': '虚构演示订单', '虚构演示预约': '虚构演示预约',
-        '已完成上门护理，测量生命体征并叮嘱按时用药': '已完成上门护理，测量生命体征并叮嘱按时用药'
+        '已完成上门护理，测量生命体征并叮嘱按时用药': '已完成上门护理，测量生命体征并叮嘱按时用药',
+        '待接单': '待接单', '待提交服务记录': '待提交服务记录', '公网真实下单验收': '公网真实下单验收'
       },
       alerts: { '血压偏高阈值提醒（演示）': '血压偏高阈值提醒（演示）', '血压偏低阈值提醒（演示）': '血压偏低阈值提醒（演示）' },
       presetLabels: { normal: '正常', high: '偏高', critical: '危急', low: '偏低', '正常': '正常', '偏高': '偏高', '危急': '危急', '偏低': '偏低' },
@@ -75,7 +76,7 @@
     en: {
       langToggle: 'Switch to Chinese',
       serviceTypes: {
-        '助浴护理': 'Bathing Care', '康复按摩': 'Rehabilitation Massage', '上门测血压': 'Home Blood Pressure Check', '陪伴问诊': 'Companion Consultation',
+        '助浴护理': 'Bathing Care', '康复按摩': 'Rehabilitation Massage', '上门测血压': 'Home Blood Pressure Check', '陪伴问诊': 'Companion Consultation', '验证助浴': 'Verified Bathing Care',
         'BATH_CARE': 'Bathing Care', 'REHAB_MASSAGE': 'Rehabilitation Massage', 'HOME_BP': 'Home Blood Pressure Check', 'COMPANION': 'Companion Consultation'
       },
       statuses: {
@@ -88,10 +89,11 @@
         '演示老人甲': 'Demo Senior A', '演示老人乙': 'Demo Senior B', '演示老人丁': 'Demo Senior D',
         '演示家属乙': 'Demo Family B', '演示家属戊': 'Demo Family E', '演示护理员丙': 'Demo Caregiver C'
       },
-      addresses: { '演示小区 1 号楼 101': 'Demo Community, Bldg 1, Unit 101', '演示小区 2 号楼 202': 'Demo Community, Bldg 2, Unit 202', '演示服务站 A': 'Demo Service Station A' },
+      addresses: { '演示小区 1 号楼 101': 'Demo Community, Bldg 1, Unit 101', '演示小区 2 号楼 202': 'Demo Community, Bldg 2, Unit 202', '演示服务站 A': 'Demo Service Station A', '演示地址': 'Demo Address' },
       notes: {
         '虚构演示数据': 'Fictional demo data', '虚构演示订单': 'Fictional demo order', '虚构演示预约': 'Fictional demo booking',
-        '已完成上门护理，测量生命体征并叮嘱按时用药': 'Home care completed; vital signs checked and medication reminders given'
+        '已完成上门护理，测量生命体征并叮嘱按时用药': 'Home care completed; vital signs checked and medication reminders given',
+        '待接单': 'Awaiting acceptance', '待提交服务记录': 'Pending care record', '公网真实下单验收': 'Public live order verification'
       },
       alerts: { '血压偏高阈值提醒（演示）': 'High Blood Pressure Alert (Demo)', '血压偏低阈值提醒（演示）': 'Low Blood Pressure Alert (Demo)' },
       presetLabels: { normal: 'Normal', high: 'Elevated', critical: 'Critical', low: 'Low', '正常': 'Normal', '偏高': 'Elevated', '危急': 'Critical', '偏低': 'Low' },
@@ -101,7 +103,10 @@
 
   function loc(key, value) {
     const d = DICT[getLocale()];
-    return (d[key] && d[key][value]) || value || '';
+    const mapped = d[key] && d[key][value];
+    if (mapped) return mapped;
+    if (getLocale() === 'en' && /[\u4e00-\u9fff]/.test(String(value || ''))) return 'Demo record';
+    return value || '';
   }
   function locVoice(answer, bp) {
     if (getLocale() === 'zh') return answer || '';

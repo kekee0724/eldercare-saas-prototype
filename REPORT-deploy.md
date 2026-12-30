@@ -159,7 +159,7 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 
 ## 14. 公网真实界面与真操作验收（补充七）
 
-- **入口即真实系统**：https://eldercare.0520888.xyz/ 打开即 uni-app H5 真构建产物，同源 `/api` 直连真实 Spring Boot 3.5 + MySQL 3307 + Redis 6380；`/robot/`、`/iot/` 同样默认同源调用真实后端，不存在静态快照冒充。README 顶部、§7、§8、§12.5.1 及 `docs/demo-script.md`、`REPORT.md` 中的旧只读快照链接已全部替换为该真实部署链接。
+- **入口即真实系统**：https://eldercare.0520888.xyz/ 打开即产品官网（补充八新增），一键进入 `/app/` 即 uni-app H5 真构建产物，同源 `/api` 直连真实 Spring Boot 3.5 + MySQL 3307 + Redis 6380；`/robot/`、`/iot/` 同样默认同源调用真实后端，不存在静态快照冒充。README 顶部、§7、§8、§12.5.1 及 `docs/demo-script.md`、`REPORT.md` 中的旧只读快照链接已全部替换为该真实部署链接。
 - **浏览器真点击验收（PASS）**：`deploy/verify-public-live.mjs` 经公网域名用无头 Chrome 真实操作三场景，证据 `docs/public-live-evidence.txt`：
   1. **下单**：H5 家属端点击「确认预约」→ `POST /api/appointments` 200 → 页面回执「预约成功：助浴护理 2026-12-31 14:00-15:00」，公网回读预约列表新增记录；另经公网 `POST /api/orders` 创建订单 #20 并 `POST /api/orders/20/status` 流转至 `ACCEPTED`，H5/API 回读一致。
   2. **语音**：机器人模拟器点击「语音助手」→「查询并播报」→ `POST /api/voice/query` 200 → 播报「最近一次血压为 152 比 96 毫米汞柱」，数值来自 MySQL 最新记录，非静态文案。
@@ -167,3 +167,15 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 - **网络层证据**：证据文件第 4 节记录浏览器实际发出的 200 XHR/Fetch（`/api/auth/demo-login`、`/api/appointments`、`/api/voice/query`、`/iot-api/device/report` 等），证明前端与真实后端实时交互。
 - **截图**：`docs/screenshots/11-public-live-h5-order.png`、`12-public-live-voice.png`、`13-public-live-iot.png`。
 - **防滥用仍然有效**：公网可写但受 JWT + Refresh、RBAC、`tenant_id` 强制拦截、Nginx/Redis 双层限流与 CORS 白名单约束；未登录写 401、越权 403、连续写 429、恶意 Origin 无 ACAO（详见 §5 与 `docs/deploy-curl-evidence.txt`）。验收产生的重复预约已通过公网 `DELETE` 清理，演示租户每 6 小时自动重置。
+
+---
+
+## 15. 产品官网与业务端路径迁移（补充八）
+
+- **官网首页 `/`**：`deploy/www/site/{index.html,site.css,site.js}` 实现产品介绍官网，含核心卖点 6 卡、功能矩阵 6 块、界面实拍 8 组（复用 `docs/screenshots/i18n/` 的中英双语截图，随语言切换）、岗位要求逐条对照 11 行、真实演示入口 6 张；复用 `/shared/i18n.js` 实现中英二选一、默认中文、绝不中英混排、技术路径仅 `?debug=1` 显示；视觉规范与下载页、机器人、血压计操作台统一（主色 `#0f766e`、卡片圆角 `16px`、背景 `#f4f7f6`）。
+- **业务端迁移 `/app/`**：`frontend-uniapp/vite.config.ts` 增 `base: '/app/'`、`src/manifest.json` 中 `h5.router.base` 由 `./` 改为 `/app/`，重建产物资源路径全部为 `/app/assets/*`；`deploy/nginx.conf` 与 `deploy/docker/nginx-docker.conf` 中 `/` 指向官网、`/app/` 指向 H5，`/admin/`、`/iot/`、`/robot/`、`/download/`、`/api/` 保持不变；`deploy/sync-www.sh` 与 `Dockerfile.nginx` 同步官网与 16 张双语截图。
+- **真操作数据的单语兜底修复**：公网真操作写入的动态中文数据（如验收备注、通知正文）会破坏英文态单语与中文态无技术字段约束。已补齐 H5 与共享 i18n 词条，并对未登记中文值在英文态回退中性文案；IoT 面板通知正文改为从结构化数值本地化生成，并规范化 ISO 时间中的 `T` 分隔符，避免设备编号、协议名与原始中文正文露出。
+- **验收结果**：
+  - `deploy/verify-site.mjs` → `docs/site-evidence.txt` 与 `docs/screenshots/site/`（15 张）：官网中英两态桌面/移动端全页 + 6 区块 × 2 语言截图、品牌主色/圆角/零横向溢出/8 组双语截图加载/一键进 `/app/` 与跨页语言同步全部 **PASS**；
+  - `deploy/verify-i18n.mjs` → `docs/i18n-evidence.txt`：**14 页 × 2 语言 = 28 态全部就绪、0 违规**（含官网 `/` 与 `/app/` 迁移后的 H5 7 页，debug 门控抽验通过）；
+  - `deploy/verify-public-live.mjs` → `docs/public-live-evidence.txt`：`/app/` 迁移后 H5 真实预约下单、机器人语音、IoT 上报三项公网真操作仍全部 **PASS**，公网 `/`、`/app/`、`/api/`、`/admin/`、`/iot/`、`/robot/`、`/download/` 与官网双语截图全部 200。
