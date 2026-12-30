@@ -96,4 +96,6 @@ uni-app 跨端版 APK 附加核验：
 
 ## 9. 提交与双仓核对
 
-（推送完成后补充提交哈希与三方核对结果。）
+- 交付提交：`03ef6e086861c5423669258451caf84a5b454474`（68 files changed，包含定版原图与多端派生图标、修正文案、原生版 `2.0.2` 版本配置、uni-app 跨端壳工程、双版本下载页、Nginx 与同步脚本、截图及报告主体）。APK 二进制、构建产物与 2 个未跟踪 `.miora` 文件均未进仓。
+- 双仓推送：该提交已分别一次推送至 GitHub `origin`（`kekee0724/eldercare-saas-prototype`）与 Gitee `gitee`（`kekeeTop/eldercare-saas-prototype`）的 `main` 分支；`git ls-remote` 核对本地 / origin / gitee 三方一致 `03ef6e086861c5423669258451caf84a5b454474`。
+- 本节补记本身随后续文档同步提交推送，最终三方一致哈希见对话收尾汇报。
