@@ -1,0 +1,29 @@
+# 真实联调证据（Spring Boot 3.5.0 + MySQL 26.10.0 + Redis 8.12.0，2026-12-30）
+后端端口 8081，MySQL 3307，Redis 6380，全部演示数据虚构
+
+## 1) GET /api/system/ping
+{"code":0,"message":"ok","data":{"service":"eldercare-backend","mysql":"UP:26.10.0","redis":"UP:PONG"},"timestamp":"2026-12-30 12:12:13"}
+## 2) GET /api/users?role=CAREGIVER
+{"code":0,"message":"ok","data":[{"id":3,"name":"演示护理员丙","role":"CAREGIVER","contactCode":"DEMO-C-001","address":"演示服务站 A","remark":"虚构演示数据","createdAt":"2026-12-30 12:00:25"}],"timestamp":"2026-12-30 12:12:13"}
+## 3) GET /api/orders?elderUserId=1
+{"code":0,"message":"ok","data":[{"id":2,"orderNo":"EC-20261230-0002","familyUserId":2,"elderUserId":1,"caregiverUserId":null,"serviceType":"康复按摩","timeSlot":"2026-12-31 09:00-10:00","address":"演示小区 1 号楼 101","status":"PENDING","remark":"虚构演示订单","createdAt":"2026-12-30 12:00:25","updatedAt":"2026-12-30 12:00:25"},{"id":1,"orderNo":"EC-20261230-0001","familyUserId":2,"elderUserId":1,"caregiverUserId":3,"serviceType":"助浴护理","timeSlot":"2026-12-30 14:00-15:00","address":"演示小区 1 号楼 101","status":"IN_SERVICE","remark":"虚构演示订单","createdAt":"2026-12-30 12:00:25","updatedAt":"2026-12-30 12:00:25"}],"timestamp":"2026-12-30 12:12:13"}
+## 4) GET /api/health/elder/1/latest-blood-pressure
+{"code":0,"message":"ok","data":{"id":3,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":138,"diastolic":86,"heartRate":null,"glucoseValue":null,"measuredAt":"2026-12-30 08:30:00","source":"DEMO","createdAt":"2026-12-30 12:00:25"},"timestamp":"2026-12-30 12:12:14"}
+## 5) GET /api/health/records?elderUserId=1&recordType=BLOOD_PRESSURE
+{"code":0,"message":"ok","data":[{"id":3,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":138,"diastolic":86,"heartRate":null,"glucoseValue":null,"measuredAt":"2026-12-30 08:30:00","source":"DEMO","createdAt":"2026-12-30 12:00:25"},{"id":2,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":136,"diastolic":84,"heartRate":null,"glucoseValue":null,"measuredAt":"2026-12-29 08:30:00","source":"DEMO","createdAt":"2026-12-30 12:00:25"},{"id":1,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":132,"diastolic":82,"heartRate":null,"glucoseValue":null,"measuredAt":"2026-12-28 08:30:00","source":"DEMO","createdAt":"2026-12-30 12:00:25"}],"timestamp":"2026-12-30 12:12:14"}
+## 6) GET /api/appointments?elderUserId=1
+{"code":0,"message":"ok","data":[{"id":1,"requestKey":"demo-key-001","elderUserId":1,"familyUserId":2,"serviceType":"助浴护理","serviceDate":"2026-12-31","timeSlot":"09:00-10:00","address":"演示小区 1 号楼 101","remark":"虚构演示预约","status":"BOOKED","createdAt":"2026-12-30 12:00:25"}],"timestamp":"2026-12-30 12:12:14"}
+## 7) GET /api/care-tasks?caregiverUserId=3
+{"code":0,"message":"ok","data":[{"id":2,"orderId":null,"caregiverUserId":3,"elderUserId":4,"serviceType":"上门测血压","dueTime":"2026-12-30 16:00:00","status":"ASSIGNED","serviceNote":"待接单","systolic":null,"diastolic":null,"heartRate":null,"glucoseValue":null,"completedAt":null,"createdAt":"2026-12-30 12:00:25"},{"id":1,"orderId":1,"caregiverUserId":3,"elderUserId":1,"serviceType":"助浴护理","dueTime":"2026-12-30 14:00:00","status":"ACCEPTED","serviceNote":"待提交服务记录","systolic":null,"diastolic":null,"heartRate":null,"glucoseValue":null,"completedAt":null,"createdAt":"2026-12-30 12:00:25"}],"timestamp":"2026-12-30 12:12:14"}
+## 8) POST /api/voice/query
+{"code":0,"message":"ok","data":{"intent":"LATEST_BLOOD_PRESSURE","answer":"最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。","data":{"id":3,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":138,"diastolic":86,"heartRate":null,"glucoseValue":null,"measuredAt":"2026-12-30 08:30:00","source":"DEMO","createdAt":"2026-12-30 12:00:25"},"engine":"rule-keywords-prototype","disclaimer":"原型说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据"},"timestamp":"2026-12-30 12:12:14"}
+## 9) Redis 防重复提交：同 requestKey 连续两次 POST /api/appointments
+first:
+{"code":0,"message":"ok","data":{"id":6,"requestKey":"curl-demo-1798603934","elderUserId":1,"familyUserId":2,"serviceType":"上门测血压","serviceDate":"2026-12-31","timeSlot":"10:00-11:00","address":"演示小区 1 号楼 101","remark":null,"status":"BOOKED","createdAt":null},"timestamp":"2026-12-30 12:12:14"}
+HTTP 200
+second:
+{"code":409,"message":"重复预约请求已拦截（requestKey=curl-demo-1798603934）","data":null,"timestamp":"2026-12-30 12:12:14"}
+HTTP 409
+## 10) Redis cache key
+{"id":3,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":138,"diastolic":86,"heartRate":null,"glucoseValue":null,"measuredAt":"2026-12-30 08:30:00","source":"DEMO","createdAt":"2026-12-30 12:00:25"}
+
