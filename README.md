@@ -17,7 +17,7 @@
 
 技术栈：Java 17 + Spring Boot 3.5 + MyBatis（**业务后端零 JPA/Hibernate**）+ MySQL 8 + Redis；uni-app（Vue3 + Vite）一套代码覆盖微信小程序 / 支付宝小程序 / H5；Android 原生 Kotlin 助老机器人工程 + Web 机器人模拟器语音查血压；另以独立模块集成 Erupt 2.5.0 管理后台承担后台 CRUD 与权限。
 
-> **演示数据全部虚构**（如「梁秀兰」「榕安社区 1 号楼 101」、血压 138/86 mmHg），不含任何真实个人信息、真实联系方式或凭证；血压、健康、告警、IoT 与语音结果就地标注「模拟测量·演示数据·非医疗诊断」。语音意图为规则关键词解析原型，不是大模型；亲情通话仅为入口占位，未接真实通话；微信登录未接通，仅演示绑定流程预览。
+> **演示数据全部虚构**：老人（如「梁秀兰」）、家属（如「梁志远」）、机构（如「榕安邻里照护站」「榕安社区 1 号楼 101」）与全部健康数值（如血压 138/86 mmHg）均为虚构演示，不含任何真实个人信息、真实联系方式或凭证；血压、健康、告警、IoT 与语音结果就地标注「模拟测量·演示数据·非医疗诊断」。公网已接通 DeepSeek 真调，负责意图理解与回答组织；**AI 基于演示数据库真实查询回答，不编造数值、非医疗诊断**，回答经数字守卫校验，远端不可用时自动降级关键词规则引擎。亲情通话仅为入口占位，未接真实通话；微信登录未接通，仅演示绑定流程预览。
 
 ---
 
@@ -414,6 +414,37 @@ bash deploy/verify.sh
 ```
 
 **保活说明**：`deploy/launchd/*.plist` 已就位（6 个服务 KeepAlive+RunAtLoad，演示数据每 6 小时重置）。当前自动化会话无法向 GUI launchd bootstrap（系统返回 I/O error），故由 `deploy/supervisor.sh` 每 5 秒检测端口并自动拉起缺失服务，用户登录/重启后 LaunchAgents 自动接管。已验证杀掉 backend 后 7 秒内自动恢复。
+
+### 12.3.1 Arthas 本机在线诊断（仅回环，不公网暴露）
+
+后端运行环境预置阿里 **Arthas 4.3.6** 官方发行包（`arthas-packaging-4.3.6-bin.zip`，Maven Central 官方 SHA-256 校验通过：`5b115d84a740073d61d456c950a357c60513ffb527df1a73e4f838627c653b97`），解压于 `~/.eldercare-demo/arthas/dist`。仅用于**本机 attach 排查**，诊断通道固定绑定 `127.0.0.1:3658`（telnet）与 `127.0.0.1:8563`（HTTP）；公网 Nginx 与 Cloudflare Tunnel 均无代理，`deploy/nginx.conf` 中不存在任何指向 Arthas 端口的路由，外部无法访问。
+
+一键脱敏诊断（自动定位后端 PID、attach、执行四组命令、触发一次 `mode=rule` 语音查询、守卫脱敏、执行 `stop` 释放端口并核验公网健康）：
+
+```bash
+bash deploy/arthas-diagnose.sh
+```
+
+本机手工 attach 与命令示例（`<PID>` 由 `jps -l` 匹配 `eldercare-backend-*.jar` 得到）：
+
+```bash
+jps -l | grep eldercare-backend
+java -jar ~/.eldercare-demo/arthas/dist/arthas-core.jar -pid <PID> \
+  -target-ip 127.0.0.1 -telnet-port 3658 -http-port 8563 \
+  -core ~/.eldercare-demo/arthas/dist/arthas-core.jar \
+  -agent ~/.eldercare-demo/arthas/dist/arthas-agent.jar
+java -jar ~/.eldercare-demo/arthas/dist/arthas-client.jar 127.0.0.1 3658 -c 'version | plaintext'
+java -jar ~/.eldercare-demo/arthas/dist/arthas-client.jar 127.0.0.1 3658 -c 'dashboard -n 1 -i 200 | plaintext'
+java -jar ~/.eldercare-demo/arthas/dist/arthas-client.jar 127.0.0.1 3658 -c 'thread -n 3 | plaintext'
+java -jar ~/.eldercare-demo/arthas/dist/arthas-client.jar 127.0.0.1 3658 -c 'trace com.eldercare.service.VoiceIntentService query "#cost>0" -n 1 | plaintext'
+java -jar ~/.eldercare-demo/arthas/dist/arthas-client.jar 127.0.0.1 3658 -c 'watch com.eldercare.service.VoiceIntentService query "{params[1], #cost}" -n 1 -x 1 | plaintext'
+java -jar ~/.eldercare-demo/arthas/dist/arthas-client.jar 127.0.0.1 3658 -c 'stop'
+```
+
+**使用边界与实测证据**：
+- `watch` 仅观察 `params[1]`（`elderUserId`）与 `#cost`，**不采集查询文本、令牌、验证码或密钥**；证据落盘前执行密钥/令牌/验证码形态守卫。
+- 仅限本机回环与虚构演示环境排查，**严禁把 `3658/8563` 映射到公网，或用于真实个人数据处理**；诊断结束执行 `stop` 卸载 agent 释放端口，不影响 launchd 保活与公网服务。
+- 实测证据 `docs/evidence/arthas-20261231/arthas-diagnose.txt`：从零 attach 成功，`trace` 捕获 `VoiceIntentService:query()` 耗时 `2.215459 ms`，`watch` 输出 `@Long[1]` 与 `1.34375 ms`；脱敏守卫通过，回环端口已释放，公网 `/api/system/health` 返回 `UP`。官网 `#arthas-diagnostics` 板块同步说明能力、命令与边界。
 
 ### 12.4 Docker Compose 全栈启动（可迁移）
 

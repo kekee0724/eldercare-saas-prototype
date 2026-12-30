@@ -173,3 +173,28 @@
    - H5 `npm run build:h5` 构建成功；安伴 Kotlin `:app:compileDebugKotlin` 编译成功（仅历史 MediaRecorder 弃用警告）；`bash deploy/sync-www.sh` 同步官网、H5、设计图，四 App APK SHA 保持不变。
    - `node deploy/verify-final-release.mjs` **210/210 PASS**（证据 `docs/final-release-public-evidence.txt`）；`node deploy/verify-deepseek-live.mjs` **39/39 PASS**；公网官网 224 组中英属性对应、中文段无整句英文混排、英文段无中文字符。
    - 计费与安全：继续 Hy4.1 flash new 0.03x、未切更高、未绑卡；界面不可见积分余额如实说明；未读取浏览器 Cookie、钥匙串、密码管理器或凭证存储，未打印 key/token/验证码。
+
+## 16. 追加：Arthas 本机在线诊断与演示数据口径（单列）
+
+1. **Arthas 预置与版本**
+   - 阿里 **Arthas 4.3.6** 官方发行包：`arthas-packaging-4.3.6-bin.zip`（Maven Central 下载），官方 SHA-256 `5b115d84a740073d61d456c950a357c60513ffb527df1a73e4f838627c653b97` 与本地实算一致；解压于本机运行目录 `~/.eldercare-demo/arthas/dist`（`arthas-core.jar` / `arthas-agent.jar` / `arthas-client.jar` / `as.sh` 齐全），**不进入 Git 仓库**。
+   - 兼容本机 OpenJDK 17 与后端 Spring Boot 3.5 进程；此前试验的 `arthas-boot` 瘦包不含主清单、且官方 `as.sh` 的进程探测在本机受 `ps` 权限限制，最终采用 `arthas-core.jar` 直连 attach 固化为一键脚本。
+2. **仅本机回环与公网隔离**
+   - 诊断通道固定 `-target-ip 127.0.0.1 -telnet-port 3658 -http-port 8563`，`lsof` 实测仅 `127.0.0.1:3658 / 8563` 监听；`~/.eldercare-demo/nginx.conf` 无 `3658 / 8563 / arthas` 任何代理规则，Cloudflare Tunnel 只转发 nginx 单入口，公网无法触达 Arthas 端口。
+   - 诊断结束执行 `stop` 卸载 agent 并释放回环端口；实测后端 launchd 保活未重启、公网 `/api/system/health` 返回 `UP（mysql=UP / redis=UP）`。
+3. **本机 attach 与脱敏命令示例**
+   - 一键复现：`bash deploy/arthas-diagnose.sh`（`jps -l` 自动定位 `eldercare-backend-*.jar` PID，attach → `version` → `dashboard -n 1 -i 200` → `thread -n 3` → `trace` → `watch` → 脱敏守卫 → `stop` → 公网健康核验）。
+   - 脱敏要点：`watch` 仅取 `{params[1], #cost}`（`elderUserId` 与耗时），不采集查询文本、令牌、验证码或密钥；证据落盘前执行 `sk-` / `Bearer` / `DEEPSEEK_API_KEY=` / 演示验证码形态守卫；触发 `trace/watch` 的公网语音查询使用 `mode=rule`，不额外调用 DeepSeek。
+4. **实测 attach 证据（脱敏）**
+   - 证据文件：`docs/evidence/arthas-20261231/arthas-diagnose.txt`。
+   - 关键结果：`attach 状态：本次 attach 成功`；`dashboard` 输出 JVM 内存、GC 与线程概览；`thread -n 3` 输出 Top CPU 线程；`trace com.eldercare.service.VoiceIntentService query` 捕获 `VoiceIntentService:query()` 耗时 `2.215459 ms` 及 `ruleDetect / buildByIntent / finalize` 子调用；`watch` 输出 `@Long[1]` 与 `1.34375 ms`；`脱敏守卫：PASS`；`诊断收尾：已执行 stop 卸载 agent，回环端口 3658/8563 已释放`；`公网健康检查：UP`。
+5. **官网与 README 演示数据口径及 Arthas 文案位置**
+   - 官网首屏 `.hero-note`（`#` 顶部）：就近标注「演示数据全部虚构：老人、家属、机构与健康数值均为虚构演示；模拟测量·演示数据·非医疗诊断；AI 基于演示数据库真实查询回答，不编造数值」。
+   - 官网 `#ai-capabilities`：导语、场景一/二/三与 `.ai-boundary` 统一口径——演示数据库真实查询、不编造数值、非医疗诊断，DeepSeek 真调负责意图理解与回答组织并经数字守卫校验，DeepSeek 不可用时降级关键词规则引擎；虚构演示长辈梁秀兰、虚构演示家属梁志远、虚构演示机构榕安邻里照护站就近标注。
+   - 官网 `#features` 身份归属段与 `#demo` 演示入口 `.demo-foot`：就近标注老人/家属/机构/健康数值全部虚构与 AI 演示数据库真实查询不编造数值；页脚保留虚构演示声明。
+   - 官网新增 `#arthas-diagnostics` 板块与导航「在线诊断」：写明 Arthas 4.3.6、回环端口、attach 命令示例、实测结果与仅本机回环/禁止公网映射/不用于真实个人数据的使用边界。
+   - `README.md`：顶部演示数据口径块同步「老人/家属/机构/健康数值全部虚构、AI 基于演示数据库真实查询不编造数值、非医疗诊断、DeepSeek 真调 + 规则兜底」；新增 `§12.3.1 Arthas 本机在线诊断（仅回环，不公网暴露）` 写明版本、SHA-256、命令、边界与证据路径。
+   - 中英单语核验：公网官网 233 组中英 `data-i18n-zh / data-i18n-en` 属性一一对应，英文段 0 中文字符，中文段无普通英文混排，`AI / DeepSeek / Arthas` 不翻译；「当前公网未配置」「仅做意图枚举分类」旧口径为 0。
+6. **验收与红线**
+   - 本轮未修改 Java 业务代码，沿用后端 `mvn -B package` **37/37 PASS**；`bash deploy/sync-www.sh` 同步静态产物，四 App APK SHA 不变；`node deploy/verify-final-release.mjs` **210/210 PASS**，`node deploy/verify-deepseek-live.mjs` **39/39 PASS**。
+   - 计费继续 Hy4.1 flash new 0.03x、未切更高、未绑卡；界面不可见具体积分余额如实说明；未读取 Cookie、钥匙串、密码管理器或凭证存储，未打印 key/token/验证码；2 个未跟踪 `.miora` 未动。

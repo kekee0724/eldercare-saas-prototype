@@ -31,6 +31,7 @@
         <a href="#requirements" data-i18n data-i18n-zh="岗位要求对照" data-i18n-en="Requirements">岗位要求对照</a>
         <a href="#demo" data-i18n data-i18n-zh="演示入口" data-i18n-en="Live Demo">演示入口</a>
         <a href="#dev-tooling" data-i18n data-i18n-zh="辅助开发" data-i18n-en="Dev Tooling">辅助开发</a>
+        <a href="#arthas-diagnostics" data-i18n data-i18n-zh="在线诊断" data-i18n-en="Diagnostics">在线诊断</a>
         <a href="#full-flow" data-i18n data-i18n-zh="全流程证据" data-i18n-en="Full Flow">全流程证据</a>
       </nav>
       <button class="lang-btn" data-lang-toggle data-i18n data-i18n-zh="切换英文" data-i18n-en="Switch to Chinese">切换英文</button>
@@ -54,7 +55,7 @@
           <div><strong>3</strong><span data-i18n data-i18n-zh="端构建覆盖" data-i18n-en="platform targets built">端构建覆盖</span></div>
           <div><strong data-i18n data-i18n-zh="6" data-i18n-en="6">6</strong><span data-i18n data-i18n-zh="小时演示数据定时重置" data-i18n-en="hours demo data reset cycle">小时演示数据定时重置</span></div>
         </div>
-        <p class="hero-note" data-i18n data-i18n-zh="模拟测量·演示数据·非医疗诊断；全部演示数据均为虚构，仅用于功能展示。" data-i18n-en="Simulated measurement · Demo data · Not medical diagnosis. All demo data is fictional, for feature demonstration only.">模拟测量·演示数据·非医疗诊断；全部演示数据均为虚构，仅用于功能展示。</p>
+        <p class="hero-note" data-i18n data-i18n-zh="演示数据全部虚构：老人、家属、机构与健康数值均为虚构演示；模拟测量·演示数据·非医疗诊断；AI 基于演示数据库真实查询回答，不编造数值。" data-i18n-en="All demo data is fictional: seniors, family members, organisations and health values are fictional demos; simulated measurement · demo data · not medical diagnosis; AI answers from real demo-database queries and never fabricates values.">演示数据全部虚构：老人、家属、机构与健康数值均为虚构演示；模拟测量·演示数据·非医疗诊断；AI 基于演示数据库真实查询回答，不编造数值。</p>
       </div>
     </section>
 
@@ -105,12 +106,12 @@
         <div class="section-head">
           <span class="eyebrow" data-i18n data-i18n-zh="AI 能力 · 多场景实测" data-i18n-en="AI Capabilities · Multi-Scene Live">AI 能力 · 多场景实测</span>
           <h2 data-i18n data-i18n-zh="AI 在哪里、怎么接线、边界是什么" data-i18n-en="Where AI Lives, How It Wires Up, and Its Limits">AI 在哪里、怎么接线、边界是什么</h2>
-          <p data-i18n data-i18n-zh="网页端、助老机器人与安伴终端四处入口均显著标出「AI 语音助手」，回答卡标出「AI 生成说明」；公网已接通 DeepSeek 真调，负责意图理解与回答组织，数值由数据库真实查询，并如实标注规则兜底与未接通边界。" data-i18n-en="H5, robot and Android entries are clearly labelled AI Voice Assistant, with an AI generation note on every answer card. The public demo runs a live DeepSeek integration for intent understanding and answer composition, with all values queried from the database; rule fallback and unconnected boundaries are stated honestly.">网页端、助老机器人与安伴终端四处入口均显著标出「AI 语音助手」，回答卡标出「AI 生成说明」；公网已接通 DeepSeek 真调，负责意图理解与回答组织，数值由数据库真实查询，并如实标注规则兜底与未接通边界。</p>
+          <p data-i18n data-i18n-zh="网页端、助老机器人与安伴终端四处入口均显著标出「AI 语音助手」，回答卡标出「AI 生成说明」；公网已接通 DeepSeek 真调，负责意图理解与回答组织，数值由演示数据库真实查询、不编造，并如实标注规则兜底与未接通边界。演示数据全部虚构，非医疗诊断。" data-i18n-en="H5, robot and Android entries are clearly labelled AI Voice Assistant, with an AI generation note on every answer card. The public demo runs a live DeepSeek integration for intent understanding and answer composition; every value comes from real demo-database queries and is never fabricated. Rule fallback and unconnected boundaries are stated honestly. All demo data is fictional and not medical diagnosis.">网页端、助老机器人与安伴终端四处入口均显著标出「AI 语音助手」，回答卡标出「AI 生成说明」；公网已接通 DeepSeek 真调，负责意图理解与回答组织，数值由演示数据库真实查询、不编造，并如实标注规则兜底与未接通边界。演示数据全部虚构，非医疗诊断。</p>
         </div>
         <div class="grid-3 ai-grid">
           <article class="card ai-scene">
             <div class="ai-scene-head"><span class="ai-pill">AI</span><h3 data-i18n data-i18n-zh="场景一 · AI 语音查血压" data-i18n-en="Scene 1 · AI Voice BP Lookup">场景一 · AI 语音查血压</h3></div>
-            <p data-i18n data-i18n-zh="点击「AI 语音助手」说或输入「帮我查一下上次量的血压」→ 查询绑定老人梁秀兰的档案 → DeepSeek 理解意图 → 数据库读取最近一次血压形成事实 → DeepSeek 组织口语回答并经数值守卫校验 → 生成「AI 回答」与「AI 生成说明」并播报。语音识别不可用时可文字输入，DeepSeek 不可用时自动降级关键词规则引擎。" data-i18n-en="Tap AI Voice Assistant and ask for the latest blood pressure → the query is bound to Liang Xiulan → DeepSeek resolves the intent → the database supplies the latest real reading as grounded facts → DeepSeek composes a spoken reply checked by a numeric guard → renders an AI Reply with an AI generation note and speaks it. Text input falls back when speech recognition is unavailable, and keyword rules take over when DeepSeek is unavailable.">点击「AI 语音助手」说或输入「帮我查一下上次量的血压」→ 查询绑定老人梁秀兰的档案 → DeepSeek 理解意图 → 数据库读取最近一次血压形成事实 → DeepSeek 组织口语回答并经数值守卫校验 → 生成「AI 回答」与「AI 生成说明」并播报。语音识别不可用时可文字输入，DeepSeek 不可用时自动降级关键词规则引擎。</p>
+            <p data-i18n data-i18n-zh="点击「AI 语音助手」说或输入「帮我查一下上次量的血压」→ 查询虚构演示长辈梁秀兰的档案 → DeepSeek 理解意图 → 演示数据库真实查询最近一次虚构血压形成事实 → DeepSeek 组织口语回答并经数字守卫校验 → 生成「AI 回答」与「AI 生成说明」并播报，不编造数值、非医疗诊断。语音识别不可用时可文字输入，DeepSeek 不可用时自动降级关键词规则引擎。" data-i18n-en="Tap AI Voice Assistant and ask for the latest blood pressure → the query is bound to fictional demo senior Liang Xiulan → DeepSeek resolves the intent → the demo database supplies the latest fictional reading as grounded facts → DeepSeek composes a spoken reply checked by a numeric guard → renders an AI Reply with an AI generation note and speaks it, without fabricating values or issuing medical diagnosis. Text input falls back when speech recognition is unavailable, and keyword rules take over when DeepSeek is unavailable.">点击「AI 语音助手」说或输入「帮我查一下上次量的血压」→ 查询虚构演示长辈梁秀兰的档案 → DeepSeek 理解意图 → 演示数据库真实查询最近一次虚构血压形成事实 → DeepSeek 组织口语回答并经数字守卫校验 → 生成「AI 回答」与「AI 生成说明」并播报，不编造数值、非医疗诊断。语音识别不可用时可文字输入，DeepSeek 不可用时自动降级关键词规则引擎。</p>
             <figure class="ai-shot" data-shot="ai-voice-bp">
               <img src="/shots/ai-voice-bp-zh.png" alt="AI 语音助手与 AI 回答卡">
               <figcaption data-i18n data-i18n-zh="AI 语音助手回答卡 · 公网实拍" data-i18n-en="AI Voice Assistant answer card · Live capture">AI 语音助手回答卡 · 公网实拍</figcaption>
@@ -119,7 +120,7 @@
           </article>
           <article class="card ai-scene">
             <div class="ai-scene-head"><span class="ai-pill">AI</span><h3 data-i18n data-i18n-zh="场景二 · AI 健康摘要" data-i18n-en="Scene 2 · AI Health Summary">场景二 · AI 健康摘要</h3></div>
-            <p data-i18n data-i18n-zh="点击「AI 健康摘要」触发健康摘要意图，由数据库读取同一位长辈的血压、心率、血糖、血氧与体温真实记录形成事实，再由 DeepSeek 组织成适老口语摘要；缺少某项明确提示「暂无记录」，不编造数值、不输出诊断结论，非医疗诊断依据。" data-i18n-en="Tap AI Health Summary to trigger the health-summary intent. The database supplies the same senior's real blood-pressure, heart-rate, glucose, oxygen and temperature records as grounded facts, and DeepSeek composes an elder-friendly summary. Missing items are reported as unavailable; no values are fabricated and no diagnosis is issued.">点击「AI 健康摘要」触发健康摘要意图，由数据库读取同一位长辈的血压、心率、血糖、血氧与体温真实记录形成事实，再由 DeepSeek 组织成适老口语摘要；缺少某项明确提示「暂无记录」，不编造数值、不输出诊断结论，非医疗诊断依据。</p>
+            <p data-i18n data-i18n-zh="点击「AI 健康摘要」触发健康摘要意图，由演示数据库真实查询同一位虚构演示长辈的血压、心率、血糖、血氧与体温虚构演示记录形成事实，再由 DeepSeek 组织成适老口语摘要；缺少某项明确提示「暂无记录」，不编造数值、不输出诊断结论，非医疗诊断依据。" data-i18n-en="Tap AI Health Summary to trigger the health-summary intent. The demo database queries the same fictional senior's fictional blood-pressure, heart-rate, glucose, oxygen and temperature records as grounded facts, and DeepSeek composes an elder-friendly summary. Missing items are reported as unavailable; no values are fabricated and no diagnosis is issued.">点击「AI 健康摘要」触发健康摘要意图，由演示数据库真实查询同一位虚构演示长辈的血压、心率、血糖、血氧与体温虚构演示记录形成事实，再由 DeepSeek 组织成适老口语摘要；缺少某项明确提示「暂无记录」，不编造数值、不输出诊断结论，非医疗诊断依据。</p>
             <figure class="ai-shot" data-shot="ai-health-summary">
               <img src="/shots/ai-health-summary-zh.png" alt="AI 健康摘要与 AI 生成说明">
               <figcaption data-i18n data-i18n-zh="AI 健康摘要与生成说明 · 公网实拍" data-i18n-en="AI Health Summary and generation note · Live capture">AI 健康摘要与生成说明 · 公网实拍</figcaption>
@@ -128,7 +129,7 @@
           </article>
           <article class="card ai-scene">
             <div class="ai-scene-head"><span class="ai-pill">AI</span><h3 data-i18n data-i18n-zh="场景三 · AI 意图识别与工具调用" data-i18n-en="Scene 3 · AI Intent &amp; Tool Calling">场景三 · AI 意图识别与工具调用</h3></div>
-            <p data-i18n data-i18n-zh="管理后台的 erupt-ai 工具调用负责注册并触发血压查询工具，直接调用业务后端真实接口；业务后端由 Spring AI 对接 DeepSeek，负责意图理解与回答组织，数值先从数据库查出再交给模型润色，并经数字守卫校验。公网已配置本机运行环境变量并接通 DeepSeek 真调，密钥不进入仓库与页面；远端不可用时自动降级关键词规则引擎。" data-i18n-en="The erupt admin console registers and triggers the blood-pressure tool through erupt-ai tool calling, invoking the real backend endpoint. In the business backend, Spring AI connects to DeepSeek for intent understanding and answer composition: values are queried from the database first, then handed to the model for phrasing and checked by a numeric guard. The public demo has a local runtime environment variable configured and runs a live DeepSeek integration; the secret never enters the repository or pages, and keyword rules take over when the remote service is unavailable.">管理后台的 erupt-ai 工具调用负责注册并触发血压查询工具，直接调用业务后端真实接口；业务后端由 Spring AI 对接 DeepSeek，负责意图理解与回答组织，数值先从数据库查出再交给模型润色，并经数字守卫校验。公网已配置本机运行环境变量并接通 DeepSeek 真调，密钥不进入仓库与页面；远端不可用时自动降级关键词规则引擎。</p>
+            <p data-i18n data-i18n-zh="管理后台的 erupt-ai 工具调用负责注册并触发血压查询工具，直接调用业务后端真实接口；业务后端由 Spring AI 对接 DeepSeek，负责意图理解与回答组织，数值先从演示数据库真实查出再交给模型润色，并经数字守卫校验，不编造数值、非医疗诊断。公网已配置本机运行环境变量并接通 DeepSeek 真调，密钥不进入仓库与页面；远端不可用时自动降级关键词规则引擎。" data-i18n-en="The erupt admin console registers and triggers the blood-pressure tool through erupt-ai tool calling, invoking the real backend endpoint. In the business backend, Spring AI connects to DeepSeek for intent understanding and answer composition: values are queried from the demo database first, then handed to the model for phrasing and checked by a numeric guard, without fabricating values or issuing medical diagnosis. The public demo has a local runtime environment variable configured and runs a live DeepSeek integration; the secret never enters the repository or pages, and keyword rules take over when the remote service is unavailable.">管理后台的 erupt-ai 工具调用负责注册并触发血压查询工具，直接调用业务后端真实接口；业务后端由 Spring AI 对接 DeepSeek，负责意图理解与回答组织，数值先从演示数据库真实查出再交给模型润色，并经数字守卫校验，不编造数值、非医疗诊断。公网已配置本机运行环境变量并接通 DeepSeek 真调，密钥不进入仓库与页面；远端不可用时自动降级关键词规则引擎。</p>
             <figure class="ai-shot">
               <img src="/design/architecture.svg" alt="真实部署架构图，含 erupt-ai 与 Spring AI 工具调用链">
               <figcaption data-i18n data-i18n-zh="erupt-ai + Spring AI + DeepSeek 工具调用链 · 架构渲染图" data-i18n-en="erupt-ai + Spring AI + DeepSeek tool chain · Architecture rendering">erupt-ai + Spring AI + DeepSeek 工具调用链 · 架构渲染图</figcaption>
@@ -138,7 +139,7 @@
         </div>
         <div class="card ai-boundary">
           <strong data-i18n data-i18n-zh="AI 生成说明（全站统一口径）" data-i18n-en="AI Generation Note (Site-wide)">AI 生成说明（全站统一口径）</strong>
-          <p data-i18n data-i18n-zh="DeepSeek 真调口径：负责意图理解与回答组织；所有血压、心率、血糖、血氧与体温数值均来自数据库真实查询，不由模型编造，并经数字守卫校验。规则兜底：DeepSeek 不可用时自动降级关键词规则引擎，回答仍由真实记录生成。演示数据全虚构，非医疗诊断依据；语音识别不可用时支持文字兜底。" data-i18n-en="Live DeepSeek scope: intent understanding and answer composition; every blood-pressure, heart-rate, glucose, oxygen and temperature value comes from real database queries, is never fabricated by the model, and passes a numeric guard. Rule fallback: when DeepSeek is unavailable, keyword rules take over and replies are still generated from real records. All demo data is fictional and not medical diagnosis; text fallback is available when speech recognition is unavailable.">DeepSeek 真调口径：负责意图理解与回答组织；所有血压、心率、血糖、血氧与体温数值均来自数据库真实查询，不由模型编造，并经数字守卫校验。规则兜底：DeepSeek 不可用时自动降级关键词规则引擎，回答仍由真实记录生成。演示数据全虚构，非医疗诊断依据；语音识别不可用时支持文字兜底。</p>
+          <p data-i18n data-i18n-zh="演示数据口径：老人、家属、机构与全部健康数值均为虚构演示数据，不含真实个人信息；AI 基于演示数据库真实查询回答，不编造数值、非医疗诊断依据。DeepSeek 真调口径：负责意图理解与回答组织，所有血压、心率、血糖、血氧与体温数值均来自演示数据库真实查询并经数字守卫校验。规则兜底：DeepSeek 不可用时自动降级关键词规则引擎，回答仍由演示数据库真实记录生成；语音识别不可用时支持文字兜底。" data-i18n-en="Demo data scope: seniors, family members, organisations and all health values are fictional demo data with no real personal information; AI answers from real demo-database queries, never fabricates values, and is not medical diagnosis. Live DeepSeek scope: intent understanding and answer composition; every blood-pressure, heart-rate, glucose, oxygen and temperature value comes from real demo-database queries and passes a numeric guard. Rule fallback: when DeepSeek is unavailable, keyword rules take over and replies are still generated from real demo-database records; text fallback is available when speech recognition is unavailable.">演示数据口径：老人、家属、机构与全部健康数值均为虚构演示数据，不含真实个人信息；AI 基于演示数据库真实查询回答，不编造数值、非医疗诊断依据。DeepSeek 真调口径：负责意图理解与回答组织，所有血压、心率、血糖、血氧与体温数值均来自演示数据库真实查询并经数字守卫校验。规则兜底：DeepSeek 不可用时自动降级关键词规则引擎，回答仍由演示数据库真实记录生成；语音识别不可用时支持文字兜底。</p>
         </div>
       </div>
     </section>
@@ -149,7 +150,7 @@
           <span class="eyebrow" data-i18n data-i18n-zh="从预约到护理" data-i18n-en="From Booking to Care">从预约到护理</span>
           <h2 data-i18n data-i18n-zh="功能矩阵" data-i18n-en="Capability Matrix">功能矩阵</h2>
           <p data-i18n data-i18n-zh="按真实业务角色划分，每一块都可在下方演示入口中现场操作。" data-i18n-en="Organized by real business roles; every block can be tried live through the demo entries below.">按真实业务角色划分，每一块都可在下方演示入口中现场操作。</p>
-          <p data-i18n data-i18n-zh="身份归属：安伴终端默认以老人本人身份进入，演示长辈为梁秀兰（演示），所属榕安邻里照护站；亲情通话打给家属梁志远；健康记录与 AI 语音助手均查询梁秀兰的真实演示档案。演示数据未设亲属关系字段，因此只标注家属身份，不编造具体亲属称谓。" data-i18n-en="Identity ownership: Anban terminals open in the senior’s own identity, with demo senior Liang Xiulan (Demo) of Rong’an Neighbourhood Care Station; family calls go to family member Liang Zhiyuan; health records and the AI Voice Assistant query Liang Xiulan’s real demo records. The demo dataset has no kinship field, so only family membership is shown and no specific family role is invented.">身份归属：安伴终端默认以老人本人身份进入，演示长辈为梁秀兰（演示），所属榕安邻里照护站；亲情通话打给家属梁志远；健康记录与 AI 语音助手均查询梁秀兰的真实演示档案。演示数据未设亲属关系字段，因此只标注家属身份，不编造具体亲属称谓。</p>
+          <p data-i18n data-i18n-zh="身份归属：安伴终端默认以老人本人身份进入，虚构演示长辈为梁秀兰，虚构演示机构为榕安邻里照护站；亲情通话打给虚构演示家属梁志远；健康记录与 AI 语音助手均从演示数据库真实查询梁秀兰的虚构演示档案，所有健康数值均为虚构演示、非医疗诊断。演示数据未设亲属关系字段，因此只标注家属身份，不编造具体亲属称谓。" data-i18n-en="Identity ownership: Anban terminals open in the senior’s own identity, with fictional demo senior Liang Xiulan of fictional Rong’an Neighbourhood Care Station; family calls go to fictional family member Liang Zhiyuan; health records and the AI Voice Assistant query Liang Xiulan’s fictional demo records through real demo-database queries. All health values are fictional demos and not medical diagnosis. The demo dataset has no kinship field, so only family membership is shown and no specific family role is invented.">身份归属：安伴终端默认以老人本人身份进入，虚构演示长辈为梁秀兰，虚构演示机构为榕安邻里照护站；亲情通话打给虚构演示家属梁志远；健康记录与 AI 语音助手均从演示数据库真实查询梁秀兰的虚构演示档案，所有健康数值均为虚构演示、非医疗诊断。演示数据未设亲属关系字段，因此只标注家属身份，不编造具体亲属称谓。</p>
         </div>
         <div class="grid-2">
           <article class="card matrix">
@@ -456,7 +457,7 @@
           <a class="btn-outline" href="https://eldercare.0520888.xyz/download/#app-health" data-i18n data-i18n-zh="下载安伴健康 APK" data-i18n-en="Download Anban Health APK">下载安伴健康 APK</a>
         </article>
         <div class="demo-foot card">
-          <p data-i18n data-i18n-zh="演示入口：「安伴」老人本人终端输入后台预绑定演示手机号 13800000001，点获取演示验证码即可进入（验证码来自真实演示发码接口，正式短信通道未接通）；「安伴服务」及网页端保留机构选择，演示验证码 246810 仅演示机构可用。管理后台只读账号见项目说明。演示数据每 6 小时自动重置，真实租户隔离不受影响。" data-i18n-en="Demo access: on Anban (senior terminal), enter the pre-bound demo phone 13800000001 and request a demo code from the real demo code endpoint (production SMS is not connected). Anban Service and the web app keep organisation selection; demo code 246810 applies to demo organisations only. The read-only admin account is listed in the project documentation. Demo data resets every 6 hours without affecting real tenants.">演示入口：「安伴」老人本人终端输入后台预绑定演示手机号 13800000001，点获取演示验证码即可进入（验证码来自真实演示发码接口，正式短信通道未接通）；「安伴服务」及网页端保留机构选择，演示验证码 246810 仅演示机构可用。管理后台只读账号见项目说明。演示数据每 6 小时自动重置，真实租户隔离不受影响。</p>
+          <p data-i18n data-i18n-zh="演示入口：「安伴」老人本人终端输入后台预绑定演示手机号 13800000001，点获取演示验证码即可进入（验证码来自真实演示发码接口，正式短信通道未接通）；「安伴服务」及网页端保留机构选择，演示验证码 246810 仅演示机构可用。管理后台只读账号见项目说明。演示数据全部虚构：老人、家属、机构与健康数值均为虚构演示；AI 基于演示数据库真实查询回答，不编造数值、非医疗诊断。演示数据每 6 小时自动重置，真实租户隔离不受影响。" data-i18n-en="Demo access: on Anban (senior terminal), enter the pre-bound demo phone 13800000001 and request a demo code from the real demo code endpoint (production SMS is not connected). Anban Service and the web app keep organisation selection; demo code 246810 applies to demo organisations only. The read-only admin account is listed in the project documentation. All demo data is fictional: seniors, family members, organisations and health values are fictional demos; AI answers from real demo-database queries and never fabricates values, and is not medical diagnosis. Demo data resets every 6 hours without affecting real tenants.">演示入口：「安伴」老人本人终端输入后台预绑定演示手机号 13800000001，点获取演示验证码即可进入（验证码来自真实演示发码接口，正式短信通道未接通）；「安伴服务」及网页端保留机构选择，演示验证码 246810 仅演示机构可用。管理后台只读账号见项目说明。演示数据全部虚构：老人、家属、机构与健康数值均为虚构演示；AI 基于演示数据库真实查询回答，不编造数值、非医疗诊断。演示数据每 6 小时自动重置，真实租户隔离不受影响。</p>
         </div>
       </div>
     </section>
@@ -514,6 +515,36 @@ Result: PASS - 16 lightweight checks passed
 [PASS 03] Voice glucose lookup matches DB value with source disclaimer
 Result: PASS - 8 ASR and voice query checks passed</pre>
           <p class="ev-note" data-i18n data-i18n-zh="上表为本地化摘录；原始运行输出见仓内证据路径。" data-i18n-en="Localized excerpts above; raw sanitized outputs are in the repository evidence path.">上表为本地化摘录；原始运行输出见仓内证据路径。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="arthas-diagnostics">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n data-i18n-zh="在线诊断 · 仅本机回环" data-i18n-en="Live Diagnostics · Loopback Only">在线诊断 · 仅本机回环</span>
+          <h2 data-i18n data-i18n-zh="Arthas 在线诊断能力与使用边界" data-i18n-en="Arthas Live Diagnostics and Usage Boundaries">Arthas 在线诊断能力与使用边界</h2>
+          <p data-i18n data-i18n-zh="后端运行环境预置阿里 Arthas 官方发行包 4.3.6（本机 ~/.eldercare-demo/arthas/dist，官方 SHA-256 校验通过），提供本机 attach 在线诊断能力。诊断通道固定绑定 127.0.0.1:3658 与 127.0.0.1:8563，公网 Nginx 与隧道均无代理，不暴露 Arthas 端口。" data-i18n-en="The backend runtime ships the official Alibaba Arthas 4.3.6 distribution (local ~/.eldercare-demo/arthas/dist, official SHA-256 verified) for local attach diagnostics. Channels bind only to 127.0.0.1:3658 and 127.0.0.1:8563; neither public Nginx nor the tunnel proxies them, so Arthas ports are never exposed publicly.">后端运行环境预置阿里 Arthas 官方发行包 4.3.6（本机 ~/.eldercare-demo/arthas/dist，官方 SHA-256 校验通过），提供本机 attach 在线诊断能力。诊断通道固定绑定 127.0.0.1:3658 与 127.0.0.1:8563，公网 Nginx 与隧道均无代理，不暴露 Arthas 端口。</p>
+        </div>
+        <div class="grid-2 dev-tooling-grid">
+          <article class="card feature">
+            <h3 data-i18n data-i18n-zh="实测 attach 与脱敏命令" data-i18n-en="Verified Attach and Sanitized Commands">实测 attach 与脱敏命令</h3>
+            <p data-i18n data-i18n-zh="本机 attach 到后端进程后，依次执行 version、dashboard、thread、trace 与 watch，覆盖 JVM 概览、Top CPU 线程、语音查询调用链与单次观察。trace 捕获 VoiceIntentService.query 调用耗时 2.215459 ms；watch 仅观察 elderUserId 与耗时 1.34375 ms，不采集查询文本、密钥或令牌。诊断结束执行 stop 卸载并释放回环端口，launchd 保活与公网服务不受影响。" data-i18n-en="After local attach to the backend process, version, dashboard, thread, trace and watch were executed to cover JVM overview, top CPU threads, voice-query call chains and single-invocation observation. trace captured VoiceIntentService.query at 2.215459 ms; watch observed only elderUserId and 1.34375 ms cost, without query text, secrets or tokens. Running stop afterwards unloads the agent and frees loopback ports, leaving launchd supervision and public service unaffected.">本机 attach 到后端进程后，依次执行 version、dashboard、thread、trace 与 watch，覆盖 JVM 概览、Top CPU 线程、语音查询调用链与单次观察。trace 捕获 VoiceIntentService.query 调用耗时 2.215459 ms；watch 仅观察 elderUserId 与耗时 1.34375 ms，不采集查询文本、密钥或令牌。诊断结束执行 stop 卸载并释放回环端口，launchd 保活与公网服务不受影响。</p>
+            <p class="cmd"><code>bash deploy/arthas-diagnose.sh</code></p>
+          </article>
+          <article class="card feature">
+            <h3 data-i18n data-i18n-zh="本机 attach 示例（脱敏）" data-i18n-en="Local Attach Examples (Sanitized)">本机 attach 示例（脱敏）</h3>
+            <pre class="ev-pre">java -jar ~/.eldercare-demo/arthas/dist/arthas-core.jar -pid &lt;PID&gt; -target-ip 127.0.0.1 -telnet-port 3658 -http-port 8563 -core ~/.eldercare-demo/arthas/dist/arthas-core.jar -agent ~/.eldercare-demo/arthas/dist/arthas-agent.jar
+java -jar ~/.eldercare-demo/arthas/dist/arthas-client.jar 127.0.0.1 3658 -c 'dashboard -n 1 -i 200 | plaintext'
+java -jar ~/.eldercare-demo/arthas/dist/arthas-client.jar 127.0.0.1 3658 -c 'thread -n 3 | plaintext'
+java -jar ~/.eldercare-demo/arthas/dist/arthas-client.jar 127.0.0.1 3658 -c 'trace com.eldercare.service.VoiceIntentService query "#cost>0" -n 1 | plaintext'
+java -jar ~/.eldercare-demo/arthas/dist/arthas-client.jar 127.0.0.1 3658 -c 'watch com.eldercare.service.VoiceIntentService query "{params[1], #cost}" -n 1 -x 1 | plaintext'
+java -jar ~/.eldercare-demo/arthas/dist/arthas-client.jar 127.0.0.1 3658 -c 'stop'</pre>
+          </article>
+        </div>
+        <div class="dev-evidence card">
+          <h3 data-i18n data-i18n-zh="使用边界与证据" data-i18n-en="Usage Boundaries and Evidence">使用边界与证据</h3>
+          <p data-i18n data-i18n-zh="仅限本机回环与虚构演示环境排查，严禁将 3658/8563 映射到公网或用于真实个人数据；watch 表达式限定脱敏字段，证据经密钥、令牌与验证码形态守卫后落盘 docs/evidence/arthas-20261231/arthas-diagnose.txt。演示数据全部虚构，非医疗诊断。" data-i18n-en="Loopback and fictional demo diagnostics only; never map 3658/8563 to the public network or use them on real personal data. watch expressions are limited to sanitized fields, and evidence passes secret, token and code pattern guards before being written to docs/evidence/arthas-20261231/arthas-diagnose.txt. All demo data is fictional and not medical diagnosis.">仅限本机回环与虚构演示环境排查，严禁将 3658/8563 映射到公网或用于真实个人数据；watch 表达式限定脱敏字段，证据经密钥、令牌与验证码形态守卫后落盘 docs/evidence/arthas-20261231/arthas-diagnose.txt。演示数据全部虚构，非医疗诊断。</p>
         </div>
       </div>
     </section>

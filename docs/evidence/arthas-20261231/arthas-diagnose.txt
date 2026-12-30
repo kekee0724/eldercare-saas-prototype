@@ -1,0 +1,189 @@
+=== Arthas 本机在线诊断证据（脱敏）===
+生成时间：2026-12-31 03:35:52 CST
+Arthas 版本：4.3.6（官方发行包 arthas-packaging-4.3.6-bin.zip，SHA-256 校验通过）
+绑定边界：target-ip=127.0.0.1 telnet=3658 http=8563（仅本机回环，公网 Nginx 与 Tunnel 无代理）
+目标进程：PID=43651（jps -l 匹配 eldercare-backend-*.jar）
+attach 状态：本次 attach 成功（arthas-core.jar 直连，仅回环）
+
+--- 1. version ---
+[1;31m  ,---.  [1;33m,------. [1;36m,--------.[1;35m,--.  ,--.[1;32m  ,---.  [1;34m ,---.  [0m                         
+[1;31m /  O  \ [1;33m|  .--. '[1;36m'--.  .--'[1;35m|  '--'  |[1;32m /  O  \ [1;34m'   .-' [0m                         
+[1;31m|  .-.  |[1;33m|  '--'.'[1;36m   |  |   [1;35m|  .--.  |[1;32m|  .-.  |[1;34m`.  `-. [0m                         
+[1;31m|  | |  |[1;33m|  |\  \ [1;36m   |  |   [1;35m|  |  |  |[1;32m|  | |  |[1;34m.-'    |[0m                         
+[1;31m`--' `--'[1;33m`--' '--'[1;36m   `--'   [1;35m`--'  `--'[1;32m`--' `--'[1;34m`-----' [0m                         
+
+wiki         https://arthas.aliyun.com/doc                                      
+version      4.3.6                                                              
+main_class   /Users/xiaole/eldercare-saas-prototype/backend/target/eldercare-ba 
+             ckend-1.0.0.jar                                                    
+pid          43651                                                              
+start_time   2026-12-31 03:15:02.309                                            
+current_time 2026-12-31 03:35:53.388                                            
+
+[arthas@43651]$ version | plaintext | plaintext
+4.3.6
+[arthas@43651]$ 
+
+--- 2. dashboard（单次采样，线程/内存/JVM 概览）---
+[1;31m  ,---.  [1;33m,------. [1;36m,--------.[1;35m,--.  ,--.[1;32m  ,---.  [1;34m ,---.  [0m                         
+[1;31m /  O  \ [1;33m|  .--. '[1;36m'--.  .--'[1;35m|  '--'  |[1;32m /  O  \ [1;34m'   .-' [0m                         
+[1;31m|  .-.  |[1;33m|  '--'.'[1;36m   |  |   [1;35m|  .--.  |[1;32m|  .-.  |[1;34m`.  `-. [0m                         
+[1;31m|  | |  |[1;33m|  |\  \ [1;36m   |  |   [1;35m|  |  |  |[1;32m|  | |  |[1;34m.-'    |[0m                         
+[1;31m`--' `--'[1;33m`--' '--'[1;36m   `--'   [1;35m`--'  `--'[1;32m`--' `--'[1;34m`-----' [0m                         
+
+wiki         https://arthas.aliyun.com/doc                                      
+version      4.3.6                                                              
+main_class   /Users/xiaole/eldercare-saas-prototype/backend/target/eldercare-ba 
+             ckend-1.0.0.jar                                                    
+pid          43651                                                              
+start_time   2026-12-31 03:15:02.309                                            
+current_time 2026-12-31 03:35:53.388                                            
+
+[arthas@43651]$ dashboard -n 1 -i 200 | plaintext | plaintext
+ID NAME                GROUP     PRIORI STATE  %CPU  DELTA_ TIME   INTER DAEMON 
+40 DestroyJavaVM       main      5      RUNNAB 0.0   0.000  0:3.29 false false  
+34 http-nio-127.0.0.1- main      5      WAITIN 0.0   0.000  0:0.69 false true   
+27 http-nio-127.0.0.1- main      5      WAITIN 0.0   0.000  0:0.66 false true   
+28 http-nio-127.0.0.1- main      5      WAITIN 0.0   0.000  0:0.52 false true   
+32 http-nio-127.0.0.1- main      5      WAITIN 0.0   0.000  0:0.39 false true   
+30 http-nio-127.0.0.1- main      5      WAITIN 0.0   0.000  0:0.37 false true   
+36 http-nio-127.0.0.1- main      5      WAITIN 0.0   0.000  0:0.36 false true   
+33 http-nio-127.0.0.1- main      5      WAITIN 0.0   0.000  0:0.27 false true   
+42 lettuce-nioEventLoo main      5      RUNNAB 0.0   0.000  0:0.23 false true   
+20 lettuce-timer-3-1   main      5      TIMED_ 0.0   0.000  0:0.22 false true   
+Memory           used  total max  usage GC                                      
+heap             72M   118M       1.78% gc.g1_young_generat 32                  
+g1_eden_space    12M   36M   -1         ion.count                               
+g1_old_gen       57M   78M        1.40% gc.g1_young_generat 153                 
+                 3M    4M    -1         ion.time(ms)                            
+nonheap          197M  200M  -1         gc.g1_old_generatio 0                   
+codeheap_'non-nm 1M    2M    5M   24.68 n.count                                 
+ethods'                           %                                             
+Runtime                                                                         
+os.name                                 Mac OS X                                
+os.version                              27.0.1                                  
+java.version                            17.0.14                                 
+Process ends after 1 time(s).
+[arthas@43651]$ 
+
+--- 3. thread -n 3（Top CPU 线程）---
+[1;31m  ,---.  [1;33m,------. [1;36m,--------.[1;35m,--.  ,--.[1;32m  ,---.  [1;34m ,---.  [0m                         
+[1;31m /  O  \ [1;33m|  .--. '[1;36m'--.  .--'[1;35m|  '--'  |[1;32m /  O  \ [1;34m'   .-' [0m                         
+[1;31m|  .-.  |[1;33m|  '--'.'[1;36m   |  |   [1;35m|  .--.  |[1;32m|  .-.  |[1;34m`.  `-. [0m                         
+[1;31m|  | |  |[1;33m|  |\  \ [1;36m   |  |   [1;35m|  |  |  |[1;32m|  | |  |[1;34m.-'    |[0m                         
+[1;31m`--' `--'[1;33m`--' '--'[1;36m   `--'   [1;35m`--'  `--'[1;32m`--' `--'[1;34m`-----' [0m                         
+
+wiki         https://arthas.aliyun.com/doc                                      
+version      4.3.6                                                              
+main_class   /Users/xiaole/eldercare-saas-prototype/backend/target/eldercare-ba 
+             ckend-1.0.0.jar                                                    
+pid          43651                                                              
+start_time   2026-12-31 03:15:02.309                                            
+current_time 2026-12-31 03:35:53.388                                            
+
+[arthas@43651]$ thread -n 3 | plaintext | plaintext
+"arthas-command-execute" Id=349 cpuUsage=0.1% deltaTime=0ms time=3ms RUNNABLE
+    at java.management@17.0.14/sun.management.ThreadImpl.dumpThreads0(Native Method)
+    at java.management@17.0.14/sun.management.ThreadImpl.getThreadInfo(ThreadImpl.java:492)
+    at com.taobao.arthas.core.command.monitor200.ThreadCommand.processTopBusyThreads(ThreadCommand.java:206)
+    at com.taobao.arthas.core.command.monitor200.ThreadCommand.process(ThreadCommand.java:122)
+    at com.taobao.arthas.core.shell.command.impl.AnnotatedCommandImpl.process(AnnotatedCommandImpl.java:82)
+    at com.taobao.arthas.core.shell.command.impl.AnnotatedCommandImpl.access$100(AnnotatedCommandImpl.java:18)
+    at com.taobao.arthas.core.shell.command.impl.AnnotatedCommandImpl$ProcessHandler.handle(AnnotatedCommandImpl.java:113)
+    at com.taobao.arthas.core.shell.command.impl.AnnotatedCommandImpl$ProcessHandler.handle(AnnotatedCommandImpl.java:110)
+    at com.taobao.arthas.core.shell.system.impl.ProcessImpl$CommandProcessTask.run(ProcessImpl.java:385)
+    at java.base@17.0.14/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:539)
+    at java.base@17.0.14/java.util.concurrent.FutureTask.run(FutureTask.java:264)
+    at java.base@17.0.14/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:304)
+    at java.base@17.0.14/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1136)
+    at java.base@17.0.14/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    at java.base@17.0.14/java.lang.Thread.run(Thread.java:840)
+
+
+"Catalina-utility-2" Id=23 cpuUsage=0.02% deltaTime=0ms time=103ms WAITING on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@65cb0668
+    at java.base@17.0.14/jdk.internal.misc.Unsafe.park(Native Method)
+    -  waiting on java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject@65cb0668
+    at java.base@17.0.14/java.util.concurrent.locks.LockSupport.park(LockSupport.java:341)
+    at java.base@17.0.14/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionNode.block(AbstractQueuedSynchronizer.java:506)
+    at java.base@17.0.14/java.util.concurrent.ForkJoinPool.unmanagedBlock(ForkJoinPool.java:3465)
+    at java.base@17.0.14/java.util.concurrent.ForkJoinPool.managedBlock(ForkJoinPool.java:3436)
+    at java.base@17.0.14/java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:1630)
+    at java.base@17.0.14/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:1177)
+    at java.base@17.0.14/java.util.concurrent.ScheduledThreadPoolExecutor$DelayedWorkQueue.take(ScheduledThreadPoolExecutor.java:899)
+    at java.base@17.0.14/java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1062)
+    at java.base@17.0.14/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1122)
+    at java.base@17.0.14/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:635)
+    at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:63)
+    at java.base@17.0.14/java.lang.Thread.run(Thread.java:840)
+
+
+"lettuce-timer-3-1" Id=20 cpuUsage=0.02% deltaTime=0ms time=228ms TIMED_WAITING
+    at java.base@17.0.14/java.lang.Thread.sleep(Native Method)
+    at io.netty.util.HashedWheelTimer$Worker.waitForNextTick(HashedWheelTimer.java:598)
+    at io.netty.util.HashedWheelTimer$Worker.run(HashedWheelTimer.java:494)
+    at io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)
+    at java.base@17.0.14/java.lang.Thread.run(Thread.java:840)
+
+
+[arthas@43651]$ 
+
+--- 4. trace（捕获一次真实语音查询调用链）---
+trigger_engine=rule-keywords-prototype (mode=rule，不额外调用 DeepSeek)
+[1;31m  ,---.  [1;33m,------. [1;36m,--------.[1;35m,--.  ,--.[1;32m  ,---.  [1;34m ,---.  [0m                         
+[1;31m /  O  \ [1;33m|  .--. '[1;36m'--.  .--'[1;35m|  '--'  |[1;32m /  O  \ [1;34m'   .-' [0m                         
+[1;31m|  .-.  |[1;33m|  '--'.'[1;36m   |  |   [1;35m|  .--.  |[1;32m|  .-.  |[1;34m`.  `-. [0m                         
+[1;31m|  | |  |[1;33m|  |\  \ [1;36m   |  |   [1;35m|  |  |  |[1;32m|  | |  |[1;34m.-'    |[0m                         
+[1;31m`--' `--'[1;33m`--' '--'[1;36m   `--'   [1;35m`--'  `--'[1;32m`--' `--'[1;34m`-----' [0m                         
+
+wiki         https://arthas.aliyun.com/doc                                      
+version      4.3.6                                                              
+main_class   /Users/xiaole/eldercare-saas-prototype/backend/target/eldercare-ba 
+             ckend-1.0.0.jar                                                    
+pid          43651                                                              
+start_time   2026-12-31 03:15:02.309                                            
+current_time 2026-12-31 03:35:53.388                                            
+
+[arthas@43651]$ trace com.eldercare.service.VoiceIntentService query "#cost>0" - n 1 | plaintext | plaintext
+Press Q or Ctrl+C to abort.
+Affect(class count: 1 , method count: 2) cost in 130 ms, listenerId: 1
+`---ts=2026-12-31 03:35:58.115;thread_name=http-nio-127.0.0.1-8081-exec-1;id=27;is_daemon=true;priority=5;TCCL=org.springframework.boot.web.embedded.tomcat.TomcatEmbeddedWebappClassLoader@20801cbb
+    `---[2.215459ms] com.eldercare.service.VoiceIntentService:query()
+        +---[2.23% 0.049375ms ] com.eldercare.service.VoiceIntentService:ruleDetect() #58
+        +---[86.13% 1.90825ms ] com.eldercare.service.VoiceIntentService:buildByIntent() #58
+        `---[2.63% 0.058167ms ] com.eldercare.service.VoiceIntentService:finalize() #58
+
+Command execution times exceed limit: 1, so command will exit. You can set it with -n option.
+[arthas@43651]$ 
+
+--- 5. watch（仅观察 elderUserId 与耗时，不采集查询文本或令牌）---
+trigger_engine=rule-keywords-prototype (mode=rule，不额外调用 DeepSeek)
+[1;31m  ,---.  [1;33m,------. [1;36m,--------.[1;35m,--.  ,--.[1;32m  ,---.  [1;34m ,---.  [0m                         
+[1;31m /  O  \ [1;33m|  .--. '[1;36m'--.  .--'[1;35m|  '--'  |[1;32m /  O  \ [1;34m'   .-' [0m                         
+[1;31m|  .-.  |[1;33m|  '--'.'[1;36m   |  |   [1;35m|  .--.  |[1;32m|  .-.  |[1;34m`.  `-. [0m                         
+[1;31m|  | |  |[1;33m|  |\  \ [1;36m   |  |   [1;35m|  |  |  |[1;32m|  | |  |[1;34m.-'    |[0m                         
+[1;31m`--' `--'[1;33m`--' '--'[1;36m   `--'   [1;35m`--'  `--'[1;32m`--' `--'[1;34m`-----' [0m                         
+
+wiki         https://arthas.aliyun.com/doc                                      
+version      4.3.6                                                              
+main_class   /Users/xiaole/eldercare-saas-prototype/backend/target/eldercare-ba 
+             ckend-1.0.0.jar                                                    
+pid          43651                                                              
+start_time   2026-12-31 03:15:02.309                                            
+current_time 2026-12-31 03:35:53.388                                            
+
+[arthas@43651]$ watch com.eldercare.service.VoiceIntentService query "{params[1] , #cost}" -n 1 -x 1 | plaintext | plaintext
+Press Q or Ctrl+C to abort.
+Affect(class count: 1 , method count: 2) cost in 58 ms, listenerId: 2
+method=com.eldercare.service.VoiceIntentService.query location=AtExit
+ts=2026-12-31 03:36:02.101; [cost=1.34375ms] result=@ArrayList[
+    @Long[1],
+    @Double[1.34375],
+]
+Command execution times exceed limit: 1, so command will exit. You can set it with -n option.
+[arthas@43651]$ 
+
+--- 6. 脱敏守卫与边界核验 ---
+脱敏守卫：PASS（无密钥、令牌、验证码表单字符串）
+环境变量文件权限：-rw-------（/Users/xiaole/.eldercare-demo/env，仅本机进程读取，未打印内容）
+诊断收尾：已执行 stop 卸载 agent，回环端口 3658/8563 已释放
+公网健康检查：{"code":0,"message":"ok","data":{"status":"UP","mysql":"UP","redis":"UP","mysqlVersion":"26.10.0","redisPong":"PONG"},"timestamp":"2026-12-31 03:36:04"}

@@ -2,37 +2,37 @@
 公网 DeepSeek 真调脱敏证据（2026-12-31，仅记录模型名/耗时/状态，不记录密钥与令牌）
 Base: https://eldercare.0520888.xyz
 
-[PASS] 公网健康检查 200 且 MySQL/Redis UP | http=200 elapsedMs=1222
-[PASS] 演示身份获取成功且响应无密钥泄露 | http=200 elapsedMs=967
+[PASS] 公网健康检查 200 且 MySQL/Redis UP | http=200 elapsedMs=1243
+[PASS] 演示身份获取成功且响应无密钥泄露 | http=200 elapsedMs=917
 [PASS] 数据库最新血压读取成功 | systolic=138 diastolic=86
 --- 1. 标准问法、语义口语与显式模式 ---
-[PASS] auto 标准问法 · 意图识别成功 | http=200 intent=LATEST_BLOOD_PRESSURE engine=deepseek-intent-and-answer elapsedMs=2378
+[PASS] auto 标准问法 · 意图识别成功 | http=200 intent=LATEST_BLOOD_PRESSURE engine=deepseek-intent-and-answer elapsedMs=1723
 [PASS] auto 标准问法 · 引擎符合预期 | engine=deepseek-intent-and-answer
 [PASS] auto 标准问法 · 血压数值与数据库一致 | expected=138 比 86 leakChecked=true
 [PASS] auto 标准问法 · 回答带 AI 生成说明 | disclaimer=AI 生成说明：DeepSeek 负责意图理解与回答组织，数值来自数据库真实演示记录，非医疗诊断依据
 [PASS] auto 标准问法 · 响应无密钥泄露
 [PASS] auto 标准问法 · DeepSeek 真调链路完成 | provider=DeepSeek status=ok fallback=false
-[PASS] auto 标准问法 · 意图理解模型与耗时 | model=deepseek-flash status=ok elapsedMs=924
-[PASS] auto 标准问法 · 回答组织模型与耗时 | model=deepseek-flash status=ok elapsedMs=903
-[PASS] auto 语义口语（不含规则关键词） · 意图识别成功 | http=200 intent=LATEST_BLOOD_PRESSURE engine=deepseek-intent-and-answer elapsedMs=2776
+[PASS] auto 标准问法 · 意图理解模型与耗时 | model=deepseek-flash status=ok elapsedMs=575
+[PASS] auto 标准问法 · 回答组织模型与耗时 | model=deepseek-flash status=ok elapsedMs=452
+[PASS] auto 语义口语（不含规则关键词） · 意图识别成功 | http=200 intent=LATEST_BLOOD_PRESSURE engine=deepseek-intent-and-answer elapsedMs=1494
 [PASS] auto 语义口语（不含规则关键词） · 引擎符合预期 | engine=deepseek-intent-and-answer
 [PASS] auto 语义口语（不含规则关键词） · 血压数值与数据库一致 | expected=138 比 86 leakChecked=true
 [PASS] auto 语义口语（不含规则关键词） · 回答带 AI 生成说明 | disclaimer=AI 生成说明：DeepSeek 负责意图理解与回答组织，数值来自数据库真实演示记录，非医疗诊断依据
 [PASS] auto 语义口语（不含规则关键词） · 响应无密钥泄露
 [PASS] auto 语义口语（不含规则关键词） · DeepSeek 真调链路完成 | provider=DeepSeek status=ok fallback=false
-[PASS] auto 语义口语（不含规则关键词） · 意图理解模型与耗时 | model=deepseek-flash status=ok elapsedMs=979
-[PASS] auto 语义口语（不含规则关键词） · 回答组织模型与耗时 | model=deepseek-flash status=ok elapsedMs=1194
-[PASS] deepseek 显式模式 · 意图识别成功 | http=200 intent=LATEST_BLOOD_PRESSURE engine=deepseek-intent-and-answer elapsedMs=2419
+[PASS] auto 语义口语（不含规则关键词） · 意图理解模型与耗时 | model=deepseek-flash status=ok elapsedMs=339
+[PASS] auto 语义口语（不含规则关键词） · 回答组织模型与耗时 | model=deepseek-flash status=ok elapsedMs=511
+[PASS] deepseek 显式模式 · 意图识别成功 | http=200 intent=LATEST_BLOOD_PRESSURE engine=deepseek-intent-and-answer elapsedMs=1497
 [PASS] deepseek 显式模式 · 引擎符合预期 | engine=deepseek-intent-and-answer
 [PASS] deepseek 显式模式 · 血压数值与数据库一致 | expected=138 比 86 leakChecked=true
 [PASS] deepseek 显式模式 · 回答带 AI 生成说明 | disclaimer=AI 生成说明：DeepSeek 负责意图理解与回答组织，数值来自数据库真实演示记录，非医疗诊断依据
 [PASS] deepseek 显式模式 · 响应无密钥泄露
 [PASS] deepseek 显式模式 · DeepSeek 真调链路完成 | provider=DeepSeek status=ok fallback=false
-[PASS] deepseek 显式模式 · 意图理解模型与耗时 | model=deepseek-flash status=ok elapsedMs=832
-[PASS] deepseek 显式模式 · 回答组织模型与耗时 | model=deepseek-flash status=ok elapsedMs=1034
+[PASS] deepseek 显式模式 · 意图理解模型与耗时 | model=deepseek-flash status=ok elapsedMs=495
+[PASS] deepseek 显式模式 · 回答组织模型与耗时 | model=deepseek-flash status=ok elapsedMs=431
 
 --- 2. 规则兜底（mode=rule） ---
-[PASS] rule 强制规则 · 意图识别成功 | http=200 intent=LATEST_BLOOD_PRESSURE engine=rule-keywords-prototype elapsedMs=636
+[PASS] rule 强制规则 · 意图识别成功 | http=200 intent=LATEST_BLOOD_PRESSURE engine=rule-keywords-prototype elapsedMs=492
 [PASS] rule 强制规则 · 引擎符合预期 | engine=rule-keywords-prototype
 [PASS] rule 强制规则 · 血压数值与数据库一致 | expected=138 比 86 leakChecked=true
 [PASS] rule 强制规则 · 回答带 AI 生成说明 | disclaimer=AI 生成说明：基于规则与关键词解析，数值来自数据库真实演示记录，非医疗诊断依据
@@ -40,11 +40,11 @@ Base: https://eldercare.0520888.xyz
 [PASS] rule 强制规则 · 规则兜底路径可用 | provider=rule status=rule_only
 
 --- 3. 多指标数值均来自数据库事实 ---
-[PASS] 心率 · DeepSeek 回答与数据库同值 | engine=deepseek-intent-and-answer elapsedMs=2410 leakChecked=true
-[PASS] 血糖 · DeepSeek 回答与数据库同值 | engine=deepseek-intent-and-answer elapsedMs=2444 leakChecked=true
-[PASS] 血氧 · DeepSeek 回答与数据库同值 | engine=deepseek-intent-and-answer elapsedMs=2650 leakChecked=true
-[PASS] 体温 · DeepSeek 回答与数据库同值 | engine=deepseek-intent-and-answer elapsedMs=2972 leakChecked=true
-[PASS] 健康摘要 · DeepSeek 组织且数值与数据库一致 | engine=deepseek-intent-and-answer elapsedMs=2540
+[PASS] 心率 · DeepSeek 回答与数据库同值 | engine=deepseek-intent-and-answer elapsedMs=1431 leakChecked=true
+[PASS] 血糖 · DeepSeek 回答与数据库同值 | engine=deepseek-intent-and-answer elapsedMs=1460 leakChecked=true
+[PASS] 血氧 · DeepSeek 回答与数据库同值 | engine=deepseek-intent-and-answer elapsedMs=1512 leakChecked=true
+[PASS] 体温 · DeepSeek 回答与数据库同值 | engine=deepseek-intent-and-answer elapsedMs=1388 leakChecked=true
+[PASS] 健康摘要 · DeepSeek 组织且数值与数据库一致 | engine=deepseek-intent-and-answer elapsedMs=1754
 
 总计：39 PASS / 0 FAIL
 脱敏说明：密钥仅从 ~/.eldercare-demo/env (0600) 注入进程环境变量；本证据不包含密钥、令牌、验证码或 Cookie。
