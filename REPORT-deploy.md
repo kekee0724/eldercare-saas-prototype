@@ -179,5 +179,25 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 - **真操作数据的单语兜底修复**：公网真操作写入的动态中文数据（如验收备注、通知正文）会破坏英文态单语与中文态无技术字段约束。已补齐 H5 与共享 i18n 词条，并对未登记中文值在英文态回退中性文案；IoT 面板通知正文改为从结构化数值本地化生成，并规范化 ISO 时间中的 `T` 分隔符，避免设备编号、协议名与原始中文正文露出。
 - **验收结果**：
   - `deploy/verify-site.mjs` → `docs/site-evidence.txt` 与 `docs/screenshots/site/`（15 张）：官网中英两态桌面/移动端全页 + 6 区块 × 2 语言截图、品牌主色/圆角/零横向溢出/8 组双语截图加载/一键进 `/app/` 与跨页语言同步全部 **PASS**；
-  - `deploy/verify-i18n.mjs` → `docs/i18n-evidence.txt`：**14 页 × 2 语言 = 28 态全部就绪、0 违规**（含官网 `/` 与 `/app/` 迁移后的 H5 7 页，debug 门控抽验通过）；
+  - `deploy/verify-i18n.mjs` → `docs/i18n-evidence.txt`：**13 页 × 2 语言 = 26 态全部就绪、0 违规**（含官网 `/` 与 `/app/` 迁移后的 H5 7 页，debug 门控抽验通过）；
   - `deploy/verify-public-live.mjs` → `docs/public-live-evidence.txt`：`/app/` 迁移后 H5 真实预约下单、机器人语音、IoT 上报三项公网真操作仍全部 **PASS**，公网 `/`、`/app/`、`/api/`、`/admin/`、`/iot/`、`/robot/`、`/download/` 与官网双语截图全部 200。
+
+---
+
+## 16. 官网演示按钮真实部署地址与逐个公网可达性验收（补充九）
+
+- **改造范围**：`deploy/www/site/index.html` 中全部演示入口按钮由相对路径改为绝对公网地址 `https://eldercare.0520888.xyz/...`，涵盖首屏「一键进入真实演示」、6 张演示入口卡片及页脚「下载安装」；站内锚点导航与品牌链接保持相对路径，页脚「开源仓库」保持 GitHub 仓库地址。中英两态按钮共用同一目标地址，技术路径小字仍仅 `?debug=1` 显示。
+- **验证方法**：`deploy/verify-site-links.mjs` 通过无头 Chrome 访问公网首页 `https://eldercare.0520888.xyz/`，从真实 DOM 提取中英两态共 18 个按钮（各 9 个）的文案与 `href`；断言所有演示按钮均为 `https://eldercare.0520888.xyz/` 绝对地址（无相对路径、旧快照域名、本机地址）；对去重后的 6 个唯一地址逐个经 Cloudflare Tunnel 公网发起实际 HTTP 请求（跟随重定向），核验状态码、最终地址、响应类型、响应大小与真实内容标识。
+- **逐个公网验证结果（全部 PASS，失败项 0）**：
+
+| 演示按钮（中 / 英） | 真实公网地址 | HTTP | 响应类型 | 大小 | 内容断言 |
+| --- | --- | --- | --- | --- | --- |
+| 一键进入真实演示 / 立即进入 · Launch Live Demo / Open Now | `https://eldercare.0520888.xyz/app/` | 200 | `text/html` | 534 B | PASS（含 `/app/assets/` 与「智慧养老」H5 真构建标识） |
+| 打开后台 · Open Console | `https://eldercare.0520888.xyz/admin/` | 200 | `text/html;charset=utf-8` | 49,257 B | PASS（Erupt 后台登录页） |
+| 打开操作台 · Open Console | `https://eldercare.0520888.xyz/iot/` | 200 | `text/html` | 38,813 B | PASS（血压计操作台与 `iot-api` 同源调用） |
+| 打开模拟器 · Open Simulator | `https://eldercare.0520888.xyz/robot/` | 200 | `text/html` | 9,968 B | PASS（助老机器人模拟器页面） |
+| 前往下载 / 下载安装 · Go to Download / Download | `https://eldercare.0520888.xyz/download/` | 200 | `text/html` | 15,562 B | PASS（原创下载页与安装包直链） |
+| 查看状态 · Check Status | `https://eldercare.0520888.xyz/api/system/health` | 200 | `application/json;charset=UTF-8` | 204 B | PASS（`code=0`、`status/mysql/redis` 均 `UP`） |
+
+- **证据与截图**：`docs/site-links-evidence.txt`（含逐项耗时、最终地址、按钮中英文案与内容断言）、`docs/screenshots/site/14-demo-links-zh.png`、`docs/screenshots/site/15-demo-links-en.png`（演示入口区块中英双态实拍）；复现命令 `/Users/xiaole/.nvm/versions/node/v22.23.2/bin/node deploy/verify-site-links.mjs`。
+- **回归验收**：`deploy/verify-site.mjs` 官网中英两态/视觉规范 PASS；`deploy/verify-i18n.mjs` 全站 26 态中英单语保持 0 违规。

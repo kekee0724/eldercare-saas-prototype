@@ -1,0 +1,83 @@
+# 官网演示按钮公网真实地址逐项可达性验收
+
+入口: https://eldercare.0520888.xyz/
+时间: 2026-12-30T07:18:49.388Z
+浏览器实测按钮: 中文态 9 个 / 英文态 9 个
+区块截图: docs/screenshots/site/14-demo-links-zh.png、docs/screenshots/site/15-demo-links-en.png
+
+## 1. 链接地址合规检查（不得出现相对路径、旧快照域名或本机地址）
+
+- 中文「一键进入真实演示」→ https://eldercare.0520888.xyz/app/ · PASS（公网绝对地址）
+- 中文「立即进入」→ https://eldercare.0520888.xyz/app/ · PASS（公网绝对地址）
+- 中文「打开后台」→ https://eldercare.0520888.xyz/admin/ · PASS（公网绝对地址）
+- 中文「打开操作台」→ https://eldercare.0520888.xyz/iot/ · PASS（公网绝对地址）
+- 中文「打开模拟器」→ https://eldercare.0520888.xyz/robot/ · PASS（公网绝对地址）
+- 中文「前往下载」→ https://eldercare.0520888.xyz/download/ · PASS（公网绝对地址）
+- 中文「查看状态」→ https://eldercare.0520888.xyz/api/system/health · PASS（公网绝对地址）
+- 中文「开源仓库」→ https://github.com/kekee0724/eldercare-saas-prototype · PASS（公网绝对地址）
+- 中文「下载安装」→ https://eldercare.0520888.xyz/download/ · PASS（公网绝对地址）
+- 英文「Launch Live Demo」→ https://eldercare.0520888.xyz/app/ · PASS（公网绝对地址）
+- 英文「Open Now」→ https://eldercare.0520888.xyz/app/ · PASS（公网绝对地址）
+- 英文「Open Console」→ https://eldercare.0520888.xyz/admin/ · PASS（公网绝对地址）
+- 英文「Open Console」→ https://eldercare.0520888.xyz/iot/ · PASS（公网绝对地址）
+- 英文「Open Simulator」→ https://eldercare.0520888.xyz/robot/ · PASS（公网绝对地址）
+- 英文「Go to Download」→ https://eldercare.0520888.xyz/download/ · PASS（公网绝对地址）
+- 英文「Check Status」→ https://eldercare.0520888.xyz/api/system/health · PASS（公网绝对地址）
+- 英文「Source Code」→ https://github.com/kekee0724/eldercare-saas-prototype · PASS（公网绝对地址）
+- 英文「Download」→ https://eldercare.0520888.xyz/download/ · PASS（公网绝对地址）
+
+## 2. 逐个公网可达性实测（共 6 个唯一真实部署地址）
+
+### /app/
+- 按钮文案: 中文「一键进入真实演示 / 立即进入」 / 英文「Launch Live Demo / Open Now」
+- 实际请求: https://eldercare.0520888.xyz/app/
+- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/app/ · 耗时: 1712ms
+- 响应类型: text/html · 响应大小: 534 字节
+- 内容断言: PASS（真实页面关键标识匹配）
+- 结论: PASS（公网可达且返回真实部署内容）
+
+### /admin/
+- 按钮文案: 中文「打开后台」 / 英文「Open Console」
+- 实际请求: https://eldercare.0520888.xyz/admin/
+- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/admin/ · 耗时: 2201ms
+- 响应类型: text/html;charset=utf-8 · 响应大小: 49257 字节
+- 内容断言: PASS（真实页面关键标识匹配）
+- 结论: PASS（公网可达且返回真实部署内容）
+
+### /iot/
+- 按钮文案: 中文「打开操作台」 / 英文「Open Console」
+- 实际请求: https://eldercare.0520888.xyz/iot/
+- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/iot/ · 耗时: 2708ms
+- 响应类型: text/html · 响应大小: 38813 字节
+- 内容断言: PASS（真实页面关键标识匹配）
+- 结论: PASS（公网可达且返回真实部署内容）
+
+### /robot/
+- 按钮文案: 中文「打开模拟器」 / 英文「Open Simulator」
+- 实际请求: https://eldercare.0520888.xyz/robot/
+- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/robot/ · 耗时: 3545ms
+- 响应类型: text/html · 响应大小: 9968 字节
+- 内容断言: PASS（真实页面关键标识匹配）
+- 结论: PASS（公网可达且返回真实部署内容）
+
+### /download/
+- 按钮文案: 中文「前往下载 / 下载安装」 / 英文「Go to Download / Download」
+- 实际请求: https://eldercare.0520888.xyz/download/
+- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/download/ · 耗时: 2171ms
+- 响应类型: text/html · 响应大小: 15562 字节
+- 内容断言: PASS（真实页面关键标识匹配）
+- 结论: PASS（公网可达且返回真实部署内容）
+
+### /api/system/health
+- 按钮文案: 中文「查看状态」 / 英文「Check Status」
+- 实际请求: https://eldercare.0520888.xyz/api/system/health
+- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/api/system/health · 耗时: 1815ms
+- 响应类型: application/json;charset=UTF-8 · 响应大小: 204 字节
+- 内容断言: PASS（JSON code=0 且 status/mysql/redis 均 UP）
+- 结论: PASS（公网可达且返回真实部署内容）
+
+## 3. 汇总
+
+- 唯一公网演示地址: 6 个，全部指向 https://eldercare.0520888.xyz
+- 失败项: 0
+- 总结论: PASS（官网所有演示按钮均链接真实部署地址，逐个公网验证可达）

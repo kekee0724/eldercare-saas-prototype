@@ -7,7 +7,8 @@
   - 官网与业务界面均支持中英二选一、默认中文不混排、同源语言同步；点击官网「一键进入真实演示」即直达 `/app/` 真实可操作界面并连真实后端（非静态快照）。
   - 演示租户业务账号：`demo` / `ElderDemo@2026`（H5 自动登录）；后台只读账号 `demo` / `ElderDemo@2026`；后端只读角色账号 `viewer` / `ElderView@2026`。演示数据每 6 小时自动重置，真实租户隔离不受影响。详见 §12。
   - 公网真操作验收（`/app/` 下单 / 语音查血压 / IoT 上报写库回读全通过）：`docs/public-live-evidence.txt`，截图 `docs/screenshots/11~13-public-live-*.png`；复现 `node deploy/verify-public-live.mjs`。
-  - 官网逐页/逐区块中英截图与视觉规范验收：`docs/site-evidence.txt`、`docs/screenshots/site/`（15 张）；复现 `node deploy/verify-site.mjs`。
+  - 官网逐页/逐区块中英截图与视觉规范验收：`docs/site-evidence.txt`、`docs/screenshots/site/`；复现 `node deploy/verify-site.mjs`。
+  - 官网演示按钮全部指向 `https://eldercare.0520888.xyz/...` 真实部署地址，6 个唯一入口逐个公网可达性验收 PASS：`docs/site-links-evidence.txt`、`docs/screenshots/site/14~15-demo-links-*.png`；复现 `node deploy/verify-site-links.mjs`。
 - **5 分钟演示脚本**：[docs/demo-script.md](docs/demo-script.md)（时间轴、逐条命令、预期输出、常见追问应答、故障兜底）
 - **源码双仓**：[GitHub kekee0724](https://github.com/kekee0724/eldercare-saas-prototype) · [Gitee kekeeTop](https://gitee.com/kekeeTop/eldercare-saas-prototype)
 
@@ -509,8 +510,8 @@ docker compose up -d --build
 
 - H5 词条与状态：`frontend-uniapp/src/i18n/index.ts`、`components/LangToggle.vue`、7 个页面组件；
 - 静态页共享模块：`deploy/www/shared/i18n.js`（由 `deploy/sync-www.sh` 同步，Nginx `/shared/` 提供，Docker 同步入镜像）；
-- 逐页验收脚本：`deploy/verify-i18n.mjs`（无头 Chrome 基于公网入口运行），中英两态共 **14 页 × 2 语言 = 28 个页面状态**（含官网 `/` 与 `/app/` 迁移后的 H5 全页）+ `?debug=1` 门控抽验；
-- 证据：`docs/i18n-evidence.txt` 与 `docs/screenshots/i18n/*.png`（28 张双语截图 + 1 张 debug 截图），自动检测「中文态拉丁字母、英文态汉字、技术字段黑名单」，结果 **0 违规、28/28 页面就绪**；针对真操作写入的动态中文数据，前端词条兜底避免英文态露汉字；
+- 逐页验收脚本：`deploy/verify-i18n.mjs`（无头 Chrome 经 Nginx 单入口 `127.0.0.1:18088` 运行），中英两态共 **13 页 × 2 语言 = 26 个页面状态**（含官网 `/` 与 `/app/` 迁移后的 H5 全页）+ `?debug=1` 门控抽验；
+- 证据：`docs/i18n-evidence.txt` 与 `docs/screenshots/i18n/*.png`（26 张双语截图 + 1 张 debug 截图），自动检测「中文态拉丁字母、英文态汉字、技术字段黑名单」，结果 **0 违规、26/26 页面就绪**；针对真操作写入的动态中文数据，前端词条兜底避免英文态露汉字；
 - 官网视觉与逐区块验收：`deploy/verify-site.mjs` → `docs/site-evidence.txt` 与 `docs/screenshots/site/`（15 张，桌面/移动端中英全页 + 6 个区块 × 2 语言 + 一键进演示），校验品牌主色 `#0f766e`、卡片圆角 `16px`、零横向溢出、8 组双语截图随语言同步、跨页语言一致，结果 **PASS**。
 
 **诚实边界**：`/admin/` 为第三方 Erupt 管理后台（技术管理界面，保持上游自带语言），Android APK 内置原生界面未做应用内双语；本节的「全站」指全部业务 Web 入口（H5 7 页、机器人首页/健康/语音、IoT 面板、下载页）。
