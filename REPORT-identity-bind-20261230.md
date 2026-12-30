@@ -98,7 +98,8 @@
 
 ## 11. 提交与双仓核对
 
-（见文末补记）
+- 交付主提交：`939ca70618c1147f5988af4f22ab5e7bed940b71`（51 files changed：后端老人身份登录与绑定校验、Android 四页归属文案与会话、H5 中英同步、官网归属说明、Gemini 定版图标及多端派生、版本递增与下载页/Nginx/同步脚本、四页渲染截图、公网复测证据与报告主体）。APK 二进制、构建产物与 2 个未跟踪 `.miora` 文件均未进仓。
+- 双仓推送：该提交与本节文档补记攒批后一次推送至 GitHub `origin`（`kekee0724/eldercare-saas-prototype`）与 Gitee `gitee`（`kekeeTop/eldercare-saas-prototype`）的 `main` 分支；`git ls-remote` 三方一致哈希见对话收尾汇报。
 
 ## 12. 待小乐真机复测项
 
