@@ -11,3 +11,4 @@
 .vscode/
 __pycache__/
 *.pyc
+frontend-uniapp/android-shell/app/src/main/assets/app/

@@ -4,8 +4,9 @@
  * - 09-anban-android-home.png  渲染图（按 Compose/Material3 视觉令牌渲染，源自真实接口数据）
  * - 10-anban-h5-brand.png      公网实拍（H5 品牌区）
  * - 11-anban-site-brand.png    公网实拍（官网品牌区与首屏）
- * - 16-anban-download-page.png 公网实拍（下载页：新图标、安伴·智慧养老服务、2.0.1、17.87 MB、SHA-256）
+ * - 16-anban-download-page.png 公网实拍（下载页：横排屋檐图标、安伴原生版 2.0.2 + uni-app 跨端版 1.0.0）
  * - 17-anban-android-icon.png  渲染图（Android 桌面图标与首页品牌区对照）
+ * - 18-anban-dual-edition-download.png 公网实拍（英文态双版本下载页）
  * 08-anban-icon-preview.png / 15-anban-selected-icon.png 由 deploy/render-anban-icon.mjs 渲染生成。
  */
 import { spawn, execFileSync } from 'node:child_process'
@@ -19,18 +20,18 @@ const OUT = path.join(REPO, 'docs/screenshots/ai-label-20261230')
 const BASE = 'https://eldercare.0520888.xyz'
 const sleep = (ms) => new Promise(r => setTimeout(r, ms))
 
-// Android 安伴首页：沿用 Android 预览稿渲染图（视觉令牌渲染，非模拟器实拍）
-fs.copyFileSync(
-  path.join(REPO, 'docs/screenshots/android-saas-preview/06-home-tenant.png'),
-  path.join(OUT, '09-anban-android-home.png')
-)
-console.log('captured(render) 09-anban-android-home.png')
-
-// Android 桌面图标 + 首页品牌区对照（渲染图，非真机实拍）
+// Android 安伴首页：先按定版横排屋檐字形图标重绘品牌角标，再复用渲染稿（视觉令牌渲染，非模拟器实拍）
+const HOME_SHOT = path.join(REPO, 'docs/screenshots/android-saas-preview/06-home-tenant.png')
 const py = `
 from PIL import Image, ImageDraw
 icon = Image.open(${JSON.stringify(path.join(REPO, 'docs/design/anban-icon-512.png'))}).convert('RGB')
-home = Image.open(${JSON.stringify(path.join(REPO, 'docs/screenshots/android-saas-preview/06-home-tenant.png'))}).convert('RGB')
+home = Image.open(${JSON.stringify(HOME_SHOT)}).convert('RGB')
+# 首页品牌行左上角 32×32 品牌角标替换为定版图标（圆角遮罩，幂等）
+badge = Image.open(${JSON.stringify(path.join(REPO, 'docs/design/anban-icon-192.png'))}).convert('RGB').resize((32, 32), Image.LANCZOS)
+mask = Image.new('L', (32, 32), 0)
+ImageDraw.Draw(mask).rounded_rectangle((0, 0, 31, 31), radius=7, fill=255)
+home.paste(badge, (29, 62), mask)
+home.save(${JSON.stringify(HOME_SHOT)})
 canvas = Image.new('RGB', (860, 460), '#f4f7f6')
 d = ImageDraw.Draw(canvas)
 d.text((40, 24), 'Android icon & home branding (rendered)', fill='#0f172a')
@@ -40,11 +41,13 @@ d.text((60, 330), 'mipmap / adaptive icon', fill='#64748b')
 hero = home.crop((0, 0, 390, 170)).resize((440, 192), Image.LANCZOS)
 canvas.paste(hero, (360, 110))
 d.text((360, 330), 'HomeScreen brand row', fill='#64748b')
-d.text((40, 410), 'Rendered from selected Gemini icon & Compose visual tokens, not a device capture.', fill='#64748b')
+d.text((40, 410), 'Rendered from selected Gemini horizontal-eave icon & Compose visual tokens, not a device capture.', fill='#64748b')
 canvas.save(${JSON.stringify(path.join(OUT, '17-anban-android-icon.png'))})
 `
 fs.writeFileSync('/tmp/anban-android-icon-compare.py', py)
 execFileSync('python3', ['/tmp/anban-android-icon-compare.py'], { stdio: 'inherit' })
+fs.copyFileSync(HOME_SHOT, path.join(OUT, '09-anban-android-home.png'))
+console.log('captured(render) 09-anban-android-home.png')
 console.log('captured(render) 17-anban-android-icon.png')
 
 const chrome = spawn(CHROME, [
@@ -151,21 +154,22 @@ try {
   await sleep(700)
   await shot('10-anban-h5-brand.png')
 
-  // ===== 下载页（公网实拍，390×844 含新图标、安伴·智慧养老服务、2.0.1、17.87 MB）=====
-  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
+  // ===== 下载页（公网实拍，390×1500 含横排屋檐图标、安伴原生版 2.0.2 与 uni-app 跨端版 1.0.0）=====
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 1500, deviceScaleFactor: 1, mobile: true })
   await navigate(BASE + '/download/')
-  console.log('  download ready=' + await waitFor('17.87 MB', 30), 'images=' + await waitImages())
+  console.log('  download ready=' + await waitFor('uni-app 跨端版', 30), 'images=' + await waitImages())
   await sleep(700)
   await shot('16-anban-download-page.png')
   // 同步官网画廊下载页双语截图
   fs.writeFileSync(path.join(REPO, 'docs/screenshots/i18n/12-download-zh.png'),
     Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data, 'base64'))
-  // 英文态
+  // 英文态（双版本标注）
   await evalJs(`window.ElderI18n && window.ElderI18n.setLocale && window.ElderI18n.setLocale('en')`)
   await sleep(500)
   fs.writeFileSync(path.join(REPO, 'docs/screenshots/i18n/12-download-en.png'),
     Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data, 'base64'))
-  console.log('captured(live) 12-download-zh/en.png')
+  await shot('18-anban-dual-edition-download.png')
+  console.log('captured(live) 12-download-zh/en.png, 18-anban-dual-edition-download.png')
 
   ws.close()
 } finally {

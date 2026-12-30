@@ -133,8 +133,8 @@
 
 ### 10.1 图标预览与确认结论（已于第十二节定版发布）
 
-- **确认结论**：小乐已选定 **Gemini 安伴字形图标版**（青绿底、白色「安伴」竖排字形、金色小圆点），并批准用该图标重打包更新下载页。上一轮「青绿底白色心形微笑」预览方案已被替换，不再作为品牌图标。
-- **定版原图**：`docs/design/anban-icon-gemini-selected.jpg`（1024×1024，SHA-256 `3f0a608de6e6f430aacc7979701ddd71a79db0c2133ae94a1f546f65284ff3b2`），由 `~/anban-icon-gemini-selected.jpg` 核对哈希一致后入仓。
+- **确认结论**：小乐已选定 **Gemini 安伴横排屋檐字形版**（青绿底、白色屋檐弧线 + 白色「安伴」横排字形），并批准用该图标重打包更新下载页。上一轮错版原图与「青绿底白色心形微笑」预览方案均已被替换，不再作为品牌图标。
+- **定版原图**：`docs/design/anban-icon-gemini-horizontal-eave.jpg`（1024×1024，SHA-256 `79e39db50e277a5244b83e96a8d7c48a3abf27e3fafb3223df7dc79313ac7a40`），由 `~/anban-icon-gemini-correct-79e39db5.jpg` 核对哈希一致后入仓（详见第十三节勘误）。
 - **预览图（渲染）**：`docs/screenshots/ai-label-20261230/15-anban-selected-icon.png` 与 `08-anban-icon-preview.png`（主视觉 512、96/64/48/32 多尺寸、圆角/圆形/方形及深浅底对比）；预览页 `docs/design/anban-icon-preview.html`，重渲染脚本 `deploy/render-anban-icon.mjs`。
 - **该阶段红线执行证据（历史）**：当时 `deploy/sync-anban-site.sh` 仅同步 `site / h5 / shared / design`，未触碰 `download/`；公网下载页 HTML 与 APK 保持旧值（`a23f548b...`、`18,512,020` 字节、`2.0.0`）。确认后已于第十二节正式替换下载页 APK 与图标。
 
@@ -219,7 +219,7 @@
 
 ### 12.1 定版发布结论
 
-- 小乐已选定 **Gemini 安伴字形图标版**（青绿底、白色「安伴」竖排字形、金色小圆点）；上一轮「青绿底白色心形微笑」预览方案已全面替换，不再作为品牌图标。
+- 小乐已选定 **Gemini 安伴横排屋檐字形版**（青绿底、白色屋檐弧线 + 白色「安伴」横排字形）；上一轮错版原图与「青绿底白色心形微笑」预览方案已全面替换，不再作为品牌图标。
 - 下载页、APK、官网、H5、Android 全部统一为「安伴 · 智慧养老服务」与定版图标；**待确认项已清零**。
 - 定版发布包 `2.0.1`（versionCode 3）包含安伴换名、定版图标与 Android 语音修复（运行时权限、录音波形计时取消、ASR 诚实兜底、文字输入兜底），已上线公网下载页。
 
@@ -227,7 +227,7 @@
 
 | 项 | 路径 | 说明 |
 |---|---|---|
-| 选定原图 | `docs/design/anban-icon-gemini-selected.jpg` | 1024×1024，125,704 字节；与 `~/anban-icon-gemini-selected.jpg` 哈希一致：`3f0a608de6e6f430aacc7979701ddd71a79db0c2133ae94a1f546f65284ff3b2` |
+| 选定原图 | `docs/design/anban-icon-gemini-horizontal-eave.jpg` | 1024×1024，371,436 字节；与 `~/anban-icon-gemini-correct-79e39db5.jpg` 哈希一致：`79e39db50e277a5244b83e96a8d7c48a3abf27e3fafb3223df7dc79313ac7a40` |
 | 通用导出 | `docs/design/anban-icon-512.png`、`anban-icon-192.png`、`anban-icon-favicon.ico` | 由原图等比缩放，不重绘字形 |
 | 预览与重渲染 | `docs/design/anban-icon-preview.html`、`deploy/render-anban-icon.mjs` | `node deploy/render-anban-icon.mjs` 一键重出全部图标与预览图 |
 | Android 传统图标 | `android-robot/app/src/main/res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png` | 48 / 72 / 96 / 144 / 192 px |
@@ -252,7 +252,7 @@
 
 - 下载页 `deploy/download/index.html` 更新：标题与 H1「安伴 · 智慧养老服务」、版本 `2.0.1`（versionCode 3）、大小 `17.87 MB` / `18,732,654` 字节、SHA-256 `cc89c21c...`、下载按钮指向 `/download/anban-2.0.1.apk`、步骤 3 桌面图标说明、页脚与二维码旁调试链接同步。
 - 部署：`deploy/nginx.conf` 的 APK 附件下载名更新为 `anban-2.0.1.apk`，同步至 `~/.eldercare-demo/nginx.conf`，`nginx -t` 通过并热重载；`deploy/sync-www.sh` 同步 site / h5 / robot / iot / download / shared / design 与新 APK。Nginx 仍仅监听 `127.0.0.1:18088`，launchd 保活未破坏。
-- 公网复测全 200：`/`、`/app/`、`/robot/`、`/download/`、`/iot/`、`/admin/`、`/api/system/health`、`/favicon.ico`、`/favicon.png`、`/app/static/anban-icon.png`、`/download/anban-icon.png`、`/download/favicon.ico`、`/download/anban-2.0.1.apk`、`/design/anban-icon-gemini-selected.jpg`、`/design/anban-icon-512.png`、`/design/anban-icon-preview.html`。
+- 公网复测全 200：`/`、`/app/`、`/robot/`、`/download/`、`/iot/`、`/admin/`、`/api/system/health`、`/favicon.ico`、`/favicon.png`、`/app/static/anban-icon.png`、`/download/anban-icon.png`、`/download/favicon.ico`、`/download/anban-2.0.1.apk`、`/design/anban-icon-gemini-horizontal-eave.jpg`、`/design/anban-icon-512.png`、`/design/anban-icon-preview.html`。
 - APK 下载校验：`GET /download/anban-2.0.1.apk` → 200，`content-length: 18732654`，`content-disposition: attachment; filename="anban-2.0.1.apk"`，远端 SHA-256 `cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923` 与本地完全一致。
 - served 内容：官网含「安伴」24 处 /「智慧养老服务」7 处，H5 `<title>安伴 · 智慧养老服务</title>`，下载页含「安伴」17 处 /「智慧养老服务」4 处及版本、大小、SHA-256；AI 语音查血压与 AI 健康摘要真实接口均 200（详见 `docs/anban-release-public-evidence.txt` 与 `docs/ai-label-public-evidence.txt`）。
 
@@ -275,3 +275,11 @@
 - 提交与推送：批量提交 `740c97c`（55 files changed，含原图、多端图标、下载页、构建配置、截图与证据），已 push 至 GitHub `origin` 与 Gitee `gitee`；`git ls-remote` 核对本地 / origin / gitee 三方一致 `740c97ccd640157e3dc90fa2cfc59373a1686feb`。2 个未跟踪 `.miora` 文件未动、未提交、未删除。
 - 红线执行：模型全程保持 Hy4.1 flash new 0.03x，未切换更高费率、未绑卡、未自行加码，未触发频控或上限；WorkBuddy 界面显示的已消耗积分无法从工具侧读取，不臆测具体数字；本轮无付费生成能力调用。未读取浏览器 Cookie、钥匙串、密码管理器或任何凭证存储；2 个未跟踪 `.miora` 文件未动、未提交、未删除。
 - 诚实边界：本机无 Android 系统镜像与 AVD，Android 首页/图标截图为视觉令牌渲染而非真机实拍；2.0.1 真机权限弹窗、录音波形与识别兜底仍需小乐按 11.4 步骤实测；后端 ASR 仍为诚实骨架，未接入外部转写服务。下载目录内历史旧 APK 文件保留未引用，下载页与新 Content-Disposition 均仅指向 `anban-2.0.1.apk`。
+
+---
+
+## 十三、追加勘误：图标用错更正与双版本发布（2026-12-30 深夜）
+
+- **勘误结论**：小乐指出上一轮选定图标有误，正确定版为 **Gemini 横排屋檐字形版**（青绿底、白色屋檐弧线 + 白色「安伴」横排字形），对应原图 `~/anban-icon-gemini-correct-79e39db5.jpg`（SHA-256 `79e39db50e277a5244b83e96a8d7c48a3abf27e3fafb3223df7dc79313ac7a40`）。第十、十二节中关于图标形态、原图路径与哈希的描述已按此定版更正；仓内原图更名为 `docs/design/anban-icon-gemini-horizontal-eave.jpg`，旧错版原图已移除。
+- **影响范围**：512 / 192 / favicon.ico、Android 各密度 `ic_launcher.png` 与自适应图标前景、首页品牌图、H5 `src/static/anban-icon.png`、官网 `favicon.png/.ico`、下载页 `anban-icon.png/.ico` 全部由新原图重新派生；文案中所有错误形态描述已统一为「横排屋檐字形」。
+- **版本与下载页**：安伴原生版由 `2.0.1`（versionCode 3）递增至 `2.0.2`（versionCode 4）；`anban-2.0.1.apk` 字节保持与上一轮现网一致（18,732,654 字节，SHA-256 `cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923`），仅作为历史版本链接保留。下载页同步新增「uni-app 跨端版」1.0.0 区块，完整构建、核验、公网复测与双仓结果见 `REPORT-uniapp-apk-20261230.md`。

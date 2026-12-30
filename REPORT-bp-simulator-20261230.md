@@ -83,7 +83,7 @@
 
 ## 9. 新 App 图标预览（待小乐确认，未定版）
 
-按第 1) 条要求，图标沿用安伴字形风格（青绿底 + 白色「安伴」竖排字形 + 金色小圆点）先出预览图交小乐过目，**不擅自定版**。
+按第 1) 条要求，图标沿用安伴字形风格（青绿底 + 白色屋檐弧线 + 白色「安伴」横排字形）先出预览图交小乐过目，**不擅自定版**。
 
 | 方案 | 说明 | 状态 |
 |---|---|---|
@@ -145,7 +145,7 @@
 | `/download/` 新增模拟血压计 APK 下载卡（版本/大小/SHA-256/安装说明/与安伴机器人 App 关系说明） | 新增 `<section id="bp-simulator">` 独立卡，标注 `1.0.0 (versionCode 1)`、`16.59 MB（17,399,836 字节）`、`com.eldercare.bpsimulator`、SHA-256 `e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172`、4 步安装与使用说明；关系链路明示「模拟血压计上报 → 系统（MQTT/HTTP 入库与告警）→ 安伴机器人 App『AI 语音查血压』读到刚上报值」，并说明可同时安装、公网 MQTT Broker 只绑回环 | 通过 |
 | 官网演示入口同步加链接 | `#demo` 新增独立横条卡「模拟血压计 App（新增独立包）」与按钮直达 `https://eldercare.0520888.xyz/download/#bp-simulator`；「安装包装载页」卡片与 `#demo` 标题说明同步注明新增独立包，安伴机器人 APK 仍为 2.0.1 | 通过 |
 | 公网复测下载 200 且 SHA 与源 APK 一致 | `GET /download/anban-bp-simulator-1.0.0.apk` → 200，`Content-Disposition: attachment; filename="anban-bp-simulator-1.0.0.apk"`，`Content-Type: application/vnd.android.package-archive`，17,399,836 字节，SHA-256 与 `deploy/download/anban-bp-simulator-1.0.0.apk` 及源 Debug APK 完全一致 | 通过 |
-| 安伴图标红线不变 | 安伴机器人 `2.0.1` APK 仍为 `cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923`（18,732,654 字节，`Content-Disposition: filename="anban-2.0.1.apk"`）；`/download/anban-icon.png` 仍为 `28be192259654234edb6cba5c9c35a0ba110646681f144186b2b7877c785832c`；血压计卡不放置未定版图标作为定版，显式标注「预览版待确认、未定版」 | 通过 |
+| 安伴图标红线不变 | 安伴机器人 `2.0.1` APK 仍为 `cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923`（18,732,654 字节，`Content-Disposition: filename="anban-2.0.1.apk"`）；`/download/anban-icon.png` 当时为 `28be192259654234edb6cba5c9c35a0ba110646681f144186b2b7877c785832c`（本轮后续已按横排屋檐字形版替换为 `1e35e2b4c5b8a225fa8fac15878855f6ab034eacbbd9c76f8a67f7509a86edae`，见 `REPORT-uniapp-apk-20261230.md`）；血压计卡不放置未定版图标作为定版，显式标注「预览版待确认、未定版」 | 通过 |
 
 - **交付文件**：`deploy/download/anban-bp-simulator-1.0.0.apk`（源 APK 副本）、`deploy/download/index.html`、`deploy/www/site/index.html`、`deploy/www/site/site.css`、`deploy/nginx.conf`、`deploy/sync-www.sh`。
 - **Nginx 变更**：将原先所有 `.apk` 统一输出 `anban-2.0.1.apk` 文件名的正则 location 改为两个精确 location（分别对应安伴 2.0.1 与血压计 1.0.0），其余 `.apk` 返回 404；已同步运行态 `~/.eldercare-demo/nginx.conf`，`nginx -t` 通过并平滑 reload，仍仅监听 `127.0.0.1:18088`，`/api/system/health` 200，后端 launchd 保活未动。
@@ -259,7 +259,7 @@
 |---|---|---|---|
 | 模拟血压计（新增独立卡） | `1.0.0` / versionCode 1 / 17,399,836 字节（16.59 MB） | `e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172` | `https://eldercare.0520888.xyz/download/anban-bp-simulator-1.0.0.apk`（卡片页 `https://eldercare.0520888.xyz/download/#bp-simulator`） |
 | 安伴机器人 App（红线未变，本轮未替换） | `2.0.1` / versionCode 3 / 18,732,654 字节 | `cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923` | `https://eldercare.0520888.xyz/download/anban-2.0.1.apk` |
-| 安伴图标（红线未变，本轮未替换） | `anban-icon.png` | `28be192259654234edb6cba5c9c35a0ba110646681f144186b2b7877c785832c` | `https://eldercare.0520888.xyz/download/anban-icon.png` |
+| 安伴图标（该轮红线未变，后续轮次已替换） | `anban-icon.png` | `28be192259654234edb6cba5c9c35a0ba110646681f144186b2b7877c785832c` → 现网 `1e35e2b4c5b8a225fa8fac15878855f6ab034eacbbd9c76f8a67f7509a86edae` | `https://eldercare.0520888.xyz/download/anban-icon.png` |
 
 源 APK `android-bp-simulator/app/build/outputs/apk/debug/app-debug.apk`、仓内副本 `deploy/download/anban-bp-simulator-1.0.0.apk` 与公网下载文件三者 SHA-256 完全一致。
 
