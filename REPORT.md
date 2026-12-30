@@ -43,7 +43,7 @@
 | `0ca3a4c` | docs: update JD IoT mapping, 5-minute demo script and add IoT evidence |
 | `3f8b26b` | docs: finalize delivery report with IoT verification and commit hashes |
 | `ca1f323` | feat(iot): add blood-pressure monitor control panel with animation, presets and auto-report |
-| （本次攒批提交） | feat(acceptance): MyBatis-Plus + Spring AI/erupt-ai + tenant_id + Android APK + Gemini/P0/P1/P2 + reuse narrative（最终 HEAD 以仓库实际为准） |
+| `63168bb` | feat(acceptance): complete MyBatis-Plus, Spring AI/erupt-ai, tenant_id and Android APK（49 files changed，最终 HEAD 以仓库实际为准） |
 
 ## 3. 测试与真联调证据
 
