@@ -1,10 +1,10 @@
 === 公网真实后端实测证据（脱敏，不记录令牌） ===
-时间：2026-12-30T09:12:32.598Z  入口：https://eldercare.0520888.xyz
+时间：2026-12-30T09:40:45.899Z  入口：https://eldercare.0520888.xyz
 说明：所有标注「真实接口」均为公网 Nginx → 真实后端 + MySQL + Redis；无预览模拟。
 
 1) 公开只读租户类型与机构目录
 [PASS] GET /api/public/tenant-types → HTTP 200 (期望 200)
-        {"code":0,"message":"ok","data":{"publicReadOnly":true,"items":[{"code":"COMMUNITY_STATION","name":"社区养老站","description":"面向社区的日间照料与助老服务站"},{"code":"CARE_FACILITY","name":"养老机构","description":"面向机构入住老人的照护与康复服务"},{"code":"HOME_SERVICE","name":"居家服务商","description":"面向居家上门的护理与巡检服务"}]},"timestamp":"2026-12-30 17:12:34"}
+        {"code":0,"message":"ok","data":{"publicReadOnly":true,"items":[{"code":"COMMUNITY_STATION","name":"社区养老站","description":"面向社区的日间照料与助老服务站"},{"code":"CARE_FACILITY","name":"养老机构","description":"面向机构入住老人的照护与康复服务"},{"code":"HOME_SERVICE","name":"居家服务商","description":"面向居家上门的护理与巡检服务"}]},"timestamp":"2026-12-30 17:40:47"}
 [PASS] GET /api/public/tenants → HTTP 200 (期望 200)
         {"code":0,"message":"ok","data":{"publicReadOnly":true,"publicFieldsOnly":true,"privacyNote":"仅返回演示/公开字段；不返回真实租户联系人、账号哈希、令牌或内部地址","items":[{"tenantId":"T-DEMO-001","tenantType":"COMMUNITY_STATION","tenantTypeName":"社区养老站","displayName":"青松社区养老站","communityLabel":"青松社区","status":"ACTIVE","isDemo":true,"demoPhone":"13800000001","demoCode":"246810","demoRole":"STAFF","demoUsername":"demo","publicListed":true},{"tenantId…
         类型数=3；机构数=4；含停用=true；含演示标记=true
@@ -12,82 +12,82 @@
 
 2) 演示租户 A（T-DEMO-001 社区养老站）发码 → 错码 → 正确码登录
 [PASS] 发码 T-DEMO-001（真实 Redis 存储） → HTTP 200 (期望 200)
-        {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-001","displayName":"青松社区养老站","maskedPhone":"139****2511","demo":true,"demoCode":"246810","expiresIn":300,"smsProvider":"DEMO_FIXED_CODE","demoHint":"演示验证码固定为 246810，仅演示机构可用；验证码已存 Redis 并校验过期与次数","productionBoundary":"生产环境须接入短信服务商下发真实验证码，当前未接通任何短信通道"},"timestamp":"2026-12-30 17:12:38"}
+        {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-001","displayName":"青松社区养老站","maskedPhone":"139****5811","demo":true,"demoCode":"246810","expiresIn":300,"smsProvider":"DEMO_FIXED_CODE","demoHint":"演示验证码固定为 246810，仅演示机构可用；验证码已存 Redis 并校验过期与次数","productionBoundary":"生产环境须接入短信服务商下发真实验证码，当前未接通任何短信通道"},"timestamp":"2026-12-30 17:40:49"}
 [PASS] 错码拒绝 → HTTP 400 (期望 400)
-        {"code":400,"message":"验证码不对，请重新输入","data":null,"timestamp":"2026-12-30 17:12:40"}
+        {"code":400,"message":"验证码不对，请重新输入","data":null,"timestamp":"2026-12-30 17:40:52"}
 [PASS] 正确码登录 200 → HTTP 200 (期望 200)
-        {"code":0,"message":"ok","data":{"tokenType":"Bearer","accessToken":"[REDACTED]","refreshToken":"[REDACTED]","expiresIn":604800,"tenantId":"T-DEMO-001","role":"STAFF","username":"demo","tenantName":"青松社区养老站","tenantType":"COMMUNITY_STATION","tenantTypeName":"社区养老站","communityLabel":"青松社区","displayName":"演示业务账号","demo":true},"timestamp":"2026-12-30 17:12:41"}
-        JWT 载荷摘要（脱敏）：{"tid":"T-DEMO-001","role":"STAFF","sub":"demo","exp":1798622861,"token":"[REDACTED]"}
+        {"code":0,"message":"ok","data":{"tokenType":"Bearer","accessToken":"[REDACTED]","refreshToken":"[REDACTED]","expiresIn":604800,"tenantId":"T-DEMO-001","role":"STAFF","username":"demo","tenantName":"青松社区养老站","tenantType":"COMMUNITY_STATION","tenantTypeName":"社区养老站","communityLabel":"青松社区","displayName":"演示业务账号","demo":true},"timestamp":"2026-12-30 17:40:54"}
+        JWT 载荷摘要（脱敏）：{"tid":"T-DEMO-001","role":"STAFF","sub":"demo","exp":1798624554,"token":"[REDACTED]"}
 [PASS] GET /api/auth/me（真实登录返回展示信息） → HTTP 200 (期望 200)
-        {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-001","tenantName":"青松社区养老站","tenantType":"COMMUNITY_STATION","tenantTypeName":"社区养老站","communityLabel":"青松社区","isDemo":true,"username":"demo","role":"STAFF","demoAdminToken":false},"timestamp":"2026-12-30 17:12:43"}
+        {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-001","tenantName":"青松社区养老站","tenantType":"COMMUNITY_STATION","tenantTypeName":"社区养老站","communityLabel":"青松社区","isDemo":true,"username":"demo","role":"STAFF","demoAdminToken":false},"timestamp":"2026-12-30 17:40:56"}
 [PASS] T-DEMO-001 老人列表 → HTTP 200 (期望 200)
         {"count":5,"names":["演示老人甲","演示家属乙","演示护理员丙","演示老人丁","演示家属戊"]}
 [PASS] T-DEMO-001 最新血压 → HTTP 200 (期望 200)
-        {"code":0,"message":"ok","data":{"id":137,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":152,"diastolic":96,"heartRate":88,"glucoseValue":null,"measuredAt":"2026-12-30 15:55:06","source":"IOT:MQTT:BP-DEMO-001","createdAt":"2026-12-30 15:55:13","tenantId":"T-DEMO-001"},"timestamp":"2026-12-30 17:12:47"}
+        {"code":0,"message":"ok","data":{"id":137,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":152,"diastolic":96,"heartRate":88,"glucoseValue":null,"measuredAt":"2026-12-30 15:55:06","source":"IOT:MQTT:BP-DEMO-001","createdAt":"2026-12-30 15:55:13","tenantId":"T-DEMO-001"},"timestamp":"2026-12-30 17:40:59"}
 [PASS] T-DEMO-001 订单列表 → HTTP 200 (期望 200)
         {"count":4,"orderNos":["EC-20261230-3B643A","EC-20261229-0003","EC-20261230-0002","EC-20261230-0001"]}
 
 3) 演示租户 B（T-DEMO-002 养老机构）发码 → 正确码登录与数据隔离对比
 [PASS] 发码 T-DEMO-002 → HTTP 200 (期望 200)
-        {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-002","displayName":"康宁养老机构","maskedPhone":"139****2522","demo":true,"demoCode":"246810","expiresIn":300,"smsProvider":"DEMO_FIXED_CODE","demoHint":"演示验证码固定为 246810，仅演示机构可用；验证码已存 Redis 并校验过期与次数","productionBoundary":"生产环境须接入短信服务商下发真实验证码，当前未接通任何短信通道"},"timestamp":"2026-12-30 17:12:51"}
+        {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-002","displayName":"康宁养老机构","maskedPhone":"139****5822","demo":true,"demoCode":"246810","expiresIn":300,"smsProvider":"DEMO_FIXED_CODE","demoHint":"演示验证码固定为 246810，仅演示机构可用；验证码已存 Redis 并校验过期与次数","productionBoundary":"生产环境须接入短信服务商下发真实验证码，当前未接通任何短信通道"},"timestamp":"2026-12-30 17:41:03"}
 [PASS] 正确码登录 200 → HTTP 200 (期望 200)
-        {"code":0,"message":"ok","data":{"tokenType":"Bearer","accessToken":"[REDACTED]","refreshToken":"[REDACTED]","expiresIn":604800,"tenantId":"T-DEMO-002","role":"STAFF","username":"demo2","tenantName":"康宁养老机构","tenantType":"CARE_FACILITY","tenantTypeName":"养老机构","communityLabel":"康宁院区","displayName":"康宁演示业务账号","demo":true},"timestamp":"2026-12-30 17:12:53"}
-        JWT 载荷摘要（脱敏）：{"tid":"T-DEMO-002","role":"STAFF","sub":"demo2","exp":1798622873,"token":"[REDACTED]"}
+        {"code":0,"message":"ok","data":{"tokenType":"Bearer","accessToken":"[REDACTED]","refreshToken":"[REDACTED]","expiresIn":604800,"tenantId":"T-DEMO-002","role":"STAFF","username":"demo2","tenantName":"康宁养老机构","tenantType":"CARE_FACILITY","tenantTypeName":"养老机构","communityLabel":"康宁院区","displayName":"康宁演示业务账号","demo":true},"timestamp":"2026-12-30 17:41:04"}
+        JWT 载荷摘要（脱敏）：{"tid":"T-DEMO-002","role":"STAFF","sub":"demo2","exp":1798624564,"token":"[REDACTED]"}
 [PASS] GET /api/auth/me（真实登录返回展示信息） → HTTP 200 (期望 200)
-        {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-002","tenantName":"康宁养老机构","tenantType":"CARE_FACILITY","tenantTypeName":"养老机构","communityLabel":"康宁院区","isDemo":true,"username":"demo2","role":"STAFF","demoAdminToken":false},"timestamp":"2026-12-30 17:12:54"}
+        {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-002","tenantName":"康宁养老机构","tenantType":"CARE_FACILITY","tenantTypeName":"养老机构","communityLabel":"康宁院区","isDemo":true,"username":"demo2","role":"STAFF","demoAdminToken":false},"timestamp":"2026-12-30 17:41:06"}
 [PASS] T-DEMO-002 老人列表（与 A 不同） → HTTP 200 (期望 200)
         {"count":4,"names":["康宁演示老人甲","康宁演示家属乙","康宁演示护理员丙","康宁演示老人丁"]}
 [PASS] T-DEMO-002 最新血压（与 A 不同） → HTTP 200 (期望 200)
-        {"code":0,"message":"ok","data":{"id":103,"elderUserId":101,"recordType":"BLOOD_PRESSURE","systolic":120,"diastolic":74,"heartRate":null,"glucoseValue":null,"measuredAt":"2026-12-30 08:00:00","source":"DEMO","createdAt":"2026-12-30 17:08:52","tenantId":"T-DEMO-002"},"timestamp":"2026-12-30 17:12:58"}
+        {"code":0,"message":"ok","data":{"id":103,"elderUserId":101,"recordType":"BLOOD_PRESSURE","systolic":120,"diastolic":74,"heartRate":null,"glucoseValue":null,"measuredAt":"2026-12-30 08:00:00","source":"DEMO","createdAt":"2026-12-30 17:08:52","tenantId":"T-DEMO-002"},"timestamp":"2026-12-30 17:41:10"}
 [PASS] T-DEMO-002 订单列表（与 A 不同） → HTTP 200 (期望 200)
         {"count":2,"orderNos":["EC2-20261231-0002","EC2-20261230-0001"]}
 [PASS] 双租户老人/血压/订单真实不同：A=演示老人甲,演示家属乙,演示护理员丙,演示老人丁,演示家属戊 / B=康宁演示老人甲,康宁演示家属乙,康宁演示护理员丙,康宁演示老人丁；血压 A=152 B=120
 
 4) 越权：JWT 与 X-Tenant-Id 不一致 403、跨租户按 ID 404
 [PASS] X-Tenant-Id 与 JWT 不一致 → HTTP 403 (期望 403)
-        {"code":403,"message":"越权拒绝：X-Tenant-Id 与已认证租户不一致","data":null,"timestamp":"2026-12-30 17:13:02"}
+        {"code":403,"message":"越权拒绝：X-Tenant-Id 与已认证租户不一致","data":null,"timestamp":"2026-12-30 17:41:14"}
 [PASS] T-DEMO-002 令牌按 ID 查 T-DEMO-001 老人 → HTTP 404 (期望 404)
-        {"code":404,"message":"用户不存在: 1","data":null,"timestamp":"2026-12-30 17:13:05"}
+        {"code":404,"message":"用户不存在: 1","data":null,"timestamp":"2026-12-30 17:41:15"}
 [PASS] T-DEMO-001 令牌按 ID 查 T-DEMO-002 老人 → HTTP 404 (期望 404)
-        {"code":404,"message":"用户不存在: 101","data":null,"timestamp":"2026-12-30 17:13:07"}
+        {"code":404,"message":"用户不存在: 101","data":null,"timestamp":"2026-12-30 17:41:17"}
 
 5) 停用租户：发码 403 / 登录 403 / 已签发 token 403
 [PASS] 停用机构发码 → HTTP 403 (期望 403)
-        {"code":403,"message":"这个服务站暂时停止服务了，请联系社区工作人员","data":null,"timestamp":"2026-12-30 17:13:09"}
+        {"code":403,"message":"这个服务站暂时停止服务了，请联系社区工作人员","data":null,"timestamp":"2026-12-30 17:41:18"}
 [PASS] 停用机构验证码登录 → HTTP 403 (期望 403)
-        {"code":403,"message":"这个服务站暂时停止服务了，请联系社区工作人员","data":null,"timestamp":"2026-12-30 17:13:11"}
+        {"code":403,"message":"这个服务站暂时停止服务了，请联系社区工作人员","data":null,"timestamp":"2026-12-30 17:41:20"}
 [PASS] 创建临时租户（用于已签发 token 停用验证） → HTTP 200 (期望 200)
-        {"tenantId":"T-VERIFY-MY9X3ESA","status":"ACTIVE"}
+        {"tenantId":"T-VERIFY-MY9Y3M6P","status":"ACTIVE"}
 [PASS] 临时租户登录取得 token → HTTP 200 (期望 200)
-        {"tenantId":"T-VERIFY-MY9X3ESA","role":"TENANT_ADMIN"}
+        {"tenantId":"T-VERIFY-MY9Y3M6P","role":"TENANT_ADMIN"}
 [PASS] 平台停用临时租户 → HTTP 200 (期望 200)
-        {"code":0,"message":"ok","data":{"status":"DISABLED","tenantId":"T-VERIFY-MY9X3ESA"},"timestamp":"2026-12-30 17:13:17"}
+        {"code":0,"message":"ok","data":{"status":"DISABLED","tenantId":"T-VERIFY-MY9Y3M6P"},"timestamp":"2026-12-30 17:41:28"}
 [PASS] 停用后已签发 token 403（老人能懂提示） → HTTP 403 (期望 403)
-        {"code":403,"message":"这个服务站暂时停止服务了，请联系社区工作人员","data":null,"timestamp":"2026-12-30 17:13:20"}
+        {"code":403,"message":"这个服务站暂时停止服务了，请联系社区工作人员","data":null,"timestamp":"2026-12-30 17:41:29"}
 [PASS] 停用后账号登录 403 → HTTP 403 (期望 403)
-        {"code":403,"message":"这个服务站暂时停止服务了，请联系社区工作人员","data":null,"timestamp":"2026-12-30 17:13:22"}
+        {"code":403,"message":"这个服务站暂时停止服务了，请联系社区工作人员","data":null,"timestamp":"2026-12-30 17:41:31"}
         [CLEANUP] 临时验证租户已清理，不留痕
 
 6) 手机号限流 429 与微信演示绑定预览
 [PASS] 同手机号第 1 次发码（>3 次限流） → HTTP 200 (期望 200)
-        {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-003","displayName":"安悦居家服务商","maskedPhone":"139****2544","demo":true,"demoCode":"246810","expiresIn":300,"smsProvider":"DEMO_FIXED_CODE","demoHint":"演示验证码固定为 246810，仅演示机构可用；验证码已存 Redis 并校验过期与次数","productionBoundary":"生产环境须接入短信服务商下发真实验证码，当前未接通任何短信通道"},"timestamp":"2026-12-30 17:13:26"}
+        {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-003","displayName":"安悦居家服务商","maskedPhone":"139****5844","demo":true,"demoCode":"246810","expiresIn":300,"smsProvider":"DEMO_FIXED_CODE","demoHint":"演示验证码固定为 246810，仅演示机构可用；验证码已存 Redis 并校验过期与次数","productionBoundary":"生产环境须接入短信服务商下发真实验证码，当前未接通任何短信通道"},"timestamp":"2026-12-30 17:41:32"}
 [PASS] 同手机号第 2 次发码（>3 次限流） → HTTP 200 (期望 200)
-        {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-003","displayName":"安悦居家服务商","maskedPhone":"139****2544","demo":true,"demoCode":"246810","expiresIn":300,"smsProvider":"DEMO_FIXED_CODE","demoHint":"演示验证码固定为 246810，仅演示机构可用；验证码已存 Redis 并校验过期与次数","productionBoundary":"生产环境须接入短信服务商下发真实验证码，当前未接通任何短信通道"},"timestamp":"2026-12-30 17:13:29"}
+        {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-003","displayName":"安悦居家服务商","maskedPhone":"139****5844","demo":true,"demoCode":"246810","expiresIn":300,"smsProvider":"DEMO_FIXED_CODE","demoHint":"演示验证码固定为 246810，仅演示机构可用；验证码已存 Redis 并校验过期与次数","productionBoundary":"生产环境须接入短信服务商下发真实验证码，当前未接通任何短信通道"},"timestamp":"2026-12-30 17:41:34"}
 [PASS] 同手机号第 3 次发码（>3 次限流） → HTTP 200 (期望 200)
-        {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-003","displayName":"安悦居家服务商","maskedPhone":"139****2544","demo":true,"demoCode":"246810","expiresIn":300,"smsProvider":"DEMO_FIXED_CODE","demoHint":"演示验证码固定为 246810，仅演示机构可用；验证码已存 Redis 并校验过期与次数","productionBoundary":"生产环境须接入短信服务商下发真实验证码，当前未接通任何短信通道"},"timestamp":"2026-12-30 17:13:31"}
+        {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-003","displayName":"安悦居家服务商","maskedPhone":"139****5844","demo":true,"demoCode":"246810","expiresIn":300,"smsProvider":"DEMO_FIXED_CODE","demoHint":"演示验证码固定为 246810，仅演示机构可用；验证码已存 Redis 并校验过期与次数","productionBoundary":"生产环境须接入短信服务商下发真实验证码，当前未接通任何短信通道"},"timestamp":"2026-12-30 17:41:36"}
 [PASS] 同手机号第 4 次发码（>3 次限流） → HTTP 429 (期望 429)
-        {"code":429,"message":"获取验证码太频繁，请稍后再试","data":null,"timestamp":"2026-12-30 17:13:34"}
+        {"code":429,"message":"获取验证码太频繁，请稍后再试","data":null,"timestamp":"2026-12-30 17:41:38"}
 [PASS] 微信状态：诚实标注未接通 → HTTP 200 (期望 200)
         {"code":0,"message":"ok","data":{"connected":false,"mode":"DEMO_BINDING_PREVIEW","provider":"NOT_CONNECTED_DEMO_PREVIEW","message":"微信登录尚未接通，需要微信开放平台资质与 AppID 审核；当前仅为演示绑定流程预览","requirements":"微信开放平台企业资质、移动应用创建、AppID/AppSecret 审核、回调域名与 UnionID 机制","reservedAccountFields":["wechat_openid","wechat_unionid"],"reservedEndpoints":["GET /api/auth/wechat/status","POST /api/auth/wechat/demo-bind","POST /api/auth/wechat/bind"]…
 [PASS] 微信演示绑定前置发码 → HTTP 200 (期望 200)
-        {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-003","displayName":"安悦居家服务商","maskedPhone":"139****2533","demo":true,"demoCode":"246810","expiresIn":300,"smsProvider":"DEMO_FIXED_CODE","demoHint":"演示验证码固定为 246810，仅演示机构可用；验证码已存 Redis 并校验过期与次数","productionBoundary":"生产环境须接入短信服务商下发真实验证码，当前未接通任何短信通道"},"timestamp":"2026-12-30 17:13:40"}
+        {"code":0,"message":"ok","data":{"tenantId":"T-DEMO-003","displayName":"安悦居家服务商","maskedPhone":"139****5833","demo":true,"demoCode":"246810","expiresIn":300,"smsProvider":"DEMO_FIXED_CODE","demoHint":"演示验证码固定为 246810，仅演示机构可用；验证码已存 Redis 并校验过期与次数","productionBoundary":"生产环境须接入短信服务商下发真实验证码，当前未接通任何短信通道"},"timestamp":"2026-12-30 17:41:41"}
 [PASS] 微信演示绑定流程预览（不伪造登录态） → HTTP 200 (期望 200)
-        {"code":0,"message":"ok","data":{"connected":false,"demoOnly":true,"stage":"DEMO_BINDING_PREVIEW","tenantId":"T-DEMO-003","displayName":"安悦居家服务商","maskedPhone":"139****2533","wechatOpenid":"DEMO_OPENID_T-DEMO-003_2533","wechatUnionid":"DEMO_UNIONID_T-DEMO-003_2533","reservedAccountFields":["wechat_openid","wechat_unionid"],"notice":"这是演示绑定流程预览，未调用微信开放平台，也未获取真实微信身份；真实微信登录需微信开放平台资质与 AppID 审核。"},"timestamp":"2026-12-30 …
+        {"code":0,"message":"ok","data":{"connected":false,"demoOnly":true,"stage":"DEMO_BINDING_PREVIEW","tenantId":"T-DEMO-003","displayName":"安悦居家服务商","maskedPhone":"139****5833","wechatOpenid":"DEMO_OPENID_T-DEMO-003_5833","wechatUnionid":"DEMO_UNIONID_T-DEMO-003_5833","reservedAccountFields":["wechat_openid","wechat_unionid"],"notice":"这是演示绑定流程预览，未调用微信开放平台，也未获取真实微信身份；真实微信登录需微信开放平台资质与 AppID 审核。"},"timestamp":"2026-12-30 …
 
 7) 现有演示未被破坏
 [PASS] POST /api/auth/demo-login（H5/模拟器自动登录） → HTTP 200 (期望 200)
         {"tenantId":"T-DEMO-001","role":"STAFF"}
 [PASS] GET /api/system/health → HTTP 200 (期望 200)
-        {"code":0,"message":"ok","data":{"status":"UP","mysql":"UP","redis":"UP","mysqlVersion":"26.10.0","redisPong":"PONG"},"timestamp":"2026-12-30 17:13:49"}
+        {"code":0,"message":"ok","data":{"status":"UP","mysql":"UP","redis":"UP","mysqlVersion":"26.10.0","redisPong":"PONG"},"timestamp":"2026-12-30 17:41:46"}
 
 === 汇总：全部通过；所有令牌均已脱敏 ===

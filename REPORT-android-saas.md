@@ -89,7 +89,7 @@
 - **绝不发布/替换下载页 APK**：线上 APK 哈希未变；本地新编译 APK 仅留在 `android-robot/app/build/outputs/apk/debug/`。
 - **不 push 未确认界面**：本轮改动仅做本地 commit 攒批（commit hash 见下方），`main` 远端未 push，等待小乐确认后再决定 push、发布 APK 与界面定稿。
 - **后端可先上线**：已按批准上线并公网复测，未破坏现有演示。
-- **本地提交（未 push）**：`5ecff2ba011e3be4ce758124f314355384b01d75`（`feat(saas): real multi-tenant backend, Android tenant sign-in preview and 3-end copy alignment`）；本报告回填 hash 的后续本地提交亦未 push。远端 `main` 仍停在 `b42e79e`。
+- **本地提交（未 push）**：`5ecff2ba011e3be4ce758124f314355384b01d75`（`feat(saas): real multi-tenant backend, Android tenant sign-in preview and 3-end copy alignment`）、`c12fd5f`（报告回填 hash）、`0c5b17e58bdc9a17a127603dca3d0975b403d816`（`fix(deploy): harden backend keepalive and add one-click launchd enable script`）；本报告回填 hash 的后续本地提交亦未 push。远端 `main` 仍停在 `b42e79e`。
 
 ---
 
@@ -134,4 +134,4 @@
 
 ### 4. 红线复核
 
-未 push、未发布/替换下载页 APK、模型保持 Hy4.1 flash new 0.03x、未读取 Cookie/钥匙串/凭证存储。本轮新增/修改文件：`deploy/supervisor.sh`、`deploy/enable-launchd.sh`、`REPORT-android-saas.md`，本地 commit 攒批（hash 见「本地提交」后续提交），push 等待小乐确认。
+未 push、未发布/替换下载页 APK、模型保持 Hy4.1 flash new 0.03x、未读取 Cookie/钥匙串/凭证存储。本轮新增/修改文件：`deploy/supervisor.sh`、`deploy/enable-launchd.sh`、`REPORT-android-saas.md`、`docs/saas-public-evidence.txt`（复测证据刷新），本地 commit 攒批 `0c5b17e58bdc9a17a127603dca3d0975b403d816` 及报告回填提交，push 等待小乐确认。
