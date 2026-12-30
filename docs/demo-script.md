@@ -1,17 +1,17 @@
 # 5 分钟面试演示脚本（智慧养老 SaaS JD 定制原型）
 
 > 用途：面试官要求「现场演示原型」时，按本脚本 5 分钟走完技术栈、业务闭环与诚实边界。
-> 数据与截图全部虚构/真跑采集；公开演示链接为**只读静态快照**，完整可写链路请在本地启动后端后演示。
+> 数据与截图全部虚构/真跑采集；公网入口 https://eldercare.0520888.xyz/ 打开即为**真实可操作界面并直连真实后端**（非静态快照），支持现场下单、语音与 IoT 上报。
 
 ## 演示前准备（30 秒）
 
-| 项 | 本地完整演示 | 公开只读演示 |
+| 项 | 本地完整演示 | 公网真实演示（推荐，免本机启动） |
 | --- | --- | --- |
-| 入口 | `http://127.0.0.1:5174/`（H5）、`http://127.0.0.1:8082/`（机器人模拟器）、`http://127.0.0.1:8083/`（Erupt 后台）、`http://127.0.0.1:8090/`（IoT 血压计控制面板） | 见 README 顶部「公开演示链接」 |
-| 基础设施 | MySQL `:3307` + Redis `:6380`（或 `docker-compose up -d`） | 不需要，快照已内置 |
-| 后端 | `java -jar backend/target/eldercare-backend-1.0.0.jar`（`MYSQL_PORT=3307 REDIS_PORT=6380`） | 不连接后端，写操作禁用 |
-| IoT 模拟器 | `python3 iot-simulator/server.py`（MQTT `:1883` + HTTP `:8090`） | 不参与只读快照，IoT 演示切本地 |
-| 健康检查 | `curl http://127.0.0.1:8081/api/system/ping` → `mysql: UP:26.10.0`、`redis: UP:PONG` | 页面顶部显示相同快照状态 |
+| 入口 | `http://127.0.0.1:5174/`（H5）、`http://127.0.0.1:8082/`（机器人模拟器）、`http://127.0.0.1:8083/`（Erupt 后台）、`http://127.0.0.1:8090/`（IoT 血压计控制面板） | https://eldercare.0520888.xyz/ （`/`、`/robot/`、`/admin/`、`/iot/`、`/download/` 单入口） |
+| 基础设施 | MySQL `:3307` + Redis `:6380`（或 `docker-compose up -d`） | Mac 本机回环 `3307 / 6380`，经 Nginx `18088` + Cloudflare Tunnel 转发 |
+| 后端 | `java -jar backend/target/eldercare-backend-1.0.0.jar`（`MYSQL_PORT=3307 REDIS_PORT=6380`） | 真实 Spring Boot 3.5 后端，JWT + Refresh + RBAC + tenant_id 强制过滤 |
+| IoT 模拟器 | `python3 iot-simulator/server.py`（MQTT `:1883` + HTTP `:8090`） | 回环 `18090` + MQTT `18830`，经 `/iot-api/` 上报并写真实 MySQL/Redis |
+| 健康检查 | `curl http://127.0.0.1:8081/api/system/ping` → `mysql: UP:26.10.0`、`redis: UP:PONG` | `curl https://eldercare.0520888.xyz/api/system/ping`（带 Bearer token） |
 
 ---
 
@@ -71,12 +71,12 @@
 - 逐条念 README §8 核心边界：
   1. 语音默认规则关键词匹配，**不是大模型**；DeepSeek 可选模式也仅做意图枚举分类，数值始终来自 MySQL。
   2. 亲情通话占位、未接 RTC。
-  3. 多租户与角色隔离为架构预留，业务侧未实现完整多租户数据隔离与登录鉴权（Erupt UPMS 权限仅属管理后台）。
+  3. 生产级清单已实现 JWT + Refresh、RBAC、tenant_id 强制拦截、审计日志、日志脱敏、双层限流与演示/真实租户隔离；未实现多区域容灾、独立数据库实例、短信/APP 真实推送与生产级 MQTT Broker（详见 README §12.2）。
   4. 健康数据合规：《个人信息保护法》《数据安全法》、单独同意、加密、审计、脱敏；当前全为虚构演示数据。
-  5. 本机缺 Android SDK 35，Kotlin 工程未编译 APK（源码、Manifest、布局、Gradle Wrapper 完整，`./gradlew --version` 可运行）。
+  5. Android SDK 35 已安装并真编译出 Debug APK（`docs/android-build-evidence.txt`），但未在真机运行语音识别与 TTS。
   6. 微信/支付宝小程序三端构建通过但未真机运行；H5 为完整可运行端。
   7. docker-compose 按 JD 用 `mysql:8.0`；本机 Docker daemon 未运行，真跑采用本机 MySQL 26.10.0 / Redis 8.12.0（3307/6380 隔离）。
-  8. 公开演示链接因沙箱不支持 Java/MySQL/Redis，为只读静态快照，不接受写操作。
+  8. 公网入口 https://eldercare.0520888.xyz/ 打开即真实可操作界面并连真实后端（下单 / 语音 / IoT 均已公网真操作验收，见 `docs/public-live-evidence.txt`）；由 JWT、限流、CORS 白名单与演示租户定时重置保护，非静态快照，也非高可用集群。
   9. IoT 告警仅落 MySQL `notification` 表并广播到模拟主题，**未接短信/APP 推送**；MQTT Broker 为演示级最小实现（无 TLS/鉴权/集群），阈值为演示规则非医疗诊断标准。
   10. IoT 控制面板的充气倒计时为 5 秒演示动画，定时自动上报为浏览器端定时器（关页即停），非真实设备固件或袖带传感器。
 
@@ -93,7 +93,7 @@
 | 亲情通话能打吗？ | 不能，是防误触入口占位，生产需另接 RTC；已在 README 与页面明确标注。 |
 | 多租户/权限为什么没做全？ | 作为架构预留，当前演示聚焦 JD 功能与栈对齐；Erupt UPMS 权限属于管理后台，业务 API 未做完整租户隔离与鉴权，属于明确的诚实边界。 |
 | 健康数据如何合规？ | 真实上线需单独同意、传输与存储加密、审计日志、脱敏与最小必要采集；本项目演示数据全部虚构，未接入任何真实个人健康信息。 |
-| Android 为什么没 APK？ | 本机无 Android SDK 35，`./gradlew :app:compileDebugKotlin` 报 `SDK location not found`；源码结构完整，装 SDK 后即可编译。 |
+| Android APK 真编译了吗？ | 已安装 Android SDK 35 并 `./gradlew :app:assembleDebug` 真编译出 `app-debug.apk`（`docs/android-build-evidence.txt`）；但未在真实设备运行语音识别与 TTS，离线缓存用 SharedPreferences 而非 Room。 |
 | IoT 告警真的推到家属手机了吗？ | 没有。仅落 MySQL `notification` 表并广播到模拟 MQTT 主题，诚实标注为站内通知记录；生产需另接短信/APP 推送网关、频次控制与用户授权。 |
 | 为什么自己写 MQTT Broker 而不用 EMQX/Mosquitto？ | 为了零外部依赖、可一键启动面试演示；实现为最小 MQTT 3.1.1（CONNECT/PUBLISH/SUBSCRIBE/PINGREQ），不支持 TLS、鉴权、持久化会话和集群，生产应替换为成熟 Broker 并加设备证书与 ACL。 |
 | 血压阈值 140/90 是医疗标准吗？ | 不是，只是 `application.yml` 中可配置的演示阈值，用于触发站内通知闭环，不构成医疗诊断或告警合规依据。 |
@@ -105,7 +105,7 @@
 
 1. **后端连不上**：先 `curl http://127.0.0.1:8081/api/system/ping`；若 MySQL/Redis 未起，启动 `docker-compose up -d` 或本机 3307/6380 实例；前端无后端时会显示明确错误提示，不会用假数据冒充。
 2. **麦克风不可用 / 浏览器不支持 Web Speech API**：模拟器提供文本输入兜底，直接输入「帮我查一下上次量的血压」。
-3. **公开演示链接误以为可写**：说明只读快照是为防写滥用，写操作演示切本地 H5 与后端。
+3. **公网入口 401/429**：写接口需 H5 自动登录后携带 Bearer token；连续请求触发双层限流会返回 429，等待窗口后重试，证据见 `docs/deploy-curl-evidence.txt`。
 4. **DeepSeek 不可用**：`mode=rule` 或默认 `mode=auto` 自动降级规则引擎，链路不受影响。
 5. **IoT 模拟器端口冲突**：用 `python3 iot-simulator/server.py --http-port 8091 --mqtt-port 1884` 覆盖端口，并通过 `ELDERCARE_BACKEND` / `IOT_MQTT_HOST` 指向对应服务；一键脚本用 `IOT_SIM_URL` 覆盖地址。
 6. **演示前想恢复基线 138/86**：重新导入 `backend/src/main/resources/db/{schema,data}.sql` 并删除 Redis 键 `eldercare:health:latest:BLOOD_PRESSURE:1`、`eldercare:health:latest:BLOOD_PRESSURE:4`、`eldercare:iot:heartbeat:BP-DEMO-001`、`eldercare:iot:heartbeat:BP-DEMO-002` 及临时 `notification` / `iot_device` 记录。
@@ -118,4 +118,5 @@
 - 测试：`cd backend && MYSQL_PORT=3307 REDIS_PORT=6380 mvn test` → 11/11 全绿（真 MySQL + 真 Redis）；`admin-erupt` 工具测试 1/1 通过
 - 补充 14 验收证据：`docs/acceptance-evidence.txt`（MyBatis-Plus / Spring AI / erupt-ai / `tenant_id`）、`docs/android-build-evidence.txt`（Android SDK 35 真编译出 APK）
 - 构建：`npm run build:h5` / `build:mp-weixin` / `build:mp-alipay` 全部通过
-- 详细对照与边界：`README.md` §2、§3、§7、§8；`REPORT.md`
+- 公网真操作验收（下单 / 语音 / IoT）：`docs/public-live-evidence.txt`、`docs/screenshots/11~13-public-live-*.png`；复现 `node deploy/verify-public-live.mjs`
+- 详细对照与边界：`README.md` §2、§3、§7、§8、§12；`REPORT-deploy.md`

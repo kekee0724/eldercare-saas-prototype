@@ -152,3 +152,16 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 - **实现**：`frontend-uniapp/src/i18n/index.ts` + `components/LangToggle.vue` + 7 页；`deploy/www/shared/i18n.js`（Nginx `/shared/`、Docker 同步）；`deploy/nginx.conf`、`deploy/sync-www.sh`、`deploy/docker/*`；后端 `CORS_ALLOWED_ORIGINS` 增加回环同源以便本地验收（仍为精确白名单，无通配符）。
 - **验收证据**：公网入口运行 `deploy/verify-i18n.mjs`，**12 页 × 中英 2 态 = 24 个页面状态全部就绪，0 违规**（自动扫描中文态拉丁字母、英文态汉字、技术字段黑名单，含语音播报交互文本）；`?debug=1` 门控抽验通过。证据见 `docs/i18n-evidence.txt` 与 `docs/screenshots/i18n/`（25 张截图）。
 - **诚实边界**：`/admin/` 为第三方 Erupt 技术后台、Android APK 内置原生界面未做双语；「全站」指全部业务 Web 入口。
+
+---
+
+## 14. 公网真实界面与真操作验收（补充七）
+
+- **入口即真实系统**：https://eldercare.0520888.xyz/ 打开即 uni-app H5 真构建产物，同源 `/api` 直连真实 Spring Boot 3.5 + MySQL 3307 + Redis 6380；`/robot/`、`/iot/` 同样默认同源调用真实后端，不存在静态快照冒充。README 顶部、§7、§8、§12.5.1 及 `docs/demo-script.md`、`REPORT.md` 中的旧只读快照链接已全部替换为该真实部署链接。
+- **浏览器真点击验收（PASS）**：`deploy/verify-public-live.mjs` 经公网域名用无头 Chrome 真实操作三场景，证据 `docs/public-live-evidence.txt`：
+  1. **下单**：H5 家属端点击「确认预约」→ `POST /api/appointments` 200 → 页面回执「预约成功：助浴护理 2026-12-31 14:00-15:00」，公网回读预约列表新增记录；另经公网 `POST /api/orders` 创建订单 #20 并 `POST /api/orders/20/status` 流转至 `ACCEPTED`，H5/API 回读一致。
+  2. **语音**：机器人模拟器点击「语音助手」→「查询并播报」→ `POST /api/voice/query` 200 → 播报「最近一次血压为 152 比 96 毫米汞柱」，数值来自 MySQL 最新记录，非静态文案。
+  3. **IoT**：IoT 面板点击「偏高 152/96/88」预设 →「开始测量并上报」（5 秒充气动画）→ `/iot-api/device/heartbeat` + `/iot-api/device/report`（MQTT）→ 后端写 MySQL + 刷新 Redis → 语音播报「152 比 96」+ 家属站内告警通知 `id=20` + 设备心跳 `online=true`，公网回读全部一致。
+- **网络层证据**：证据文件第 4 节记录浏览器实际发出的 200 XHR/Fetch（`/api/auth/demo-login`、`/api/appointments`、`/api/voice/query`、`/iot-api/device/report` 等），证明前端与真实后端实时交互。
+- **截图**：`docs/screenshots/11-public-live-h5-order.png`、`12-public-live-voice.png`、`13-public-live-iot.png`。
+- **防滥用仍然有效**：公网可写但受 JWT + Refresh、RBAC、`tenant_id` 强制拦截、Nginx/Redis 双层限流与 CORS 白名单约束；未登录写 401、越权 403、连续写 429、恶意 Origin 无 ACAO（详见 §5 与 `docs/deploy-curl-evidence.txt`）。验收产生的重复预约已通过公网 `DELETE` 清理，演示租户每 6 小时自动重置。

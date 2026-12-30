@@ -9,11 +9,11 @@
 
 推送方式：本地建仓 + 多个 commit 攒批，分别 `git push -u origin main` / `git push -u gitee main`，未使用 GitHub/Gitee API 逐文件提交。补充 Erupt 2.5.0、DeepSeek 可选意图分类、公开只读演示、IoT 模拟器与控制面板、以及补充 14 验收缺项补齐后，均本地攒批提交并一次性推送双仓，`git ls-remote origin/gitee HEAD refs/heads/main` 核实两者一致（最终 HEAD 以仓库实际为准）。
 
-**公开演示链接（补充 9，可直接发给面试官）**：https://eldercare-jd-demo.app.workbuddy.host/?sharecode=JLQMWU7AWT
-- 只读静态快照演示（不连接后端、不接受写操作，防公开滥用），源自真跑 Spring Boot 3.5 + MySQL + Redis 导出的虚构数据；发布结果 `verified: true`，无头浏览器实测页面、快照 JSON 与 5 张截图全部加载正常。
-- **部署卡点**：应用发布沙箱仅提供单端口 HTTP 服务，不支持 Java/Maven/Gradle 运行时，也不提供 MySQL/Redis；因此无法把真实业务后端直接公开，采用只读快照方案，完整可写链路按 README 第 6 节本地启动。
-- **5 分钟演示脚本**：[docs/demo-script.md](docs/demo-script.md)；README 开头已明确写明「为智慧养老 SaaS 岗位 JD 逐条定制」并链接该演示与脚本。
-- 注：公开只读快照采集于补充 12 之前，展示的是 138/86 基线；IoT 一键上报写操作不进入公开链接，需在本地启动 `iot-simulator/` 演示。
+**真实公网演示入口（补充七更新，取代早期只读静态快照链接）**：https://eldercare.0520888.xyz/
+- 打开即真实可操作界面并直连真实后端（Spring Boot 3.5 + MySQL + Redis + IoT 模拟服务），非静态快照；支持真实预约下单、订单状态流转、语音查血压与 IoT 上报。
+- 单入口 Nginx `127.0.0.1:18088` + Cloudflare Tunnel `mac-mini`，JWT + Refresh、RBAC、tenant_id 强制过滤、双层限流与 CORS 白名单保护；详见 `REPORT-deploy.md` 与 README §12。
+- 公网真操作验收证据：`docs/public-live-evidence.txt` 与 `docs/screenshots/11~13-public-live-*.png`（H5 下单 / 语音 / IoT 上报全链路写库回读 PASS）。
+- **5 分钟演示脚本**：[docs/demo-script.md](docs/demo-script.md)；README 开头已明确写明「为智慧养老 SaaS 岗位 JD 逐条定制」并链接该真实公网入口与脚本。
 
 ## 2. Commit 列表
 
@@ -112,7 +112,7 @@
 1. **Android 真机未运行（补充 14⑤ 更新）**：已真编译出 Debug APK（见 §3 与 `docs/android-build-evidence.txt`），但未在真实 Android 设备/模拟器运行语音识别、TTS 与局域网后端联调；离线缓存为 SharedPreferences 而非 Room，数据量增大后可迁移。
 2. **小程序真机未运行**：三端构建均通过，但微信/支付宝小程序未在开发者工具真机运行（需替换 `mp-weixin.appid` 占位并配置合法域名）；H5 为完整可运行演示端。
 3. **MySQL 版本差异**：`docker-compose.yml` 按 JD 使用 `mysql:8.0`；本机 Docker daemon 未运行，真跑验证使用 Homebrew MySQL `26.10.0`（兼容 MySQL 8 协议与 SQL）+ Redis `8.12.0`，端口 3307/6380 隔离。
-4. **公开演示链接与部署卡点**：已发布只读静态快照演示（见 §1），沙箱不支持 Java/Maven/Gradle 与 MySQL/Redis，故公开链接不连真实后端、不接受写操作；完整可写链路按 README 第 6 节本地启动。
+4. **公网真实入口与边界（补充七更新）**：https://eldercare.0520888.xyz/ 打开即真实界面连真实后端（见 §1 与 `docs/public-live-evidence.txt`），已无静态快照；托管在个人 Mac 本机并依赖 Cloudflare Tunnel 与保活脚本，非高可用集群，仅供演示，勿录入真实个人信息。
 5. **语音意图不是大模型（补充 14② 更新）**：`/api/voice/query` 默认引擎为规则+关键词匹配（`engine: rule-keywords-prototype`），不包装为 LLM/NLP 能力；注入本地环境变量 `DEEPSEEK_API_KEY` 后，Spring AI `1.1.2` `ChatClient` 经 OpenAI 兼容协议调用 DeepSeek **仅做 7 类意图枚举分类**（`engine: deepseek-intent-classifier`），无 Key 或远端失败自动降级规则引擎。数值与播报文本始终来自本地 MySQL/MyBatis-Plus 真实记录，不让模型生成健康数值或诊断结论。erupt-ai `2.5.0` 仅在独立 `admin-erupt/` 模块注册 `QUERY_LATEST_BP` 工具，与 Spring AI 分工见 README §3。
 6. **亲情通话占位与 RTC**：Android 与模拟器亲情通话仅为防误触入口占位，未接真实通话；真实通话需另接 RTC（声网/腾讯云 TRTC/WebRTC）与信令、号码隐私保护。
 7. **多租户与角色隔离边界（补充 14⑥ 更新）**：7 张业务表已加 `tenant_id` 字段与索引，MyBatis-Plus `TenantLineInnerInterceptor` 自动行级过滤、单租户 seed `T-DEMO-001`，支持 `X-Tenant-Id` 白名单切换演示；但**不是生产级鉴权**：尚未接入登录态与服务端 RBAC，租户身份可经请求头指定，也未做多 schema / 租户级密钥隔离；Erupt UPMS 的权限仅属管理后台。
