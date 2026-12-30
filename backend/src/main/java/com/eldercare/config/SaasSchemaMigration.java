@@ -98,7 +98,92 @@ public class SaasSchemaMigration implements ApplicationRunner {
         renameExistingDemoRows();
         seedDemoTenantTwoData();
         seedFamilyContacts();
+        seedMultiTenantBindingDemo();
         seedAppVersions();
+    }
+
+    /**
+     * 老人多机构绑定与家属多机构下单：绑定关系为多对多（phone × tenant_id → elder_user_id），
+     * 梁秀兰在榕安邻里照护站与松和长者颐养中心各有独立档案、健康、通话与订单任务，默认上次机构为 T-DEMO-001。
+     */
+    private void seedMultiTenantBindingDemo() {
+        jdbc.execute("""
+                CREATE TABLE IF NOT EXISTS elder_tenant_binding (
+                  phone VARCHAR(32) NOT NULL COMMENT '预绑定手机号',
+                  tenant_id VARCHAR(32) NOT NULL COMMENT '机构租户标识',
+                  elder_user_id BIGINT NOT NULL COMMENT '该机构下的长辈档案编号',
+                  family_user_id BIGINT DEFAULT NULL COMMENT '该机构下的家属档案编号',
+                  last_used_at DATETIME DEFAULT NULL COMMENT '最近一次登录/切换时间，用于默认上次机构',
+                  sort_order INT NOT NULL DEFAULT 0,
+                  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  PRIMARY KEY (phone, tenant_id),
+                  INDEX idx_etb_elder (tenant_id, elder_user_id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """);
+        // 从既有单机构绑定表幂等迁移，不破坏已上线演示数据
+        jdbc.update("""
+                INSERT IGNORE INTO elder_tenant_binding
+                  (phone, tenant_id, elder_user_id, family_user_id, last_used_at, sort_order)
+                SELECT phone, tenant_id, elder_user_id, family_user_id, CURRENT_TIMESTAMP, 1
+                FROM elder_phone_binding
+                """);
+        jdbc.update("""
+                INSERT IGNORE INTO elder_tenant_binding
+                  (phone, tenant_id, elder_user_id, family_user_id, last_used_at, sort_order)
+                VALUES ('13800000001', 'T-DEMO-002', 106, 107, NULL, 2)
+                """);
+        // 默认上次机构为 T-DEMO-001（保持主链路血压基线 138/86 不变）
+        jdbc.update("""
+                UPDATE elder_tenant_binding SET last_used_at = CURRENT_TIMESTAMP
+                WHERE phone = '13800000001' AND tenant_id = 'T-DEMO-001' AND last_used_at IS NULL
+                """);
+
+        // 第二家机构下梁秀兰的独立演示档案与家属/护工，ID 从 106 起，与 T-DEMO-001 完全隔离
+        jdbc.update("""
+                INSERT IGNORE INTO sys_user (id, name, role, contact_code, address, remark, tenant_id) VALUES
+                  (106, '梁秀兰', 'ELDER', 'DEMO2-E-003', '松和院区 1 号楼 101', '演示数据', 'T-DEMO-002'),
+                  (107, '梁志远', 'FAMILY', 'DEMO2-F-003', '松和院区 1 号楼 101', '演示数据', 'T-DEMO-002'),
+                  (108, '梁秀英', 'FAMILY', 'DEMO2-F-004', '松和院区 1 号楼 101', '演示数据', 'T-DEMO-002'),
+                  (109, '陈素琴', 'CAREGIVER', 'DEMO2-C-002', '松和长者颐养中心', '演示数据', 'T-DEMO-002')
+                """);
+        jdbc.update("""
+                INSERT IGNORE INTO health_record
+                  (id, elder_user_id, record_type, systolic, diastolic, heart_rate, glucose_value,
+                   spo2, temperature, measured_at, source, tenant_id) VALUES
+                  (201, 106, 'BLOOD_PRESSURE', 124, 78, NULL, NULL, NULL, NULL, '2026-12-29 08:30:00', 'DEMO', 'T-DEMO-002'),
+                  (202, 106, 'BLOOD_PRESSURE', 122, 76, NULL, NULL, NULL, NULL, '2026-12-30 08:30:00', 'DEMO', 'T-DEMO-002'),
+                  (203, 106, 'HEART_RATE', NULL, NULL, 72, NULL, NULL, NULL, '2026-12-30 08:32:00', 'DEMO', 'T-DEMO-002'),
+                  (204, 106, 'BLOOD_GLUCOSE', NULL, NULL, NULL, 5.40, NULL, NULL, '2026-12-30 07:40:00', 'DEMO', 'T-DEMO-002'),
+                  (205, 106, 'BLOOD_OXYGEN', NULL, NULL, NULL, NULL, 98, NULL, '2026-12-30 08:35:00', 'DEMO', 'T-DEMO-002'),
+                  (206, 106, 'BODY_TEMPERATURE', NULL, NULL, NULL, NULL, NULL, 36.5, '2026-12-30 08:36:00', 'DEMO', 'T-DEMO-002')
+                """);
+        jdbc.update("""
+                INSERT IGNORE INTO family_contact
+                  (id, elder_user_id, family_user_id, relation, contact_code, demo_tag, sort_order, tenant_id) VALUES
+                  (101, 106, 107, '儿子', 'DEMO2-F-003', '演示', 1, 'T-DEMO-002'),
+                  (102, 106, 108, '女儿', 'DEMO2-F-004', '演示', 2, 'T-DEMO-002')
+                """);
+        jdbc.update("""
+                INSERT IGNORE INTO family_call_record
+                  (id, elder_user_id, family_contact_id, family_user_id, family_name, relation,
+                   status, notice, created_at, tenant_id) VALUES
+                  (101, 106, 101, 107, '梁志远', '儿子', 'DEMO_PLACEHOLDER',
+                   '亲情通话为演示入口占位，RTC 未接通，确认后仅写入演示通话记录，不会真的拨通电话',
+                   '2026-12-30 10:00:00', 'T-DEMO-002')
+                """);
+        jdbc.update("""
+                INSERT IGNORE INTO service_order
+                  (id, order_no, family_user_id, elder_user_id, caregiver_user_id, service_type,
+                   time_slot, address, status, remark, tenant_id) VALUES
+                  (201, 'EC2-20261231-0003', 107, 106, 109, '助浴护理',
+                   '2026-12-31 14:00-15:00', '松和院区 1 号楼 101', 'ACCEPTED', '演示订单', 'T-DEMO-002')
+                """);
+        jdbc.update("""
+                INSERT IGNORE INTO care_task
+                  (id, order_id, caregiver_user_id, elder_user_id, service_type,
+                   due_time, status, service_note, tenant_id) VALUES
+                  (201, 201, 109, 106, '助浴护理', '2026-12-31 14:00:00', 'ACCEPTED', '待提交服务记录', 'T-DEMO-002')
+                """);
     }
 
     /** 安伴亲情通话：幂等补齐梁秀兰的 3 位演示家属档案与联系人关系（仅演示字段）。 */

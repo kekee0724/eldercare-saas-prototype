@@ -41,11 +41,17 @@ public class JwtService {
     }
 
     public String issueAccessToken(String tenantId, String username, String role) {
+        return issueAccessToken(tenantId, username, role, null);
+    }
+
+    /** 老人本人身份携带绑定长辈编号 euid，保障多机构切换后 /me、健康、语音与通话归属始终准确。 */
+    public String issueAccessToken(String tenantId, String username, String role, Long elderUserId) {
         long now = Instant.now().getEpochSecond();
         Map<String, Object> claims = new LinkedHashMap<>();
         claims.put("sub", username);
         claims.put("tid", tenantId);
         claims.put("role", role);
+        if ("ELDER".equals(role) && elderUserId != null) claims.put("euid", elderUserId);
         claims.put("iat", now);
         claims.put("exp", now + accessTtlSeconds);
         claims.put("jti", sha256(username + ":" + now + ":" + System.nanoTime()).substring(0, 12));

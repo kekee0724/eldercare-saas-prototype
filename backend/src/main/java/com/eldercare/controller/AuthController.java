@@ -13,6 +13,7 @@ import jakarta.validation.constraints.NotBlank;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** JWT + Refresh 强鉴权入口，及演示手机号验证码登录与微信演示绑定预览。 */
@@ -37,6 +38,7 @@ public class AuthController {
     public record SmsCodeRequest(@NotBlank String tenantId, @NotBlank String phone) {}
     public record PhoneLoginRequest(@NotBlank String tenantId, @NotBlank String phone, @NotBlank String code) {}
     public record ElderLoginRequest(String tenantId, @NotBlank String phone, @NotBlank String code) {}
+    public record ElderSwitchTenantRequest(@NotBlank String tenantId, String refreshToken) {}
     public record WechatDemoBindRequest(@NotBlank String tenantId, @NotBlank String phone,
                                         @NotBlank String code, String nickname) {}
     public record WechatBindRequest(String code, String openid, String unionid) {}
@@ -90,6 +92,17 @@ public class AuthController {
         return ApiResponse.ok(tokens);
     }
 
+    /** 安伴老人本人身份切换已绑定机构：重新签发新租户令牌，身份/健康/通话随机构隔离。 */
+    @PostMapping("/elder-switch-tenant")
+    public ApiResponse<Map<String, Object>> elderSwitchTenant(
+            @jakarta.validation.Valid @RequestBody ElderSwitchTenantRequest req, HttpServletRequest request) {
+        Map<String, Object> tokens = authService.switchElderTenant(req.tenantId(), req.refreshToken());
+        auditService.record((String) tokens.get("tenantId"), (String) tokens.get("username"), "ELDER",
+                "POST", "/api/auth/elder-switch-tenant", 200, "SUCCESS",
+                "elder tenant switch from " + tokens.get("switchedFrom"), AuthFilter.clientIp(request));
+        return ApiResponse.ok(tokens);
+    }
+
     @PostMapping("/refresh")
     public ApiResponse<Map<String, Object>> refresh(@RequestBody RefreshRequest req, HttpServletRequest request) {
         Map<String, Object> tokens = authService.refresh(req.refreshToken());
@@ -113,6 +126,10 @@ public class AuthController {
         info.put("role", p.role());
         info.put("demoAdminToken", p.demoAdminToken());
         info.putAll(authService.elderProfileFor(p.tenantId()));
+        if ("ELDER".equals(p.role()) && info.get("elderUserId") instanceof Number n) {
+            List<String> phones = authService.phonesForElder(p.tenantId(), n.longValue());
+            if (!phones.isEmpty()) info.put("boundTenants", authService.phoneBinding(phones.get(0)).get("tenants"));
+        }
         return ApiResponse.ok(info);
     }
 

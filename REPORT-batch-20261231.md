@@ -323,3 +323,24 @@
    - 新增 `deploy/verify-copy-clean.py` → `docs/copy-clean-evidence-20261231.txt`：**72 PASS / 0 FAIL**（唯一说明 1 处、其余页面/卡片 0 处、保留项齐全、中英属性对应、公网 4 页与 28 张双语截图哈希一致）。
    - `deploy/verify-icon-clean.py` **82 PASS / 0 FAIL**，`deploy/verify-bp-screenshots.mjs` **52/52 PASS**，`deploy/verify-site-links.mjs` **PASS**，`deploy/verify-final-release.mjs` **210/210 PASS**；主链路老人 #1 最新血压仍为 `138/86`。
 6. **边界与红线**：四 App APK 字节与后端业务代码未改动；原生新文案待下次发版随新 APK 生效；计费继续 Hy4.1 flash new 0.03x、未切更高、未绑卡；未读取 Cookie、钥匙串、密码管理器或凭证存储，未打印 key/token/验证码；2 个未跟踪 `.miora` 未动。
+
+## 21. 老人多机构绑定切换 + 家属多机构下单（2026-12-31）
+
+1. **数据模型与迁移**：
+   - 新增 `elder_tenant_binding`（`phone × tenant_id` 联合主键，`elder_user_id`、`family_user_id`、`last_used_at`、`sort_order`），`SaasSchemaMigration` 幂等建表并从既有 `elder_phone_binding` 迁移；`schema.sql` 与 `data.sql` 同步；`reset-demo-data.sh` 不删除绑定表，仅重灌 `T-DEMO-001` 业务行，切换记忆不丢。
+   - 梁秀兰绑定两家机构：`T-DEMO-001` 榕安邻里照护站（长辈 `1`、家属 `2` 梁志远，血压基线 `138/86` 不变）与 `T-DEMO-002` 松和长者颐养中心（长辈 `106` 梁秀兰、家属 `107` 梁志远 / `108` 梁秀英、护工 `109` 陈素琴，血压 `122/76`，含心率、血糖、血氧、体温、2 位联系人、1 条亲情通话记录、1 条订单与 1 条护工任务）；默认上次机构 `T-DEMO-001`。
+   - `HealthService.latestCacheKey` 补入 `TenantContext.get()`，Redis 最新值缓存按机构隔离；`JwtService` 为 ELDER 令牌写入 `euid`，`Principal` 与 `AuthFilter` 解析后再经 `AuthService.elderProfileFor` 统一驱动 `/api/auth/me`、健康、语音与亲情通话归属。
+2. **接口与授权矩阵**：
+   - `GET /api/public/phone-binding?phone=...` 返回 `boundTenants` 全量列表与 `lastUsed` 默认机构；`POST /api/auth/elder-login` 支持默认上次机构或显式已绑定机构。
+   - `POST /api/auth/elder-switch-tenant`（ELDER 认证）：校验绑定关系与目标机构 `ACTIVE`，更新 `last_used_at`，重签新租户 JWT/刷新令牌并作废旧刷新令牌；返回 `switchedFrom`、`boundTenants` 与归属档案。未绑定机构 403、停用机构 403、租户头不一致 403、未认证 401。
+   - `POST /api/orders` 新增可选 `tenantId`：跨机构写单前依次校验机构状态与演示范围、`elder_tenant_binding` 老人-家属绑定、`family_contact` 联系人列表，全部通过后在目标租户上下文写单；订单按机构隔离，跨机构按 ID 查询 404；护工任务由 MyBatis-Plus 行级隔离，跨机构接单 404。
+3. **界面与截图**：
+   - 安伴 Android：`ApiModels.kt` / `ApiService.kt` 新增 `BoundTenantDto`、`ElderSwitchTenantRequest` 与切换接口；`LoginViewModel.kt` / `PhoneLoginScreen.kt` 展示已绑定机构大字列表并可选初始机构；`HomeViewModel.kt` / `HomeScreen.kt` 身份卡增加切换入口，切换后保存新会话、清 Room 缓存并刷新身份/健康/通话；`SessionManager.kt` 拆分 `clearCache()`。
+   - H5：`session.ts` 新增公开只读 `publicPhoneBinding`，`appointment.vue` 下单模式增加机构选择并带出对应长辈/家属编号与地址，跨机构下单回读机构与订单号；`i18n/index.ts` 中英词条同步；官网 `deploy/www/site/index.html` 第 153 / 415 / 464 行中英同步多机构说明（保持首屏唯一统一声明）。
+   - 新增截图脚本 `deploy/capture-multi-tenant-shots.mjs` → `docs/screenshots/multi-tenant-20261231/` 6 张：`01-login-bound-tenants-zh.png`、`02-login-bound-tenants-en.png`、`03-switch-tenant-dialog-zh.png`、`04-switch-tenant-dialog-en.png`、`05-multi-tenant-order-zh.png`、`06-multi-tenant-order-en.png`，均标注「渲染示意 · 非真机实拍 · 数据走公网真接口」，使用定版 Gemini 横排屋檐安伴图标。
+   - 官网 `docs/screenshots/site/` 19 张、`i18n/` 28 张双语截图及 README 展示图 3 张按新文案重截并同步公网 `/shots/`。
+4. **测试与公网复测**：
+   - 后端新增 `MultiTenantBindingTest`（4 项：绑定列表、切换隔离与默认上次机构、越权拒绝、多机构下单与订单/任务隔离），`mvn -B package` **43/43 PASS**。
+   - 新增 `deploy/verify-multi-tenant-binding.mjs` → `docs/multi-tenant-binding-evidence-20261231.txt` **32 PASS / 0 FAIL**，覆盖公网真接口登录、切换前后 `138/86` → `122/76` 与语音/通话隔离、切回恢复、跨机构下单与 403/404 越权；验收订单保留在 `T-DEMO-002` 供回查，主链路 `T-DEMO-001` 血压基线不变。
+   - 门禁：`deploy/verify-copy-clean.py`、`deploy/verify-icon-clean.py`、`deploy/verify-bp-screenshots.mjs`、`deploy/verify-final-release.mjs`、`deploy/verify-site-links.mjs` 均通过；H5 构建成功、安伴 Kotlin `compileDebugKotlin` 通过。
+5. **边界**：四 App 已发布 APK 字节未改，安伴原生多机构登录列表与首页切换待下次发版生效，H5 与官网已生效；`verify-site.mjs` 为历史严格脚本，对站点演进项存在既有不兼容，未作为本轮门禁；计费继续 Hy4.1 flash new 0.03x、未切更高、未绑卡；未读取 Cookie、钥匙串、密码管理器或凭证存储，未打印 key/token/验证码；2 个未跟踪 `.miora` 未动。

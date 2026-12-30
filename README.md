@@ -659,3 +659,12 @@ docker compose up -d --build
 - **唯一统一说明**：仅官网首屏 `.hero-note` 一处，中英同步说明「演示数据 · AI 基于演示数据库查询不编造 · 非医疗诊断」；官网页脚与其余页面、卡片、截图画面中的重复「演示数据 / 虚构 / 不编造 / 不造假 / 不伪造」声明清零。保留老人名旁「演示」身份胶囊与健康数值旁「非医疗诊断」安全标注。
 - **清理与同步**：官网、下载页、共享 i18n、H5、安伴 Android、安伴健康、模拟器与预览页、截图生成脚本逐处清理；H5 重新构建、Android Kotlin 两模块编译通过；按新文案重截官网、i18n、身份绑定、亲情通话、血压计、Android 预览与全流程截图，归档副本与镜像同步；历史阶段报告原文保留当时记录。详见 `REPORT-batch-20261231.md` 第 20 节。
 - **复测与证据**：`python3 deploy/verify-copy-clean.py` → `docs/copy-clean-evidence-20261231.txt` **72 PASS / 0 FAIL**（公网 4 页仅首屏 1 处统一说明、227 组中英属性对应、28 张双语截图公网与仓内哈希一致、保留项齐全）；`deploy/verify-icon-clean.py` **82 PASS / 0 FAIL**，`deploy/verify-final-release.mjs` **210/210 PASS**；四 App APK 字节与后端业务代码未改动。
+
+### 21. 老人多机构绑定切换与家属多机构下单（2026-12-31）
+
+- **多对多绑定**：新增 `elder_tenant_binding`（`phone × tenant_id → elder_user_id / family_user_id / last_used_at`），幂等迁移既有 `elder_phone_binding`，默认上次机构；梁秀兰（预绑定手机号后台登记）同时绑定榕安邻里照护站（`T-DEMO-001`，长辈 #1）与松和长者颐养中心（`T-DEMO-002`，长辈 #106），两机构各有独立档案、健康数值（#1 `138/86`、#106 `122/76`）、家属联系人与通话记录；健康最新值缓存键补入租户，杜绝跨机构串值。
+- **切换接口与归属**：`POST /api/auth/elder-switch-tenant` 校验当前 ELDER 身份、绑定关系与目标机构状态，重签带 `euid` 的租户 JWT 与刷新令牌并按上次机构记住选择；`/api/auth/me`、健康、语音与亲情通话统一以 JWT 归属解析，切换后身份与数据随机构隔离；切换未绑定/停用机构 403，租户头与 JWT 不一致 403，未认证 401。
+- **家属多机构下单**：`POST /api/orders` 支持可选 `tenantId`；跨机构下单须同时通过机构状态、老人-家属多机构绑定关系与家属联系人列表校验后才按目标租户写单；订单按机构隔离，跨机构订单编号查询 404，护工只见本机构任务，跨机构接单 404。
+- **界面同步**：安伴登录页显示已绑定机构列表并可选初始机构，首页身份卡增加切换入口（切换后刷新身份、健康与亲情通话）；H5 下单页增加下单机构选择，订单落目标机构并按机构隔离展示；官网中英同步能力与入口说明。
+- **证据与验收**：后端新增 `MultiTenantBindingTest`，`mvn -B package` **43/43 PASS**；公网 `node deploy/verify-multi-tenant-binding.mjs` → `docs/multi-tenant-binding-evidence-20261231.txt` **32 PASS / 0 FAIL**；渲染示意截图 `docs/screenshots/multi-tenant-20261231/` 6 张（中英各 3 张，非真机实拍，数据走公网真接口）；官网与双语截图按新文案重截同步，`verify-copy-clean.py`、`verify-icon-clean.py`、`verify-bp-screenshots.mjs`、`verify-final-release.mjs` 均通过。详见 `REPORT-batch-20261231.md` 第 21 节。
+- **边界**：四 App 已发布 APK 字节未改，安伴原生多机构界面改动待下次发版生效；`verify-site.mjs` 为历史严格脚本，对站点后续演进项存在既有不兼容，未作为本轮门禁。

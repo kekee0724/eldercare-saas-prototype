@@ -3,6 +3,8 @@ package com.eldercare.robot.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eldercare.robot.data.ApiService
+import com.eldercare.robot.data.BoundTenantDto
+import com.eldercare.robot.data.ElderSwitchTenantRequest
 import com.eldercare.robot.data.FamilyCallRecordDto
 import com.eldercare.robot.data.FamilyCallRequest
 import com.eldercare.robot.data.FamilyContactDto
@@ -33,6 +35,9 @@ class HomeViewModel @Inject constructor(
         val callHistory: List<FamilyCallRecordDto> = emptyList(),
         val familyNotice: String? = null,
         val callFeedback: String? = null,
+        val boundTenants: List<BoundTenantDto> = emptyList(),
+        val switching: Boolean = false,
+        val switchFeedback: String? = null,
     )
 
     private val _ui = MutableStateFlow(UiState())
@@ -66,7 +71,12 @@ class HomeViewModel @Inject constructor(
                             tenantTypeName = me?.tenantTypeName ?: session.tenantTypeName,
                             communityLabel = me?.communityLabel ?: session.communityLabel,
                             role = me?.role ?: session.role,
+                            elderUserId = me?.elderUserId ?: session.elderUserId,
+                            elderName = me?.elderName ?: session.elderName,
+                            familyUserId = me?.familyUserId ?: session.familyUserId,
+                            familyName = me?.familyName ?: session.familyName,
                         ),
+                        boundTenants = me?.boundTenants.orEmpty(),
                         connected = ok,
                         message = if (ok) "演示服务正常，可以正常使用" else UserFacingError.GENERIC_MESSAGE,
                     )
@@ -101,6 +111,53 @@ class HomeViewModel @Inject constructor(
                 callHistory = calls?.items.orEmpty(),
                 familyNotice = contacts?.notice ?: calls?.notice,
             )
+        }
+    }
+
+    /** 切换已绑定机构：由后端重签租户令牌，切换后刷新身份、健康与亲情通话数据。 */
+    fun switchTenant(tenantId: String) {
+        viewModelScope.launch {
+            val session = sessionManager.session.first()
+            if (session == null) {
+                _ui.update { it.copy(switchFeedback = "请先登录后再切换机构") }
+                return@launch
+            }
+            _ui.update { it.copy(switching = true, switchFeedback = null) }
+            try {
+                val envelope = api.elderSwitchTenant(
+                    ElderSwitchTenantRequest(tenantId, session.refreshToken))
+                    .also { UserFacingError.requireSuccess(it.code) }
+                val data = envelope.data ?: throw IllegalStateException("服务返回异常")
+                val access = data.accessToken.orEmpty()
+                if (access.isBlank()) throw IllegalStateException("服务返回异常")
+                val next = UserSession(
+                    tenantId = data.tenantId.orEmpty(),
+                    tenantName = data.tenantName.orEmpty(),
+                    tenantType = data.tenantType.orEmpty(),
+                    tenantTypeName = data.tenantTypeName.orEmpty(),
+                    communityLabel = data.communityLabel.orEmpty(),
+                    role = data.role.orEmpty(),
+                    username = data.username.orEmpty(),
+                    accessToken = access,
+                    refreshToken = data.refreshToken,
+                    elderUserId = data.elderUserId ?: session.elderUserId,
+                    elderName = data.elderName ?: session.elderName,
+                    familyUserId = data.familyUserId ?: session.familyUserId,
+                    familyName = data.familyName ?: session.familyName,
+                    identity = data.identity ?: session.identity,
+                    loginPhone = session.loginPhone,
+                )
+                sessionManager.save(next)
+                sessionManager.clearCache()
+                _ui.update { it.copy(session = next, switching = false, switchFeedback = "已切换到${next.tenantName}") }
+                checkService()
+            } catch (error: Exception) {
+                val friendly = when (error) {
+                    is HttpException -> UserFacingError.friendlyApiError(error.code(), error.message())
+                    else -> UserFacingError.message(error)
+                }
+                _ui.update { it.copy(switching = false, switchFeedback = friendly) }
+            }
         }
     }
 

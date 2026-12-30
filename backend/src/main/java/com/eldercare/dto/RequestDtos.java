@@ -23,7 +23,13 @@ public final class RequestDtos {
             @NotBlank @Size(max = 64) String serviceType,
             @NotBlank @Size(max = 64) String timeSlot,
             @NotBlank @Size(max = 255) String address,
-            @Size(max = 255) String remark) {}
+            @Size(max = 255) String remark,
+            @Pattern(regexp = "[A-Za-z0-9_-]{1,32}", message = "机构标识格式不正确") String tenantId) {
+        public OrderCreate(Long familyUserId, Long elderUserId, String serviceType, String timeSlot,
+                           String address, String remark) {
+            this(familyUserId, elderUserId, serviceType, timeSlot, address, remark, null);
+        }
+    }
 
     public record OrderStatusUpdate(
             @NotBlank @Pattern(regexp = "ACCEPTED|IN_SERVICE|COMPLETED") String status,

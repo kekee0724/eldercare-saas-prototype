@@ -2,7 +2,7 @@
 import { ref, onMounted, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { api, Appointment } from '../../api/endpoints'
-import { requireSession, getTenantUsers } from '../../api/session'
+import { requireSession, getTenantUsers, publicPhoneBinding, BoundTenantItem } from '../../api/session'
 import { elderMode } from '../../api/elder-mode'
 import { t, locale, isDebug, mapValue, setNavTitle } from '../../i18n'
 import ElderToggle from '../../components/ElderToggle.vue'
@@ -15,6 +15,10 @@ const services = computed(() => ['助浴护理', '康复按摩', '上门测血�
 const rawServices = ['助浴护理', '康复按摩', '上门测血压', '陪伴问诊']
 const slots = ['09:00-10:00', '10:00-11:00', '14:00-15:00', '15:00-16:00']
 const mode = ref<'BOOKING' | 'ORDER'>('BOOKING')
+const orderTenants = ref<BoundTenantItem[]>([])
+const orderTenantIndex = ref(0)
+const orderTenantNames = computed(() => orderTenants.value.map(x => x.tenantName))
+const selectedOrderTenant = computed(() => orderTenants.value[orderTenantIndex.value])
 const serviceIndex = ref(0)
 const slotIndex = ref(2)
 const serviceDate = ref('2026-12-31')
@@ -34,12 +38,23 @@ function newKey() {
   return 'demo-uni-' + Date.now() + '-' + Math.floor(Math.random() * 1000)
 }
 
+function onOrderTenantChange(e: any) {
+  orderTenantIndex.value = Number(e.detail.value)
+  const target = selectedOrderTenant.value
+  if (target) {
+    address.value = target.tenantId === 'T-DEMO-002' ? '松和院区 1 号楼 101' : '榕安社区 1 号楼 101'
+  }
+}
+
 async function load() {
   if (!requireSession()) return
   loading.value = true
   error.value = ''
   try {
     users.value = getTenantUsers()
+    const binding = await publicPhoneBinding('13800000001')
+    orderTenants.value = binding.bound ? binding.tenants.filter(x => x.familyUserId) : []
+    if (orderTenantIndex.value >= orderTenants.value.length) orderTenantIndex.value = 0
     appointments.value = users.value.empty ? [] : await api.appointments(users.value.elderId)
   } catch (e: any) {
     error.value = t('appointment.loadFail') + (debug ? ': ' + (e?.message || '') : '')
@@ -80,22 +95,33 @@ async function submit() {
       })
       remark.value = ''
     } else {
+      const session = requireSession()
+      const target = selectedOrderTenant.value
       const created = await api.createOrder({
-        elderUserId: users.value.elderId,
-        familyUserId: users.value.familyId,
+        elderUserId: target?.elderUserId || users.value.elderId,
+        familyUserId: target?.familyUserId || users.value.familyId,
+        tenantId: target?.tenantId,
         serviceType: rawServices[serviceIndex.value],
         timeSlot: `${serviceDate.value} ${slots[slotIndex.value]}`,
         address: address.value,
         remark: remark.value || '演示订单'
       })
-      // 回读订单号与状态
-      const fresh = await api.order(created.id)
-      readback.value = t('common.orderCreated', {
-        no: fresh.orderNo || created.orderNo,
-        status: mapValue('statuses', fresh.status || created.status)
-      })
+      if (target && session && target.tenantId !== session.tenantId) {
+        // 订单落在目标机构，按机构隔离，不跨机构回读
+        readback.value = t('appointment.orderCreatedForTenant', {
+          tenant: target.tenantName,
+          no: created.orderNo || '',
+          status: mapValue('statuses', created.status || 'PENDING')
+        })
+      } else {
+        const fresh = await api.order(created.id)
+        readback.value = t('common.orderCreated', {
+          no: fresh.orderNo || created.orderNo,
+          status: mapValue('statuses', fresh.status || created.status)
+        })
+      }
       message.value = t('appointment.submitSuccess', {
-        service: mapValue('services', fresh.serviceType || created.serviceType),
+        service: mapValue('services', created.serviceType),
         date: serviceDate.value,
         slot: slots[slotIndex.value]
       })
@@ -161,6 +187,14 @@ onMounted(() => {
 
       <view v-if="users.empty" class="empty-box">{{ locale === 'zh' ? '当前机构暂无演示长辈档案，请先切换机构。' : 'No demo profile in this organisation.' }}</view>
       <block v-else>
+        <view v-if="mode === 'ORDER' && orderTenants.length" class="field">
+          <text class="field-label">{{ t('appointment.orderTenant') }}</text>
+          <picker :range="orderTenantNames" :value="orderTenantIndex" @change="onOrderTenantChange">
+            <view class="picker-box">{{ orderTenantNames[orderTenantIndex] }}</view>
+          </picker>
+          <text class="subtitle">{{ t('appointment.orderTenantHint') }}</text>
+        </view>
+
         <view class="field">
           <text class="field-label">{{ t('appointment.serviceType') }}</text>
           <picker :range="services" :value="serviceIndex" @change="serviceIndex = Number($event.detail.value)">

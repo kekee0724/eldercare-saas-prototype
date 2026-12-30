@@ -76,7 +76,9 @@ public class AuthFilter extends OncePerRequestFilter {
                 String role = claims.path("role").asText();
                 if (!authService.isTenantActive(tenantId)) throw new AuthService.AuthRejected(403, AuthService.TENANT_DISABLED_MESSAGE);
                 if (!isAccountActive(username, tenantId)) throw new AuthService.AuthRejected(401, "账号已停用");
-                principal = new Principal(tenantId, username, role, Set.of(), false, ip);
+                Long elderUserId = claims.has("euid") && !claims.get("euid").isNull()
+                        ? claims.get("euid").asLong() : null;
+                principal = new Principal(tenantId, username, role, Set.of(), false, ip, elderUserId);
             } else {
                 throw new AuthService.AuthRejected(401, "未认证：需要 Bearer JWT 或有效的管理令牌");
             }
@@ -135,6 +137,7 @@ public class AuthFilter extends OncePerRequestFilter {
             if ("GET".equalsIgnoreCase(method)
                     || "/api/voice/query".equals(path)
                     || "/api/voice/asr".equals(path)
+                    || "/api/auth/elder-switch-tenant".equals(path)
                     || "/api/family/calls".equals(path)) return;
             throw new AuthService.AuthRejected(403, "越权拒绝：长辈本人身份仅可查询本人健康、语音助手与亲情通话演示");
         }

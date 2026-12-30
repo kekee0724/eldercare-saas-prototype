@@ -105,6 +105,24 @@ data class ElderLoginRequest(
     val code: String,
 )
 
+data class BoundTenantDto(
+    val tenantId: String = "",
+    val tenantName: String = "",
+    val tenantType: String = "",
+    val tenantTypeName: String = "",
+    val communityLabel: String = "",
+    val elderUserId: Long = 0,
+    val elderName: String = "",
+    val familyUserId: Long? = null,
+    val familyName: String? = null,
+    val lastUsed: Boolean = false,
+)
+
+data class ElderSwitchTenantRequest(
+    val tenantId: String,
+    val refreshToken: String? = null,
+)
+
 data class PhoneBindingData(
     val bound: Boolean = false,
     val tenantId: String? = null,
@@ -116,6 +134,7 @@ data class PhoneBindingData(
     val elderName: String? = null,
     val familyUserId: Long? = null,
     val familyName: String? = null,
+    val tenants: List<BoundTenantDto> = emptyList(),
     val message: String? = null,
 )
 
@@ -151,6 +170,7 @@ data class PhoneLoginData(
     val elderName: String? = null,
     val familyUserId: Long? = null,
     val familyName: String? = null,
+    val boundTenants: List<BoundTenantDto> = emptyList(),
 )
 
 data class MeData(
@@ -166,6 +186,7 @@ data class MeData(
     val elderName: String? = null,
     val familyUserId: Long? = null,
     val familyName: String? = null,
+    val boundTenants: List<BoundTenantDto> = emptyList(),
 )
 
 data class WechatStatusData(

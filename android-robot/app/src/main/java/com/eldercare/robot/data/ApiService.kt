@@ -36,6 +36,9 @@ interface ApiService {
     @POST("api/auth/elder-login")
     suspend fun elderLogin(@Body request: ElderLoginRequest): ApiEnvelope<PhoneLoginData>
 
+    @POST("api/auth/elder-switch-tenant")
+    suspend fun elderSwitchTenant(@Body request: ElderSwitchTenantRequest): ApiEnvelope<PhoneLoginData>
+
     @GET("api/auth/me")
     suspend fun me(): ApiEnvelope<MeData>
 

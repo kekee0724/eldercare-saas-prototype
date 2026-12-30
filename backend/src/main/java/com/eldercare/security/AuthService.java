@@ -87,7 +87,7 @@ public class AuthService {
         return tokens;
     }
 
-    /** 公开只读：按手机号查询后台预绑定老人与机构，供安伴终端自动带入，不返回任何凭证。 */
+    /** 公开只读：按手机号查询后台预绑定老人与全部绑定机构，默认上次机构优先，不返回任何凭证。 */
     public Map<String, Object> phoneBinding(String phone) {
         Map<String, Object> info = new LinkedHashMap<>();
         info.put("bound", false);
@@ -98,14 +98,41 @@ public class AuthService {
         }
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT b.tenant_id, b.elder_user_id, b.family_user_id, u.name AS elder_name, "
-                        + "d.display_name, d.tenant_type, d.type_name, d.community_label "
-                        + "FROM elder_phone_binding b "
+                        + "d.display_name, d.tenant_type, d.type_name, d.community_label, "
+                        + "t.status AS tenant_status, b.last_used_at, b.sort_order "
+                        + "FROM elder_tenant_binding b "
                         + "JOIN sys_user u ON u.id = b.elder_user_id AND u.tenant_id = b.tenant_id "
                         + "JOIN sys_tenant_directory d ON d.tenant_id = b.tenant_id "
-                        + "WHERE b.phone = ?", phone);
+                        + "JOIN sys_tenant t ON t.tenant_id = b.tenant_id "
+                        + "WHERE b.phone = ? AND t.status = 'ACTIVE' "
+                        + "ORDER BY (b.last_used_at IS NOT NULL) DESC, b.last_used_at DESC, b.sort_order ASC, b.tenant_id ASC",
+                phone);
         if (rows.isEmpty()) {
             info.put("message", "这个手机号还没有绑定长辈，请联系社区工作人员登记后再登录");
             return info;
+        }
+        List<Map<String, Object>> tenants = new java.util.ArrayList<>();
+        for (int i = 0; i < rows.size(); i++) {
+            Map<String, Object> row = rows.get(i);
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("tenantId", row.get("tenant_id"));
+            item.put("tenantName", row.get("display_name"));
+            item.put("tenantType", row.get("tenant_type"));
+            item.put("tenantTypeName", row.get("type_name"));
+            item.put("communityLabel", row.get("community_label"));
+            item.put("elderUserId", row.get("elder_user_id"));
+            item.put("elderName", row.get("elder_name"));
+            item.put("lastUsed", i == 0);
+            if (row.get("family_user_id") != null) {
+                List<String> familyNames = jdbc.queryForList(
+                        "SELECT name FROM sys_user WHERE id = ? AND tenant_id = ?", String.class,
+                        row.get("family_user_id"), row.get("tenant_id"));
+                if (!familyNames.isEmpty()) {
+                    item.put("familyUserId", row.get("family_user_id"));
+                    item.put("familyName", familyNames.get(0));
+                }
+            }
+            tenants.add(item);
         }
         Map<String, Object> row = rows.get(0);
         info.put("bound", true);
@@ -126,28 +153,58 @@ public class AuthService {
                 info.put("familyName", familyNames.get(0));
             }
         }
-        info.put("message", "已绑定长辈 " + row.get("elder_name") + "，所属 " + row.get("display_name"));
+        info.put("tenants", tenants);
+        info.put("message", "已绑定长辈 " + row.get("elder_name") + "，默认机构 " + row.get("display_name")
+                + "，共 " + tenants.size() + " 家机构可切换");
         return info;
     }
 
-    /** 安伴老人终端本人身份登录：手机号后台预绑定自动带入机构；保留显式演示租户路径以兼容既有测试。 */
+    /** 按当前机构与绑定长辈反查预绑定手机号，供 /me 返回已绑定机构列表；不返回手机号本身。 */
+    public List<String> phonesForElder(String tenantId, Long elderUserId) {
+        if (tenantId == null || elderUserId == null) return List.of();
+        return jdbc.queryForList(
+                "SELECT phone FROM elder_tenant_binding WHERE tenant_id = ? AND elder_user_id = ?",
+                String.class, tenantId, elderUserId);
+    }
+
+    /** 读取指定手机号在目标机构的绑定记录；不存在返回 null。 */
+    public Map<String, Object> bindingFor(String phone, String tenantId) {
+        if (phone == null || tenantId == null) return null;
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                "SELECT b.phone, b.tenant_id, b.elder_user_id, b.family_user_id, u.name AS elder_name, "
+                        + "d.display_name, d.tenant_type, d.type_name, d.community_label "
+                        + "FROM elder_tenant_binding b "
+                        + "JOIN sys_user u ON u.id = b.elder_user_id AND u.tenant_id = b.tenant_id "
+                        + "JOIN sys_tenant_directory d ON d.tenant_id = b.tenant_id "
+                        + "WHERE b.phone = ? AND b.tenant_id = ?", phone, tenantId);
+        return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    /** 安伴老人终端本人身份登录：按手机号多机构绑定带入默认上次机构，也允许显式选择已绑定机构。 */
     public Map<String, Object> elderLogin(String tenantId, String phone, String code) {
         if (phone == null || !phone.matches("1[3-9]\\d{9}")) {
             throw BusinessException.badRequest("请输入正确的 11 位手机号码");
         }
         Map<String, Object> binding = phoneBinding(phone);
+        Map<String, Object> explicitBinding = null;
         if (Boolean.TRUE.equals(binding.get("bound"))) {
-            String boundTenant = (String) binding.get("tenantId");
-            if (tenantId != null && !tenantId.isBlank() && !boundTenant.equals(tenantId)) {
-                throw new AuthRejected(403, "这个手机号绑定的机构与所选机构不一致，请直接登录");
+            if (tenantId != null && !tenantId.isBlank()) {
+                explicitBinding = bindingFor(phone, tenantId);
+                if (explicitBinding == null) {
+                    throw new AuthRejected(403, "这个手机号未绑定所选机构，请从已绑定机构中选择");
+                }
             }
-            tenantId = boundTenant;
+            tenantId = explicitBinding != null ? (String) explicitBinding.get("tenant_id")
+                    : (String) binding.get("tenantId");
         } else if (tenantId == null || tenantId.isBlank()) {
             throw new AuthRejected(403, "这个手机号还没有绑定长辈，请联系社区工作人员登记后再登录");
         }
         Map<String, Object> dir = smsCodeService.requirePublicDemoTenant(tenantId);
         smsCodeService.verifyCode(tenantId, phone, code);
-        Map<String, Object> profile = elderProfileFor(tenantId);
+        Map<String, Object> chosen = explicitBinding != null ? explicitBinding : bindingFor(phone, tenantId);
+        Long boundElderId = chosen != null && chosen.get("elder_user_id") != null
+                ? ((Number) chosen.get("elder_user_id")).longValue() : null;
+        Map<String, Object> profile = elderProfileFor(tenantId, boundElderId);
         if (!profile.containsKey("elderUserId")) {
             throw new AuthRejected(404, "当前机构暂无演示长辈档案");
         }
@@ -157,14 +214,19 @@ public class AuthService {
         if (rows.isEmpty()) throw new AuthRejected(401, "机构账号不存在，请联系社区工作人员");
         if (!"ACTIVE".equals(rows.get(0).get("status"))) throw new AuthRejected(403, TENANT_DISABLED_MESSAGE);
 
-        Map<String, Object> tokens = issuePair(tenantId, username, "ELDER");
+        Map<String, Object> tokens = issuePair(tenantId, username, "ELDER", boundElderId);
         tokens.putAll(profile);
-        if (Boolean.TRUE.equals(binding.get("bound"))) {
-            tokens.put("elderUserId", binding.get("elderUserId"));
-            tokens.put("elderName", binding.get("elderName"));
-            if (binding.get("familyUserId") != null) {
-                tokens.put("familyUserId", binding.get("familyUserId"));
-                tokens.put("familyName", binding.get("familyName"));
+        if (chosen != null) {
+            tokens.put("elderUserId", chosen.get("elder_user_id"));
+            tokens.put("elderName", chosen.get("elder_name"));
+            if (chosen.get("family_user_id") != null) {
+                List<String> familyNames = jdbc.queryForList(
+                        "SELECT name FROM sys_user WHERE id = ? AND tenant_id = ?", String.class,
+                        chosen.get("family_user_id"), tenantId);
+                if (!familyNames.isEmpty()) {
+                    tokens.put("familyUserId", chosen.get("family_user_id"));
+                    tokens.put("familyName", familyNames.get(0));
+                }
             }
         }
         tokens.put("tenantName", dir.get("display_name"));
@@ -172,34 +234,106 @@ public class AuthService {
         tokens.put("tenantTypeName", dir.get("type_name"));
         tokens.put("communityLabel", dir.get("community_label"));
         tokens.put("identity", "ELDER_SELF");
+        tokens.put("boundTenants", binding.get("tenants"));
+        tokens.put("demo", true);
+        return tokens;
+    }
+
+    /** 老人本人切换已绑定机构：签发新租户 ELDER 令牌并记住上次机构，旧租户刷新令牌作废。 */
+    public Map<String, Object> switchElderTenant(String targetTenantId, String refreshToken) {
+        Principal principal = SecurityContext.get();
+        if (principal == null || !"ELDER".equals(principal.role())) {
+            throw new AuthRejected(403, "越权拒绝：仅老人本人身份可切换已绑定机构");
+        }
+        if (targetTenantId == null || !targetTenantId.matches("[A-Za-z0-9_-]{1,32}")) {
+            throw BusinessException.badRequest("请选择有效的机构");
+        }
+        String currentTenant = principal.tenantId();
+        Object profileElder = elderProfileFor(currentTenant).get("elderUserId");
+        Long currentElderId = principal.elderUserId() != null ? principal.elderUserId()
+                : (profileElder instanceof Number n ? n.longValue() : null);
+        if (currentElderId == null) throw new AuthRejected(403, "当前登录方式不支持机构切换");
+        List<String> phones = jdbc.queryForList(
+                "SELECT phone FROM elder_tenant_binding WHERE tenant_id = ? AND elder_user_id = ?",
+                String.class, currentTenant, currentElderId);
+        if (phones.isEmpty()) throw new AuthRejected(403, "当前登录方式不支持机构切换");
+        String phone = phones.get(0);
+        if (!isTenantActive(targetTenantId)) throw new AuthRejected(403, TENANT_DISABLED_MESSAGE);
+        Map<String, Object> target = bindingFor(phone, targetTenantId);
+        if (target == null) throw new AuthRejected(403, "越权拒绝：该手机号未绑定目标机构");
+        Map<String, Object> dir = smsCodeService.requirePublicDemoTenant(targetTenantId);
+        String username = (String) dir.get("demo_username");
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                "SELECT username, status FROM sys_account WHERE tenant_id = ? AND username = ?",
+                targetTenantId, username);
+        if (rows.isEmpty()) throw new AuthRejected(401, "机构账号不存在，请联系社区工作人员");
+        if (!"ACTIVE".equals(rows.get(0).get("status"))) throw new AuthRejected(403, TENANT_DISABLED_MESSAGE);
+
+        // 默认上次机构：仅目标机构保留 last_used_at，其余置空
+        jdbc.update("UPDATE elder_tenant_binding SET last_used_at = NULL WHERE phone = ?", phone);
+        jdbc.update("UPDATE elder_tenant_binding SET last_used_at = CURRENT_TIMESTAMP WHERE phone = ? AND tenant_id = ?",
+                phone, targetTenantId);
+        if (refreshToken != null && !refreshToken.isBlank()) {
+            redis.delete(REFRESH_PREFIX + JwtService.sha256(refreshToken));
+        }
+        Long targetElderId = ((Number) target.get("elder_user_id")).longValue();
+        Map<String, Object> tokens = issuePair(targetTenantId, username, "ELDER", targetElderId);
+        tokens.putAll(elderProfileFor(targetTenantId, targetElderId));
+        tokens.put("tenantName", dir.get("display_name"));
+        tokens.put("tenantType", dir.get("tenant_type"));
+        tokens.put("tenantTypeName", dir.get("type_name"));
+        tokens.put("communityLabel", dir.get("community_label"));
+        tokens.put("identity", "ELDER_SELF");
+        tokens.put("switchedFrom", currentTenant);
+        tokens.put("boundTenants", phoneBinding(phone).get("tenants"));
         tokens.put("demo", true);
         return tokens;
     }
 
     /**
-     * 当前租户绑定的老人本人档案：仅从 sys_user 真实记录与订单/预约关联读取，不编造亲属关系。
-     * 非演示租户返回空 Map，避免泄露任何真实租户信息。
+     * 当前租户绑定的老人本人档案：仅从 sys_user 真实记录、家属联系人与订单/预约关联读取，不编造亲属关系。
+     * 老人本人身份优先使用 JWT 中的 euid（多机构切换后仍指向绑定长辈）；非演示租户返回空 Map。
      */
     public Map<String, Object> elderProfileFor(String tenantId) {
+        return elderProfileFor(tenantId, null);
+    }
+
+    public Map<String, Object> elderProfileFor(String tenantId, Long preferredElderId) {
         Map<String, Object> info = new LinkedHashMap<>();
         if (tenantId == null || !isDemoTenant(tenantId)) return info;
-        List<Map<String, Object>> elders = jdbc.queryForList(
-                "SELECT id, name FROM sys_user WHERE tenant_id = ? AND role = 'ELDER' ORDER BY id ASC LIMIT 1", tenantId);
+        Long elderId = preferredElderId;
+        if (elderId == null) {
+            Principal principal = SecurityContext.get();
+            if (principal != null && "ELDER".equals(principal.role()) && principal.elderUserId() != null) {
+                elderId = principal.elderUserId();
+            }
+        }
+        List<Map<String, Object>> elders;
+        if (elderId != null) {
+            elders = jdbc.queryForList(
+                    "SELECT id, name FROM sys_user WHERE tenant_id = ? AND role = 'ELDER' AND id = ?",
+                    tenantId, elderId);
+        } else {
+            elders = jdbc.queryForList(
+                    "SELECT id, name FROM sys_user WHERE tenant_id = ? AND role = 'ELDER' ORDER BY id ASC LIMIT 1", tenantId);
+        }
         if (elders.isEmpty()) return info;
         Map<String, Object> elder = elders.get(0);
-        long elderId = ((Number) elder.get("id")).longValue();
-        info.put("elderUserId", elderId);
+        long resolvedId = ((Number) elder.get("id")).longValue();
+        info.put("elderUserId", resolvedId);
         info.put("elderName", elder.get("name"));
         List<Map<String, Object>> families = jdbc.queryForList("""
                 SELECT u.id, u.name FROM sys_user u
                 WHERE u.tenant_id = ? AND u.role = 'FAMILY'
                   AND u.id IN (
+                    SELECT family_user_id FROM family_contact WHERE tenant_id = ? AND elder_user_id = ?
+                    UNION
                     SELECT family_user_id FROM service_order WHERE tenant_id = ? AND elder_user_id = ?
                     UNION
                     SELECT family_user_id FROM appointment WHERE tenant_id = ? AND elder_user_id = ?
                   )
                 ORDER BY u.id ASC LIMIT 1
-                """, tenantId, tenantId, elderId, tenantId, elderId);
+                """, tenantId, tenantId, resolvedId, tenantId, resolvedId, tenantId, resolvedId);
         if (!families.isEmpty()) {
             info.put("familyUserId", ((Number) families.get(0).get("id")).longValue());
             info.put("familyName", families.get(0).get("name"));
@@ -241,18 +375,19 @@ public class AuthService {
         String value = redis.opsForValue().get(key);
         if (value == null) throw new AuthRejected(401, "refresh token 无效或已过期");
         String[] parts = value.split("\\|", -1);
-        if (parts.length != 3) throw new AuthRejected(401, "refresh token 格式错误");
+        if (parts.length < 3 || parts.length > 4) throw new AuthRejected(401, "refresh token 格式错误");
         String tenantId = parts[0], username = parts[1], role = parts[2];
+        Long elderUserId = parts.length == 4 && !parts[3].isBlank() ? Long.valueOf(parts[3]) : null;
         if (!isTenantActive(tenantId)) throw new AuthRejected(403, TENANT_DISABLED_MESSAGE);
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT role, status FROM sys_account WHERE username = ? AND tenant_id = ?", username, tenantId);
         if (rows.isEmpty() || !"ACTIVE".equals(rows.get(0).get("status"))) {
             throw new AuthRejected(401, "账号已停用");
         }
-        // 轮换：旧 refresh token 立即作废；老人终端 ELDER 身份在刷新后保持不变
+        // 轮换：旧 refresh token 立即作废；老人终端 ELDER 身份与绑定长辈编号在刷新后保持不变
         redis.delete(key);
         if (!"ELDER".equals(role)) role = (String) rows.get(0).get("role");
-        return issuePair(tenantId, username, role);
+        return issuePair(tenantId, username, role, elderUserId);
     }
 
     public void logout(String refreshToken) {
@@ -307,10 +442,15 @@ public class AuthService {
     }
 
     private Map<String, Object> issuePair(String tenantId, String username, String role) {
-        String access = jwt.issueAccessToken(tenantId, username, role);
+        return issuePair(tenantId, username, role, null);
+    }
+
+    private Map<String, Object> issuePair(String tenantId, String username, String role, Long elderUserId) {
+        String access = jwt.issueAccessToken(tenantId, username, role, elderUserId);
         String refresh = JwtService.newRefreshToken();
         redis.opsForValue().set(REFRESH_PREFIX + JwtService.sha256(refresh),
-                tenantId + "|" + username + "|" + role, Duration.ofSeconds(refreshTtlSeconds));
+                tenantId + "|" + username + "|" + role + (elderUserId == null ? "" : "|" + elderUserId),
+                Duration.ofSeconds(refreshTtlSeconds));
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("tokenType", "Bearer");
         result.put("accessToken", access);

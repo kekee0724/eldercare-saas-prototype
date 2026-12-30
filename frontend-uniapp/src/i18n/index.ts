@@ -98,7 +98,10 @@ const messages: Record<Locale, Record<string, any>> = {
       existing: '已有预约（梁秀兰）',
       cancelBooking: '取消预约',
       empty: '暂无预约',
-      datePlaceholder: '请选择日期'
+      datePlaceholder: '请选择日期',
+      orderTenant: '下单机构',
+      orderTenantHint: '选择长辈已绑定的机构，订单按机构隔离',
+      orderCreatedForTenant: '已向{tenant}下单：{no}（{status}），切换至该机构可查看订单'
     },
     orders: {
       title: '服务订单列表',
@@ -315,7 +318,10 @@ const messages: Record<Locale, Record<string, any>> = {
       existing: 'Existing Bookings (Liang Xiulan)',
       cancelBooking: 'Cancel Booking',
       empty: 'No bookings yet',
-      datePlaceholder: 'Select a date'
+      datePlaceholder: 'Select a date',
+      orderTenant: 'Ordering Organisation',
+      orderTenantHint: 'Choose a bound organisation; orders are isolated by organisation',
+      orderCreatedForTenant: 'Order placed with {tenant}: {no} ({status}). Switch to that organisation to view it.'
     },
     orders: {
       title: 'Service Orders',

@@ -148,4 +148,17 @@ CREATE TABLE IF NOT EXISTS family_call_record (
   tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001' COMMENT '租户隔离字段'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 补充 21：老人多机构绑定关系（多对多，phone × tenant_id → elder_user_id，last_used_at 记录默认上次机构）
+CREATE TABLE IF NOT EXISTS elder_tenant_binding (
+  phone VARCHAR(32) NOT NULL COMMENT '预绑定手机号',
+  tenant_id VARCHAR(32) NOT NULL COMMENT '机构租户标识',
+  elder_user_id BIGINT NOT NULL COMMENT '该机构下的长辈档案编号',
+  family_user_id BIGINT DEFAULT NULL COMMENT '该机构下的家属档案编号',
+  last_used_at DATETIME DEFAULT NULL COMMENT '最近一次登录/切换时间，用于默认上次机构',
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (phone, tenant_id),
+  INDEX idx_etb_elder (tenant_id, elder_user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- 生产级 SaaS 表（租户/账号 RBAC/审计日志）见同目录 production.sql，初始化时一并执行

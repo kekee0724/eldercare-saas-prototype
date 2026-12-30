@@ -17,9 +17,14 @@ class SessionManager @Inject constructor(
 
     suspend fun save(value: UserSession) = tokenStore.saveSession(value)
 
+    /** 机构切换时只清 Room 缓存、保留新令牌与会话。 */
+    suspend fun clearCache() {
+        withContext(Dispatchers.IO) { database.clearAllTables() }
+    }
+
     suspend fun clear() {
         tokenStore.clearSession()
-        withContext(Dispatchers.IO) { database.clearAllTables() }
+        clearCache()
     }
 
     /** 演示租户真实老人编号映射；无数据租户返回 null，界面显示空状态，不编造隔离数据。 */

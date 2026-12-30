@@ -85,6 +85,7 @@ fun HomeScreen(
     val activeSession = session ?: state.session
     val elderName = activeSession?.elderName.orEmpty().ifBlank { "长辈" }
     var showCallList by remember { mutableStateOf(false) }
+    var showTenantList by remember { mutableStateOf(false) }
     var selectedContact by remember { mutableStateOf<FamilyContactDto?>(null) }
     val tokens = ElderCareTokens
 
@@ -234,6 +235,20 @@ fun HomeScreen(
                             }
                             Spacer(Modifier.height(6.dp))
                             Text("所属机构：${activeSession.tenantName}", style = MaterialTheme.typography.bodyLarge, color = tokens.Ink)
+                            if (state.boundTenants.size > 1) {
+                                Spacer(Modifier.height(10.dp))
+                                OutlinedButton(
+                                    onClick = { showTenantList = true },
+                                    enabled = !state.switching,
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                                ) {
+                                    Text("切换已绑定机构（${state.boundTenants.size} 家）", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
+                            if (state.switchFeedback != null) {
+                                Spacer(Modifier.height(6.dp))
+                                Text(state.switchFeedback!!, style = MaterialTheme.typography.bodyMedium, color = tokens.BrandDark)
+                            }
                             Spacer(Modifier.height(4.dp))
                             Text("老人本人使用", style = MaterialTheme.typography.bodyMedium, color = tokens.BrandDark)
                             Spacer(Modifier.height(6.dp))
@@ -476,6 +491,39 @@ fun HomeScreen(
                     Text("先不打了", fontSize = 20.sp)
                 }
             },
+        )
+    }
+
+    if (showTenantList) {
+        AlertDialog(
+            onDismissRequest = { showTenantList = false },
+            title = { Text("切换已绑定机构", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("切换后身份、健康记录与亲情通话按所选机构隔离展示。", fontSize = 16.sp, color = tokens.Muted)
+                    state.boundTenants.forEach { item ->
+                        val active = item.tenantId == activeSession?.tenantId
+                        OutlinedButton(
+                            onClick = {
+                                showTenantList = false
+                                if (!active) viewModel.switchTenant(item.tenantId)
+                            },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),
+                            border = BorderStroke(if (active) 2.dp else 1.dp, if (active) tokens.Brand else tokens.Line),
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    "${item.tenantName}${if (active) " · 当前" else ""}",
+                                    fontSize = 18.sp,
+                                    fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Bold,
+                                )
+                                Text("${item.communityLabel} · 长辈 ${item.elderName}", fontSize = 14.sp, color = tokens.Muted)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showTenantList = false }) { Text("关闭", fontSize = 18.sp) } },
         )
     }
 }

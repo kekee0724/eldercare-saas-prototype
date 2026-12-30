@@ -40,8 +40,10 @@ public class HealthService {
         this.latestTtlSeconds = latestTtlSeconds;
     }
 
+    /** 缓存键含租户，避免同一长辈编号在多机构场景下串用最新值缓存。 */
     public String latestCacheKey(Long elderUserId, String recordType) {
-        return keyPrefix + ":health:latest:" + recordType + ":" + elderUserId;
+        return keyPrefix + ":health:latest:" + com.eldercare.config.TenantContext.get()
+                + ":" + recordType + ":" + elderUserId;
     }
 
     /**

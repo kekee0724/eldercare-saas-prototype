@@ -41,3 +41,47 @@ INSERT INTO appointment (id, request_key, elder_user_id, family_user_id, service
 INSERT INTO care_task (id, order_id, caregiver_user_id, elder_user_id, service_type, due_time, status, service_note, tenant_id) VALUES
 (1, 1, 3, 1, '助浴护理', '2026-12-30 14:00:00', 'ACCEPTED', '待提交服务记录', 'T-DEMO-001'),
 (2, NULL, 3, 4, '上门测血压', '2026-12-30 16:00:00', 'ASSIGNED', '待接单', 'T-DEMO-001');
+
+-- 补充 21：梁秀兰多机构绑定（T-DEMO-001 默认上次机构；T-DEMO-002 独立档案与健康/通话/订单任务）
+INSERT IGNORE INTO elder_tenant_binding (phone, tenant_id, elder_user_id, family_user_id, last_used_at, sort_order) VALUES
+('13800000001', 'T-DEMO-001', 1, 2, CURRENT_TIMESTAMP, 1),
+('13800000001', 'T-DEMO-002', 106, 107, NULL, 2);
+
+INSERT IGNORE INTO sys_user (id, name, role, contact_code, address, remark, tenant_id) VALUES
+(106, '梁秀兰', 'ELDER', 'DEMO2-E-003', '松和院区 1 号楼 101', '演示数据', 'T-DEMO-002'),
+(107, '梁志远', 'FAMILY', 'DEMO2-F-003', '松和院区 1 号楼 101', '演示数据', 'T-DEMO-002'),
+(108, '梁秀英', 'FAMILY', 'DEMO2-F-004', '松和院区 1 号楼 101', '演示数据', 'T-DEMO-002'),
+(109, '陈素琴', 'CAREGIVER', 'DEMO2-C-002', '松和长者颐养中心', '演示数据', 'T-DEMO-002');
+
+INSERT IGNORE INTO health_record
+  (id, elder_user_id, record_type, systolic, diastolic, heart_rate, glucose_value,
+   spo2, temperature, measured_at, source, tenant_id) VALUES
+  (201, 106, 'BLOOD_PRESSURE', 124, 78, NULL, NULL, NULL, NULL, '2026-12-29 08:30:00', 'DEMO', 'T-DEMO-002'),
+  (202, 106, 'BLOOD_PRESSURE', 122, 76, NULL, NULL, NULL, NULL, '2026-12-30 08:30:00', 'DEMO', 'T-DEMO-002'),
+  (203, 106, 'HEART_RATE', NULL, NULL, 72, NULL, NULL, NULL, '2026-12-30 08:32:00', 'DEMO', 'T-DEMO-002'),
+  (204, 106, 'BLOOD_GLUCOSE', NULL, NULL, NULL, 5.40, NULL, NULL, '2026-12-30 07:40:00', 'DEMO', 'T-DEMO-002'),
+  (205, 106, 'BLOOD_OXYGEN', NULL, NULL, NULL, NULL, 98, NULL, '2026-12-30 08:35:00', 'DEMO', 'T-DEMO-002'),
+  (206, 106, 'BODY_TEMPERATURE', NULL, NULL, NULL, NULL, NULL, 36.5, '2026-12-30 08:36:00', 'DEMO', 'T-DEMO-002');
+
+INSERT IGNORE INTO family_contact
+  (id, elder_user_id, family_user_id, relation, contact_code, demo_tag, sort_order, tenant_id) VALUES
+  (101, 106, 107, '儿子', 'DEMO2-F-003', '演示', 1, 'T-DEMO-002'),
+  (102, 106, 108, '女儿', 'DEMO2-F-004', '演示', 2, 'T-DEMO-002');
+
+INSERT IGNORE INTO family_call_record
+  (id, elder_user_id, family_contact_id, family_user_id, family_name, relation,
+   status, notice, created_at, tenant_id) VALUES
+  (101, 106, 101, 107, '梁志远', '儿子', 'DEMO_PLACEHOLDER',
+   '亲情通话为演示入口占位，RTC 未接通，确认后仅写入演示通话记录，不会真的拨通电话',
+   '2026-12-30 10:00:00', 'T-DEMO-002');
+
+INSERT IGNORE INTO service_order
+  (id, order_no, family_user_id, elder_user_id, caregiver_user_id, service_type,
+   time_slot, address, status, remark, tenant_id) VALUES
+  (201, 'EC2-20261231-0003', 107, 106, 109, '助浴护理',
+   '2026-12-31 14:00-15:00', '松和院区 1 号楼 101', 'ACCEPTED', '演示订单', 'T-DEMO-002');
+
+INSERT IGNORE INTO care_task
+  (id, order_id, caregiver_user_id, elder_user_id, service_type,
+   due_time, status, service_note, tenant_id) VALUES
+  (201, 201, 109, 106, '助浴护理', '2026-12-31 14:00:00', 'ACCEPTED', '待提交服务记录', 'T-DEMO-002');

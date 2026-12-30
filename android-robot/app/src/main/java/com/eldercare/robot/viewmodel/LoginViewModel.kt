@@ -31,6 +31,7 @@ class LoginViewModel @Inject constructor(
         val phone: String = "",
         val code: String = "",
         val binding: PhoneBindingData? = null,
+        val selectedTenantId: String? = null,
         val bindingChecked: Boolean = false,
         val smsSent: Boolean = false,
         val demoCodeHint: String? = null,
@@ -51,6 +52,7 @@ class LoginViewModel @Inject constructor(
             it.copy(
                 phone = digits,
                 binding = null,
+                selectedTenantId = null,
                 bindingChecked = false,
                 smsSent = false,
                 code = "",
@@ -65,6 +67,21 @@ class LoginViewModel @Inject constructor(
     fun setCode(value: String) = _ui.update { it.copy(code = value.filter { it.isDigit() }.take(6)) }
     fun clearError() = _ui.update { it.copy(errorMessage = null, errorSource = null) }
 
+    /** 登录前从已绑定机构列表中选择初始机构；验证码与登录均按所选机构校验。 */
+    fun selectTenant(tenantId: String) = _ui.update {
+        it.copy(
+            selectedTenantId = tenantId,
+            smsSent = false,
+            code = "",
+            demoCodeHint = null,
+            errorMessage = null,
+            errorSource = null,
+        )
+    }
+
+    private fun selectedTenant(state: UiState) =
+        state.binding?.tenants?.firstOrNull { it.tenantId == state.selectedTenantId }
+
     private fun checkBinding(phone: String) {
         viewModelScope.launch {
             _ui.update { it.copy(loading = true, errorMessage = null, errorSource = null) }
@@ -76,6 +93,7 @@ class LoginViewModel @Inject constructor(
                     it.copy(
                         loading = false,
                         binding = data,
+                        selectedTenantId = data.tenants.firstOrNull()?.tenantId ?: data.tenantId,
                         bindingChecked = true,
                         errorMessage = if (data.bound) null else data.message,
                         errorSource = if (data.bound) null else UserFacingError.SOURCE_REAL,
@@ -106,10 +124,12 @@ class LoginViewModel @Inject constructor(
             }
             return
         }
+        val target = selectedTenant(current)
+        val tenantId = target?.tenantId ?: binding.tenantId.orEmpty()
         viewModelScope.launch {
             _ui.update { it.copy(loading = true, errorMessage = null, errorSource = null) }
             try {
-                val envelope = api.smsCode(SmsCodeRequest(binding.tenantId.orEmpty(), current.phone.trim()))
+                val envelope = api.smsCode(SmsCodeRequest(tenantId, current.phone.trim()))
                 UserFacingError.requireSuccess(envelope.code)
                 val data = envelope.data
                 _ui.update {
@@ -145,30 +165,32 @@ class LoginViewModel @Inject constructor(
             }
             return
         }
+        val target = selectedTenant(current)
+        val tenantId = target?.tenantId ?: binding.tenantId
         viewModelScope.launch {
             _ui.update { it.copy(loading = true, errorMessage = null, errorSource = null) }
             try {
                 val envelope = api.elderLogin(
-                    ElderLoginRequest(binding.tenantId, current.phone.trim(), current.code.trim()))
+                    ElderLoginRequest(tenantId, current.phone.trim(), current.code.trim()))
                 UserFacingError.requireSuccess(envelope.code)
                 val data = envelope.data ?: throw IllegalStateException("服务返回异常")
                 val access = data.accessToken.orEmpty()
                 if (access.isBlank()) throw IllegalStateException("服务返回异常")
-                val tenantId = data.tenantId ?: binding.tenantId.orEmpty()
+                val activeTenant = data.tenantId ?: tenantId.orEmpty()
                 val session = UserSession(
-                    tenantId = tenantId,
-                    tenantName = data.tenantName ?: binding.tenantName.orEmpty(),
-                    tenantType = data.tenantType ?: binding.tenantType.orEmpty(),
-                    tenantTypeName = data.tenantTypeName ?: binding.tenantTypeName.orEmpty(),
-                    communityLabel = data.communityLabel ?: binding.communityLabel.orEmpty(),
+                    tenantId = activeTenant,
+                    tenantName = data.tenantName ?: target?.tenantName ?: binding.tenantName.orEmpty(),
+                    tenantType = data.tenantType ?: target?.tenantType ?: binding.tenantType.orEmpty(),
+                    tenantTypeName = data.tenantTypeName ?: target?.tenantTypeName ?: binding.tenantTypeName.orEmpty(),
+                    communityLabel = data.communityLabel ?: target?.communityLabel ?: binding.communityLabel.orEmpty(),
                     role = data.role.orEmpty(),
                     username = data.username.orEmpty(),
                     accessToken = access,
                     refreshToken = data.refreshToken,
-                    elderUserId = data.elderUserId ?: binding.elderUserId,
-                    elderName = data.elderName ?: binding.elderName,
-                    familyUserId = data.familyUserId ?: binding.familyUserId,
-                    familyName = data.familyName ?: binding.familyName,
+                    elderUserId = data.elderUserId ?: target?.elderUserId ?: binding.elderUserId,
+                    elderName = data.elderName ?: target?.elderName ?: binding.elderName,
+                    familyUserId = data.familyUserId ?: target?.familyUserId ?: binding.familyUserId,
+                    familyName = data.familyName ?: target?.familyName ?: binding.familyName,
                     identity = data.identity,
                     loginPhone = current.phone.trim(),
                 )

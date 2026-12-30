@@ -19,6 +19,19 @@ export interface TenantTypeItem {
   name: string
 }
 
+export interface BoundTenantItem {
+  tenantId: string
+  tenantName: string
+  tenantType: string
+  tenantTypeName: string
+  communityLabel: string
+  elderUserId: number
+  elderName: string
+  familyUserId?: number
+  familyName?: string
+  lastUsed: boolean
+}
+
 export interface AuthTokens {
   accessToken: string
   refreshToken: string
@@ -116,6 +129,13 @@ export async function publicTenants(type?: string): Promise<{ items: TenantDirec
   const res = await rawRequest<{ items: TenantDirectoryItem[]; publicFieldsOnly: boolean }>(
     `/public/tenants${type ? `?type=${encodeURIComponent(type)}` : ''}`)
   if (res.statusCode !== 200 || res.body.code !== 0) throw new Error('机构列表加载失败')
+  return res.body.data
+}
+
+export async function publicPhoneBinding(phone: string): Promise<{ bound: boolean; tenants: BoundTenantItem[] }> {
+  const res = await rawRequest<{ bound: boolean; tenants: BoundTenantItem[] }>(
+    `/public/phone-binding?phone=${encodeURIComponent(phone)}`)
+  if (res.statusCode !== 200 || res.body.code !== 0) throw new Error('绑定机构列表加载失败')
   return res.body.data
 }
 

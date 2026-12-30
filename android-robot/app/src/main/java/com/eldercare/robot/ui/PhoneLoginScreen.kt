@@ -1,5 +1,6 @@
 package com.eldercare.robot.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -11,7 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -57,8 +60,31 @@ fun PhoneLoginScreen() {
             )
             if (bound) {
                 val b = state.binding!!
-                InfoCard("已绑定长辈：${b.elderName} · 演示 · 所属机构：${b.tenantName}（${b.communityLabel}）")
-                InfoCard("登录后将直接查看 ${b.elderName} 的健康记录、亲情通话与 AI 语音助手。")
+                val selectedTenant = state.selectedTenantId ?: b.tenantId
+                InfoCard("已绑定长辈：${b.elderName} · 演示")
+                Text("已绑定 ${b.tenants.size} 家机构 · 点选本次登录机构", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                b.tenants.forEach { item ->
+                    val active = item.tenantId == selectedTenant
+                    OutlinedButton(
+                        onClick = { login.selectTenant(item.tenantId) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+                        border = BorderStroke(if (active) 2.dp else 1.dp, if (active) tokens.Brand else tokens.Line),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = if (active) tokens.Soft else tokens.Card,
+                            contentColor = tokens.Ink,
+                        ),
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                "${item.tenantName}${if (item.lastUsed) " · 上次机构" else ""}",
+                                fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Bold,
+                                fontSize = 18.sp,
+                            )
+                            Text("${item.communityLabel} · ${item.tenantTypeName}", fontSize = 14.sp, color = tokens.Muted)
+                        }
+                    }
+                }
+                InfoCard("登录后将查看 ${b.elderName} 在所选机构的健康记录、亲情通话与 AI 语音助手。")
             }
             if (state.errorMessage != null) ErrorCard(state.errorMessage!!, state.errorSource)
 
