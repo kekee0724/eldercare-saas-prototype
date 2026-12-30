@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 安伴原生版 / 安伴家属 · uni-app跨端版（Anban Family）发布公网复测（脱敏证据，不记录令牌）。
+ * 四 App 整批发布公网复测（脱敏证据，不记录令牌/验证码/Cookie）。
  * 用法：node deploy/verify-final-release.mjs
  */
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs'
@@ -27,7 +27,6 @@ async function get(path) {
   return { status: res.status, headers: res.headers, buf: Buffer.from(await res.arrayBuffer()) }
 }
 
-// 大 APK 用 curl 下载到临时目录（带超时），避免 Node fetch 缓冲超时
 const TMP = mkdtempSync(resolve(tmpdir(), 'eldercare-verify-'))
 function curlGet(path, outName) {
   const out = resolve(TMP, outName)
@@ -41,38 +40,88 @@ function curlGet(path, outName) {
 }
 
 const local = p => readFileSync(resolve(REPO, p))
+const postJson = (path, body, token) => fetch(BASE + path, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+  body: JSON.stringify(body),
+  signal: AbortSignal.timeout(30000),
+})
 
-lines.push('安伴双版本发布（安伴原生版 2.0.3 + 安伴家属 · uni-app跨端版 / Anban Family 1.0.1 + 老人本人身份）公网复测证据（脱敏，2026-12-31）')
+lines.push('四 App 整批交付（安伴 2.0.4 / 安伴健康 1.1.0 / 安伴服务 1.0.2 / 安伴管家 1.0.0）公网复测证据（脱敏，2026-12-31）')
 lines.push(`Base: ${BASE}`)
 lines.push('')
 
-lines.push('--- 1. 页面与接口 200 ---')
+lines.push('--- 1. 页面、静态资源与公开版本接口 200 ---')
 for (const p of [
-  '/', '/app/', '/download/', '/robot/', '/iot/', '/admin/', '/api/system/health',
-  '/favicon.ico', '/favicon.png', '/app/static/anban-icon.png',
-  '/download/anban-icon.png', '/download/anban-family-icon.png', '/download/favicon.ico', '/shared/i18n.js',
-  '/design/anban-icon-gemini-horizontal-eave.jpg', '/design/anban-icon-512.png',
-  '/design/anban-icon-192.png', '/design/anban-icon-preview.html',
-  '/design/anban-family-icon.svg', '/design/anban-family-icon-512.png', '/design/anban-family-icon-192.png',
-  '/design/anban-family-icon-gemini.jpg', '/design/anban-guanjia-icon-gemini.jpg', '/design/anban-health-icon-gemini.jpg'
+  '/', '/app/', '/admin/', '/iot/', '/robot/', '/download/', '/api/system/health',
+  '/favicon.ico', '/favicon.png', '/app/static/anban-icon.png', '/shared/i18n.js',
+  '/download/anban-icon.png', '/download/anban-health-icon.png',
+  '/download/anban-service-icon.png', '/download/anban-guanjia-icon.png',
+  '/design/anban-family-icon-gemini.jpg', '/design/anban-guanjia-icon-gemini.jpg',
+  '/design/anban-health-icon-gemini.jpg'
 ]) {
   const r = await get(p)
   ok(r.status === 200, `GET ${p} → 200`, `${r.buf.length} bytes`)
 }
 
+const versionsJson = JSON.parse(readFileSync(resolve(REPO, 'backend/src/main/resources/app-versions.json'), 'utf8'))
+const CURRENT = { anban: '2.0.4', health: '1.1.0', service: '1.0.2', admin: '1.0.0' }
+const EXPECTED_HISTORY_COUNT = { anban: 4, health: 2, service: 3, admin: 1 }
+const latestMap = {}
+for (const appKey of Object.keys(CURRENT)) {
+  const lr = await get(`/api/app-versions/${appKey}/latest?currentVersion=${CURRENT[appKey]}`)
+  const lj = JSON.parse(lr.buf.toString('utf8'))
+  ok(lr.status === 200 && lj?.code === 0, `GET /api/app-versions/${appKey}/latest → 200`)
+  const d = lj?.data || {}
+  for (const field of ['appKey', 'latestVersion', 'versionCode', 'releaseDate', 'forceUpdate',
+    'minSupportedVersion', 'downloadUrl', 'sha256', 'fileSize', 'changelog', 'history', 'hasUpdate']) {
+    ok(field in d, `${appKey} latest 含字段 ${field}`)
+  }
+  ok(d.latestVersion === CURRENT[appKey] && d.hasUpdate === false,
+    `${appKey} 当前版本 ${CURRENT[appKey]} 无更新`, `latestVersion=${d.latestVersion}`)
+  ok(Array.isArray(d.history) && d.history.length === EXPECTED_HISTORY_COUNT[appKey],
+    `${appKey} 历史版本数真实不编造`, `${d.history?.length} 条`)
+  const hr = await get(`/api/app-versions/${appKey}/history`)
+  const hj = JSON.parse(hr.buf.toString('utf8'))
+  ok(hr.status === 200 && hj?.code === 0 && hj.data?.length === EXPECTED_HISTORY_COUNT[appKey],
+    `GET /api/app-versions/${appKey}/history → 200`, `${hj.data?.length} 条`)
+  const expected = versionsJson.find(v => v.appKey === appKey && v.versionName === CURRENT[appKey])
+  ok(d.sha256 === expected.sha256 && d.fileSize === expected.fileSize && d.downloadUrl === expected.downloadUrl,
+    `${appKey} 版本接口与 app-versions.json 一致`, `${d.sha256}`)
+  latestMap[appKey] = d
+}
+
 lines.push('')
-lines.push('--- 2. APK 直链、字节数、SHA-256 与页面标注三方一致 ---')
+lines.push('--- 2. 旧别名兼容、分段比较、未知与非法版本 ---')
+const alias = await get('/api/app-versions/anban-family/latest?currentVersion=1.0.1')
+const aliasJ = JSON.parse(alias.buf.toString('utf8'))
+ok(alias.status === 200 && aliasJ?.data?.appKey === 'service' && aliasJ?.data?.hasUpdate === true,
+  '旧别名 anban-family 映射到 service 且 1.0.1 → 1.0.2 有更新')
+const seg = await get('/api/app-versions/service/latest?currentVersion=1.9.0')
+const segJ = JSON.parse(seg.buf.toString('utf8'))
+ok(seg.status === 200 && segJ?.data?.hasUpdate === false, '分段数值比较：1.0.2 不误判为高于 1.9.0')
+const unknown = await get('/api/app-versions/unknown-app/latest')
+ok(unknown.status === 404, '未知 appKey → 404')
+const badVer = await get('/api/app-versions/anban/latest?currentVersion=abc')
+ok(badVer.status === 400, '非法版本号 abc → 400')
+
+lines.push('')
+lines.push('--- 3. 四 APK 直链、字节数、SHA-256 与下载页三方一致 ---')
 const APKS = [
-  ['/download/eldercare-uniapp-1.0.1.apk', '.runtime/apks/eldercare-uniapp-1.0.1.apk', 'eldercare-uniapp-1.0.1.apk'],
-  ['/download/eldercare-uniapp-1.0.0.apk', '.runtime/apks/eldercare-uniapp-1.0.0.apk', 'eldercare-uniapp-1.0.0.apk'],
+  ['/download/anban-2.0.4.apk', '.runtime/apks/anban-2.0.4.apk', 'anban-2.0.4.apk'],
+  ['/download/anban-health-1.1.0.apk', '.runtime/apks/anban-health-1.1.0.apk', 'anban-health-1.1.0.apk'],
+  ['/download/anban-service-1.0.2.apk', '.runtime/apks/anban-service-1.0.2.apk', 'anban-service-1.0.2.apk'],
+  ['/download/anban-guanjia-1.0.0.apk', '.runtime/apks/anban-guanjia-1.0.0.apk', 'anban-guanjia-1.0.0.apk'],
   ['/download/anban-2.0.3.apk', '.runtime/apks/anban-2.0.3.apk', 'anban-2.0.3.apk'],
   ['/download/anban-2.0.2.apk', '.runtime/apks/anban-2.0.2.apk', 'anban-2.0.2.apk'],
   ['/download/anban-2.0.1.apk', '.runtime/apks/anban-2.0.1.apk', 'anban-2.0.1.apk'],
-  ['/download/anban-bp-simulator-1.0.0.apk', 'deploy/download/anban-bp-simulator-1.0.0.apk', 'anban-bp-simulator-1.0.0.apk']
+  ['/download/anban-bp-simulator-1.0.0.apk', 'deploy/download/anban-bp-simulator-1.0.0.apk', 'anban-bp-simulator-1.0.0.apk'],
+  ['/download/eldercare-uniapp-1.0.1.apk', '.runtime/apks/eldercare-uniapp-1.0.1.apk', 'eldercare-uniapp-1.0.1.apk'],
+  ['/download/eldercare-uniapp-1.0.0.apk', '.runtime/apks/eldercare-uniapp-1.0.0.apk', 'eldercare-uniapp-1.0.0.apk']
 ]
 const dl = await get('/download/')
 const dlHtml = dl.buf.toString('utf8')
-for (const [url, localPath, name] of APKS) {
+for (const [url, localPath, name] of (process.env.QUICK === '1' ? APKS.slice(0, 4) : APKS)) {
   const r = curlGet(url, name)
   const src = local(localPath)
   const hash = sha(r.buf)
@@ -84,101 +133,157 @@ for (const [url, localPath, name] of APKS) {
 rmSync(TMP, { recursive: true, force: true })
 
 lines.push('')
-lines.push('--- 3. 公网图标为 Gemini 定版（与本地派生图哈希一致） ---')
-const OLD_ICON_SHA = '28be192259654234edb6cba5c9c35a0ba110646681f144186b2b7877c785832c'
-for (const [url, localPath] of [
-  ['/download/anban-icon.png', 'deploy/download/anban-icon.png'],
-  ['/favicon.png', 'deploy/www/site/favicon.png'],
-  ['/app/static/anban-icon.png', 'frontend-uniapp/dist/build/h5/static/anban-icon.png'],
-  ['/design/anban-icon-512.png', 'docs/design/anban-icon-512.png'],
-  ['/design/anban-icon-gemini-horizontal-eave.jpg', 'docs/design/anban-icon-gemini-horizontal-eave.jpg'],
-  ['/download/anban-family-icon.png', 'deploy/download/anban-family-icon.png'],
-  ['/design/anban-family-icon-512.png', 'docs/design/anban-family-icon-512.png'],
-  ['/design/anban-family-icon-192.png', 'docs/design/anban-family-icon-192.png'],
-  ['/design/anban-family-icon-gemini.jpg', 'docs/design/anban-family-icon-gemini.jpg'],
-  ['/design/anban-guanjia-icon-gemini.jpg', 'docs/design/anban-guanjia-icon-gemini.jpg'],
-  ['/design/anban-health-icon-gemini.jpg', 'docs/design/anban-health-icon-gemini.jpg']
-]) {
-  const r = await get(url)
-  const h = sha(r.buf)
-  ok(h === sha(local(localPath)), `${url} 与本地派生图一致`, h)
-  ok(h !== OLD_ICON_SHA, `${url} 不是错版派生图`, h)
-}
-const nativeIcon = sha((await get('/download/anban-icon.png')).buf)
-const familyIcon = sha((await get('/download/anban-family-icon.png')).buf)
-ok(familyIcon !== nativeIcon, '安伴家属 Gemini 定版图标与安伴原生版「安伴」图标明确区分', `${familyIcon} != ${nativeIcon}`)
-ok(familyIcon === '51dedcc2c4006e05ab89b57180acc23d4c4107476ad617c4cd0c4dceaa307435', '安伴家属 192 展示图为 Gemini 定版派生（非旧 SVG 原创版）', familyIcon)
-ok(sha((await get('/design/anban-family-icon-gemini.jpg')).buf) === '26d0f33c259e216b4c2f470e97699217e9a9a2a2cd2f616a7366d23702e00d3c', '安伴家属定版原图哈希与本地 Gemini 图一致')
-
-lines.push('')
-lines.push('--- 4. 下载页与官网文案、双语与 debug 门控 ---')
+lines.push('--- 4. 下载页四卡、双语、旧名清零（仅历史曾用名）与图标区分 ---')
 for (const needle of [
-  '安伴原生版', '安伴家属 · uni-app跨端版', 'Anban Family', 'Gemini 定版', '横排屋檐字形版',
-  '2.0.3', '1.0.1', '1,158,829 字节', '/download/anban-family-icon.png',
-  'ed0545e3a52a8cbea0934e380e4e8e50cdb6b0da1e27f2ff4b949d0f4bfc6116',
-  '462d0843a0a8b3176d3d2f1fe5c7e7cf280a20cb3c03c114f74067122e8ab2d7',
-  'c02bf85df24467e6ce3d9eae535d4615fd7ec3e94412e0191d676375b0862387',
-  '33741fcbee28897303b52685c9a4a3d50e2650e47aabcdceeb6b298476602fd5'
+  'data-app="anban"', 'data-app="health"', 'data-app="service"', 'data-app="admin"',
+  '安伴健康', '安伴服务', 'Anban Service', '安伴管家', 'Anban Manager',
+  '1.0.2', '2.0.4', '1.1.0',
+  '/download/anban-health-icon.png', '/download/anban-service-icon.png', '/download/anban-guanjia-icon.png',
+  '/api/app-versions/', 'data-history="anban"', 'data-history="health"', 'data-history="service"', 'data-history="admin"'
 ]) {
   ok(dlHtml.includes(needle), `下载页包含 ${needle}`)
 }
-ok((dlHtml.match(/data-i18n-zh=/g) || []).length >= 30, '下载页中英双语 data-i18n 覆盖完整', `${(dlHtml.match(/data-i18n-zh=/g) || []).length} zh / ${(dlHtml.match(/data-i18n-en=/g) || []).length} en`)
-ok((dlHtml.match(/data-debug-only/g) || []).length >= 10, '技术字段保持 debug 门控', `${(dlHtml.match(/data-debug-only/g) || []).length} 处`)
+for (const appKey of Object.keys(CURRENT)) {
+  ok(dlHtml.includes(latestMap[appKey].sha256), `下载页与 ${appKey} 版本接口 SHA 同源`)
+}
+const outsideHist = dlHtml.replace(/<details class="hist">[\s\S]*?<\/details>/g, '')
+ok(!outsideHist.includes('安伴家属') && !outsideHist.includes('Anban Family'),
+  '下载页主内容区旧名「安伴家属 / Anban Family」清零')
+ok((dlHtml.match(/安伴家属 \/ Anban Family/g) || []).length === 4,
+  '旧名仅保留在历史版本曾用名说明中（中文 i18n 属性+文本各 2 条）', `${(dlHtml.match(/安伴家属 \/ Anban Family/g) || []).length} 处`)
+ok((dlHtml.match(/data-i18n-zh=/g) || []).length >= 30,
+  '下载页中英双语覆盖完整', `${(dlHtml.match(/data-i18n-zh=/g) || []).length} zh / ${(dlHtml.match(/data-i18n-en=/g) || []).length} en`)
+ok((dlHtml.match(/data-debug-only/g) || []).length >= 10, '技术字段保持 debug 门控')
 ok(!dlHtml.includes('127.0.0.1:') && !dlHtml.includes('localhost:'), '下载页不写死本机地址与端口')
-const siteHtml = (await get('/')).buf.toString('utf8')
-ok(siteHtml.includes('/design/anban-icon-gemini-horizontal-eave.jpg'), '官网链接指向横排屋檐字形原图')
-ok(!siteHtml.includes('anban-icon-gemini-selected.jpg'), '官网不再引用错版原图')
-const appHtml = (await get('/app/')).buf.toString('utf8')
-ok(appHtml.includes('安伴 · 智慧养老服务'), 'H5 品牌标题一致')
 
-lines.push('')
-lines.push('--- 5. 老人本人身份归属与真接口一致性（不打印令牌/验证码） ---')
-const postJson = (path, body, token) => fetch(BASE + path, {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
-  body: JSON.stringify(body),
-  signal: AbortSignal.timeout(30000),
-})
-const AUTH_PHONE = '13800000001'
-const sms = await postJson('/api/auth/sms-code', { tenantId: 'T-DEMO-001', phone: AUTH_PHONE })
-const smsJson = await sms.json()
-ok(sms.status === 200 && smsJson?.data?.demoCode, 'POST /api/auth/sms-code → 200（演示验证码仅用于下一步，不打印）')
-const elderLogin = await postJson('/api/auth/elder-login', {
-  tenantId: 'T-DEMO-001', phone: AUTH_PHONE, code: smsJson.data.demoCode,
-})
-const eJson = await elderLogin.json()
-const e = eJson?.data || {}
-ok(elderLogin.status === 200 && e.role === 'ELDER' && e.identity === 'ELDER_SELF', 'POST /api/auth/elder-login → role=ELDER / identity=ELDER_SELF')
-ok(e.elderUserId === 1 && e.elderName === '梁秀兰' && e.familyName === '梁志远', '绑定老人与家属与真实档案一致', `elder=${e.elderName} family=${e.familyName}`)
-const eToken = e.accessToken
-const recR = await fetch(BASE + '/api/health/records?elderUserId=999&recordType=BLOOD_PRESSURE', {
-  headers: { Authorization: 'Bearer ' + eToken }, signal: AbortSignal.timeout(30000),
-})
-const recJ = await recR.json()
-ok(recR.status === 200 && recJ?.data?.[0]?.elderUserId === 1 && recJ.data[0].systolic === 138,
-  'ELDER 指定其他老人仍返回绑定老人梁秀兰血压 138/86')
-const voiceR = await postJson('/api/voice/query', { text: '帮我查一下上次量的血压', elderUserId: 999, mode: 'rule' }, eToken)
-const voiceJ = await voiceR.json()
-ok(voiceR.status === 200 && String(voiceJ?.data?.answer).includes('138 比 86'),
-  'AI 语音助手查绑定老人梁秀兰血压，与健康记录一致')
-ok(siteHtml.includes('身份归属：安伴终端默认以老人本人身份进入') && siteHtml.includes('梁志远'),
-  '官网已同步老人本人身份、亲情通话对象与数据归属')
+const siteHtml = (await get('/')).buf.toString('utf8')
+const appHtml = (await get('/app/')).buf.toString('utf8')
+ok(!siteHtml.includes('安伴家属') && !siteHtml.includes('Anban Family'), '官网首页旧名清零')
+ok(siteHtml.includes('安伴服务') && siteHtml.includes('安伴健康') && siteHtml.includes('安伴管家'), '官网四 App 文案同步')
+ok(siteHtml.includes('身份归属：安伴终端默认以老人本人身份进入') && siteHtml.includes('梁志远'), '官网老人本人身份归属文案保留')
 const h5Bundle = (appHtml.match(/\/app\/assets\/index-[^"']+\.js/) || [])[0]
 ok(!!h5Bundle, 'H5 构建产物包含主脚本')
 if (h5Bundle) {
   const js = (await get(h5Bundle)).buf.toString('utf8')
+  ok(js.includes('安伴服务') && js.includes('Anban Service'), 'H5 构建产物同步安伴服务名称')
   ok(js.includes('梁秀兰的健康记录'), 'H5 健康记录标题带老人名')
-  ok(js.includes('AI 语音助手 · 查梁秀兰的血压'), 'H5 语音助手文案写清查梁秀兰的数据')
-  const identityChunk = (js.match(/IdentityBar\.[^"']+\.js/) || [])[0]
-  ok(!!identityChunk, 'H5 主脚本引用身份条懒加载脚本')
-  if (identityChunk) {
-    const ib = (await get('/app/assets/' + identityChunk)).buf.toString('utf8')
-    ok(ib.includes('所属机构') && ib.includes('老人本人数据'), 'H5 身份条显示老人姓名与所属机构，无工作人员角色声明')
-    ok(ib.includes('Organisation:') && ib.includes('Senior-owned data'), 'H5 身份条英文态同步')
-  }
+  ok(js.includes('检查更新') && js.includes('版本记录'), 'H5 手动检查更新与版本记录入口已构建')
 }
+
+const ICONS = [
+  ['/download/anban-icon.png', 'deploy/download/anban-icon.png'],
+  ['/download/anban-health-icon.png', 'deploy/download/anban-health-icon.png'],
+  ['/download/anban-service-icon.png', 'deploy/download/anban-service-icon.png'],
+  ['/download/anban-guanjia-icon.png', 'deploy/download/anban-guanjia-icon.png'],
+  ['/favicon.png', 'deploy/www/site/favicon.png'],
+  ['/app/static/anban-icon.png', 'frontend-uniapp/dist/build/h5/static/anban-icon.png']
+]
+const iconShas = {}
+for (const [url, localPath] of ICONS) {
+  const r = await get(url)
+  const h = sha(r.buf)
+  iconShas[url] = h
+  ok(h === sha(local(localPath)), `${url} 与本地派生图一致`, h)
+}
+const appIconHashes = [
+  iconShas['/download/anban-icon.png'], iconShas['/download/anban-health-icon.png'],
+  iconShas['/download/anban-service-icon.png'], iconShas['/download/anban-guanjia-icon.png']
+]
+ok(new Set(appIconHashes).size === 4, '四 App 图标哈希互不相同', appIconHashes.map(h => h.slice(0, 8)).join(' / '))
+
+lines.push('')
+lines.push('--- 5. 手机号预绑定登录链路与过期恢复（不打印令牌/验证码） ---')
+const AUTH_PHONE = '13800000001'
+const bind = await get('/api/public/phone-binding?phone=' + AUTH_PHONE)
+const bindJ = JSON.parse(bind.buf.toString('utf8'))
+ok(bind.status === 200 && bindJ?.data?.elderName === '梁秀兰' && bindJ?.data?.tenantId === 'T-DEMO-001',
+  'GET /api/public/phone-binding 返回预绑定老人梁秀兰与机构 T-DEMO-001')
+const unbound = await get('/api/public/phone-binding?phone=13999999999')
+ok(unbound.status === 200 && !unbound.buf.toString('utf8').includes('accessToken'),
+  '未绑定手机号返回人话提示且不返回凭证')
+const sms = await postJson('/api/auth/sms-code', { tenantId: bindJ.data.tenantId, phone: AUTH_PHONE })
+const smsJ = await sms.json()
+ok(sms.status === 200 && typeof smsJ?.data?.demoCode === 'string' && smsJ.data.demoCode.length === 6,
+  'POST /api/auth/sms-code 真演示发码接口可用（验证码不打印）')
+const elderLogin = await postJson('/api/auth/elder-login', { phone: AUTH_PHONE, code: smsJ.data.demoCode })
+const eJ = await elderLogin.json()
+const e = eJ?.data || {}
+ok(elderLogin.status === 200 && e.role === 'ELDER' && e.identity === 'ELDER_SELF'
+  && e.elderUserId === 1 && e.elderName === '梁秀兰' && e.familyName === '梁志远',
+  'POST /api/auth/elder-login 不传 tenantId 自动带入机构并绑定梁秀兰', `elder=${e.elderName} family=${e.familyName}`)
+const refresh = await postJson('/api/auth/refresh', { refreshToken: e.refreshToken })
+const rJ = await refresh.json()
+ok(refresh.status === 200 && rJ?.data?.accessToken && rJ?.data?.refreshToken !== e.refreshToken,
+  'POST /api/auth/refresh 轮换令牌成功（令牌值不打印）')
+const staleRefresh = await postJson('/api/auth/refresh', { refreshToken: e.refreshToken })
+ok(staleRefresh.status === 401 || staleRefresh.status === 400, '旧 refreshToken 作废，触发客户端自动重登')
+const token = rJ.data.accessToken
+const staffLogin = await postJson('/api/auth/demo-login', {})
+const staffJ = await staffLogin.json()
+ok(staffLogin.status === 200 && staffJ?.data?.accessToken, 'POST /api/auth/demo-login 获取设备上报演示身份（令牌不打印）')
+const staffToken = staffJ.data.accessToken
+const elderWrite = await postJson('/api/iot/readings', {
+  deviceId: 'DEMO-MULTI-001', elderUserId: 1, recordType: 'HEART_RATE', heartRate: 70, protocol: 'HTTP'
+}, token)
+ok(elderWrite.status === 403, '长辈本人身份越权上报被拒绝（只读本人健康与语音助手）')
+
+lines.push('')
+lines.push('--- 6. 多指标上报、最新缓存/历史/语音同值与异常告警（不打印令牌） ---')
+const bpBase = await fetch(BASE + '/api/health/elder/1/latest?recordType=BLOOD_PRESSURE', {
+  headers: { Authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(30000),
+})
+const bpJ = await bpBase.json()
+ok(bpBase.status === 200 && bpJ?.data?.systolic === 138 && bpJ?.data?.diastolic === 86,
+  '血压基线 138/86 未被多指标上报覆盖')
+const normalCases = [
+  { recordType: 'BLOOD_GLUCOSE', glucoseValue: 6.2, glucoseContext: 'FASTING', expect: '6.2', question: '帮我查一下最近一次血糖' },
+  { recordType: 'BLOOD_OXYGEN', spo2: 97, expect: '97', question: '帮我查一下血氧' },
+  { recordType: 'BODY_TEMPERATURE', temperature: 36.6, expect: '36.6', question: '帮我查一下体温' },
+  { recordType: 'HEART_RATE', heartRate: 72, expect: '72', question: '帮我查一下心率' }
+]
+for (const c of normalCases) {
+  const reading = {
+    deviceId: 'DEMO-MULTI-001', elderUserId: 1, recordType: c.recordType, protocol: 'HTTP',
+    glucoseValue: c.glucoseValue, glucoseContext: c.glucoseContext, spo2: c.spo2,
+    temperature: c.temperature, heartRate: c.heartRate
+  }
+  const rep = await postJson('/api/iot/readings', reading, staffToken)
+  const repJ = await rep.json()
+  ok(rep.status === 200 && repJ?.code === 0, `POST /api/iot/readings 上报 ${c.recordType} → 200`)
+  const latest = await fetch(BASE + `/api/health/elder/1/latest?recordType=${c.recordType}`, {
+    headers: { Authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(30000),
+  })
+  const latestJ = await latest.json()
+  const field = c.recordType === 'BLOOD_GLUCOSE' ? 'glucoseValue'
+    : c.recordType === 'BLOOD_OXYGEN' ? 'spo2'
+      : c.recordType === 'BODY_TEMPERATURE' ? 'temperature' : 'heartRate'
+  ok(latest.status === 200 && String(latestJ?.data?.[field]) === c.expect,
+    `${c.recordType} 最新缓存读到 ${c.expect}`)
+  const hist = await fetch(BASE + `/api/health/records?elderUserId=1&recordType=${c.recordType}`, {
+    headers: { Authorization: 'Bearer ' + token }, signal: AbortSignal.timeout(30000),
+  })
+  const histJ = await hist.json()
+  ok(hist.status === 200 && Array.isArray(histJ?.data) && histJ.data.length >= 1,
+    `${c.recordType} 历史接口可读到入库记录`)
+  const voice = await postJson('/api/voice/query', { text: c.question, elderUserId: 1, mode: 'rule' }, token)
+  const voiceJ = await voice.json()
+  ok(voice.status === 200 && String(voiceJ?.data?.answer).includes(c.expect)
+    && String(voiceJ?.data?.disclaimer).includes('数值来自数据库'),
+    `AI 语音查 ${c.recordType} 与数据库同值，且声明数值来自数据库`, `${c.expect}`)
+}
+const abnormal = await postJson('/api/iot/readings', {
+  deviceId: 'DEMO-MULTI-001', elderUserId: 1, recordType: 'BLOOD_OXYGEN', spo2: 91, protocol: 'HTTP'
+}, staffToken)
+const abJ = await abnormal.json()
+ok(abnormal.status === 200 && abJ?.code === 0, '血氧异常值 91% 上报 → 200')
+const notes = await fetch(BASE + '/api/notifications?familyUserId=2', {
+  headers: { Authorization: 'Bearer ' + staffToken }, signal: AbortSignal.timeout(30000),
+})
+const notesJ = await notes.json()
+ok(notes.status === 200 && JSON.stringify(notesJ?.data || []).includes('血氧'),
+  '异常上报触发家属站内通知记录')
 
 lines.push('')
 lines.push(`结论: PASS — ${passed} 项公网复测全部通过。`)
-lines.push('说明: 不含令牌、Cookie 或任何真实个人信息。')
+lines.push('说明: 不含令牌、Cookie、验证码或任何真实个人信息。')
 writeFileSync(resolve(REPO, 'docs/final-release-public-evidence.txt'), lines.join('\n') + '\n', 'utf8')

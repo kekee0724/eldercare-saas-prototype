@@ -36,7 +36,7 @@ public class AuthController {
     public record RefreshRequest(String refreshToken) {}
     public record SmsCodeRequest(@NotBlank String tenantId, @NotBlank String phone) {}
     public record PhoneLoginRequest(@NotBlank String tenantId, @NotBlank String phone, @NotBlank String code) {}
-    public record ElderLoginRequest(@NotBlank String tenantId, @NotBlank String phone, @NotBlank String code) {}
+    public record ElderLoginRequest(String tenantId, @NotBlank String phone, @NotBlank String code) {}
     public record WechatDemoBindRequest(@NotBlank String tenantId, @NotBlank String phone,
                                         @NotBlank String code, String nickname) {}
     public record WechatBindRequest(String code, String openid, String unionid) {}

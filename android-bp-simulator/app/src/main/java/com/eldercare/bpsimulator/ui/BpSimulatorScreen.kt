@@ -55,14 +55,16 @@ import com.eldercare.bpsimulator.logic.BpSimulatorLogic
 import com.eldercare.bpsimulator.logic.BpSimulatorLogic.BpLevel
 import com.eldercare.bpsimulator.logic.BpSimulatorLogic.CatalogSource
 import com.eldercare.bpsimulator.logic.BpSimulatorLogic.MeasurementPhase
+import com.eldercare.bpsimulator.logic.BpSimulatorLogic.Metric
 
 @Composable
-fun BpSimulatorScreen(viewModel: BpViewModel) {
+fun BpSimulatorScreen(viewModel: BpViewModel, onCheckUpdate: () -> Unit = {}) {
     val state by viewModel.state.collectAsState()
-    val level = BpSimulatorLogic.classify(
-        state.systolic.takeUnless { it == BpSimulatorLogic.INVALID_INPUT } ?: 0,
-        state.diastolic.takeUnless { it == BpSimulatorLogic.INVALID_INPUT } ?: 0,
-    )
+    val level = if (state.metric == Metric.BLOOD_PRESSURE
+        && state.systolic in BpSimulatorLogic.SYSTOLIC_RANGE
+        && state.diastolic in BpSimulatorLogic.DIASTOLIC_RANGE) {
+        BpSimulatorLogic.classify(state.systolic, state.diastolic)
+    } else BpLevel.NORMAL
 
     Column(
         modifier = Modifier
@@ -72,7 +74,19 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        BrandHeader()
+        BrandHeader(onCheckUpdate)
+
+        Text("选择测量指标", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = AnbanColors.Text)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
+            Metric.entries.forEach { metric ->
+                ChoiceButton(
+                    label = metric.label,
+                    selected = state.metric == metric,
+                    modifier = Modifier.weight(1f),
+                    onClick = { viewModel.selectMetric(metric) },
+                )
+            }
+        }
 
         LcdCard(state = state, level = level)
 
@@ -86,7 +100,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = AnbanColors.Primary),
             ) {
-                Text("一键测量并上报", fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text("一键测量并上报（${state.metric.label}）", fontSize = 18.sp, fontWeight = FontWeight.Bold)
             }
             if (state.busy && state.phase != MeasurementPhase.IDLE && state.phase != MeasurementPhase.COMPLETE) {
                 OutlinedButton(
@@ -164,7 +178,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Text("演示血压计", fontSize = 15.sp, color = AnbanColors.Muted)
+            Text("演示健康设备", fontSize = 15.sp, color = AnbanColors.Muted)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 state.devices.forEach { device ->
                     ChoiceButton(
@@ -200,50 +214,83 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
             )
         }
 
-        SectionCard(title = "测量数值（预设 / 滑块 / 步进 / 数字输入）") {
+        SectionCard(title = "${state.metric.label}数值（预设 / 滑块 / 步进 / 数字输入）") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                BpSimulatorLogic.presets.forEach { preset ->
+                BpSimulatorLogic.presetsOf(state.metric).forEach { preset ->
+                    val selected = when (state.metric) {
+                        Metric.BLOOD_PRESSURE -> state.systolic == preset.second && state.diastolic == preset.third
+                        Metric.BLOOD_GLUCOSE -> state.glucose == preset.second
+                        Metric.BLOOD_OXYGEN -> state.spo2 == preset.second
+                        Metric.BODY_TEMPERATURE -> state.temperature == preset.second
+                        Metric.HEART_RATE -> state.heartRate == preset.second
+                    }
                     ChoiceButton(
-                        label = "${preset.label}\n${preset.systolic}/${preset.diastolic}",
-                        selected = state.systolic == preset.systolic && state.diastolic == preset.diastolic && state.heartRate == preset.heartRate,
+                        label = "${preset.first}\n${BpSimulatorLogic.formatMetric(state.metric, preset.second)}",
+                        selected = selected,
                         modifier = Modifier.weight(1f),
-                        onClick = { viewModel.applyPreset(preset) },
+                        onClick = { viewModel.applyPreset(preset.first) },
                     )
                 }
             }
             Spacer(Modifier.height(10.dp))
-            StepperSliderRow(
-                label = "收缩压（高压）",
-                value = state.systolic,
-                range = BpSimulatorLogic.SYSTOLIC_RANGE,
-                unit = "毫米汞柱",
-                onTextChange = viewModel::setSystolicText,
-                onStep = viewModel::stepSystolic,
-                onSliderChange = { viewModel.setSystolic(BpSimulatorLogic.clamp("systolic", it)) },
-            )
-            Spacer(Modifier.height(8.dp))
-            StepperSliderRow(
-                label = "舒张压（低压）",
-                value = state.diastolic,
-                range = BpSimulatorLogic.DIASTOLIC_RANGE,
-                unit = "毫米汞柱",
-                onTextChange = viewModel::setDiastolicText,
-                onStep = viewModel::stepDiastolic,
-                onSliderChange = { viewModel.setDiastolic(BpSimulatorLogic.clamp("diastolic", it)) },
-            )
-            Spacer(Modifier.height(8.dp))
-            StepperSliderRow(
-                label = "心率",
-                value = state.heartRate,
-                range = BpSimulatorLogic.HEART_RATE_RANGE,
-                unit = "次/分",
-                onTextChange = viewModel::setHeartRateText,
-                onStep = viewModel::stepHeartRate,
-                onSliderChange = { viewModel.setHeartRate(BpSimulatorLogic.clamp("heartRate", it)) },
-            )
+            when (state.metric) {
+                Metric.BLOOD_PRESSURE -> {
+                    StepperSliderRow(
+                        label = "收缩压（高压）", value = state.systolic, range = BpSimulatorLogic.SYSTOLIC_RANGE,
+                        unit = "毫米汞柱", onTextChange = viewModel::setSystolicText,
+                        onStep = { viewModel.step("systolic", it) },
+                        onSliderChange = { viewModel.setValue("systolic", it) },
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    StepperSliderRow(
+                        label = "舒张压（低压）", value = state.diastolic, range = BpSimulatorLogic.DIASTOLIC_RANGE,
+                        unit = "毫米汞柱", onTextChange = viewModel::setDiastolicText,
+                        onStep = { viewModel.step("diastolic", it) },
+                        onSliderChange = { viewModel.setValue("diastolic", it) },
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    StepperSliderRow(
+                        label = "心率", value = state.heartRate, range = BpSimulatorLogic.HEART_RATE_RANGE,
+                        unit = "次/分", onTextChange = viewModel::setHeartRateText,
+                        onStep = { viewModel.step("heartRate", it) },
+                        onSliderChange = { viewModel.setValue("heartRate", it) },
+                    )
+                }
+                Metric.BLOOD_GLUCOSE -> {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        ChoiceButton("空腹", state.glucoseContext == "FASTING", Modifier.weight(1f)) { viewModel.setGlucoseContext("FASTING") }
+                        ChoiceButton("餐后", state.glucoseContext == "POSTPRANDIAL", Modifier.weight(1f)) { viewModel.setGlucoseContext("POSTPRANDIAL") }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    StepperSliderRow(
+                        label = "血糖（mmol/L）", value = state.glucose, range = BpSimulatorLogic.GLUCOSE_RANGE,
+                        unit = "×0.1 mmol/L", onTextChange = { viewModel.setGlucoseText(it) },
+                        onStep = { viewModel.step("glucose", it) },
+                        onSliderChange = { viewModel.setValue("glucose", it) },
+                    )
+                }
+                Metric.BLOOD_OXYGEN -> StepperSliderRow(
+                    label = "血氧饱和度", value = state.spo2, range = BpSimulatorLogic.SPO2_RANGE,
+                    unit = "%", onTextChange = viewModel::setSpo2Text,
+                    onStep = { viewModel.step("spo2", it) },
+                    onSliderChange = { viewModel.setValue("spo2", it) },
+                )
+                Metric.BODY_TEMPERATURE -> StepperSliderRow(
+                    label = "体温（℃）", value = state.temperature, range = BpSimulatorLogic.TEMPERATURE_RANGE,
+                    unit = "×0.1 ℃", onTextChange = { viewModel.setTemperatureText(it) },
+                    onStep = { viewModel.step("temperature", it) },
+                    onSliderChange = { viewModel.setValue("temperature", it) },
+                )
+                Metric.HEART_RATE -> StepperSliderRow(
+                    label = "心率", value = state.heartRate, range = BpSimulatorLogic.HEART_RATE_RANGE,
+                    unit = "次/分", onTextChange = viewModel::setHeartRateText,
+                    onStep = { viewModel.step("heartRate", it) },
+                    onSliderChange = { viewModel.setValue("heartRate", it) },
+                )
+            }
             Spacer(Modifier.height(6.dp))
             Text(
-                "范围：收缩压 60–260，舒张压 40–160，心率 40–180，且收缩压须大于舒张压；越界会提示且不能上报。",
+                "模拟测量 · 演示数值 · 非医疗诊断；各指标独立校验，越界或格式错误会提示且不能上报。",
                 fontSize = 12.sp,
                 color = AnbanColors.Muted,
             )
@@ -306,9 +353,8 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    text = "数据来源：血压计 · 上报数值 ${result.record?.systolic ?: state.systolic}/${
-                        result.record?.diastolic ?: state.diastolic
-                    } 毫米汞柱，心率 ${result.record?.heartRate ?: state.heartRate} 次/分",
+                    text = "数据来源：${com.eldercare.bpsimulator.data.BpRepository.metricLabel(state.metric.key)} · " +
+                        "上报数值 ${result.record?.let { com.eldercare.bpsimulator.data.BpRepository.metricText(it) } ?: "暂无"}",
                     fontSize = 15.sp,
                     color = AnbanColors.Text,
                 )
@@ -326,7 +372,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
                         val levelTip = if (level == BpLevel.CRITICAL) "显著高于演示阈值 · " else ""
                         "${levelTip}已通知家属（演示）：家属站内通知记录 ${alert!!.notificationIds!!.size} 条，仅站内记录，非真实推送"
                     } else {
-                        "未触发家属通知（演示阈值：偏高 140/90、偏低 90/60，危急 180/110 仅本地提示）"
+                        "未触发家属通知（演示阈值规则：血压 140/90、血糖空腹 7.0/餐后 10.0、血氧 95%、体温 37.5℃、心率 100 次/分）"
                     },
                     fontSize = 14.sp,
                     color = if (notified) AnbanColors.High else AnbanColors.Muted,
@@ -412,7 +458,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
 }
 
 @Composable
-private fun BrandHeader() {
+private fun BrandHeader(onCheckUpdate: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Image(
             painter = painterResource(R.drawable.anban_brand_mark),
@@ -423,7 +469,7 @@ private fun BrandHeader() {
         )
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text("安伴 · 模拟血压计", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = AnbanColors.PrimaryDark)
+            Text("安伴健康", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = AnbanColors.PrimaryDark)
             Text("智慧养老服务 · 演示设备", fontSize = 13.sp, color = AnbanColors.Muted)
         }
         Box(
@@ -433,6 +479,14 @@ private fun BrandHeader() {
                 .padding(horizontal = 10.dp, vertical = 5.dp),
         ) {
             Text("演示模式", fontSize = 12.sp, color = AnbanColors.PrimaryDark, fontWeight = FontWeight.Bold)
+        }
+        Spacer(Modifier.width(8.dp))
+        OutlinedButton(
+            onClick = onCheckUpdate,
+            modifier = Modifier.height(34.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+        ) {
+            Text("检查更新", fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -447,7 +501,7 @@ private fun LcdCard(state: BpUiState, level: BpLevel) {
         Column(modifier = Modifier.padding(18.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    "血压计读数",
+                    "${state.metric.label}读数",
                     fontSize = 15.sp,
                     color = AnbanColors.LcdText.copy(alpha = 0.8f),
                     modifier = Modifier.weight(1f),
@@ -465,22 +519,31 @@ private fun LcdCard(state: BpUiState, level: BpLevel) {
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.Bottom,
             ) {
-                Text(
-                    BpSimulatorLogic.displayOf(state.systolic).ifEmpty { "--" },
-                    fontSize = 62.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = AnbanColors.LcdText,
-                    lineHeight = 68.sp,
-                )
-                Text("/", fontSize = 42.sp, color = AnbanColors.LcdText.copy(alpha = 0.65f), modifier = Modifier.padding(bottom = 8.dp))
-                Text(
-                    BpSimulatorLogic.displayOf(state.diastolic).ifEmpty { "--" },
-                    fontSize = 62.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = AnbanColors.LcdText,
-                    lineHeight = 68.sp,
-                )
-                Text(" 毫米汞柱", fontSize = 14.sp, color = AnbanColors.LcdText.copy(alpha = 0.8f), modifier = Modifier.padding(bottom = 10.dp))
+                if (state.metric == Metric.BLOOD_PRESSURE) {
+                    Text(
+                        BpSimulatorLogic.displayOf(state.systolic).ifEmpty { "--" },
+                        fontSize = 62.sp, fontWeight = FontWeight.Bold, color = AnbanColors.LcdText, lineHeight = 68.sp,
+                    )
+                    Text("/", fontSize = 42.sp, color = AnbanColors.LcdText.copy(alpha = 0.65f), modifier = Modifier.padding(bottom = 8.dp))
+                    Text(
+                        BpSimulatorLogic.displayOf(state.diastolic).ifEmpty { "--" },
+                        fontSize = 62.sp, fontWeight = FontWeight.Bold, color = AnbanColors.LcdText, lineHeight = 68.sp,
+                    )
+                    Text(" ${state.metric.unit}", fontSize = 14.sp, color = AnbanColors.LcdText.copy(alpha = 0.8f), modifier = Modifier.padding(bottom = 10.dp))
+                } else {
+                    val raw = when (state.metric) {
+                        Metric.BLOOD_GLUCOSE -> state.glucose
+                        Metric.BLOOD_OXYGEN -> state.spo2
+                        Metric.BODY_TEMPERATURE -> state.temperature
+                        Metric.HEART_RATE -> state.heartRate
+                        Metric.BLOOD_PRESSURE -> state.systolic
+                    }
+                    Text(
+                        if (raw == BpSimulatorLogic.INVALID_INPUT) "--" else BpSimulatorLogic.formatMetric(state.metric, raw),
+                        fontSize = 62.sp, fontWeight = FontWeight.Bold, color = AnbanColors.LcdText, lineHeight = 68.sp,
+                    )
+                    Text(" ${state.metric.unit}", fontSize = 16.sp, color = AnbanColors.LcdText.copy(alpha = 0.8f), modifier = Modifier.padding(bottom = 10.dp))
+                }
             }
             Spacer(Modifier.height(6.dp))
             Row(
@@ -488,8 +551,14 @@ private fun LcdCard(state: BpUiState, level: BpLevel) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("心率 ${BpSimulatorLogic.displayOf(state.heartRate).ifEmpty { "--" }} 次/分", fontSize = 16.sp, color = AnbanColors.LcdText)
-                Text(level.label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = levelColor(level))
+                Text(
+                    if (state.metric == Metric.BLOOD_PRESSURE)
+                        "心率 ${BpSimulatorLogic.displayOf(state.heartRate).ifEmpty { "--" }} 次/分"
+                    else "绑定长辈：${state.elders.firstOrNull { it.id == state.elderId }?.name ?: "演示长辈"}",
+                    fontSize = 16.sp, color = AnbanColors.LcdText,
+                )
+                Text(if (state.metric == Metric.BLOOD_PRESSURE) level.label else "演示指标",
+                    fontSize = 14.sp, fontWeight = FontWeight.Bold, color = levelColor(level))
             }
             Spacer(Modifier.height(12.dp))
             CuffVisual(progress = state.progress, phase = state.phase)

@@ -1,11 +1,40 @@
 <script setup lang="ts">
 import { onLaunch } from '@dcloudio/uni-app'
 import { initElderMode } from './api/elder-mode'
-import { initI18n } from './i18n'
+import { initI18n, locale, t } from './i18n'
+import { fetchLatestVersion, rememberUpdateLater, shouldPromptUpdate } from './api/app-version'
 
 onLaunch(() => {
   initElderMode()
   initI18n()
+  if (shouldPromptUpdate()) {
+    fetchLatestVersion().then((info) => {
+      if (!info || !info.hasUpdate) return
+      const detail = locale.value === 'zh' ? `${info.changelog}\n\n` : ''
+      uni.showModal({
+        title: t('common.updateTitle'),
+        content: `${t('common.currentVersion')} → ${info.latestVersion}\n\n${detail}${info.forceUpdate ? t('common.updateRequired') : t('common.updateLaterHint')}`,
+        showCancel: !info.forceUpdate,
+        cancelText: t('common.updateLater'),
+        confirmText: t('common.goDownload'),
+        success: (res) => {
+          if (res.confirm) {
+            const url = info.downloadUrl.startsWith('http')
+              ? info.downloadUrl
+              : `https://eldercare.0520888.xyz${info.downloadUrl}`
+            // #ifdef H5
+            window.open(url, '_blank')
+            // #endif
+            // #ifdef APP-PLUS
+            plus.runtime.openURL(url)
+            // #endif
+          } else if (!info.forceUpdate) {
+            rememberUpdateLater()
+          }
+        },
+      })
+    })
+  }
 })
 </script>
 

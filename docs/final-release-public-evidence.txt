@@ -1,119 +1,217 @@
-安伴双版本发布（安伴原生版 2.0.3 + 安伴家属 · uni-app跨端版 / Anban Family 1.0.1 + 老人本人身份）公网复测证据（脱敏，2026-12-31）
+四 App 整批交付（安伴 2.0.4 / 安伴健康 1.1.0 / 安伴服务 1.0.2 / 安伴管家 1.0.0）公网复测证据（脱敏，2026-12-31）
 Base: https://eldercare.0520888.xyz
 
---- 1. 页面与接口 200 ---
-[PASS 01] GET / → 200 | 61314 bytes
+--- 1. 页面、静态资源与公开版本接口 200 ---
+[PASS 01] GET / → 200 | 60988 bytes
 [PASS 02] GET /app/ → 200 | 666 bytes
-[PASS 03] GET /download/ → 200 | 34017 bytes
-[PASS 04] GET /robot/ → 200 | 11823 bytes
-[PASS 05] GET /iot/ → 200 | 39851 bytes
-[PASS 06] GET /admin/ → 200 | 49257 bytes
+[PASS 03] GET /admin/ → 200 | 49257 bytes
+[PASS 04] GET /iot/ → 200 | 39851 bytes
+[PASS 05] GET /robot/ → 200 | 11823 bytes
+[PASS 06] GET /download/ → 200 | 40714 bytes
 [PASS 07] GET /api/system/health → 200 | 152 bytes
 [PASS 08] GET /favicon.ico → 200 | 781 bytes
 [PASS 09] GET /favicon.png → 200 | 33838 bytes
 [PASS 10] GET /app/static/anban-icon.png → 200 | 33838 bytes
-[PASS 11] GET /download/anban-icon.png → 200 | 33838 bytes
-[PASS 12] GET /download/anban-family-icon.png → 200 | 28958 bytes
-[PASS 13] GET /download/favicon.ico → 200 | 781 bytes
-[PASS 14] GET /shared/i18n.js → 200 | 9017 bytes
-[PASS 15] GET /design/anban-icon-gemini-horizontal-eave.jpg → 200 | 371436 bytes
-[PASS 16] GET /design/anban-icon-512.png → 200 | 223754 bytes
-[PASS 17] GET /design/anban-icon-192.png → 200 | 33838 bytes
-[PASS 18] GET /design/anban-icon-preview.html → 200 | 4730 bytes
-[PASS 19] GET /design/anban-family-icon.svg → 200 | 1002 bytes
-[PASS 20] GET /design/anban-family-icon-512.png → 200 | 193029 bytes
-[PASS 21] GET /design/anban-family-icon-192.png → 200 | 28958 bytes
-[PASS 22] GET /design/anban-family-icon-gemini.jpg → 200 | 342626 bytes
-[PASS 23] GET /design/anban-guanjia-icon-gemini.jpg → 200 | 414091 bytes
-[PASS 24] GET /design/anban-health-icon-gemini.jpg → 200 | 388336 bytes
+[PASS 11] GET /shared/i18n.js → 200 | 9017 bytes
+[PASS 12] GET /download/anban-icon.png → 200 | 33838 bytes
+[PASS 13] GET /download/anban-health-icon.png → 200 | 35126 bytes
+[PASS 14] GET /download/anban-service-icon.png → 200 | 28958 bytes
+[PASS 15] GET /download/anban-guanjia-icon.png → 200 | 32196 bytes
+[PASS 16] GET /design/anban-family-icon-gemini.jpg → 200 | 342626 bytes
+[PASS 17] GET /design/anban-guanjia-icon-gemini.jpg → 200 | 414091 bytes
+[PASS 18] GET /design/anban-health-icon-gemini.jpg → 200 | 388336 bytes
+[PASS 19] GET /api/app-versions/anban/latest → 200
+[PASS 20] anban latest 含字段 appKey
+[PASS 21] anban latest 含字段 latestVersion
+[PASS 22] anban latest 含字段 versionCode
+[PASS 23] anban latest 含字段 releaseDate
+[PASS 24] anban latest 含字段 forceUpdate
+[PASS 25] anban latest 含字段 minSupportedVersion
+[PASS 26] anban latest 含字段 downloadUrl
+[PASS 27] anban latest 含字段 sha256
+[PASS 28] anban latest 含字段 fileSize
+[PASS 29] anban latest 含字段 changelog
+[PASS 30] anban latest 含字段 history
+[PASS 31] anban latest 含字段 hasUpdate
+[PASS 32] anban 当前版本 2.0.4 无更新 | latestVersion=2.0.4
+[PASS 33] anban 历史版本数真实不编造 | 4 条
+[PASS 34] GET /api/app-versions/anban/history → 200 | 4 条
+[PASS 35] anban 版本接口与 app-versions.json 一致 | 4b8b3b5a6c0596bd7a26628f18447a0ff0fec9b9b6febcde3d977c7ec35e0289
+[PASS 36] GET /api/app-versions/health/latest → 200
+[PASS 37] health latest 含字段 appKey
+[PASS 38] health latest 含字段 latestVersion
+[PASS 39] health latest 含字段 versionCode
+[PASS 40] health latest 含字段 releaseDate
+[PASS 41] health latest 含字段 forceUpdate
+[PASS 42] health latest 含字段 minSupportedVersion
+[PASS 43] health latest 含字段 downloadUrl
+[PASS 44] health latest 含字段 sha256
+[PASS 45] health latest 含字段 fileSize
+[PASS 46] health latest 含字段 changelog
+[PASS 47] health latest 含字段 history
+[PASS 48] health latest 含字段 hasUpdate
+[PASS 49] health 当前版本 1.1.0 无更新 | latestVersion=1.1.0
+[PASS 50] health 历史版本数真实不编造 | 2 条
+[PASS 51] GET /api/app-versions/health/history → 200 | 2 条
+[PASS 52] health 版本接口与 app-versions.json 一致 | bbd6c5137fa07906c8f6804bdb058f3cf2a55e2ce14f13b4f6c678385684271a
+[PASS 53] GET /api/app-versions/service/latest → 200
+[PASS 54] service latest 含字段 appKey
+[PASS 55] service latest 含字段 latestVersion
+[PASS 56] service latest 含字段 versionCode
+[PASS 57] service latest 含字段 releaseDate
+[PASS 58] service latest 含字段 forceUpdate
+[PASS 59] service latest 含字段 minSupportedVersion
+[PASS 60] service latest 含字段 downloadUrl
+[PASS 61] service latest 含字段 sha256
+[PASS 62] service latest 含字段 fileSize
+[PASS 63] service latest 含字段 changelog
+[PASS 64] service latest 含字段 history
+[PASS 65] service latest 含字段 hasUpdate
+[PASS 66] service 当前版本 1.0.2 无更新 | latestVersion=1.0.2
+[PASS 67] service 历史版本数真实不编造 | 3 条
+[PASS 68] GET /api/app-versions/service/history → 200 | 3 条
+[PASS 69] service 版本接口与 app-versions.json 一致 | 997b53cb50db514bf8a75620c32c27a8456137e8734324ffa5ea8ebde724e688
+[PASS 70] GET /api/app-versions/admin/latest → 200
+[PASS 71] admin latest 含字段 appKey
+[PASS 72] admin latest 含字段 latestVersion
+[PASS 73] admin latest 含字段 versionCode
+[PASS 74] admin latest 含字段 releaseDate
+[PASS 75] admin latest 含字段 forceUpdate
+[PASS 76] admin latest 含字段 minSupportedVersion
+[PASS 77] admin latest 含字段 downloadUrl
+[PASS 78] admin latest 含字段 sha256
+[PASS 79] admin latest 含字段 fileSize
+[PASS 80] admin latest 含字段 changelog
+[PASS 81] admin latest 含字段 history
+[PASS 82] admin latest 含字段 hasUpdate
+[PASS 83] admin 当前版本 1.0.0 无更新 | latestVersion=1.0.0
+[PASS 84] admin 历史版本数真实不编造 | 1 条
+[PASS 85] GET /api/app-versions/admin/history → 200 | 1 条
+[PASS 86] admin 版本接口与 app-versions.json 一致 | bf3af8608dc6184b12bc359420b6b60384c67a55d50ca6ca366a81075c8cc627
 
---- 2. APK 直链、字节数、SHA-256 与页面标注三方一致 ---
-[PASS 25] GET /download/eldercare-uniapp-1.0.1.apk → 200 | content-disposition=attachment; filename="eldercare-uniapp-1.0.1.apk"
-[PASS 26] eldercare-uniapp-1.0.1.apk 远端字节数与源文件一致 | 1158829 bytes
-[PASS 27] eldercare-uniapp-1.0.1.apk 远端 SHA-256 与源文件一致 | 462d0843a0a8b3176d3d2f1fe5c7e7cf280a20cb3c03c114f74067122e8ab2d7
-[PASS 28] eldercare-uniapp-1.0.1.apk SHA-256 与下载页标注一致 | 462d0843a0a8b3176d3d2f1fe5c7e7cf280a20cb3c03c114f74067122e8ab2d7
-[PASS 29] GET /download/eldercare-uniapp-1.0.0.apk → 200 | content-disposition=attachment; filename="eldercare-uniapp-1.0.0.apk"
-[PASS 30] eldercare-uniapp-1.0.0.apk 远端字节数与源文件一致 | 1315540 bytes
-[PASS 31] eldercare-uniapp-1.0.0.apk 远端 SHA-256 与源文件一致 | 33741fcbee28897303b52685c9a4a3d50e2650e47aabcdceeb6b298476602fd5
-[PASS 32] eldercare-uniapp-1.0.0.apk SHA-256 与下载页标注一致 | 33741fcbee28897303b52685c9a4a3d50e2650e47aabcdceeb6b298476602fd5
-[PASS 33] GET /download/anban-2.0.3.apk → 200 | content-disposition=attachment; filename="anban-2.0.3.apk"
-[PASS 34] anban-2.0.3.apk 远端字节数与源文件一致 | 18738722 bytes
-[PASS 35] anban-2.0.3.apk 远端 SHA-256 与源文件一致 | ed0545e3a52a8cbea0934e380e4e8e50cdb6b0da1e27f2ff4b949d0f4bfc6116
-[PASS 36] anban-2.0.3.apk SHA-256 与下载页标注一致 | ed0545e3a52a8cbea0934e380e4e8e50cdb6b0da1e27f2ff4b949d0f4bfc6116
-[PASS 37] GET /download/anban-2.0.2.apk → 200 | content-disposition=attachment; filename="anban-2.0.2.apk"
-[PASS 38] anban-2.0.2.apk 远端字节数与源文件一致 | 18738722 bytes
-[PASS 39] anban-2.0.2.apk 远端 SHA-256 与源文件一致 | c02bf85df24467e6ce3d9eae535d4615fd7ec3e94412e0191d676375b0862387
-[PASS 40] anban-2.0.2.apk SHA-256 与下载页标注一致 | c02bf85df24467e6ce3d9eae535d4615fd7ec3e94412e0191d676375b0862387
-[PASS 41] GET /download/anban-2.0.1.apk → 200 | content-disposition=attachment; filename="anban-2.0.1.apk"
-[PASS 42] anban-2.0.1.apk 远端字节数与源文件一致 | 18732654 bytes
-[PASS 43] anban-2.0.1.apk 远端 SHA-256 与源文件一致 | cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923
-[PASS 44] anban-2.0.1.apk SHA-256 与下载页标注一致 | cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923
-[PASS 45] GET /download/anban-bp-simulator-1.0.0.apk → 200 | content-disposition=attachment; filename="anban-bp-simulator-1.0.0.apk"
-[PASS 46] anban-bp-simulator-1.0.0.apk 远端字节数与源文件一致 | 17399836 bytes
-[PASS 47] anban-bp-simulator-1.0.0.apk 远端 SHA-256 与源文件一致 | e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172
-[PASS 48] anban-bp-simulator-1.0.0.apk SHA-256 与下载页标注一致 | e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172
+--- 2. 旧别名兼容、分段比较、未知与非法版本 ---
+[PASS 87] 旧别名 anban-family 映射到 service 且 1.0.1 → 1.0.2 有更新
+[PASS 88] 分段数值比较：1.0.2 不误判为高于 1.9.0
+[PASS 89] 未知 appKey → 404
+[PASS 90] 非法版本号 abc → 400
 
---- 3. 公网图标为 Gemini 定版（与本地派生图哈希一致） ---
-[PASS 49] /download/anban-icon.png 与本地派生图一致 | 1e35e2b4c5b8a225fa8fac15878855f6ab034eacbbd9c76f8a67f7509a86edae
-[PASS 50] /download/anban-icon.png 不是错版派生图 | 1e35e2b4c5b8a225fa8fac15878855f6ab034eacbbd9c76f8a67f7509a86edae
-[PASS 51] /favicon.png 与本地派生图一致 | 1e35e2b4c5b8a225fa8fac15878855f6ab034eacbbd9c76f8a67f7509a86edae
-[PASS 52] /favicon.png 不是错版派生图 | 1e35e2b4c5b8a225fa8fac15878855f6ab034eacbbd9c76f8a67f7509a86edae
-[PASS 53] /app/static/anban-icon.png 与本地派生图一致 | 1e35e2b4c5b8a225fa8fac15878855f6ab034eacbbd9c76f8a67f7509a86edae
-[PASS 54] /app/static/anban-icon.png 不是错版派生图 | 1e35e2b4c5b8a225fa8fac15878855f6ab034eacbbd9c76f8a67f7509a86edae
-[PASS 55] /design/anban-icon-512.png 与本地派生图一致 | f11ee636cbece3a13dc544bdd3d4bd6791727bd20bfe6fe06322cf3447908383
-[PASS 56] /design/anban-icon-512.png 不是错版派生图 | f11ee636cbece3a13dc544bdd3d4bd6791727bd20bfe6fe06322cf3447908383
-[PASS 57] /design/anban-icon-gemini-horizontal-eave.jpg 与本地派生图一致 | 79e39db50e277a5244b83e96a8d7c48a3abf27e3fafb3223df7dc79313ac7a40
-[PASS 58] /design/anban-icon-gemini-horizontal-eave.jpg 不是错版派生图 | 79e39db50e277a5244b83e96a8d7c48a3abf27e3fafb3223df7dc79313ac7a40
-[PASS 59] /download/anban-family-icon.png 与本地派生图一致 | 51dedcc2c4006e05ab89b57180acc23d4c4107476ad617c4cd0c4dceaa307435
-[PASS 60] /download/anban-family-icon.png 不是错版派生图 | 51dedcc2c4006e05ab89b57180acc23d4c4107476ad617c4cd0c4dceaa307435
-[PASS 61] /design/anban-family-icon-512.png 与本地派生图一致 | e1b450d2acfb20b1370aeee4ebc3faaddf5e940888a0faebd4259d28f6d81860
-[PASS 62] /design/anban-family-icon-512.png 不是错版派生图 | e1b450d2acfb20b1370aeee4ebc3faaddf5e940888a0faebd4259d28f6d81860
-[PASS 63] /design/anban-family-icon-192.png 与本地派生图一致 | 51dedcc2c4006e05ab89b57180acc23d4c4107476ad617c4cd0c4dceaa307435
-[PASS 64] /design/anban-family-icon-192.png 不是错版派生图 | 51dedcc2c4006e05ab89b57180acc23d4c4107476ad617c4cd0c4dceaa307435
-[PASS 65] /design/anban-family-icon-gemini.jpg 与本地派生图一致 | 26d0f33c259e216b4c2f470e97699217e9a9a2a2cd2f616a7366d23702e00d3c
-[PASS 66] /design/anban-family-icon-gemini.jpg 不是错版派生图 | 26d0f33c259e216b4c2f470e97699217e9a9a2a2cd2f616a7366d23702e00d3c
-[PASS 67] /design/anban-guanjia-icon-gemini.jpg 与本地派生图一致 | a7042d7337cbaf53d3d40b6e019c5c42789bdec046301fc916c5a24ba17dbd5f
-[PASS 68] /design/anban-guanjia-icon-gemini.jpg 不是错版派生图 | a7042d7337cbaf53d3d40b6e019c5c42789bdec046301fc916c5a24ba17dbd5f
-[PASS 69] /design/anban-health-icon-gemini.jpg 与本地派生图一致 | d820b7ec1da7d31734cf3ad23708a238e6e62a8ac6cca789f3bc9fd70078fb08
-[PASS 70] /design/anban-health-icon-gemini.jpg 不是错版派生图 | d820b7ec1da7d31734cf3ad23708a238e6e62a8ac6cca789f3bc9fd70078fb08
-[PASS 71] 安伴家属 Gemini 定版图标与安伴原生版「安伴」图标明确区分 | 51dedcc2c4006e05ab89b57180acc23d4c4107476ad617c4cd0c4dceaa307435 != 1e35e2b4c5b8a225fa8fac15878855f6ab034eacbbd9c76f8a67f7509a86edae
-[PASS 72] 安伴家属 192 展示图为 Gemini 定版派生（非旧 SVG 原创版） | 51dedcc2c4006e05ab89b57180acc23d4c4107476ad617c4cd0c4dceaa307435
-[PASS 73] 安伴家属定版原图哈希与本地 Gemini 图一致
+--- 3. 四 APK 直链、字节数、SHA-256 与下载页三方一致 ---
+[PASS 91] GET /download/anban-2.0.4.apk → 200 | content-disposition=attachment; filename="anban-2.0.4.apk"
+[PASS 92] anban-2.0.4.apk 远端字节数与源文件一致 | 18738722 bytes
+[PASS 93] anban-2.0.4.apk 远端 SHA-256 与源文件一致 | 4b8b3b5a6c0596bd7a26628f18447a0ff0fec9b9b6febcde3d977c7ec35e0289
+[PASS 94] anban-2.0.4.apk SHA-256 与下载页标注一致 | 4b8b3b5a6c0596bd7a26628f18447a0ff0fec9b9b6febcde3d977c7ec35e0289
+[PASS 95] GET /download/anban-health-1.1.0.apk → 200 | content-disposition=attachment; filename="anban-health-1.1.0.apk"
+[PASS 96] anban-health-1.1.0.apk 远端字节数与源文件一致 | 17312755 bytes
+[PASS 97] anban-health-1.1.0.apk 远端 SHA-256 与源文件一致 | bbd6c5137fa07906c8f6804bdb058f3cf2a55e2ce14f13b4f6c678385684271a
+[PASS 98] anban-health-1.1.0.apk SHA-256 与下载页标注一致 | bbd6c5137fa07906c8f6804bdb058f3cf2a55e2ce14f13b4f6c678385684271a
+[PASS 99] GET /download/anban-service-1.0.2.apk → 200 | content-disposition=attachment; filename="anban-service-1.0.2.apk"
+[PASS 100] anban-service-1.0.2.apk 远端字节数与源文件一致 | 1160725 bytes
+[PASS 101] anban-service-1.0.2.apk 远端 SHA-256 与源文件一致 | 997b53cb50db514bf8a75620c32c27a8456137e8734324ffa5ea8ebde724e688
+[PASS 102] anban-service-1.0.2.apk SHA-256 与下载页标注一致 | 997b53cb50db514bf8a75620c32c27a8456137e8734324ffa5ea8ebde724e688
+[PASS 103] GET /download/anban-guanjia-1.0.0.apk → 200 | content-disposition=attachment; filename="anban-guanjia-1.0.0.apk"
+[PASS 104] anban-guanjia-1.0.0.apk 远端字节数与源文件一致 | 2832803 bytes
+[PASS 105] anban-guanjia-1.0.0.apk 远端 SHA-256 与源文件一致 | bf3af8608dc6184b12bc359420b6b60384c67a55d50ca6ca366a81075c8cc627
+[PASS 106] anban-guanjia-1.0.0.apk SHA-256 与下载页标注一致 | bf3af8608dc6184b12bc359420b6b60384c67a55d50ca6ca366a81075c8cc627
+[PASS 107] GET /download/anban-2.0.3.apk → 200 | content-disposition=attachment; filename="anban-2.0.3.apk"
+[PASS 108] anban-2.0.3.apk 远端字节数与源文件一致 | 18738722 bytes
+[PASS 109] anban-2.0.3.apk 远端 SHA-256 与源文件一致 | ed0545e3a52a8cbea0934e380e4e8e50cdb6b0da1e27f2ff4b949d0f4bfc6116
+[PASS 110] anban-2.0.3.apk SHA-256 与下载页标注一致 | ed0545e3a52a8cbea0934e380e4e8e50cdb6b0da1e27f2ff4b949d0f4bfc6116
+[PASS 111] GET /download/anban-2.0.2.apk → 200 | content-disposition=attachment; filename="anban-2.0.2.apk"
+[PASS 112] anban-2.0.2.apk 远端字节数与源文件一致 | 18738722 bytes
+[PASS 113] anban-2.0.2.apk 远端 SHA-256 与源文件一致 | c02bf85df24467e6ce3d9eae535d4615fd7ec3e94412e0191d676375b0862387
+[PASS 114] anban-2.0.2.apk SHA-256 与下载页标注一致 | c02bf85df24467e6ce3d9eae535d4615fd7ec3e94412e0191d676375b0862387
+[PASS 115] GET /download/anban-2.0.1.apk → 200 | content-disposition=attachment; filename="anban-2.0.1.apk"
+[PASS 116] anban-2.0.1.apk 远端字节数与源文件一致 | 18732654 bytes
+[PASS 117] anban-2.0.1.apk 远端 SHA-256 与源文件一致 | cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923
+[PASS 118] anban-2.0.1.apk SHA-256 与下载页标注一致 | cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923
+[PASS 119] GET /download/anban-bp-simulator-1.0.0.apk → 200 | content-disposition=attachment; filename="anban-bp-simulator-1.0.0.apk"
+[PASS 120] anban-bp-simulator-1.0.0.apk 远端字节数与源文件一致 | 17399836 bytes
+[PASS 121] anban-bp-simulator-1.0.0.apk 远端 SHA-256 与源文件一致 | e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172
+[PASS 122] anban-bp-simulator-1.0.0.apk SHA-256 与下载页标注一致 | e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172
+[PASS 123] GET /download/eldercare-uniapp-1.0.1.apk → 200 | content-disposition=attachment; filename="eldercare-uniapp-1.0.1.apk"
+[PASS 124] eldercare-uniapp-1.0.1.apk 远端字节数与源文件一致 | 1158829 bytes
+[PASS 125] eldercare-uniapp-1.0.1.apk 远端 SHA-256 与源文件一致 | 462d0843a0a8b3176d3d2f1fe5c7e7cf280a20cb3c03c114f74067122e8ab2d7
+[PASS 126] eldercare-uniapp-1.0.1.apk SHA-256 与下载页标注一致 | 462d0843a0a8b3176d3d2f1fe5c7e7cf280a20cb3c03c114f74067122e8ab2d7
+[PASS 127] GET /download/eldercare-uniapp-1.0.0.apk → 200 | content-disposition=attachment; filename="eldercare-uniapp-1.0.0.apk"
+[PASS 128] eldercare-uniapp-1.0.0.apk 远端字节数与源文件一致 | 1315540 bytes
+[PASS 129] eldercare-uniapp-1.0.0.apk 远端 SHA-256 与源文件一致 | 33741fcbee28897303b52685c9a4a3d50e2650e47aabcdceeb6b298476602fd5
+[PASS 130] eldercare-uniapp-1.0.0.apk SHA-256 与下载页标注一致 | 33741fcbee28897303b52685c9a4a3d50e2650e47aabcdceeb6b298476602fd5
 
---- 4. 下载页与官网文案、双语与 debug 门控 ---
-[PASS 74] 下载页包含 安伴原生版
-[PASS 75] 下载页包含 安伴家属 · uni-app跨端版
-[PASS 76] 下载页包含 Anban Family
-[PASS 77] 下载页包含 Gemini 定版
-[PASS 78] 下载页包含 横排屋檐字形版
-[PASS 79] 下载页包含 2.0.3
-[PASS 80] 下载页包含 1.0.1
-[PASS 81] 下载页包含 1,158,829 字节
-[PASS 82] 下载页包含 /download/anban-family-icon.png
-[PASS 83] 下载页包含 ed0545e3a52a8cbea0934e380e4e8e50cdb6b0da1e27f2ff4b949d0f4bfc6116
-[PASS 84] 下载页包含 462d0843a0a8b3176d3d2f1fe5c7e7cf280a20cb3c03c114f74067122e8ab2d7
-[PASS 85] 下载页包含 c02bf85df24467e6ce3d9eae535d4615fd7ec3e94412e0191d676375b0862387
-[PASS 86] 下载页包含 33741fcbee28897303b52685c9a4a3d50e2650e47aabcdceeb6b298476602fd5
-[PASS 87] 下载页中英双语 data-i18n 覆盖完整 | 83 zh / 83 en
-[PASS 88] 技术字段保持 debug 门控 | 18 处
-[PASS 89] 下载页不写死本机地址与端口
-[PASS 90] 官网链接指向横排屋檐字形原图
-[PASS 91] 官网不再引用错版原图
-[PASS 92] H5 品牌标题一致
+--- 4. 下载页四卡、双语、旧名清零（仅历史曾用名）与图标区分 ---
+[PASS 131] 下载页包含 data-app="anban"
+[PASS 132] 下载页包含 data-app="health"
+[PASS 133] 下载页包含 data-app="service"
+[PASS 134] 下载页包含 data-app="admin"
+[PASS 135] 下载页包含 安伴健康
+[PASS 136] 下载页包含 安伴服务
+[PASS 137] 下载页包含 Anban Service
+[PASS 138] 下载页包含 安伴管家
+[PASS 139] 下载页包含 Anban Manager
+[PASS 140] 下载页包含 1.0.2
+[PASS 141] 下载页包含 2.0.4
+[PASS 142] 下载页包含 1.1.0
+[PASS 143] 下载页包含 /download/anban-health-icon.png
+[PASS 144] 下载页包含 /download/anban-service-icon.png
+[PASS 145] 下载页包含 /download/anban-guanjia-icon.png
+[PASS 146] 下载页包含 /api/app-versions/
+[PASS 147] 下载页包含 data-history="anban"
+[PASS 148] 下载页包含 data-history="health"
+[PASS 149] 下载页包含 data-history="service"
+[PASS 150] 下载页包含 data-history="admin"
+[PASS 151] 下载页与 anban 版本接口 SHA 同源
+[PASS 152] 下载页与 health 版本接口 SHA 同源
+[PASS 153] 下载页与 service 版本接口 SHA 同源
+[PASS 154] 下载页与 admin 版本接口 SHA 同源
+[PASS 155] 下载页主内容区旧名「安伴家属 / Anban Family」清零
+[PASS 156] 旧名仅保留在历史版本曾用名说明中（中文 i18n 属性+文本各 2 条） | 4 处
+[PASS 157] 下载页中英双语覆盖完整 | 100 zh / 100 en
+[PASS 158] 技术字段保持 debug 门控
+[PASS 159] 下载页不写死本机地址与端口
+[PASS 160] 官网首页旧名清零
+[PASS 161] 官网四 App 文案同步
+[PASS 162] 官网老人本人身份归属文案保留
+[PASS 163] H5 构建产物包含主脚本
+[PASS 164] H5 构建产物同步安伴服务名称
+[PASS 165] H5 健康记录标题带老人名
+[PASS 166] H5 手动检查更新与版本记录入口已构建
+[PASS 167] /download/anban-icon.png 与本地派生图一致 | 1e35e2b4c5b8a225fa8fac15878855f6ab034eacbbd9c76f8a67f7509a86edae
+[PASS 168] /download/anban-health-icon.png 与本地派生图一致 | a385f69e35d95279493e44bed0ef437c8c75a2ee615935e976b617c856c3b87e
+[PASS 169] /download/anban-service-icon.png 与本地派生图一致 | 51dedcc2c4006e05ab89b57180acc23d4c4107476ad617c4cd0c4dceaa307435
+[PASS 170] /download/anban-guanjia-icon.png 与本地派生图一致 | 6348faa260f115b5362b5e822fd6aae1c4061e3c15180805958294e7cd712f2e
+[PASS 171] /favicon.png 与本地派生图一致 | 1e35e2b4c5b8a225fa8fac15878855f6ab034eacbbd9c76f8a67f7509a86edae
+[PASS 172] /app/static/anban-icon.png 与本地派生图一致 | 1e35e2b4c5b8a225fa8fac15878855f6ab034eacbbd9c76f8a67f7509a86edae
+[PASS 173] 四 App 图标哈希互不相同 | 1e35e2b4 / a385f69e / 51dedcc2 / 6348faa2
 
---- 5. 老人本人身份归属与真接口一致性（不打印令牌/验证码） ---
-[PASS 93] POST /api/auth/sms-code → 200（演示验证码仅用于下一步，不打印）
-[PASS 94] POST /api/auth/elder-login → role=ELDER / identity=ELDER_SELF
-[PASS 95] 绑定老人与家属与真实档案一致 | elder=梁秀兰 family=梁志远
-[PASS 96] ELDER 指定其他老人仍返回绑定老人梁秀兰血压 138/86
-[PASS 97] AI 语音助手查绑定老人梁秀兰血压，与健康记录一致
-[PASS 98] 官网已同步老人本人身份、亲情通话对象与数据归属
-[PASS 99] H5 构建产物包含主脚本
-[PASS 100] H5 健康记录标题带老人名
-[PASS 101] H5 语音助手文案写清查梁秀兰的数据
-[PASS 102] H5 主脚本引用身份条懒加载脚本
-[PASS 103] H5 身份条显示老人姓名与所属机构，无工作人员角色声明
-[PASS 104] H5 身份条英文态同步
+--- 5. 手机号预绑定登录链路与过期恢复（不打印令牌/验证码） ---
+[PASS 174] GET /api/public/phone-binding 返回预绑定老人梁秀兰与机构 T-DEMO-001
+[PASS 175] 未绑定手机号返回人话提示且不返回凭证
+[PASS 176] POST /api/auth/sms-code 真演示发码接口可用（验证码不打印）
+[PASS 177] POST /api/auth/elder-login 不传 tenantId 自动带入机构并绑定梁秀兰 | elder=梁秀兰 family=梁志远
+[PASS 178] POST /api/auth/refresh 轮换令牌成功（令牌值不打印）
+[PASS 179] 旧 refreshToken 作废，触发客户端自动重登
+[PASS 180] POST /api/auth/demo-login 获取设备上报演示身份（令牌不打印）
+[PASS 181] 长辈本人身份越权上报被拒绝（只读本人健康与语音助手）
 
-结论: PASS — 104 项公网复测全部通过。
-说明: 不含令牌、Cookie 或任何真实个人信息。
+--- 6. 多指标上报、最新缓存/历史/语音同值与异常告警（不打印令牌） ---
+[PASS 182] 血压基线 138/86 未被多指标上报覆盖
+[PASS 183] POST /api/iot/readings 上报 BLOOD_GLUCOSE → 200
+[PASS 184] BLOOD_GLUCOSE 最新缓存读到 6.2
+[PASS 185] BLOOD_GLUCOSE 历史接口可读到入库记录
+[PASS 186] AI 语音查 BLOOD_GLUCOSE 与数据库同值，且声明数值来自数据库 | 6.2
+[PASS 187] POST /api/iot/readings 上报 BLOOD_OXYGEN → 200
+[PASS 188] BLOOD_OXYGEN 最新缓存读到 97
+[PASS 189] BLOOD_OXYGEN 历史接口可读到入库记录
+[PASS 190] AI 语音查 BLOOD_OXYGEN 与数据库同值，且声明数值来自数据库 | 97
+[PASS 191] POST /api/iot/readings 上报 BODY_TEMPERATURE → 200
+[PASS 192] BODY_TEMPERATURE 最新缓存读到 36.6
+[PASS 193] BODY_TEMPERATURE 历史接口可读到入库记录
+[PASS 194] AI 语音查 BODY_TEMPERATURE 与数据库同值，且声明数值来自数据库 | 36.6
+[PASS 195] POST /api/iot/readings 上报 HEART_RATE → 200
+[PASS 196] HEART_RATE 最新缓存读到 72
+[PASS 197] HEART_RATE 历史接口可读到入库记录
+[PASS 198] AI 语音查 HEART_RATE 与数据库同值，且声明数值来自数据库 | 72
+[PASS 199] 血氧异常值 91% 上报 → 200
+[PASS 200] 异常上报触发家属站内通知记录
+
+结论: PASS — 200 项公网复测全部通过。
+说明: 不含令牌、Cookie、验证码或任何真实个人信息。

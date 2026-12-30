@@ -31,6 +31,7 @@ data class UserSession(
     val familyUserId: Long? = null,
     val familyName: String? = null,
     val identity: String? = null,
+    val loginPhone: String? = null,
 )
 
 @Singleton
@@ -64,6 +65,7 @@ class TokenStore @Inject constructor(@ApplicationContext private val context: Co
                 familyUserId = if (json.isNull("familyUserId")) null else json.optLong("familyUserId"),
                 familyName = json.optString("familyName").ifBlank { null },
                 identity = json.optString("identity").ifBlank { null },
+                loginPhone = json.optString("loginPhone").ifBlank { null },
             ).takeIf { it.tenantId.isNotBlank() && it.accessToken.isNotBlank() }
         } catch (_: Exception) {
             null
@@ -86,11 +88,27 @@ class TokenStore @Inject constructor(@ApplicationContext private val context: Co
             if (value.familyUserId != null) put("familyUserId", value.familyUserId) else put("familyUserId", JSONObject.NULL)
             if (value.familyName != null) put("familyName", value.familyName) else put("familyName", JSONObject.NULL)
             if (value.identity != null) put("identity", value.identity) else put("identity", JSONObject.NULL)
+            if (value.loginPhone != null) put("loginPhone", value.loginPhone) else put("loginPhone", JSONObject.NULL)
         }
         context.sessionDataStore.edit { prefs ->
             prefs[Keys.ACCESS_TOKEN] = value.accessToken
             if (!value.refreshToken.isNullOrBlank()) prefs[Keys.REFRESH_TOKEN] = value.refreshToken
             prefs[Keys.SESSION] = json.toString()
+        }
+    }
+
+    /** 登录过期自动恢复：仅更新令牌对，保留老人档案、机构与登录手机号，不打印令牌。 */
+    suspend fun updateTokens(accessToken: String, refreshToken: String?) {
+        context.sessionDataStore.edit { prefs ->
+            val raw = prefs[Keys.SESSION]
+            val json = raw?.let { runCatching { JSONObject(it) }.getOrNull() }
+            if (json != null) {
+                json.put("accessToken", accessToken)
+                json.put("refreshToken", refreshToken.orEmpty())
+                prefs[Keys.SESSION] = json.toString()
+            }
+            prefs[Keys.ACCESS_TOKEN] = accessToken
+            if (!refreshToken.isNullOrBlank()) prefs[Keys.REFRESH_TOKEN] = refreshToken
         }
     }
 

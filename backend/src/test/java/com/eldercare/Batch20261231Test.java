@@ -1,0 +1,200 @@
+package com.eldercare;
+
+import com.eldercare.service.AppVersionService;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.transaction.annotation.Transactional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+/** 2026-12-31 整批：手机号预绑定、多指标上报与版本公告单测。 */
+@SpringBootTest
+@AutoConfigureMockMvc
+@ActiveProfiles("test")
+@Transactional
+class Batch20261231Test {
+    @Autowired MockMvc mockMvc;
+    @Autowired ObjectMapper mapper;
+    @Autowired AppVersionService appVersionService;
+    @Autowired org.springframework.data.redis.core.StringRedisTemplate redis;
+
+    private JsonNode postJson(String path, String json, String token) throws Exception {
+        var req = post(path).contentType(MediaType.APPLICATION_JSON).content(json);
+        if (token != null) req.header("Authorization", "Bearer " + token);
+        String body = mockMvc.perform(req).andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(0))
+                .andReturn().getResponse().getContentAsString();
+        return mapper.readTree(body).path("data");
+    }
+
+    private String demoToken() throws Exception {
+        return postJson("/api/auth/demo-login", "{}", null).path("accessToken").asText();
+    }
+
+    @Test
+    void phoneBindingAutoFillsTenantAndUnboundPhoneIsFriendly() throws Exception {
+        redis.delete(com.eldercare.service.SmsCodeService.codeKey("T-DEMO-001", "13800000001"));
+        redis.delete(com.eldercare.service.SmsCodeService.rateKey("T-DEMO-001", "13800000001"));
+        JsonNode bound = mapper.readTree(mockMvc.perform(get("/api/public/phone-binding")
+                        .param("phone", "13800000001"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+        assertThat(bound.path("bound").asBoolean()).isTrue();
+        assertThat(bound.path("tenantId").asText()).isEqualTo("T-DEMO-001");
+        assertThat(bound.path("tenantName").asText()).isEqualTo("榕安邻里照护站");
+        assertThat(bound.path("elderName").asText()).isEqualTo("梁秀兰");
+
+        JsonNode unbound = mapper.readTree(mockMvc.perform(get("/api/public/phone-binding")
+                        .param("phone", "13999999999"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+        assertThat(unbound.path("bound").asBoolean()).isFalse();
+        assertThat(unbound.path("message").asText()).contains("还没有绑定长辈");
+
+        // 不传 tenantId：发码与登录均由后台预绑定自动带入
+        String code = postJson("/api/auth/sms-code",
+                "{\"tenantId\":\"T-DEMO-001\",\"phone\":\"13800000001\"}", null)
+                .path("demoCode").asText();
+        JsonNode login = postJson("/api/auth/elder-login",
+                "{\"phone\":\"13800000001\",\"code\":\"" + code + "\"}", null);
+        assertThat(login.path("tenantId").asText()).isEqualTo("T-DEMO-001");
+        assertThat(login.path("elderName").asText()).isEqualTo("梁秀兰");
+        assertThat(login.path("familyName").asText()).isEqualTo("梁志远");
+        assertThat(login.path("role").asText()).isEqualTo("ELDER");
+        assertThat(login.path("refreshToken").asText()).isNotBlank();
+
+        // 过期 access token 通过 refresh 轮换并继续读取真实数据
+        JsonNode refreshed = postJson("/api/auth/refresh",
+                "{\"refreshToken\":\"" + login.path("refreshToken").asText() + "\"}", null);
+        assertThat(refreshed.path("accessToken").asText()).isNotBlank();
+        mockMvc.perform(get("/api/auth/me")
+                        .header("Authorization", "Bearer " + refreshed.path("accessToken").asText()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.elderName").value("梁秀兰"));
+        // 旧 refresh token 已作废
+        mockMvc.perform(post("/api/auth/refresh").contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"refreshToken\":\"" + login.path("refreshToken").asText() + "\"}"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void multiMetricReportCacheVoiceAndAbnormalAlertStayConsistent() throws Exception {
+        String token = demoToken();
+        // 各项独立上报：血糖（空腹/餐后）、血氧、体温、心率
+        JsonNode gl = postJson("/api/iot/readings", """
+                {"deviceId":"HEALTH-DEMO-001","elderUserId":1,"recordType":"BLOOD_GLUCOSE",
+                 "glucoseValue":6.3,"glucoseContext":"FASTING","protocol":"HTTP"}
+                """, token);
+        assertThat(gl.path("record").path("glucoseValue").asDouble()).isEqualTo(6.3);
+        assertThat(gl.path("record").path("glucoseContext").asText()).isEqualTo("FASTING");
+
+        JsonNode glPost = postJson("/api/iot/readings", """
+                {"deviceId":"HEALTH-DEMO-001","elderUserId":1,"recordType":"BLOOD_GLUCOSE",
+                 "glucoseValue":11.8,"glucoseContext":"POSTPRANDIAL","protocol":"HTTP"}
+                """, token);
+        assertThat(glPost.path("alert").path("alertType").asText()).isEqualTo("BLOOD_GLUCOSE_HIGH");
+        assertThat(glPost.path("alert").path("familyUserIds").toString()).contains("2");
+
+        JsonNode ox = postJson("/api/iot/readings", """
+                {"deviceId":"HEALTH-DEMO-001","elderUserId":1,"recordType":"BLOOD_OXYGEN",
+                 "spo2":91,"protocol":"HTTP"}
+                """, token);
+        assertThat(ox.path("record").path("spo2").asInt()).isEqualTo(91);
+        assertThat(ox.path("alert").path("alertType").asText()).isEqualTo("BLOOD_OXYGEN_LOW");
+
+        JsonNode tp = postJson("/api/iot/readings", """
+                {"deviceId":"HEALTH-DEMO-001","elderUserId":1,"recordType":"BODY_TEMPERATURE",
+                 "temperature":38.2,"protocol":"HTTP"}
+                """, token);
+        assertThat(tp.path("record").path("temperature").asDouble()).isEqualTo(38.2);
+        assertThat(tp.path("alert").path("alertType").asText()).isEqualTo("BODY_TEMPERATURE_HIGH");
+
+        JsonNode hr = postJson("/api/iot/readings", """
+                {"deviceId":"HEALTH-DEMO-001","elderUserId":1,"recordType":"HEART_RATE",
+                 "heartRate":78,"protocol":"HTTP"}
+                """, token);
+        assertThat(hr.path("record").path("heartRate").asInt()).isEqualTo(78);
+        assertThat(hr.path("alert").isNull()).isTrue();
+
+        // 最新缓存、历史记录、语音三处读到同一值
+        for (String[] pair : new String[][]{
+                {"BLOOD_GLUCOSE", "11.8", "血糖"},
+                {"BLOOD_OXYGEN", "91", "血氧"},
+                {"BODY_TEMPERATURE", "38.2", "体温"},
+                {"HEART_RATE", "78", "心率"},
+        }) {
+            JsonNode latest = mapper.readTree(mockMvc.perform(get("/api/health/elder/1/latest")
+                            .param("recordType", pair[0]).header("Authorization", "Bearer " + token))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+            assertThat(latest.path("recordType").asText()).isEqualTo(pair[0]);
+            JsonNode voice = postJson("/api/voice/query",
+                    "{\"text\":\"帮我查一下上次量的" + pair[2] + "\",\"elderUserId\":1,\"mode\":\"rule\"}", token);
+            assertThat(voice.path("answer").asText()).contains(pair[1]);
+            assertThat(voice.path("disclaimer").asText()).contains("数值来自数据库真实演示记录");
+        }
+        // 历史记录包含新上报值
+        JsonNode records = mapper.readTree(mockMvc.perform(get("/api/health/records")
+                        .param("elderUserId", "1").param("limit", "30")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+        assertThat(records.toString()).contains("BLOOD_OXYGEN").contains("BODY_TEMPERATURE");
+        // 家属通知已落库（仅站内记录，非短信/推送）
+        mockMvc.perform(get("/api/notifications").param("familyUserId", "2")
+                        .header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].alertType").exists());
+        // 非法枚举与越界值拒绝
+        mockMvc.perform(post("/api/iot/readings").contentType(MediaType.APPLICATION_JSON)
+                        .header("Authorization", "Bearer " + token)
+                        .content("{\"deviceId\":\"X\",\"elderUserId\":1,\"recordType\":\"BLOOD_OXYGEN\",\"spo2\":120}"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void versionComparisonAndPublicVersionEndpoints() throws Exception {
+        assertThat(AppVersionService.compare("1.10.0", "1.9.0")).isPositive();
+        assertThat(AppVersionService.compare("1.0.2", "1.0.2")).isZero();
+        assertThat(AppVersionService.compare("2.0.3", "2.0.4")).isNegative();
+        assertThatThrownBy(() -> AppVersionService.compare("1.0", "1.0.2"))
+                .isInstanceOf(com.eldercare.common.BusinessException.class);
+
+        for (String appKey : new String[]{"anban", "health", "service", "admin"}) {
+            JsonNode latest = mapper.readTree(mockMvc.perform(get("/api/app-versions/" + appKey + "/latest")
+                            .param("currentVersion", "0.0.1"))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+            assertThat(latest.path("hasUpdate").asBoolean()).isTrue();
+            assertThat(latest.path("latestVersion").asText()).matches("\\d+\\.\\d+\\.\\d+");
+            assertThat(latest.path("sha256").asText()).hasSize(64);
+            assertThat(latest.path("fileSize").asLong()).isPositive();
+            assertThat(latest.path("downloadUrl").asText()).startsWith("/download/");
+            assertThat(latest.path("history").isArray()).isTrue();
+            assertThat(latest.path("history").size()).isGreaterThanOrEqualTo(1);
+
+            JsonNode equal = mapper.readTree(mockMvc.perform(get("/api/app-versions/" + appKey + "/latest")
+                            .param("currentVersion", latest.path("latestVersion").asText()))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+            assertThat(equal.path("hasUpdate").asBoolean()).isFalse();
+
+            JsonNode future = mapper.readTree(mockMvc.perform(get("/api/app-versions/" + appKey + "/latest")
+                            .param("currentVersion", "99.0.0"))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+            assertThat(future.path("hasUpdate").asBoolean()).isFalse();
+        }
+        mockMvc.perform(get("/api/app-versions/anban-family/latest").param("currentVersion", "1.0.0"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data.appKey").value("service"));
+        mockMvc.perform(get("/api/app-versions/unknown-app/latest"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/app-versions/anban/latest").param("currentVersion", "abc"))
+                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/api/app-versions/service/history"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].appKey").value("service"));
+    }
+}

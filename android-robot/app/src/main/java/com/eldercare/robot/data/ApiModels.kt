@@ -23,6 +23,9 @@ data class HealthRecordDto(
     val diastolic: Int? = null,
     val heartRate: Int? = null,
     val glucoseValue: Double? = null,
+    val glucoseContext: String? = null,
+    val spo2: Int? = null,
+    val temperature: Double? = null,
     val measuredAt: String? = null,
     val source: String? = null,
 )
@@ -97,9 +100,38 @@ data class PhoneLoginRequest(
 )
 
 data class ElderLoginRequest(
-    val tenantId: String,
+    val tenantId: String? = null,
     val phone: String,
     val code: String,
+)
+
+data class PhoneBindingData(
+    val bound: Boolean = false,
+    val tenantId: String? = null,
+    val tenantName: String? = null,
+    val tenantType: String? = null,
+    val tenantTypeName: String? = null,
+    val communityLabel: String? = null,
+    val elderUserId: Long? = null,
+    val elderName: String? = null,
+    val familyUserId: Long? = null,
+    val familyName: String? = null,
+    val message: String? = null,
+)
+
+data class AppVersionData(
+    val appKey: String? = null,
+    val latestVersion: String? = null,
+    val versionCode: Int = 0,
+    val releaseDate: String? = null,
+    val forceUpdate: Boolean = false,
+    val minSupportedVersion: String? = null,
+    val downloadUrl: String? = null,
+    val sha256: String? = null,
+    val fileSize: Long = 0,
+    val changelog: String? = null,
+    val hasUpdate: Boolean = false,
+    val history: List<AppVersionData> = emptyList(),
 )
 
 data class PhoneLoginData(

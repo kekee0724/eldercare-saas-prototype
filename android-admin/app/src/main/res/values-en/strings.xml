@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Anban Manager</string>
+    <string name="splash_title">Anban Manager</string>
+    <string name="splash_subtitle">Smart Elder Care Station Console</string>
+    <string name="loading_text">Opening manager service…</string>
+    <string name="error_title">Cannot open the manager service</string>
+    <string name="error_body">Check your network and tap Reload. Your input will be kept.</string>
+    <string name="retry">Reload</string>
+    <string name="about_title">About Anban Manager</string>
+    <string name="version_check">Check for updates</string>
+    <string name="version_history">Version history</string>
+    <string name="update_title">A new version is available</string>
+    <string name="update_later">Later</string>
+    <string name="update_now">Download</string>
+    <string name="close">Close</string>
+    <string name="no_update">You are up to date</string>
+    <string name="no_update_body">No update needed.</string>
+</resources>

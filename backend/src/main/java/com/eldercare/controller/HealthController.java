@@ -55,4 +55,15 @@ public class HealthController {
         }
         return ResponseEntity.ok(ApiResponse.ok(record));
     }
+
+    /** 按指标读取最新值缓存/数据库，供安伴健康、H5 健康档案与语音助手共享同一数据源。 */
+    @GetMapping("/elder/{elderId}/latest")
+    public ResponseEntity<ApiResponse<HealthRecord>> latestOf(@PathVariable Long elderId,
+                                                              @RequestParam String recordType) {
+        HealthRecord record = healthService.latestOf(boundElderId(elderId), recordType);
+        if (record == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.fail(404, "该老人暂无该指标记录"));
+        }
+        return ResponseEntity.ok(ApiResponse.ok(record));
+    }
 }

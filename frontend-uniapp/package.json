@@ -1,8 +1,8 @@
 {
   "name": "eldercare-uniapp",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
-  "description": "智慧养老 JD 原型 - uni-app Vue3+Vite 一套代码：微信小程序 / 支付宝小程序 / H5",
+  "description": "安伴服务（Anban Service）· 智慧养老 JD 原型 - uni-app Vue3+Vite 一套代码：微信小程序 / 支付宝小程序 / H5",
   "scripts": {
     "dev:h5": "uni -p h5",
     "build:h5": "uni build -p h5",

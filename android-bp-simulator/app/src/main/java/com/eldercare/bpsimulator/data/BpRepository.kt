@@ -106,15 +106,20 @@ class BpRepository(private val api: BpApiService) {
                 GatewayReportRequest(
                     deviceId = request.deviceId,
                     elderUserId = request.elderUserId,
+                    recordType = request.recordType,
                     systolic = request.systolic,
                     diastolic = request.diastolic,
                     heartRate = request.heartRate,
+                    glucoseValue = request.glucoseValue,
+                    glucoseContext = request.glucoseContext,
+                    spo2 = request.spo2,
+                    temperature = request.temperature,
                     protocol = BpApiConstants.MODE_MQTT,
                     model = request.model,
                 )
             )
         )
-        val record = response.latestBloodPressure
+        val record = response.latestMetric ?: response.latestBloodPressure
             ?: throw IllegalStateException("上报已提交，但暂时没有读到入库结果，请稍后重试。")
         return IotReadingResult(
             record = record,
@@ -138,16 +143,16 @@ class BpRepository(private val api: BpApiService) {
             result.copy(deliveryPath = "公网 HTTPS 直连 HTTP 接口 → 服务端入库")
         }
 
-    /** 上报成功后回读最新血压与语音查询，验证读到刚上报的数值。 */
-    suspend fun verifyReadback(elderId: Long, systolic: Int, diastolic: Int): ReadbackResult {
-        val latest = runCatching { latestBloodPressure(elderId) }.getOrNull()
-        val voice = runCatching { queryVoice(elderId) }.getOrNull()
-        val latestOk = latest?.systolic == systolic && latest?.diastolic == diastolic
-        val voiceOk = voice?.answer?.contains("$systolic 比 $diastolic") == true
+    /** 上报成功后回读最新指标缓存与语音查询，验证三处读到刚上报的同一数值。 */
+    suspend fun verifyReadback(elderId: Long, recordType: String, expectedText: String, voiceQuestion: String): ReadbackResult {
+        val latest = runCatching { latestMetric(elderId, recordType) }.getOrNull()
+        val voice = runCatching { queryVoice(elderId, voiceQuestion) }.getOrNull()
+        val latestOk = latest?.let { metricText(it).contains(expectedText) } == true
+        val voiceOk = voice?.answer?.contains(expectedText) == true
         val text = when {
-            latestOk && voiceOk -> "回读一致：最新血压 ${latest!!.systolic}/${latest.diastolic}，语音查询读到「$systolic 比 $diastolic」"
-            latestOk -> "回读：最新血压已一致，语音查询暂未同步，可稍后再试"
-            else -> "上报已提交，但回读暂未一致，请稍后点「AI 语音查血压」确认"
+            latestOk && voiceOk -> "回读一致：最新${metricLabel(recordType)} ${metricText(latest!!)}，语音查询也读到「$expectedText」"
+            latestOk -> "回读：最新${metricLabel(recordType)}已一致，语音查询暂未同步，可稍后再试"
+            else -> "上报已提交，但回读暂未一致，请稍后点「AI 语音查指标」确认"
         }
         return ReadbackResult(latest = latest, voiceAnswer = voice?.answer, consistent = latestOk && voiceOk, text = text)
     }
@@ -155,12 +160,33 @@ class BpRepository(private val api: BpApiService) {
     suspend fun latestBloodPressure(elderId: Long): HealthRecordDto =
         withSession { auth, tenant -> unwrap(api.latestBloodPressure(elderId, auth, tenant)) }
 
-    suspend fun queryVoice(elderId: Long): VoiceQueryData =
+    suspend fun latestMetric(elderId: Long, recordType: String): HealthRecordDto =
+        withSession { auth, tenant -> unwrap(api.latestMetric(elderId, recordType, auth, tenant)) }
+
+    suspend fun queryVoice(elderId: Long, question: String = BpApiConstants.VOICE_QUERY_TEXT): VoiceQueryData =
         withSession { auth, tenant ->
-            unwrap(api.voiceQuery(VoiceQueryRequest(BpApiConstants.VOICE_QUERY_TEXT, elderId), auth, tenant))
+            unwrap(api.voiceQuery(VoiceQueryRequest(question, elderId), auth, tenant))
         }
 
     companion object {
+        fun metricLabel(recordType: String): String = when (recordType) {
+            "BLOOD_PRESSURE" -> "血压"
+            "BLOOD_GLUCOSE" -> "血糖"
+            "BLOOD_OXYGEN" -> "血氧"
+            "BODY_TEMPERATURE" -> "体温"
+            "HEART_RATE" -> "心率"
+            else -> "健康指标"
+        }
+
+        fun metricText(record: HealthRecordDto): String = when (record.recordType) {
+            "BLOOD_PRESSURE" -> "${record.systolic}/${record.diastolic} mmHg"
+            "BLOOD_GLUCOSE" -> "${record.glucoseValue} mmol/L（${if (record.glucoseContext == "POSTPRANDIAL") "餐后" else "空腹"}）"
+            "BLOOD_OXYGEN" -> "${record.spo2}%"
+            "BODY_TEMPERATURE" -> "${record.temperature} ℃"
+            "HEART_RATE" -> "${record.heartRate} 次/分"
+            else -> "暂无数值"
+        }
+
         fun create(): BpRepository {
             val client = okhttp3.OkHttpClient.Builder()
                 .connectTimeout(10, TimeUnit.SECONDS)

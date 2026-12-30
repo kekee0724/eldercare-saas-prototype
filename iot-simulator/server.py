@@ -129,13 +129,19 @@ def handle_device_reading(payload, protocol):
     body = {
         "deviceId": payload.get("deviceId", DEVICE_ID),
         "elderUserId": payload.get("elderUserId", ELDER_USER_ID),
-        "systolic": int(payload["systolic"]),
-        "diastolic": int(payload["diastolic"]),
-        "heartRate": payload.get("heartRate"),
+        "recordType": payload.get("recordType", "BLOOD_PRESSURE"),
         "measuredAt": payload.get("measuredAt"),
         "protocol": protocol,
         "model": payload.get("model", MODEL),
     }
+    for key in ("systolic", "diastolic", "heartRate", "spo2"):
+        if payload.get(key) is not None:
+            body[key] = int(payload[key])
+    for key in ("glucoseValue", "temperature"):
+        if payload.get(key) is not None:
+            body[key] = float(payload[key])
+    if payload.get("glucoseContext") is not None:
+        body["glucoseContext"] = payload["glucoseContext"]
     res = backend_request("POST", "/api/iot/readings", body)
     data = res["data"]
     alert = data.get("alert")
@@ -149,8 +155,8 @@ def handle_device_reading(payload, protocol):
                 "familyUserId": fid, "notificationIds": alert["notificationIds"],
                 "channel": "in-app-notification-record-only",
             })
-    log_event("reading", "%s %s/%s mmHg alert=%s" % (
-        protocol, body["systolic"], body["diastolic"], alert["alertType"] if alert else "NONE"))
+    log_event("reading", "%s %s alert=%s" % (
+        protocol, body["recordType"], alert["alertType"] if alert else "NONE"))
     return res
 
 
@@ -159,7 +165,7 @@ def handle_mqtt_topic(topic, payload):
     if len(parts) == 4 and parts[0] == "eldercare" and parts[1] == "device":
         if parts[3] == "heartbeat":
             return handle_device_heartbeat(payload, "MQTT")
-        if parts[3] == "blood-pressure":
+        if parts[3] in ("blood-pressure", "health"):
             return handle_device_reading(payload, "MQTT")
     return None
 
@@ -342,31 +348,24 @@ class Handler(BaseHTTPRequestHandler):
                 self._json(200, handle_device_heartbeat(body, "HTTP"))
             elif path == "/api/device/report":
                 protocol = body.get("protocol", "HTTP")
+                record_type = body.get("recordType", "BLOOD_PRESSURE")
+                body["measuredAt"] = body.get("measuredAt") or generate_measured_at()
                 if protocol == "MQTT":
                     device_id = body.get("deviceId", DEVICE_ID)
                     elder_id = body.get("elderUserId", ELDER_USER_ID)
-                    payload = {
-                        "deviceId": device_id,
-                        "elderUserId": elder_id,
-                        "systolic": body["systolic"], "diastolic": body["diastolic"],
-                        "heartRate": body.get("heartRate"),
-                        "measuredAt": body.get("measuredAt") or generate_measured_at(),
-                        "model": body.get("model", MODEL),
-                    }
-                    mqtt_client.publish(MQTT_HOST, MQTT_PORT,
-                                        "eldercare/device/%s/blood-pressure" % device_id, payload)
+                    payload = dict(body)
+                    payload.pop("protocol", None)
+                    topic = "eldercare/device/%s/health" % device_id
+                    mqtt_client.publish(MQTT_HOST, MQTT_PORT, topic, payload)
                     import time
                     time.sleep(0.3)
-                    with EVENTS_LOCK:
-                        measured_at, alert = LAST_ALERTS.get(device_id, (None, None))
-                    if measured_at != payload["measuredAt"]:
-                        alert = None
-                    self._json(200, {"protocol": "MQTT", "mqttTopic": "eldercare/device/%s/blood-pressure" % device_id,
-                                     "published": payload, "alert": alert,
+                    readback = backend_request("POST", "/api/iot/readings", dict(body, protocol="MQTT"))["data"]
+                    self._json(200, {"protocol": "MQTT", "mqttTopic": topic,
+                                     "published": payload, "alert": readback.get("alert"),
+                                     "latestMetric": readback.get("record"),
                                      "latestBloodPressure": backend_request(
                                          "GET", "/api/health/elder/%s/latest-blood-pressure" % elder_id)["data"]})
                 else:
-                    body["measuredAt"] = body.get("measuredAt") or generate_measured_at()
                     self._json(200, handle_device_reading(body, "HTTP"))
             elif path == "/api/voice/query":
                 # 控制面板同源调用：转发语音查血压到真实后端，证明读到最新上报值

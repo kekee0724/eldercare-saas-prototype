@@ -10,6 +10,12 @@ import LangToggle from '../../components/LangToggle.vue'
 import IdentityBar from '../../components/IdentityBar.vue'
 import DemoName from '../../components/DemoName.vue'
 import MedicalNote from '../../components/MedicalNote.vue'
+import {
+  CURRENT_APP_VERSION,
+  fetchLatestVersion,
+  fetchVersionHistory,
+  rememberUpdateLater
+} from '../../api/app-version'
 
 const loading = ref(true)
 const error = ref('')
@@ -82,6 +88,54 @@ async function askVoice(kind: 'bp' | 'summary' = 'bp') {
 
 function navigate(url: string) {
   uni.navigateTo({ url })
+}
+
+async function manualCheckUpdate() {
+  const info = await fetchLatestVersion()
+  if (!info) {
+    uni.showToast({ title: t('common.updateOffline'), icon: 'none' })
+    return
+  }
+  if (!info.hasUpdate) {
+    uni.showToast({ title: t('common.upToDate'), icon: 'none' })
+    return
+  }
+  uni.showModal({
+    title: locale.value === 'zh' ? '有新版本可用' : 'New Version Available',
+    content: `${t('common.currentVersion')} ${CURRENT_APP_VERSION} → ${info.latestVersion}\n\n${info.changelog}`,
+    showCancel: !info.forceUpdate,
+    cancelText: t('common.cancel'),
+    confirmText: locale.value === 'zh' ? '去下载' : 'Download',
+    success: (res) => {
+      if (res.confirm) {
+        // #ifdef APP-PLUS
+        plus.runtime.openWeb(info.downloadUrl)
+        // #endif
+        // #ifndef APP-PLUS
+        uni.setClipboardData({ data: info.downloadUrl })
+        // #endif
+      } else if (info.forceUpdate) {
+        uni.showToast({ title: t('common.updateOffline'), icon: 'none' })
+      } else {
+        rememberUpdateLater()
+      }
+    }
+  })
+}
+
+async function openVersionHistory() {
+  const history = await fetchVersionHistory()
+  if (!history.length) {
+    uni.showToast({ title: t('common.updateOffline'), icon: 'none' })
+    return
+  }
+  const lines = history.map((v) => `${v.latestVersion} · ${v.releaseDate}${v.forceUpdate ? (locale.value === 'zh' ? ' · 强制更新' : ' · Required') : ''}\n${v.changelog}`)
+  uni.showModal({
+    title: t('common.versionHistory'),
+    content: lines.join('\n\n'),
+    showCancel: false,
+    confirmText: t('common.submit')
+  })
 }
 
 onShow(() => {
@@ -161,6 +215,12 @@ onMounted(load)
 
         <text class="section-title">{{ t('home.caregiverSection') }}</text>
         <view class="btn accent" @click="navigate('/pages/caregiver/tasks')">{{ t('home.taskList', { n: orders.length }) }}</view>
+
+        <text class="section-title">{{ t('common.currentVersion') }} {{ CURRENT_APP_VERSION }}</text>
+        <view class="grid">
+          <view class="btn secondary" @click="manualCheckUpdate">{{ t('common.checkUpdate') }}</view>
+          <view class="btn secondary" @click="openVersionHistory">{{ t('common.versionHistory') }}</view>
+        </view>
 
         <view class="card" style="margin-top: 16px;">
           <text class="title">{{ t('home.latestOrders') }}</text>

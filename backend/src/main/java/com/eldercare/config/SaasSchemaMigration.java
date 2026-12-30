@@ -36,6 +36,9 @@ public class SaasSchemaMigration implements ApplicationRunner {
         ensureColumn("sys_account", "phone", "VARCHAR(32) DEFAULT NULL");
         ensureColumn("sys_account", "wechat_openid", "VARCHAR(128) DEFAULT NULL");
         ensureColumn("sys_account", "wechat_unionid", "VARCHAR(128) DEFAULT NULL");
+        ensureColumn("health_record", "spo2", "SMALLINT DEFAULT NULL COMMENT '血氧饱和度 %'");
+        ensureColumn("health_record", "temperature", "DECIMAL(4,1) DEFAULT NULL COMMENT '体温 ℃'");
+        ensureColumn("health_record", "glucose_context", "VARCHAR(24) DEFAULT NULL COMMENT 'FASTING/POSTPRANDIAL'");
 
         jdbc.execute("""
                 CREATE TABLE IF NOT EXISTS sys_tenant_directory (
@@ -55,11 +58,73 @@ public class SaasSchemaMigration implements ApplicationRunner {
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
                 """);
 
+        jdbc.execute("""
+                CREATE TABLE IF NOT EXISTS elder_phone_binding (
+                  phone VARCHAR(32) NOT NULL PRIMARY KEY COMMENT '演示预绑定手机号',
+                  tenant_id VARCHAR(32) NOT NULL,
+                  elder_user_id BIGINT NOT NULL,
+                  family_user_id BIGINT DEFAULT NULL,
+                  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  INDEX idx_phone_binding_tenant (tenant_id)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """);
+        jdbc.update("""
+                INSERT IGNORE INTO elder_phone_binding (phone, tenant_id, elder_user_id, family_user_id) VALUES
+                  ('13800000001', 'T-DEMO-001', 1, 2)
+                """);
+
+        jdbc.execute("""
+                CREATE TABLE IF NOT EXISTS app_version (
+                  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                  app_key VARCHAR(32) NOT NULL,
+                  version_name VARCHAR(32) NOT NULL,
+                  version_code INT NOT NULL,
+                  release_date VARCHAR(16) NOT NULL,
+                  force_update TINYINT NOT NULL DEFAULT 0,
+                  min_supported_version VARCHAR(32) NOT NULL DEFAULT '0.0.0',
+                  download_url VARCHAR(255) NOT NULL,
+                  sha256 VARCHAR(64) NOT NULL,
+                  file_size BIGINT NOT NULL,
+                  changelog VARCHAR(500) NOT NULL,
+                  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  UNIQUE KEY uk_app_version (app_key, version_name),
+                  INDEX idx_app_version_key (app_key, version_code)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """);
+
         seedTenants();
         seedDirectory();
         seedAccounts();
         renameExistingDemoRows();
         seedDemoTenantTwoData();
+        seedAppVersions();
+    }
+
+    /** 四个 App 的真实发布版本与 APK 指纹（与下载页同数据源，历史版本不编造）。 */
+    private void seedAppVersions() {
+        try (var in = getClass().getResourceAsStream("/app-versions.json")) {
+            if (in == null) return;
+            com.fasterxml.jackson.databind.JsonNode root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(in);
+            for (com.fasterxml.jackson.databind.JsonNode n : root) {
+                jdbc.update("""
+                        INSERT INTO app_version
+                          (app_key, version_name, version_code, release_date, force_update, min_supported_version,
+                           download_url, sha256, file_size, changelog)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        ON DUPLICATE KEY UPDATE
+                          version_code = VALUES(version_code), release_date = VALUES(release_date),
+                          force_update = VALUES(force_update), min_supported_version = VALUES(min_supported_version),
+                          download_url = VALUES(download_url), sha256 = VALUES(sha256),
+                          file_size = VALUES(file_size), changelog = VALUES(changelog)
+                        """,
+                        n.path("appKey").asText(), n.path("versionName").asText(), n.path("versionCode").asInt(),
+                        n.path("releaseDate").asText(), n.path("forceUpdate").asBoolean() ? 1 : 0,
+                        n.path("minSupportedVersion").asText(), n.path("downloadUrl").asText(),
+                        n.path("sha256").asText(), n.path("fileSize").asLong(), n.path("changelog").asText());
+            }
+        } catch (Exception ex) {
+            throw new IllegalStateException("无法读取 app-versions.json", ex);
+        }
     }
 
     private void ensureColumn(String table, String column, String definition) {

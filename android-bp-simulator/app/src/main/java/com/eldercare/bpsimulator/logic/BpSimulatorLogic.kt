@@ -25,6 +25,24 @@ object BpSimulatorLogic {
     const val INVALID_INPUT = Int.MIN_VALUE
     const val STEP = 2
 
+    enum class Metric(val key: String, val label: String, val unit: String) {
+        BLOOD_PRESSURE("BLOOD_PRESSURE", "血压", "mmHg"),
+        BLOOD_GLUCOSE("BLOOD_GLUCOSE", "血糖", "mmol/L"),
+        BLOOD_OXYGEN("BLOOD_OXYGEN", "血氧", "%"),
+        BODY_TEMPERATURE("BODY_TEMPERATURE", "体温", "℃"),
+        HEART_RATE("HEART_RATE", "心率", "次/分"),
+    }
+
+    val GLUCOSE_MIN = 10
+    val GLUCOSE_MAX = 300       // 单位 0.1 mmol/L，界面显示 1.0~30.0
+    val SPO2_MIN = 50
+    val SPO2_MAX = 100
+    val TEMPERATURE_MIN = 340   // 单位 0.1 ℃，界面显示 34.0~43.0
+    val TEMPERATURE_MAX = 430
+    val GLUCOSE_RANGE = GLUCOSE_MIN..GLUCOSE_MAX
+    val SPO2_RANGE = SPO2_MIN..SPO2_MAX
+    val TEMPERATURE_RANGE = TEMPERATURE_MIN..TEMPERATURE_MAX
+
     const val INFLATE_DURATION_MS = 3_000L
     const val DEFLATE_DURATION_MS = 2_000L
     const val MEASURE_DURATION_MS = INFLATE_DURATION_MS + DEFLATE_DURATION_MS
@@ -138,6 +156,69 @@ object BpSimulatorLogic {
     fun speechText(systolic: Int, diastolic: Int, heartRate: Int, level: BpLevel): String =
         "本次模拟测量为 $systolic 比 $diastolic 毫米汞柱，心率 $heartRate 次每分，${level.label}。" +
             "演示数据全虚构，非医疗诊断依据。"
+
+    /** 当前指标预设：均为虚构演示数值，覆盖正常与异常场景。 */
+    fun presetsOf(metric: Metric): List<Triple<String, Int, Int>> = when (metric) {
+        Metric.BLOOD_PRESSURE -> listOf("正常" to 128, "偏高" to 152, "偏低" to 85)
+        Metric.BLOOD_GLUCOSE -> listOf("空腹正常" to 56, "空腹偏高" to 82, "餐后偏高" to 118)
+        Metric.BLOOD_OXYGEN -> listOf("正常" to 98, "偏低" to 91, "明显偏低" to 86)
+        Metric.BODY_TEMPERATURE -> listOf("正常" to 365, "发热" to 382, "偏低" to 352)
+        Metric.HEART_RATE -> listOf("正常" to 76, "偏快" to 112, "偏慢" to 50)
+    }.map { (label, value) -> Triple(label, value, value) }
+
+    fun rangeOf(metric: Metric): IntRange = when (metric) {
+        Metric.BLOOD_PRESSURE -> SYSTOLIC_RANGE
+        Metric.BLOOD_GLUCOSE -> GLUCOSE_RANGE
+        Metric.BLOOD_OXYGEN -> SPO2_RANGE
+        Metric.BODY_TEMPERATURE -> TEMPERATURE_RANGE
+        Metric.HEART_RATE -> HEART_RATE_RANGE
+    }
+
+    fun clampMetric(metric: Metric, value: Int): Int = when (metric) {
+        Metric.BLOOD_PRESSURE -> value.coerceIn(SYSTOLIC_RANGE)
+        Metric.BLOOD_GLUCOSE -> value.coerceIn(GLUCOSE_RANGE)
+        Metric.BLOOD_OXYGEN -> value.coerceIn(SPO2_RANGE)
+        Metric.BODY_TEMPERATURE -> value.coerceIn(TEMPERATURE_RANGE)
+        Metric.HEART_RATE -> value.coerceIn(HEART_RATE_RANGE)
+    }
+
+    fun formatMetric(metric: Metric, raw: Int): String = when (metric) {
+        Metric.BLOOD_GLUCOSE -> String.format(java.util.Locale.CHINA, "%.1f", raw / 10.0)
+        Metric.BODY_TEMPERATURE -> String.format(java.util.Locale.CHINA, "%.1f", raw / 10.0)
+        else -> raw.toString()
+    }
+
+    /** 校验当前指标；返回老人可读提示，null 表示合法。 */
+    fun validateMetric(metric: Metric, systolic: Int, diastolic: Int, heartRate: Int,
+                       glucose: Int, spo2: Int, temperature: Int, glucoseContext: String): String? = when (metric) {
+        Metric.BLOOD_PRESSURE -> validateReading(systolic, diastolic, heartRate)
+        Metric.BLOOD_GLUCOSE -> when {
+            glucose !in GLUCOSE_RANGE -> "血糖请填 1.0 到 30.0 mmol/L"
+            glucoseContext !in listOf("FASTING", "POSTPRANDIAL") -> "请选择空腹或餐后"
+            else -> null
+        }
+        Metric.BLOOD_OXYGEN -> if (spo2 !in SPO2_RANGE) "血氧请填 50 到 100%" else null
+        Metric.BODY_TEMPERATURE -> if (temperature !in TEMPERATURE_RANGE) "体温请填 34.0 到 43.0℃" else null
+        Metric.HEART_RATE -> if (heartRate !in HEART_RATE_RANGE) "心率请填 40 到 180 次/分" else null
+    }
+
+    /** 上报后回读与语音查询比对的期望文本。 */
+    fun expectedText(metric: Metric, systolic: Int, diastolic: Int, heartRate: Int,
+                     glucose: Int, spo2: Int, temperature: Int): String = when (metric) {
+        Metric.BLOOD_PRESSURE -> "$systolic 比 $diastolic"
+        Metric.BLOOD_GLUCOSE -> formatMetric(metric, glucose)
+        Metric.BLOOD_OXYGEN -> "$spo2"
+        Metric.BODY_TEMPERATURE -> formatMetric(metric, temperature)
+        Metric.HEART_RATE -> "$heartRate"
+    }
+
+    fun voiceQuestion(metric: Metric): String = when (metric) {
+        Metric.BLOOD_PRESSURE -> "帮我查一下上次量的血压"
+        Metric.BLOOD_GLUCOSE -> "帮我查一下上次量的血糖"
+        Metric.BLOOD_OXYGEN -> "帮我查一下上次量的血氧"
+        Metric.BODY_TEMPERATURE -> "帮我查一下上次量的体温"
+        Metric.HEART_RATE -> "帮我查一下上次量的心率"
+    }
 
     /** 统一老人可读文案：不暴露 IP、端口、状态码、异常堆栈或技术栈名称。 */
     fun friendlyError(error: Throwable): String {

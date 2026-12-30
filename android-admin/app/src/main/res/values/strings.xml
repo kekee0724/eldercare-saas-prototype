@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">安伴管家</string>
+    <string name="splash_title">安伴管家</string>
+    <string name="splash_subtitle">智慧养老服务站管理平台</string>
+    <string name="loading_text">正在打开管家服务…</string>
+    <string name="error_title">暂时打不开管家服务</string>
+    <string name="error_body">请检查网络后点「重新加载」。您填写的内容不会被清除。</string>
+    <string name="retry">重新加载</string>
+    <string name="about_title">关于安伴管家</string>
+    <string name="version_check">检查更新</string>
+    <string name="version_history">版本记录</string>
+    <string name="update_title">有新版本可用</string>
+    <string name="update_later">稍后再说</string>
+    <string name="update_now">去下载</string>
+    <string name="close">关闭</string>
+    <string name="no_update">当前已是最新版本</string>
+    <string name="no_update_body">无需更新，可继续使用。</string>
+</resources>

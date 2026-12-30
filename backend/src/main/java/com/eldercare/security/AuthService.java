@@ -87,12 +87,65 @@ public class AuthService {
         return tokens;
     }
 
-    /** 安伴老人终端本人身份登录：复用同一演示验证码校验，签发 ELDER 角色 JWT 并返回绑定老人/家属档案。 */
+    /** 公开只读：按手机号查询后台预绑定老人与机构，供安伴终端自动带入，不返回任何凭证。 */
+    public Map<String, Object> phoneBinding(String phone) {
+        Map<String, Object> info = new LinkedHashMap<>();
+        info.put("bound", false);
+        info.put("publicReadOnly", true);
+        if (phone == null || !phone.matches("1[3-9]\\d{9}")) {
+            info.put("message", "请输入正确的 11 位手机号码");
+            return info;
+        }
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                "SELECT b.tenant_id, b.elder_user_id, b.family_user_id, u.name AS elder_name, "
+                        + "d.display_name, d.tenant_type, d.type_name, d.community_label "
+                        + "FROM elder_phone_binding b "
+                        + "JOIN sys_user u ON u.id = b.elder_user_id AND u.tenant_id = b.tenant_id "
+                        + "JOIN sys_tenant_directory d ON d.tenant_id = b.tenant_id "
+                        + "WHERE b.phone = ?", phone);
+        if (rows.isEmpty()) {
+            info.put("message", "这个手机号还没有绑定长辈，请联系社区工作人员登记后再登录");
+            return info;
+        }
+        Map<String, Object> row = rows.get(0);
+        info.put("bound", true);
+        info.put("phone", phone);
+        info.put("tenantId", row.get("tenant_id"));
+        info.put("tenantName", row.get("display_name"));
+        info.put("tenantType", row.get("tenant_type"));
+        info.put("tenantTypeName", row.get("type_name"));
+        info.put("communityLabel", row.get("community_label"));
+        info.put("elderUserId", row.get("elder_user_id"));
+        info.put("elderName", row.get("elder_name"));
+        if (row.get("family_user_id") != null) {
+            List<String> familyNames = jdbc.queryForList(
+                    "SELECT name FROM sys_user WHERE id = ? AND tenant_id = ?", String.class,
+                    row.get("family_user_id"), row.get("tenant_id"));
+            if (!familyNames.isEmpty()) {
+                info.put("familyUserId", row.get("family_user_id"));
+                info.put("familyName", familyNames.get(0));
+            }
+        }
+        info.put("message", "已绑定长辈 " + row.get("elder_name") + "，所属 " + row.get("display_name"));
+        return info;
+    }
+
+    /** 安伴老人终端本人身份登录：手机号后台预绑定自动带入机构；保留显式演示租户路径以兼容既有测试。 */
     public Map<String, Object> elderLogin(String tenantId, String phone, String code) {
-        Map<String, Object> dir = smsCodeService.requirePublicDemoTenant(tenantId);
         if (phone == null || !phone.matches("1[3-9]\\d{9}")) {
             throw BusinessException.badRequest("请输入正确的 11 位手机号码");
         }
+        Map<String, Object> binding = phoneBinding(phone);
+        if (Boolean.TRUE.equals(binding.get("bound"))) {
+            String boundTenant = (String) binding.get("tenantId");
+            if (tenantId != null && !tenantId.isBlank() && !boundTenant.equals(tenantId)) {
+                throw new AuthRejected(403, "这个手机号绑定的机构与所选机构不一致，请直接登录");
+            }
+            tenantId = boundTenant;
+        } else if (tenantId == null || tenantId.isBlank()) {
+            throw new AuthRejected(403, "这个手机号还没有绑定长辈，请联系社区工作人员登记后再登录");
+        }
+        Map<String, Object> dir = smsCodeService.requirePublicDemoTenant(tenantId);
         smsCodeService.verifyCode(tenantId, phone, code);
         Map<String, Object> profile = elderProfileFor(tenantId);
         if (!profile.containsKey("elderUserId")) {
@@ -106,6 +159,14 @@ public class AuthService {
 
         Map<String, Object> tokens = issuePair(tenantId, username, "ELDER");
         tokens.putAll(profile);
+        if (Boolean.TRUE.equals(binding.get("bound"))) {
+            tokens.put("elderUserId", binding.get("elderUserId"));
+            tokens.put("elderName", binding.get("elderName"));
+            if (binding.get("familyUserId") != null) {
+                tokens.put("familyUserId", binding.get("familyUserId"));
+                tokens.put("familyName", binding.get("familyName"));
+            }
+        }
         tokens.put("tenantName", dir.get("display_name"));
         tokens.put("tenantType", dir.get("tenant_type"));
         tokens.put("tenantTypeName", dir.get("type_name"));

@@ -4,13 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eldercare.robot.data.ApiService
 import com.eldercare.robot.data.ElderLoginRequest
+import com.eldercare.robot.data.PhoneBindingData
 import com.eldercare.robot.data.SessionManager
 import com.eldercare.robot.data.SmsCodeRequest
-import com.eldercare.robot.data.TenantItemDto
 import com.eldercare.robot.data.UserFacingError
 import com.eldercare.robot.data.UserSession
-import com.eldercare.robot.data.WechatDemoBindData
-import com.eldercare.robot.data.WechatDemoBindRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +18,10 @@ import kotlinx.coroutines.launch
 import retrofit2.HttpException
 import javax.inject.Inject
 
+/**
+ * 安伴终端仅手机号登录：机构与老人由后台预绑定自动带入，无选机构/选类型/微信入口。
+ * 演示验证码由真实发码接口返回；正式短信通道未接通，界面明确说明，不模拟短信下发。
+ */
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val api: ApiService,
@@ -28,32 +30,86 @@ class LoginViewModel @Inject constructor(
     data class UiState(
         val phone: String = "",
         val code: String = "",
+        val binding: PhoneBindingData? = null,
+        val bindingChecked: Boolean = false,
         val smsSent: Boolean = false,
         val demoCodeHint: String? = null,
         val demoHint: String? = null,
+        val productionBoundary: String? = null,
         val loading: Boolean = false,
         val errorMessage: String? = null,
         val errorSource: String? = null,
-        val wechatPreview: WechatDemoBindData? = null,
         val signedIn: UserSession? = null,
     )
 
     private val _ui = MutableStateFlow(UiState())
     val ui: StateFlow<UiState> = _ui.asStateFlow()
 
-    fun initTenant(tenant: TenantItemDto) {
-        _ui.update { it.copy(phone = tenant.demoPhone.orEmpty(), errorMessage = null, errorSource = null) }
+    fun setPhone(value: String) {
+        val digits = value.filter { it.isDigit() }.take(11)
+        _ui.update {
+            it.copy(
+                phone = digits,
+                binding = null,
+                bindingChecked = false,
+                smsSent = false,
+                code = "",
+                demoCodeHint = null,
+                errorMessage = null,
+                errorSource = null,
+            )
+        }
+        if (digits.length == 11) checkBinding(digits)
     }
 
-    fun setPhone(value: String) = _ui.update { it.copy(phone = value) }
-    fun setCode(value: String) = _ui.update { it.copy(code = value) }
+    fun setCode(value: String) = _ui.update { it.copy(code = value.filter { it.isDigit() }.take(6)) }
     fun clearError() = _ui.update { it.copy(errorMessage = null, errorSource = null) }
 
-    fun sendCode(tenant: TenantItemDto) {
+    private fun checkBinding(phone: String) {
         viewModelScope.launch {
             _ui.update { it.copy(loading = true, errorMessage = null, errorSource = null) }
             try {
-                val envelope = api.smsCode(SmsCodeRequest(tenant.tenantId, _ui.value.phone.trim()))
+                val envelope = api.phoneBinding(phone)
+                UserFacingError.requireSuccess(envelope.code)
+                val data = envelope.data ?: PhoneBindingData(bound = false)
+                _ui.update {
+                    it.copy(
+                        loading = false,
+                        binding = data,
+                        bindingChecked = true,
+                        errorMessage = if (data.bound) null else data.message,
+                        errorSource = if (data.bound) null else UserFacingError.SOURCE_REAL,
+                    )
+                }
+            } catch (error: Exception) {
+                _ui.update {
+                    it.copy(
+                        loading = false,
+                        bindingChecked = true,
+                        errorMessage = friendly(error),
+                        errorSource = UserFacingError.SOURCE_REAL,
+                    )
+                }
+            }
+        }
+    }
+
+    fun sendCode() {
+        val current = _ui.value
+        val binding = current.binding
+        if (binding == null || !binding.bound) {
+            _ui.update {
+                it.copy(
+                    errorMessage = binding?.message ?: "这个手机号还没有绑定长辈，请联系社区工作人员登记后再登录",
+                    errorSource = UserFacingError.SOURCE_REAL,
+                )
+            }
+            return
+        }
+        viewModelScope.launch {
+            _ui.update { it.copy(loading = true, errorMessage = null, errorSource = null) }
+            try {
+                val envelope = api.smsCode(SmsCodeRequest(binding.tenantId.orEmpty(), current.phone.trim()))
                 UserFacingError.requireSuccess(envelope.code)
                 val data = envelope.data
                 _ui.update {
@@ -62,6 +118,7 @@ class LoginViewModel @Inject constructor(
                         smsSent = true,
                         demoCodeHint = data?.demoCode,
                         demoHint = data?.demoHint,
+                        productionBoundary = data?.productionBoundary,
                     )
                 }
             } catch (error: Exception) {
@@ -76,32 +133,44 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    fun loginWithCode(tenant: TenantItemDto) {
+    fun loginWithCode() {
+        val current = _ui.value
+        val binding = current.binding
+        if (binding == null || !binding.bound) {
+            _ui.update {
+                it.copy(
+                    errorMessage = "这个手机号还没有绑定长辈，请联系社区工作人员登记后再登录",
+                    errorSource = UserFacingError.SOURCE_REAL,
+                )
+            }
+            return
+        }
         viewModelScope.launch {
             _ui.update { it.copy(loading = true, errorMessage = null, errorSource = null) }
             try {
                 val envelope = api.elderLogin(
-                    ElderLoginRequest(tenant.tenantId, _ui.value.phone.trim(), _ui.value.code.trim()))
+                    ElderLoginRequest(binding.tenantId, current.phone.trim(), current.code.trim()))
                 UserFacingError.requireSuccess(envelope.code)
                 val data = envelope.data ?: throw IllegalStateException("服务返回异常")
                 val access = data.accessToken.orEmpty()
                 if (access.isBlank()) throw IllegalStateException("服务返回异常")
-                val tenantId = data.tenantId ?: tenant.tenantId
+                val tenantId = data.tenantId ?: binding.tenantId.orEmpty()
                 val session = UserSession(
                     tenantId = tenantId,
-                    tenantName = data.tenantName ?: tenant.displayName,
-                    tenantType = data.tenantType ?: tenant.tenantType,
-                    tenantTypeName = data.tenantTypeName ?: tenant.tenantTypeName,
-                    communityLabel = data.communityLabel ?: tenant.communityLabel,
+                    tenantName = data.tenantName ?: binding.tenantName.orEmpty(),
+                    tenantType = data.tenantType ?: binding.tenantType.orEmpty(),
+                    tenantTypeName = data.tenantTypeName ?: binding.tenantTypeName.orEmpty(),
+                    communityLabel = data.communityLabel ?: binding.communityLabel.orEmpty(),
                     role = data.role.orEmpty(),
                     username = data.username.orEmpty(),
                     accessToken = access,
                     refreshToken = data.refreshToken,
-                    elderUserId = data.elderUserId ?: sessionManager.elderUserIdFor(tenantId),
-                    elderName = data.elderName,
-                    familyUserId = data.familyUserId,
-                    familyName = data.familyName,
+                    elderUserId = data.elderUserId ?: binding.elderUserId,
+                    elderName = data.elderName ?: binding.elderName,
+                    familyUserId = data.familyUserId ?: binding.familyUserId,
+                    familyName = data.familyName ?: binding.familyName,
                     identity = data.identity,
+                    loginPhone = current.phone.trim(),
                 )
                 sessionManager.save(session)
                 _ui.update { it.copy(loading = false, signedIn = session) }
@@ -113,20 +182,6 @@ class LoginViewModel @Inject constructor(
                         errorSource = UserFacingError.SOURCE_REAL,
                     )
                 }
-            }
-        }
-    }
-
-    fun wechatDemoBind(tenant: TenantItemDto) {
-        viewModelScope.launch {
-            _ui.update { it.copy(loading = true, errorMessage = null, errorSource = UserFacingError.SOURCE_PREVIEW) }
-            try {
-                val envelope = api.wechatDemoBind(
-                    WechatDemoBindRequest(tenant.tenantId, _ui.value.phone.trim(), _ui.value.code.trim()))
-                UserFacingError.requireSuccess(envelope.code)
-                _ui.update { it.copy(loading = false, wechatPreview = envelope.data) }
-            } catch (error: Exception) {
-                _ui.update { it.copy(loading = false, errorMessage = friendly(error), errorSource = UserFacingError.SOURCE_REAL) }
             }
         }
     }

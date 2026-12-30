@@ -595,3 +595,20 @@ docker compose up -d --build
 - **最终门禁（第 5) 条）**：部署前新 App JUnit 11/11 + `assembleDebug` 绿、官网/下载页静态验证 `deploy/verify-bp-static-gate.mjs` 28/28 PASS；后端自 `2db75eb` 以来零改动（避免重跑集成测试写演示库，上次 28/28）；部署后 `deploy/verify-bp-final-gate.mjs` 28/28 PASS，真实经网关上报 `136/84/76` 并回读最新血压与 AI 语音均读到刚上报值，随后恢复 `#4` 为 `152/96/88`、`#1` 始终 `138/86`，脱敏证据 `docs/bp-final-gate-evidence.txt`，详见 `REPORT-bp-simulator-20261230.md` 第 13 节。
 - **截图归档与实拍/渲染标注（第 6) 条）**：`docs/screenshots/bp-simulator-20261230/` 汇总 7 张 PNG（主界面滑块预设、充气加压倒计时、放气测量倒计时、上报成功结果、下载页新卡、官网入口、图标 A/B/C 预览）与逐张标注清单 `README.md`；5 张 App 界面/图标图为 Compose/Material3 视觉令牌渲染（结果屏配合真接口联调，倒计时屏只读公网目录零写操作），2 张为公网页面实拍；本机无 `adb`/模拟器，不冒充模拟器或真机实拍。`deploy/verify-bp-screenshots.mjs` 52/52 PASS，证据 `docs/bp-screenshots-evidence.txt`，详见 `REPORT-bp-simulator-20261230.md` 第 14 节。
 - **终版总览与交付清单（第 7) 条）**：`REPORT-bp-simulator-20261230.md` 第 15 节汇总工程路径/包名/版本、MQTT 网关与 HTTP 直连诚实口径、本地测试与公网证据、APK 大小/SHA-256 与下载链接、7 张截图清单、双仓 commit 链与 `ls-remote` 核对、积分说明、卡点/诚实边界与待确认图标预览；第 3–7 节为首轮阶段快照，最终口径以第 10–15 节为准。
+
+## 18. 四 App 整批交付与改名（2026-12-31）
+
+- **四款应用与版本**（每款仅递增一版，新 App 为 `1.0.0`）：
+  | 应用 | 工程 / 包名 | 版本 | 大小 | SHA-256 |
+  | --- | --- | --- | --- | --- |
+  | 安伴 | `android-robot` / `com.eldercare.robot` | `2.0.4` (code 6) | 18,738,722 字节 | `4b8b3b5a6c0596bd7a26628f18447a0ff0fec9b9b6febcde3d977c7ec35e0289` |
+  | 安伴健康 | `android-bp-simulator` / `com.eldercare.bpsimulator` | `1.1.0` (code 2) | 17,312,755 字节 | `bbd6c5137fa07906c8f6804bdb058f3cf2a55e2ce14f13b4f6c678385684271a` |
+  | 安伴服务（Anban Service） | `frontend-uniapp` / `com.eldercare.uniapp` | `1.0.2` (code 3) | 1,160,725 字节 | `997b53cb50db514bf8a75620c32c27a8456137e8734324ffa5ea8ebde724e688` |
+  | 安伴管家 | `android-admin` / `com.eldercare.admin` | `1.0.0` (code 1) | 2,832,803 字节 | `bf3af8608dc6184b12bc359420b6b60384c67a55d50ca6ca366a81075c8cc627` |
+- **改名与旧名清零**：uni-app 跨端版由「安伴家属 / Anban Family」正式更名「安伴服务 / Anban Service」，图标沿用 Gemini 定版家庭字形（`deploy/download/anban-service-icon.png`）；应用 label、manifest、官网、H5、下载页、README 同步，公网主内容区旧名清零，仅在历史版本记录中保留曾用名说明；「安伴模拟血压计」更名「安伴健康」并换用 `~/anban-health-icon-gemini.jpg` 派生图标。
+- **登录与过期恢复**：安伴终端删除机构选择与微信入口，仅手机号登录；`elder_phone_binding` 预绑定 `13800000001 → 梁秀兰 / 榕安邻里照护站 (T-DEMO-001)`，机构自动带入；Android `AuthInterceptor` 401 后先 `/api/auth/refresh` 轮换重放，refresh 失效自动重登并重放；演示验证码来自真实发码接口，正式短信通道未接通；安伴服务家属护工端保留机构选择。
+- **多指标健康模拟**：血压、血糖（空腹/餐后 mmol/L）、血氧、体温、心率独立输入与范围校验；MQTT 网关 + HTTP 双通道上报；后端枚举入库、按指标分键最新缓存、历史、异常阈值站内通知（非医疗诊断）；H5 健康档案、后台与 AI 语音从同一数据库读值；血压基线 `138/86` 不覆盖。
+- **版本中心四 App**：公开只读 `GET /api/app-versions/{appKey}/latest?currentVersion=x.y.z` 与 `/history`，`appKey=anban/health/service/admin` 并兼容旧别名；版本号分段数值比较；下载页最新卡与历史展开同接口数据源；四 App 启动更新弹窗、稍后再说 24h、强制更新、离线静默、手动检查与版本记录入口。
+- **安伴管家 WebView 壳**：`android-admin/`（Kotlin + `androidx.activity.ComponentActivity`），加载 `https://eldercare.0520888.xyz/admin/`，仅 eldercare 域内导航、外链系统浏览器、文件上传下载、进度条、失败重试、横竖屏与青绿启动页；不硬编码账号密码。
+- **本地测试**：后端 `MYSQL_PORT=3307 REDIS_PORT=6380 mvn -B test` 32/32 通过；H5 `npm run build:h5` 通过；四个 Android 工程 `testDebugUnitTest :app:assembleDebug` 全绿。
+- **公网复测与证据**：`node deploy/verify-final-release.mjs` 与 `docs/final-release-public-evidence.txt`；截图 `docs/screenshots/batch-20261231/`（公网实拍与渲染图分别标注）；完整报告 `REPORT-batch-20261231.md`。

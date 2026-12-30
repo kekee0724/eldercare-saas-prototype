@@ -30,7 +30,7 @@ public class AuthFilter extends OncePerRequestFilter {
             "/api/auth/login", "/api/auth/refresh", "/api/auth/demo-login",
             "/api/auth/sms-code", "/api/auth/phone-login", "/api/auth/elder-login",
             "/api/auth/wechat/status", "/api/auth/wechat/demo-bind",
-            "/api/public/tenant-types", "/api/public/tenants");
+            "/api/public/tenant-types", "/api/public/tenants", "/api/public/phone-binding");
 
     private final JwtService jwt;
     private final AuthService authService;
@@ -52,7 +52,7 @@ public class AuthFilter extends OncePerRequestFilter {
         String ip = clientIp(request);
         String requestedTenant = request.getHeader("X-Tenant-Id");
         try {
-            if (PUBLIC_PATHS.contains(path)) {
+            if (PUBLIC_PATHS.contains(path) || path.startsWith("/api/app-versions/")) {
                 TenantContext.set(authService.defaultTenant());
                 SecurityContext.set(null);
                 chain.doFilter(request, response);

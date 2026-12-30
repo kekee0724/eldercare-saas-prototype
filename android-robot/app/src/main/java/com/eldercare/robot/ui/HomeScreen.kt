@@ -75,6 +75,8 @@ fun HomeScreen(
     onOpenVoice: () -> Unit,
     onSwitchTenant: () -> Unit,
     onLogout: () -> Unit,
+    onCheckUpdate: () -> Unit,
+    onOpenHistory: () -> Unit,
     session: UserSession? = null,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -199,7 +201,7 @@ fun HomeScreen(
                             Text(UserFacingError.SOURCE_REAL, style = MaterialTheme.typography.labelMedium, color = tokens.Muted)
                             Spacer(Modifier.height(10.dp))
                             Button(onClick = onSwitchTenant, colors = ButtonDefaults.buttonColors(containerColor = tokens.Warn)) {
-                                Text("重新选择机构", fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                                Text("重新登录", fontSize = 20.sp, fontWeight = FontWeight.Bold)
                             }
                         }
                     }
@@ -297,10 +299,19 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp),
                     shape = RoundedCornerShape(tokens.ButtonRadius),
                 ) {
-                    Text("切换机构（清缓存重登）", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = tokens.BrandDark)
+                    Text("重新登录", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = tokens.BrandDark)
                 }
-                TextButton(onClick = onLogout, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
-                    Text("退出登录", fontSize = 19.sp, color = tokens.Muted)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    OutlinedButton(
+                        onClick = onCheckUpdate,
+                        modifier = Modifier.weight(1f).heightIn(min = 54.dp),
+                        shape = RoundedCornerShape(tokens.ButtonRadius),
+                    ) { Text("检查更新", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = tokens.BrandDark) }
+                    OutlinedButton(
+                        onClick = onOpenHistory,
+                        modifier = Modifier.weight(1f).heightIn(min = 54.dp),
+                        shape = RoundedCornerShape(tokens.ButtonRadius),
+                    ) { Text("版本记录", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = tokens.BrandDark) }
                 }
                 Text(
                     "模拟测量·演示数据·非医疗诊断 · 关键操作防误触",

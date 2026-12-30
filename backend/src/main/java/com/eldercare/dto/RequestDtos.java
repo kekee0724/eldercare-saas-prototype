@@ -31,11 +31,14 @@ public final class RequestDtos {
 
     public record HealthRecordCreate(
             @NotNull @Positive Long elderUserId,
-            @NotBlank @Pattern(regexp = "BLOOD_PRESSURE|HEART_RATE|BLOOD_GLUCOSE") String recordType,
+            @NotBlank @Pattern(regexp = "BLOOD_PRESSURE|HEART_RATE|BLOOD_GLUCOSE|BLOOD_OXYGEN|BODY_TEMPERATURE") String recordType,
             @Min(60) @Max(250) Integer systolic,
             @Min(40) @Max(180) Integer diastolic,
             @Min(30) @Max(220) Integer heartRate,
             @DecimalMin("1.0") @DecimalMax("30.0") BigDecimal glucoseValue,
+            @Pattern(regexp = "FASTING|POSTPRANDIAL") String glucoseContext,
+            @Min(50) @Max(100) Integer spo2,
+            @DecimalMin("34.0") @DecimalMax("43.0") BigDecimal temperature,
             @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime measuredAt,
             @Size(max = 32) String source) {}
 
@@ -70,9 +73,14 @@ public final class RequestDtos {
     public record IotReading(
             @NotBlank @Size(max = 64) String deviceId,
             @NotNull @Positive Long elderUserId,
-            @NotNull @Min(60) @Max(250) Integer systolic,
-            @NotNull @Min(40) @Max(180) Integer diastolic,
+            @Pattern(regexp = "BLOOD_PRESSURE|HEART_RATE|BLOOD_GLUCOSE|BLOOD_OXYGEN|BODY_TEMPERATURE") String recordType,
+            @Min(60) @Max(250) Integer systolic,
+            @Min(40) @Max(180) Integer diastolic,
             @Min(30) @Max(220) Integer heartRate,
+            @DecimalMin("1.0") @DecimalMax("30.0") BigDecimal glucoseValue,
+            @Pattern(regexp = "FASTING|POSTPRANDIAL") String glucoseContext,
+            @Min(50) @Max(100) Integer spo2,
+            @DecimalMin("34.0") @DecimalMax("43.0") BigDecimal temperature,
             @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime measuredAt,
             @Pattern(regexp = "HTTP|MQTT", message = "protocol 必须是 HTTP 或 MQTT") String protocol,
             @Size(max = 64) String model) {}

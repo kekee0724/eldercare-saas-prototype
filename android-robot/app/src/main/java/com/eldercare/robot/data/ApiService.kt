@@ -17,6 +17,16 @@ interface ApiService {
     @GET("api/public/tenants")
     suspend fun tenants(@Query("type") type: String? = null): ApiEnvelope<TenantDirectoryData>
 
+    @GET("api/public/phone-binding")
+    suspend fun phoneBinding(@Query("phone") phone: String): ApiEnvelope<PhoneBindingData>
+
+    @GET("api/app-versions/{appKey}/latest")
+    suspend fun latestVersion(@Path("appKey") appKey: String,
+                              @Query("currentVersion") currentVersion: String): ApiEnvelope<AppVersionData>
+
+    @GET("api/app-versions/{appKey}/history")
+    suspend fun versionHistory(@Path("appKey") appKey: String): ApiEnvelope<List<AppVersionData>>
+
     @POST("api/auth/sms-code")
     suspend fun smsCode(@Body request: SmsCodeRequest): ApiEnvelope<SmsCodeData>
 

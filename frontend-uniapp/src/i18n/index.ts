@@ -28,10 +28,20 @@ const messages: Record<Locale, Record<string, any>> = {
       cancelConfirmTitle: '确认取消',
       cancelConfirmContent: '确定要取消这条记录吗？取消后不可恢复。',
       orderCreated: '下单成功：订单号 {no}，当前状态：{status}',
-      bookingCreated: '预约成功：预约编号 {no}，当前状态：{status}'
+      bookingCreated: '预约成功：预约编号 {no}，当前状态：{status}',
+      checkUpdate: '检查更新',
+      versionHistory: '版本记录',
+      upToDate: '当前已是最新版本',
+      updateOffline: '暂无法连接更新服务，请稍后再试',
+      currentVersion: '当前版本',
+      updateTitle: '有新版本可用',
+      updateRequired: '这个版本需要更新后才能继续使用。',
+      updateLaterHint: '现在更新，或稍后再说（24 小时内不再提醒）。',
+      updateLater: '稍后再说',
+      goDownload: '去下载'
     },
     nav: {
-      home: '安伴 · 智慧养老服务',
+      home: '安伴服务 · 智慧养老服务',
       appointment: '上门服务预约',
       orders: '服务订单',
       orderDetail: '订单详情',
@@ -43,7 +53,7 @@ const messages: Record<Locale, Record<string, any>> = {
       tenantPhone: '手机号验证码登录'
     },
     home: {
-      heroTitle: '安伴',
+      heroTitle: '安伴服务',
       heroSub: '智慧养老服务',
       serviceStatus: '服务状态',
       connected: '演示服务正常',
@@ -234,10 +244,20 @@ const messages: Record<Locale, Record<string, any>> = {
       cancelConfirmTitle: 'Confirm cancellation',
       cancelConfirmContent: 'Cancel this record? This cannot be undone.',
       orderCreated: 'Order placed: {no}, status: {status}',
-      bookingCreated: 'Booking confirmed: {no}, status: {status}'
+      bookingCreated: 'Booking confirmed: {no}, status: {status}',
+      checkUpdate: 'Check for Updates',
+      versionHistory: 'Version History',
+      upToDate: 'You are on the latest version',
+      updateOffline: 'Update service unavailable. Please try again later.',
+      currentVersion: 'Current version',
+      updateTitle: 'New Version Available',
+      updateRequired: 'This update is required to continue.',
+      updateLaterHint: 'Download now, or choose Later (no reminder for 24 hours).',
+      updateLater: 'Later',
+      goDownload: 'Download'
     },
     nav: {
-      home: 'Anban · Elder Care Service',
+      home: 'Anban Service · Elder Care Service',
       appointment: 'Home Visit Booking',
       orders: 'Service Orders',
       orderDetail: 'Order Details',
@@ -249,7 +269,7 @@ const messages: Record<Locale, Record<string, any>> = {
       tenantPhone: 'Phone Code Sign-in'
     },
     home: {
-      heroTitle: 'Anban',
+      heroTitle: 'Anban Service',
       heroSub: 'Smart Elder Care Service',
       serviceStatus: 'Service Status',
       connected: 'Demo service ready',

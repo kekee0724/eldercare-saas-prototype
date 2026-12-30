@@ -116,18 +116,24 @@ public class IotService {
 
     @Transactional
     public ReadingResult reportReading(RequestDtos.IotReading req) {
-        if (req.systolic() <= req.diastolic()) {
-            throw BusinessException.badRequest("收缩压必须大于舒张压");
+        String recordType = req.recordType() == null || req.recordType().isBlank()
+                ? HealthService.BLOOD_PRESSURE : req.recordType();
+        if (!HealthService.SUPPORTED_TYPES.contains(recordType)) {
+            throw BusinessException.badRequest("未知健康数据类型: " + recordType);
+        }
+        if (HealthService.BLOOD_PRESSURE.equals(recordType)
+                && (req.systolic() == null || req.diastolic() == null || req.systolic() <= req.diastolic())) {
+            throw BusinessException.badRequest("血压记录需提供收缩压与舒张压，且收缩压必须大于舒张压");
         }
         String protocol = req.protocol() == null || req.protocol().isBlank() ? "HTTP" : req.protocol();
         heartbeat(new RequestDtos.IotHeartbeat(req.deviceId(), req.elderUserId(),
-                "BLOOD_PRESSURE_MONITOR", req.model()));
+                "HEALTH_MULTI_MONITOR", req.model()));
 
         String source = ("IOT:" + protocol + ":" + req.deviceId()).substring(0,
                 Math.min(32, ("IOT:" + protocol + ":" + req.deviceId()).length()));
         HealthRecord record = healthService.insertMeasured(
-                req.elderUserId(), HealthService.BLOOD_PRESSURE,
-                req.systolic(), req.diastolic(), req.heartRate(), null,
+                req.elderUserId(), recordType, req.systolic(), req.diastolic(), req.heartRate(),
+                req.glucoseValue(), req.glucoseContext(), req.spo2(), req.temperature(),
                 req.measuredAt(), source);
 
         AlertResult alert = evaluateAndNotify(record, req.deviceId(), protocol);
@@ -140,27 +146,83 @@ public class IotService {
         String severity = "WARN";
         String title = null;
         String content = null;
-        if (record.getSystolic() >= highSystolic || record.getDiastolic() >= highDiastolic) {
-            alertType = "BLOOD_PRESSURE_HIGH";
-            severity = "HIGH";
-            title = "血压偏高阈值提醒（演示）";
-            content = "设备 " + deviceId + "（" + protocol + "）上报血压 "
-                    + record.getSystolic() + "/" + record.getDiastolic()
-                    + " mmHg，超过演示阈值 " + highSystolic + "/" + highDiastolic
-                    + "；测量时间 " + record.getMeasuredAt()
-                    + "。仅站内通知记录，非医疗诊断依据。";
-        } else if (record.getSystolic() < lowSystolic || record.getDiastolic() < lowDiastolic) {
-            alertType = "BLOOD_PRESSURE_LOW";
-            title = "血压偏低阈值提醒（演示）";
-            content = "设备 " + deviceId + "（" + protocol + "）上报血压 "
-                    + record.getSystolic() + "/" + record.getDiastolic()
-                    + " mmHg，低于演示阈值 " + lowSystolic + "/" + lowDiastolic
-                    + "；测量时间 " + record.getMeasuredAt()
-                    + "。仅站内通知记录，非医疗诊断依据。";
+        String valueText = null;
+        String typeLabel = null;
+        switch (record.getRecordType()) {
+            case HealthService.BLOOD_PRESSURE -> {
+                typeLabel = "血压";
+                valueText = record.getSystolic() + "/" + record.getDiastolic() + " mmHg";
+                if (record.getSystolic() >= highSystolic || record.getDiastolic() >= highDiastolic) {
+                    alertType = "BLOOD_PRESSURE_HIGH";
+                    severity = "HIGH";
+                    title = "血压偏高阈值提醒（演示）";
+                    content = "超过演示阈值 " + highSystolic + "/" + highDiastolic;
+                } else if (record.getSystolic() < lowSystolic || record.getDiastolic() < lowDiastolic) {
+                    alertType = "BLOOD_PRESSURE_LOW";
+                    title = "血压偏低阈值提醒（演示）";
+                    content = "低于演示阈值 " + lowSystolic + "/" + lowDiastolic;
+                }
+            }
+            case HealthService.BLOOD_GLUCOSE -> {
+                typeLabel = "血糖";
+                valueText = record.getGlucoseValue() + " mmol/L（"
+                        + ("POSTPRANDIAL".equals(record.getGlucoseContext()) ? "餐后" : "空腹") + "）";
+                double g = record.getGlucoseValue().doubleValue();
+                boolean post = "POSTPRANDIAL".equals(record.getGlucoseContext());
+                if (g >= (post ? 10.0 : 7.0)) {
+                    alertType = "BLOOD_GLUCOSE_HIGH";
+                    title = "血糖偏高阈值提醒（演示）";
+                    content = "超过演示阈值 " + (post ? "10.0" : "7.0") + " mmol/L";
+                } else if (g < 3.9) {
+                    alertType = "BLOOD_GLUCOSE_LOW";
+                    title = "血糖偏低阈值提醒（演示）";
+                    content = "低于演示阈值 3.9 mmol/L";
+                }
+            }
+            case HealthService.BLOOD_OXYGEN -> {
+                typeLabel = "血氧";
+                valueText = record.getSpo2() + "%";
+                if (record.getSpo2() < 95) {
+                    alertType = "BLOOD_OXYGEN_LOW";
+                    severity = "HIGH";
+                    title = "血氧偏低阈值提醒（演示）";
+                    content = "低于演示阈值 95%";
+                }
+            }
+            case HealthService.BODY_TEMPERATURE -> {
+                typeLabel = "体温";
+                valueText = record.getTemperature() + " ℃";
+                if (record.getTemperature().compareTo(new java.math.BigDecimal("37.5")) >= 0) {
+                    alertType = "BODY_TEMPERATURE_HIGH";
+                    title = "体温偏高阈值提醒（演示）";
+                    content = "达到或超过演示阈值 37.5℃";
+                } else if (record.getTemperature().compareTo(new java.math.BigDecimal("35.5")) < 0) {
+                    alertType = "BODY_TEMPERATURE_LOW";
+                    title = "体温偏低阈值提醒（演示）";
+                    content = "低于演示阈值 35.5℃";
+                }
+            }
+            case HealthService.HEART_RATE -> {
+                typeLabel = "心率";
+                valueText = record.getHeartRate() + " 次/分";
+                if (record.getHeartRate() > 100) {
+                    alertType = "HEART_RATE_HIGH";
+                    title = "心率偏快阈值提醒（演示）";
+                    content = "超过演示阈值 100 次/分";
+                } else if (record.getHeartRate() < 55) {
+                    alertType = "HEART_RATE_LOW";
+                    title = "心率偏慢阈值提醒（演示）";
+                    content = "低于演示阈值 55 次/分";
+                }
+            }
+            default -> { return null; }
         }
         if (alertType == null) {
             return null;
         }
+        String finalContent = "设备 " + deviceId + "（" + protocol + "）上报" + typeLabel + " "
+                + valueText + "，" + content + "；测量时间 " + record.getMeasuredAt()
+                + "。仅站内通知记录，非医疗诊断依据。";
         List<SysUser> families = userMapper.findFamilyByElder(record.getElderUserId());
         List<Long> familyIds = new ArrayList<>();
         List<Long> notificationIds = new ArrayList<>();
@@ -172,12 +234,12 @@ public class IotService {
             n.setAlertType(alertType);
             n.setSeverity(severity);
             n.setTitle(title);
-            n.setContent(content);
+            n.setContent(finalContent);
             n.setStatus("UNREAD");
             notificationMapper.insert(n);
             familyIds.add(family.getId());
             notificationIds.add(n.getId());
         }
-        return new AlertResult(alertType, severity, title, content, familyIds, notificationIds);
+        return new AlertResult(alertType, severity, title, finalContent, familyIds, notificationIds);
     }
 }

@@ -3,7 +3,7 @@
 <mapper namespace="com.eldercare.mapper.HealthRecordMapper">
     <select id="list" resultType="com.eldercare.entity.HealthRecord">
         SELECT id, elder_user_id, record_type, systolic, diastolic, heart_rate,
-               glucose_value, measured_at, source, created_at,
+               glucose_value, glucose_context, spo2, temperature, measured_at, source, created_at,
                tenant_id
         FROM health_record
         <where>
@@ -16,7 +16,7 @@
 
     <select id="findLatest" resultType="com.eldercare.entity.HealthRecord">
         SELECT id, elder_user_id, record_type, systolic, diastolic, heart_rate,
-               glucose_value, measured_at, source, created_at,
+               glucose_value, glucose_context, spo2, temperature, measured_at, source, created_at,
                tenant_id
         FROM health_record
         WHERE elder_user_id = #{elderUserId} AND record_type = #{recordType}
@@ -26,8 +26,10 @@
 
     <insert id="insert" parameterType="com.eldercare.entity.HealthRecord" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO health_record (elder_user_id, record_type, systolic, diastolic,
-                                   heart_rate, glucose_value, measured_at, source)
+                                   heart_rate, glucose_value, glucose_context, spo2, temperature,
+                                   measured_at, source)
         VALUES (#{elderUserId}, #{recordType}, #{systolic}, #{diastolic},
-                #{heartRate}, #{glucoseValue}, #{measuredAt}, #{source})
+                #{heartRate}, #{glucoseValue}, #{glucoseContext}, #{spo2}, #{temperature},
+                #{measuredAt}, #{source})
     </insert>
 </mapper>

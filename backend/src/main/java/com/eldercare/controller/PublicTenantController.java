@@ -2,6 +2,7 @@ package com.eldercare.controller;
 
 import com.eldercare.common.ApiResponse;
 import com.eldercare.common.BusinessException;
+import com.eldercare.security.AuthService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,9 +21,16 @@ public class PublicTenantController {
     private static final Set<String> TYPES = Set.of("COMMUNITY_STATION", "CARE_FACILITY", "HOME_SERVICE");
 
     private final JdbcTemplate jdbc;
+    private final AuthService authService;
 
-    public PublicTenantController(JdbcTemplate jdbc) {
+    public PublicTenantController(JdbcTemplate jdbc, AuthService authService) {
         this.jdbc = jdbc;
+        this.authService = authService;
+    }
+
+    @GetMapping("/phone-binding")
+    public ApiResponse<Map<String, Object>> phoneBinding(@RequestParam String phone) {
+        return ApiResponse.ok(authService.phoneBinding(phone));
     }
 
     @GetMapping("/tenant-types")

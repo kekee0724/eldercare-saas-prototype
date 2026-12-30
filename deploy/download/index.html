@@ -43,37 +43,30 @@
   .warn { margin-top:10px; padding:10px 12px; border-radius:10px; background:#fffbeb; color:var(--warn); font-size:12px; }
   .foot { text-align:center; color:#94a3b8; font-size:12px; margin-top:22px; }
   a.inline { color:var(--brand); }
-  /* 双版本区块 + 模拟血压计独立卡 */
   .ver-card { border:2px solid #99f6e4; }
-  .ver-card.uni { border-color:#c7d2fe; }
+  .ver-card.service { border-color:#c7d2fe; }
+  .ver-card.health { border-color:#fde68a; }
+  .ver-card.admin { border-color:#bbf7d0; }
   .ver-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
   .ver-head h2 { margin:0; }
   .ver-icon { width:44px; height:44px; border-radius:11px; display:block; flex:none; border:1px solid #e2e8f0; }
   .ver-badge { background:#ccfbf1; color:#0f766e; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; }
-  .ver-badge.uni { background:#e0e7ff; color:#3730a3; }
+  .ver-badge.service { background:#e0e7ff; color:#3730a3; }
+  .ver-badge.health { background:#fef3c7; color:#92400e; }
+  .ver-badge.admin { background:#dcfce7; color:#166534; }
   .ver-lead { margin:0 0 12px; font-size:13px; color:var(--muted); }
   .ver-meta { display:grid; grid-template-columns:auto 1fr; gap:4px 10px; font-size:13px; }
   .ver-meta b { color:var(--muted); font-weight:500; }
   .ver-meta code { background:#f1f5f9; padding:1px 5px; border-radius:4px; color:#0f766e; }
   .ver-diff { margin:12px 0 0; font-size:13px; color:#0f766e; background:#f0fdfa; border-radius:10px; padding:10px 12px; font-weight:600; }
-  .ver-card.uni .ver-diff { background:#eef2ff; color:#3730a3; }
+  .ver-card.service .ver-diff { background:#eef2ff; color:#3730a3; }
   .hist { margin-top:14px; border-top:1px dashed #cbd5e1; padding-top:10px; font-size:12px; color:var(--muted); }
+  .hist summary { cursor:pointer; font-weight:700; color:var(--brand); }
+  .hist-item { margin-top:8px; padding-top:8px; border-top:1px solid #f1f5f9; }
+  .hist-item .hash { margin-top:4px; }
+  .hist-note { margin:4px 0 0; font-size:12px; color:var(--muted); }
   .hist a { color:var(--brand); font-weight:600; }
-  .sim-card { border:2px solid #99f6e4; }
-  .sim-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .sim-head h2 { margin:0; }
-  .sim-badge { background:#ccfbf1; color:#0f766e; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; }
-  .sim-lead { margin:0 0 12px; font-size:13px; color:var(--muted); }
-  .sim-meta { display:grid; grid-template-columns:auto 1fr; gap:4px 10px; font-size:13px; }
-  .sim-meta b { color:var(--muted); font-weight:500; }
-  .sim-meta code { background:#f1f5f9; padding:1px 5px; border-radius:4px; color:#0f766e; }
-  .sim-dl { margin-top:12px; }
-  .sim-block { margin-top:14px; }
-  .sim-block h3 { margin:0 0 6px; font-size:14px; }
-  .sim-block ol { margin:0; padding-left:20px; font-size:13px; color:var(--muted); }
-  .sim-block li { margin-bottom:4px; }
-  .flow { background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:10px 12px; font-size:13px; color:#0f766e; font-weight:600; line-height:1.5; }
-  .sim-note { margin:8px 0 0; font-size:13px; color:var(--muted); }
+  .api-sync { font-size:11px; color:#0f766e; margin:8px 0 0; }
 </style>
 </head>
 <body data-title-zh="安伴 · 智慧养老服务 · 下载安装" data-title-en="Anban · Smart Elder Care Service · Download & Install">
@@ -82,85 +75,134 @@
     <button class="lang-btn" data-lang-toggle data-i18n data-i18n-zh="切换英文" data-i18n-en="Switch to Chinese">切换英文</button>
   </div>
   <header class="hero">
-    <span class="badge" data-i18n data-i18n-zh="官方演示版 · 双版本可选" data-i18n-en="Official Demo · Two Editions">官方演示版 · 双版本可选</span>
+    <span class="badge" data-i18n data-i18n-zh="官方演示版 · 四款应用可选" data-i18n-en="Official Demo · Four Apps">官方演示版 · 四款应用可选</span>
     <h1 data-i18n data-i18n-zh="安伴 · 智慧养老服务" data-i18n-en="Anban · Smart Elder Care Service">安伴 · 智慧养老服务</h1>
-    <p data-i18n data-i18n-zh="AI 语音查血压 · 服务下单 · 家属守护 · 护理任务协同" data-i18n-en="AI Voice BP lookup · Service booking · Family care · Caregiver tasks">AI 语音查血压 · 服务下单 · 家属守护 · 护理任务协同</p>
+    <p data-i18n data-i18n-zh="老人本人视角 · 多指标健康模拟 · 家属护工协同 · 管家后台" data-i18n-en="Senior-first view · Multi-metric health demo · Family & care team · Admin console">老人本人视角 · 多指标健康模拟 · 家属护工协同 · 管家后台</p>
     <div class="app-row">
       <div class="icon" aria-hidden="true">
         <img src="/download/anban-icon.png" alt="安伴图标" width="64" height="64" style="width:64px;height:64px;border-radius:16px;display:block">
       </div>
       <div class="meta">
-        <b data-i18n data-i18n-zh="定版图标" data-i18n-en="Final Icon">定版图标</b><span data-i18n data-i18n-zh="横排屋檐字形版（安伴 / 安家）" data-i18n-en="Horizontal Eave Wordmark (An Ban / An Jia)">横排屋檐字形版（安伴 / 安家）</span>
-        <b data-i18n data-i18n-zh="提供版本" data-i18n-en="Editions">提供版本</b><span data-i18n data-i18n-zh="安伴原生版 / 安伴家属 · uni-app跨端版" data-i18n-en="Anban Native Edition / Anban Family · uni-app Cross-Platform Edition">安伴原生版 / 安伴家属 · uni-app跨端版</span>
+        <b data-i18n data-i18n-zh="定版图标" data-i18n-en="Final Icon">定版图标</b><span data-i18n data-i18n-zh="青绿底白色屋檐字形（Gemini 定版）" data-i18n-en="Teal with white eave wordmark (Gemini final artwork)">青绿底白色屋檐字形（Gemini 定版）</span>
+        <b data-i18n data-i18n-zh="提供应用" data-i18n-en="Apps">提供应用</b><span data-i18n data-i18n-zh="安伴 / 安伴健康 / 安伴服务 / 安伴管家" data-i18n-en="Anban / Anban Health / Anban Service / Anban Manager">安伴 / 安伴健康 / 安伴服务 / 安伴管家</span>
         <b data-i18n data-i18n-zh="系统要求" data-i18n-en="Requires">系统要求</b><span data-i18n data-i18n-zh="Android 8.0 及以上" data-i18n-en="Android 8.0 or later">Android 8.0 及以上</span>
       </div>
     </div>
   </header>
 
-  <section class="card ver-card" id="anban-native">
+  <!-- 1. 安伴原生版 -->
+  <section class="card ver-card" data-app="anban" id="app-anban">
     <div class="ver-head">
       <img class="ver-icon" src="/download/anban-icon.png" alt="安伴图标" width="44" height="44">
-      <h2 data-i18n data-i18n-zh="安伴原生版" data-i18n-en="Anban Native Edition">安伴原生版</h2>
-      <span class="ver-badge" data-i18n data-i18n-zh="推荐 · 功能更全" data-i18n-en="Recommended · Full Features">推荐 · 功能更全</span>
+      <h2 data-i18n data-i18n-zh="安伴" data-i18n-en="Anban">安伴</h2>
+      <span class="ver-badge" data-i18n data-i18n-zh="推荐 · 老人本人终端" data-i18n-en="Recommended · Senior Terminal">推荐 · 老人本人终端</span>
     </div>
-    <p class="ver-lead" data-i18n data-i18n-zh="Kotlin + Jetpack Compose 原生实现，含语音录音权限、录音波形与计时取消、AI 语音查血压与诚实兜底等完整能力。" data-i18n-en="Native Kotlin + Jetpack Compose build with full features: runtime microphone permission, recording waveform and timer/cancel, AI voice BP lookup and honest fallbacks.">Kotlin + Jetpack Compose 原生实现，含语音录音权限、录音波形与计时取消、AI 语音查血压与诚实兜底等完整能力。</p>
+    <p class="ver-lead" data-i18n data-i18n-zh="Kotlin + Jetpack Compose 原生实现，老人本人身份一键手机号登录，含语音录音、AI 语音查健康数据与登录过期自动恢复。" data-i18n-en="Native Kotlin + Jetpack Compose build for the senior themselves: phone-only sign-in, voice recording, AI health voice lookup and automatic expired-session recovery.">Kotlin + Jetpack Compose 原生实现，老人本人身份一键手机号登录，含语音录音、AI 语音查健康数据与登录过期自动恢复。</p>
     <div class="ver-meta">
-      <b data-i18n data-i18n-zh="版本" data-i18n-en="Version">版本</b><span>2.0.3</span>
-      <b data-i18n data-i18n-zh="大小" data-i18n-en="Size">大小</b><span data-i18n data-i18n-zh="17.87 MB" data-i18n-en="17.87 MB">17.87 MB</span>
-      <b data-debug-only>版本编号</b><span data-debug-only>5 (versionCode 5)</span>
-      <b data-debug-only>精确大小</b><span data-debug-only>18,738,722 字节</span>
+      <b data-i18n data-i18n-zh="版本" data-i18n-en="Version">版本</b><span data-field="version">2.0.4</span>
+      <b data-i18n data-i18n-zh="大小" data-i18n-en="Size">大小</b><span data-field="size">17.87 MB</span>
+      <b data-debug-only>版本编号</b><span data-debug-only data-field="versionCode">6 (versionCode 6)</span>
+      <b data-debug-only>精确大小</b><span data-debug-only data-field="bytes">18,738,722 字节</span>
       <b data-debug-only>包名</b><span data-debug-only><code>com.eldercare.robot</code></span>
       <b data-i18n data-i18n-zh="安装后应用名" data-i18n-en="App Name">安装后应用名</b><span data-i18n data-i18n-zh="安伴（英文名 Anban）" data-i18n-en="Anban">安伴（英文名 Anban）</span>
       <b data-i18n data-i18n-zh="图标" data-i18n-en="Icon">图标</b><span data-i18n data-i18n-zh="青绿底白色「安伴」横排屋檐字形" data-i18n-en="Teal with white horizontal 'An Ban' eave wordmark">青绿底白色「安伴」横排屋檐字形</span>
       <b data-i18n data-i18n-zh="构建方式" data-i18n-en="Build">构建方式</b><span data-i18n data-i18n-zh="Kotlin + Jetpack Compose 原生构建" data-i18n-en="Native Kotlin + Jetpack Compose build">Kotlin + Jetpack Compose 原生构建</span>
     </div>
-    <p class="hash">SHA256: ed0545e3a52a8cbea0934e380e4e8e50cdb6b0da1e27f2ff4b949d0f4bfc6116</p>
-    <a class="dl-btn" href="/download/anban-2.0.3.apk" download data-i18n data-i18n-zh="下载安伴原生版安装包" data-i18n-en="Download Native Edition APK">下载安伴原生版安装包</a>
-    <p class="ver-diff" data-i18n data-i18n-zh="与跨端版区别：原生版功能更全，独立实现语音、权限与原生界面。" data-i18n-en="Difference: the Native Edition offers more complete features with dedicated voice, permission and native UI implementation.">与跨端版区别：原生版功能更全，独立实现语音、权限与原生界面。</p>
-    <div class="hist">
-      <span data-i18n data-i18n-zh="历史版本（字节未改动）：" data-i18n-en="Previous builds (bytes unchanged):">历史版本（字节未改动）：</span>
-      <a href="/download/anban-2.0.2.apk" download>2.0.2</a>
-      <span data-i18n data-i18n-zh=" · 18,738,722 字节" data-i18n-en=" · 18,738,722 bytes"> · 18,738,722 字节</span>
-      <a href="/download/anban-2.0.1.apk" download>2.0.1</a>
-      <span data-i18n data-i18n-zh=" · 18,732,654 字节" data-i18n-en=" · 18,732,654 bytes"> · 18,732,654 字节</span>
-      <p class="hash" data-debug-only>SHA256: c02bf85df24467e6ce3d9eae535d4615fd7ec3e94412e0191d676375b0862387 / cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923</p>
-    </div>
+    <p class="hash" data-field="shaLine">SHA256: 4b8b3b5a6c0596bd7a26628f18447a0ff0fec9b9b6febcde3d977c7ec35e0289</p>
+    <a class="dl-btn" data-field="download" href="/download/anban-2.0.4.apk" download data-i18n data-i18n-zh="下载安伴安装包" data-i18n-en="Download Anban APK">下载安伴安装包</a>
+    <p class="ver-diff" data-i18n data-i18n-zh="定位：老人本人使用的养老机器人终端，大字适老、手机号一键登录。" data-i18n-en="Role: senior-owned robot terminal with large accessible text and one-tap phone sign-in.">定位：老人本人使用的养老机器人终端，大字适老、手机号一键登录。</p>
+    <details class="hist"><summary data-i18n data-i18n-zh="历史版本（接口同数据源）" data-i18n-en="Version History (live API)">历史版本（接口同数据源）</summary><div data-history="anban">
+      <div class="hist-item"><a href="/download/anban-2.0.3.apk" download>2.0.3</a> · 2026-12-30 · 18,738,722 <span data-i18n data-i18n-zh="字节" data-i18n-en="bytes">字节</span><p class="hash">SHA256: ed0545e3a52a8cbea0934e380e4e8e50cdb6b0da1e27f2ff4b949d0f4bfc6116</p><p class="hist-note" data-i18n data-i18n-zh="老人本人身份归属与 Gemini 定版图标（历史发布，字节未改动）" data-i18n-en="Previously released build; bytes unchanged.">老人本人身份归属与 Gemini 定版图标（历史发布，字节未改动）</p></div>
+      <div class="hist-item"><a href="/download/anban-2.0.2.apk" download>2.0.2</a> · 2026-12-30 · 18,738,722 <span data-i18n data-i18n-zh="字节" data-i18n-en="bytes">字节</span><p class="hash">SHA256: c02bf85df24467e6ce3d9eae535d4615fd7ec3e94412e0191d676375b0862387</p><p class="hist-note" data-i18n data-i18n-zh="Gemini 定版「安伴」图标与中英双语同步（历史发布，字节未改动）" data-i18n-en="Previously released build; bytes unchanged.">Gemini 定版「安伴」图标与中英双语同步（历史发布，字节未改动）</p></div>
+      <div class="hist-item"><a href="/download/anban-2.0.1.apk" download>2.0.1</a> · 2026-12-30 · 18,732,654 <span data-i18n data-i18n-zh="字节" data-i18n-en="bytes">字节</span><p class="hash">SHA256: cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923</p><p class="hist-note" data-i18n data-i18n-zh="老人本人身份演示版（历史发布，字节未改动）" data-i18n-en="Previously released build; bytes unchanged.">老人本人身份演示版（历史发布，字节未改动）</p></div>
+    </div></details>
   </section>
 
-  <section class="card ver-card uni" id="anban-uniapp">
+  <!-- 2. 安伴健康 -->
+  <section class="card ver-card health" data-app="health" id="app-health">
     <div class="ver-head">
-      <img class="ver-icon" src="/download/anban-family-icon.png" alt="安伴家属图标" width="44" height="44">
-      <h2 data-i18n data-i18n-zh="安伴家属 · uni-app跨端版" data-i18n-en="Anban Family · uni-app Cross-Platform Edition">安伴家属 · uni-app跨端版</h2>
-      <span class="ver-badge uni" data-i18n data-i18n-zh="英文名 Anban Family · 与家属护理端同源" data-i18n-en="Anban Family · Shared Codebase">英文名 Anban Family · 与家属护理端同源</span>
+      <img class="ver-icon" src="/download/anban-health-icon.png" alt="安伴健康图标" width="44" height="44">
+      <h2 data-i18n data-i18n-zh="安伴健康" data-i18n-en="Anban Health">安伴健康</h2>
+      <span class="ver-badge health" data-i18n data-i18n-zh="多指标模拟上报" data-i18n-en="Multi-metric Simulator">多指标模拟上报</span>
     </div>
-    <p class="ver-lead" data-i18n data-i18n-zh="应用定名「安伴家属」（英文名 Anban Family）；由 uni-app Vue3 + Vite 真构建 H5 产物内置 Android WebView 壳工程打包，内置页面接口基址指向公网，不含本机地址或端口。" data-i18n-en="Officially named Anban Family (安伴家属); built from a real uni-app Vue3 + Vite H5 bundle embedded in an Android WebView shell. The embedded pages point their API base to the public domain, with no local host or port.">应用定名「安伴家属」（英文名 Anban Family）；由 uni-app Vue3 + Vite 真构建 H5 产物内置 Android WebView 壳工程打包，内置页面接口基址指向公网，不含本机地址或端口。</p>
+    <p class="ver-lead" data-i18n data-i18n-zh="独立模拟测量设备，支持血压、血糖（空腹/餐后 mmol/L）、血氧、体温、心率独立上报，MQTT 网关与 HTTP 双通道，异常仅落家属站内通知。" data-i18n-en="Standalone simulated measuring device for blood pressure, glucose (fasting/postprandial mmol/L), SpO2, temperature and heart rate via MQTT gateway or HTTP. Alerts create in-app family notices only.">独立模拟测量设备，支持血压、血糖（空腹/餐后 mmol/L）、血氧、体温、心率独立上报，MQTT 网关与 HTTP 双通道，异常仅落家属站内通知。</p>
     <div class="ver-meta">
-      <b data-i18n data-i18n-zh="版本" data-i18n-en="Version">版本</b><span>1.0.1</span>
-      <b data-i18n data-i18n-zh="大小" data-i18n-en="Size">大小</b><span data-i18n data-i18n-zh="1.11 MB" data-i18n-en="1.11 MB">1.11 MB</span>
-      <b data-debug-only>版本编号</b><span data-debug-only>2 (versionCode 2)</span>
-      <b data-debug-only>精确大小</b><span data-debug-only>1,158,829 字节</span>
+      <b data-i18n data-i18n-zh="版本" data-i18n-en="Version">版本</b><span data-field="version">1.1.0</span>
+      <b data-i18n data-i18n-zh="大小" data-i18n-en="Size">大小</b><span data-field="size">16.51 MB</span>
+      <b data-debug-only>版本编号</b><span data-debug-only data-field="versionCode">2 (versionCode 2)</span>
+      <b data-debug-only>精确大小</b><span data-debug-only data-field="bytes">17,312,755 字节</span>
+      <b data-debug-only>包名</b><span data-debug-only><code>com.eldercare.bpsimulator</code></span>
+      <b data-i18n data-i18n-zh="安装后应用名" data-i18n-en="App Name">安装后应用名</b><span data-i18n data-i18n-zh="安伴健康" data-i18n-en="Anban Health">安伴健康</span>
+      <b data-i18n data-i18n-zh="图标" data-i18n-en="Icon">图标</b><span data-i18n data-i18n-zh="Gemini 定版健康图标" data-i18n-en="Gemini final health artwork">Gemini 定版健康图标</span>
+      <b data-i18n data-i18n-zh="构建方式" data-i18n-en="Build">构建方式</b><span data-i18n data-i18n-zh="Kotlin + Jetpack Compose 原生构建" data-i18n-en="Native Kotlin + Jetpack Compose build">Kotlin + Jetpack Compose 原生构建</span>
+    </div>
+    <p class="hash" data-field="shaLine">SHA256: bbd6c5137fa07906c8f6804bdb058f3cf2a55e2ce14f13b4f6c678385684271a</p>
+    <a class="dl-btn alt" data-field="download" href="/download/anban-health-1.1.0.apk" download data-i18n data-i18n-zh="下载安伴健康安装包" data-i18n-en="Download Anban Health APK">下载安伴健康安装包</a>
+    <p class="ver-diff" data-i18n data-i18n-zh="定位：模拟测量·演示数据·非医疗诊断；上报后 H5 健康档案、后台与 AI 语音读同一数据库值。" data-i18n-en="Role: simulated measurement, demo data, not medical diagnosis; H5 records, admin and AI voice read the same database values.">定位：模拟测量·演示数据·非医疗诊断；上报后 H5 健康档案、后台与 AI 语音读同一数据库值。</p>
+    <details class="hist"><summary data-i18n data-i18n-zh="历史版本（接口同数据源）" data-i18n-en="Version History (live API)">历史版本（接口同数据源）</summary><div data-history="health">
+      <div class="hist-item"><a href="/download/anban-bp-simulator-1.0.0.apk" download>1.0.0</a> · 2026-12-30 · 17,399,836 <span data-i18n data-i18n-zh="字节" data-i18n-en="bytes">字节</span><p class="hash">SHA256: e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172</p><p class="hist-note" data-i18n data-i18n-zh="曾用名「安伴模拟血压计」，血压/心率模拟上报初始版（历史发布，字节未改动）" data-i18n-en="Formerly released under a previous name; bytes unchanged.">曾用名「安伴模拟血压计」，血压/心率模拟上报初始版（历史发布，字节未改动）</p></div>
+    </div></details>
+  </section>
+
+  <!-- 3. 安伴服务 -->
+  <section class="card ver-card service" data-app="service" id="app-service">
+    <div class="ver-head">
+      <img class="ver-icon" src="/download/anban-service-icon.png" alt="安伴服务图标" width="44" height="44">
+      <h2 data-i18n data-i18n-zh="安伴服务" data-i18n-en="Anban Service">安伴服务</h2>
+      <span class="ver-badge service" data-i18n data-i18n-zh="英文名 Anban Service · 家属护工端" data-i18n-en="Anban Service · Family & Care Staff">英文名 Anban Service · 家属护工端</span>
+    </div>
+    <p class="ver-lead" data-i18n data-i18n-zh="定名「安伴服务」（英文名 Anban Service）；由 uni-app Vue3 + Vite 真构建 H5 产物内置 Android WebView 壳打包，保留家属/护理员机构选择与订单协同，图标沿用 Gemini 定版家庭字形。" data-i18n-en="Officially named Anban Service; built from a real uni-app Vue3 + Vite H5 bundle embedded in an Android WebView shell. Keeps organisation selection and family/caregiver collaboration, using the Gemini final family artwork.">定名「安伴服务」（英文名 Anban Service）；由 uni-app Vue3 + Vite 真构建 H5 产物内置 Android WebView 壳打包，保留家属/护理员机构选择与订单协同，图标沿用 Gemini 定版家庭字形。</p>
+    <div class="ver-meta">
+      <b data-i18n data-i18n-zh="版本" data-i18n-en="Version">版本</b><span data-field="version">1.0.2</span>
+      <b data-i18n data-i18n-zh="大小" data-i18n-en="Size">大小</b><span data-field="size">1.11 MB</span>
+      <b data-debug-only>版本编号</b><span data-debug-only data-field="versionCode">3 (versionCode 3)</span>
+      <b data-debug-only>精确大小</b><span data-debug-only data-field="bytes">1,160,725 字节</span>
       <b data-debug-only>包名</b><span data-debug-only><code>com.eldercare.uniapp</code></span>
-      <b data-i18n data-i18n-zh="安装后应用名" data-i18n-en="App Name">安装后应用名</b><span data-i18n data-i18n-zh="安伴家属（英文名 Anban Family）" data-i18n-en="Anban Family (安伴家属)">安伴家属（英文名 Anban Family）</span>
-      <b data-i18n data-i18n-zh="图标" data-i18n-en="Icon">图标</b><span data-i18n data-i18n-zh="青绿底白色屋檐与双人家庭字形（Gemini 定版，与原生版「安伴」图标区分）" data-i18n-en="Teal with white eave and two-person family glyph (Gemini final artwork, distinct from the Native 'An Ban' icon)">青绿底白色屋檐与双人家庭字形（Gemini 定版，与原生版「安伴」图标区分）</span>
+      <b data-i18n data-i18n-zh="安装后应用名" data-i18n-en="App Name">安装后应用名</b><span data-i18n data-i18n-zh="安伴服务（英文名 Anban Service）" data-i18n-en="Anban Service">安伴服务（英文名 Anban Service）</span>
+      <b data-i18n data-i18n-zh="图标" data-i18n-en="Icon">图标</b><span data-i18n data-i18n-zh="青绿底白色屋檐与双人家庭字形（Gemini 定版）" data-i18n-en="Teal with white eave and two-person family glyph (Gemini final artwork)">青绿底白色屋檐与双人家庭字形（Gemini 定版）</span>
       <b data-i18n data-i18n-zh="构建方式" data-i18n-en="Build">构建方式</b><span data-i18n data-i18n-zh="uni-app Vue3 + Vite 真构建 H5 内置 Android WebView 壳工程" data-i18n-en="uni-app Vue3 + Vite H5 bundle embedded in Android WebView shell">uni-app Vue3 + Vite 真构建 H5 内置 Android WebView 壳工程</span>
     </div>
-    <p class="hash">SHA256: 462d0843a0a8b3176d3d2f1fe5c7e7cf280a20cb3c03c114f74067122e8ab2d7</p>
-    <a class="dl-btn alt" href="/download/eldercare-uniapp-1.0.1.apk" download data-i18n data-i18n-zh="下载安伴家属 · uni-app跨端版安装包" data-i18n-en="Download Anban Family · uni-app Edition APK">下载安伴家属 · uni-app跨端版安装包</a>
-    <p class="ver-diff" data-i18n data-i18n-zh="与原生版区别：安伴家属与家属护理端同源、一套代码覆盖 H5 / 小程序 / Android；安伴原生版功能更全，独立实现语音与原生界面。" data-i18n-en="Difference: Anban Family shares its codebase with the family & caregiver web app across H5 / mini programs / Android, while the Anban Native Edition offers more complete native voice and UI features.">与原生版区别：安伴家属与家属护理端同源、一套代码覆盖 H5 / 小程序 / Android；安伴原生版功能更全，独立实现语音与原生界面。</p>
-    <div class="hist">
-      <span data-i18n data-i18n-zh="历史版本（字节未改动）：" data-i18n-en="Previous build (bytes unchanged):">历史版本（字节未改动）：</span>
-      <a href="/download/eldercare-uniapp-1.0.0.apk" download>1.0.0</a>
-      <span data-i18n data-i18n-zh=" · 1,315,540 字节" data-i18n-en=" · 1,315,540 bytes"> · 1,315,540 字节</span>
-      <p class="hash" data-debug-only>SHA256: 33741fcbee28897303b52685c9a4a3d50e2650e47aabcdceeb6b298476602fd5</p>
-    </div>
+    <p class="hash" data-field="shaLine">SHA256: 997b53cb50db514bf8a75620c32c27a8456137e8734324ffa5ea8ebde724e688</p>
+    <a class="dl-btn alt" data-field="download" href="/download/anban-service-1.0.2.apk" download data-i18n data-i18n-zh="下载安伴服务安装包" data-i18n-en="Download Anban Service APK">下载安伴服务安装包</a>
+    <p class="ver-diff" data-i18n data-i18n-zh="与安伴区别：安伴服务面向家属与护理员、保留机构选择；安伴是老人本人终端，仅手机号一键登录。" data-i18n-en="Difference: Anban Service is for family and care staff with organisation selection; Anban is the senior's own terminal with phone-only sign-in.">与安伴区别：安伴服务面向家属与护理员、保留机构选择；安伴是老人本人终端，仅手机号一键登录。</p>
+    <details class="hist"><summary data-i18n data-i18n-zh="历史版本（接口同数据源，含曾用名说明）" data-i18n-en="Version History (live API, includes former name)">历史版本（接口同数据源，含曾用名说明）</summary><div data-history="service">
+      <div class="hist-item"><a href="/download/eldercare-uniapp-1.0.1.apk" download>1.0.1</a> · 2026-12-30 · 1,158,829 <span data-i18n data-i18n-zh="字节" data-i18n-en="bytes">字节</span><p class="hash">SHA256: 462d0843a0a8b3176d3d2f1fe5c7e7cf280a20cb3c03c114f74067122e8ab2d7</p><p class="hist-note" data-i18n data-i18n-zh="曾用名「安伴家属 / Anban Family」，Gemini 定版图标（历史发布，字节未改动）" data-i18n-en="Formerly released under a previous name; bytes unchanged.">曾用名「安伴家属 / Anban Family」，Gemini 定版图标（历史发布，字节未改动）</p></div>
+      <div class="hist-item"><a href="/download/eldercare-uniapp-1.0.0.apk" download>1.0.0</a> · 2026-12-30 · 1,315,540 <span data-i18n data-i18n-zh="字节" data-i18n-en="bytes">字节</span><p class="hash">SHA256: 33741fcbee28897303b52685c9a4a3d50e2650e47aabcdceeb6b298476602fd5</p><p class="hist-note" data-i18n data-i18n-zh="曾用名「安伴家属 / Anban Family」，原创「安家」图标初始版（历史发布，字节未改动）" data-i18n-en="Formerly released under a previous name; bytes unchanged.">曾用名「安伴家属 / Anban Family」，原创「安家」图标初始版（历史发布，字节未改动）</p></div>
+    </div></details>
   </section>
+
+  <!-- 4. 安伴管家 -->
+  <section class="card ver-card admin" data-app="admin" id="app-admin">
+    <div class="ver-head">
+      <img class="ver-icon" src="/download/anban-guanjia-icon.png" alt="安伴管家图标" width="44" height="44">
+      <h2 data-i18n data-i18n-zh="安伴管家" data-i18n-en="Anban Manager">安伴管家</h2>
+      <span class="ver-badge admin" data-i18n data-i18n-zh="管理后台 WebView 壳" data-i18n-en="Admin WebView Shell">管理后台 WebView 壳</span>
+    </div>
+    <p class="ver-lead" data-i18n data-i18n-zh="原生 Kotlin WebView 壳，仅加载公网管理后台；域内导航、外链交系统浏览器、文件上传下载、加载进度、失败重试与版本提醒，不硬编码账号密码。" data-i18n-en="Native Kotlin WebView shell loading the public admin console only: in-domain navigation, external links in system browser, file upload/download, progress, retry and update notices; no hardcoded credentials.">原生 Kotlin WebView 壳，仅加载公网管理后台；域内导航、外链交系统浏览器、文件上传下载、加载进度、失败重试与版本提醒，不硬编码账号密码。</p>
+    <div class="ver-meta">
+      <b data-i18n data-i18n-zh="版本" data-i18n-en="Version">版本</b><span data-field="version">1.0.0</span>
+      <b data-i18n data-i18n-zh="大小" data-i18n-en="Size">大小</b><span data-field="size">2.70 MB</span>
+      <b data-debug-only>版本编号</b><span data-debug-only data-field="versionCode">1 (versionCode 1)</span>
+      <b data-debug-only>精确大小</b><span data-debug-only data-field="bytes">2,832,803 字节</span>
+      <b data-debug-only>包名</b><span data-debug-only><code>com.eldercare.admin</code></span>
+      <b data-i18n data-i18n-zh="安装后应用名" data-i18n-en="App Name">安装后应用名</b><span data-i18n data-i18n-zh="安伴管家（英文名 Anban Manager）" data-i18n-en="Anban Manager">安伴管家（英文名 Anban Manager）</span>
+      <b data-i18n data-i18n-zh="图标" data-i18n-en="Icon">图标</b><span data-i18n data-i18n-zh="Gemini 定版管家图标" data-i18n-en="Gemini final manager artwork">Gemini 定版管家图标</span>
+      <b data-i18n data-i18n-zh="构建方式" data-i18n-en="Build">构建方式</b><span data-i18n data-i18n-zh="Kotlin + WebView 原生壳" data-i18n-en="Native Kotlin + WebView shell">Kotlin + WebView 原生壳</span>
+    </div>
+    <p class="hash" data-field="shaLine">SHA256: bf3af8608dc6184b12bc359420b6b60384c67a55d50ca6ca366a81075c8cc627</p>
+    <a class="dl-btn alt" data-field="download" href="/download/anban-guanjia-1.0.0.apk" download data-i18n data-i18n-zh="下载安伴管家安装包" data-i18n-en="Download Anban Manager APK">下载安伴管家安装包</a>
+    <p class="ver-diff" data-i18n data-i18n-zh="定位：工作人员管理后台入口；本壳不保存业务账号密码，登录由后台完成。" data-i18n-en="Role: staff admin console entry; credentials are handled by the web console, never stored in the shell.">定位：工作人员管理后台入口；本壳不保存业务账号密码，登录由后台完成。</p>
+    <details class="hist"><summary data-i18n data-i18n-zh="历史版本（接口同数据源）" data-i18n-en="Version History (live API)">历史版本（接口同数据源）</summary><div data-history="admin"><div class="hist-item" data-i18n data-i18n-zh="首个发布版本" data-i18n-en="First release">首个发布版本</div></div></details>
+  </section>
+
+  <p class="api-sync" data-i18n data-i18n-zh="版本、大小、SHA-256 与历史记录来自公开只读接口 /api/app-versions/{appKey}/latest 与 /history；离线时显示相同数据的页面快照。" data-i18n-en="Versions, sizes, SHA-256 and history come from public read-only APIs /api/app-versions/{appKey}/latest and /history; an identical snapshot is shown when offline.">版本、大小、SHA-256 与历史记录来自公开只读接口 /api/app-versions/{appKey}/latest 与 /history；离线时显示相同数据的页面快照。</p>
 
   <section class="card">
     <h2 data-i18n data-i18n-zh="扫码与直链" data-i18n-en="QR Code & Direct Links">扫码与直链</h2>
     <div class="qr-box">
       <img src="/download/qr.svg" alt="下载二维码">
-      <p><span data-i18n data-i18n-zh="二维码指向本下载页，打开后可在「安伴原生版」与「安伴家属 · uni-app跨端版」之间选择；本页不接入第三方短链或统计。" data-i18n-en="The QR code opens this download page, where you can choose the Anban Native Edition or Anban Family · uni-app Cross-Platform Edition. No third-party short links or analytics.">二维码指向本下载页，打开后可在「安伴原生版」与「安伴家属 · uni-app跨端版」之间选择；本页不接入第三方短链或统计。</span>
-        <br><span data-debug-only style="font-size:11px;word-break:break-all">原生版 2.0.3：https://eldercare.0520888.xyz/download/anban-2.0.3.apk<br>跨端版 1.0.1：https://eldercare.0520888.xyz/download/eldercare-uniapp-1.0.1.apk</span>
+      <p><span data-i18n data-i18n-zh="二维码指向本下载页，打开后可按角色选择安伴、安伴健康、安伴服务或安伴管家；本页不接入第三方短链或统计。" data-i18n-en="The QR code opens this download page, where you can choose Anban, Anban Health, Anban Service or Anban Manager. No third-party short links or analytics.">二维码指向本下载页，打开后可按角色选择安伴、安伴健康、安伴服务或安伴管家；本页不接入第三方短链或统计。</span>
+        <br><span data-debug-only style="font-size:11px;word-break:break-all">安伴 2.0.4：https://eldercare.0520888.xyz/download/anban-2.0.4.apk<br>安伴健康 1.1.0：https://eldercare.0520888.xyz/download/anban-health-1.1.0.apk<br>安伴服务 1.0.2：https://eldercare.0520888.xyz/download/anban-service-1.0.2.apk<br>安伴管家 1.0.0：https://eldercare.0520888.xyz/download/anban-guanjia-1.0.0.apk</span>
       </p>
     </div>
   </section>
@@ -169,9 +211,9 @@
     <h2 data-i18n data-i18n-zh="4 步完成安装" data-i18n-en="4 Steps to Install">4 步完成安装</h2>
     <div class="steps">
       <div class="step"><div class="no">1</div><div>
-        <h3 data-i18n data-i18n-zh="下载安装包" data-i18n-en="Download the Installer">下载安装包</h3>
-        <p data-i18n data-i18n-zh="在上方按需选择「安伴原生版」或「安伴家属 · uni-app跨端版」；下载完成后在通知栏或「文件管理」中找到文件。" data-i18n-en="Choose the Anban Native Edition or Anban Family · uni-app Cross-Platform Edition above. Find the file in your notifications or file manager once downloaded.">在上方按需选择「安伴原生版」或「安伴家属 · uni-app跨端版」；下载完成后在通知栏或「文件管理」中找到文件。</p>
-        <svg viewBox="0 0 300 74" aria-hidden="true"><rect x="18" y="16" width="52" height="42" rx="8" fill="#ccfbf1"/><path d="M44 26v18m0 0-7-7m7 7 7-7" stroke="#0f766e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 37h54m0 0-8-8m8 8-8 8" stroke="#14b8a6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="152" y="14" width="46" height="46" rx="8" fill="#0f766e"/><text id="svg1" x="175" y="43" text-anchor="middle" fill="#fff" font-size="12" font-family="sans-serif">安装包</text><path d="M78 37h128" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="4 4"/><text id="svg1b" x="220" y="41" font-size="12" fill="#64748b" font-family="sans-serif">17.87 MB / 1.25 MB</text></svg>
+        <h3 data-i18n data-i18n-zh="按角色选择安装包" data-i18n-en="Choose the Right Installer">按角色选择安装包</h3>
+        <p data-i18n data-i18n-zh="老人用「安伴」，模拟测量用「安伴健康」，家属护工用「安伴服务」，工作人员用「安伴管家」；四包包名不同，可同时安装。" data-i18n-en="Seniors use Anban, simulated measurement uses Anban Health, family/care staff use Anban Service, staff admin uses Anban Manager. Different package names can be installed side by side.">老人用「安伴」，模拟测量用「安伴健康」，家属护工用「安伴服务」，工作人员用「安伴管家」；四包包名不同，可同时安装。</p>
+        <svg viewBox="0 0 300 74" aria-hidden="true"><rect x="18" y="16" width="52" height="42" rx="8" fill="#ccfbf1"/><path d="M44 26v18m0 0-7-7m7 7 7-7" stroke="#0f766e" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M84 37h54m0 0-8-8m8 8-8 8" stroke="#14b8a6" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="152" y="14" width="46" height="46" rx="8" fill="#0f766e"/><text id="svg1" x="175" y="43" text-anchor="middle" fill="#fff" font-size="12" font-family="sans-serif">安装包</text><path d="M78 37h128" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="4 4"/><text id="svg1b" x="220" y="41" font-size="12" fill="#64748b" font-family="sans-serif">4 Apps · SHA256</text></svg>
       </div></div>
       <div class="step"><div class="no">2</div><div>
         <h3 data-i18n data-i18n-zh="允许安装未知来源应用" data-i18n-en="Allow Installation from This Source">允许安装未知来源应用</h3>
@@ -180,61 +222,30 @@
       </div></div>
       <div class="step"><div class="no">3</div><div>
         <h3 data-i18n data-i18n-zh="完成安装并核对应用" data-i18n-en="Finish Installation">完成安装并核对应用</h3>
-        <p data-i18n data-i18n-zh="安装后在桌面找到「安伴」（原生版，青绿底白色「安伴」横排屋檐图标）或「安伴家属」（跨端版，英文名 Anban Family，青绿底白色屋檐与双人家庭字形图标，Gemini 定版）；如需核对安装包指纹，可在上方 SHA256 查看。" data-i18n-en="Find Anban (Native Edition, teal icon with horizontal 'An Ban' eave wordmark) or Anban Family (安伴家属, cross-platform edition, teal icon with white eave and two-person family glyph, Gemini final artwork) on your home screen. Check the SHA256 above to verify the package.">安装后在桌面找到「安伴」（原生版，青绿底白色「安伴」横排屋檐图标）或「安伴家属」（跨端版，英文名 Anban Family，青绿底白色屋檐与双人家庭字形图标，Gemini 定版）；如需核对安装包指纹，可在上方 SHA256 查看。</p>
+        <p data-i18n data-i18n-zh="安装后在桌面核对「安伴」「安伴健康」「安伴服务」「安伴管家」名称与对应图标；如需核对安装包指纹，可在上方 SHA256 查看。" data-i18n-en="Check the names and icons of Anban, Anban Health, Anban Service and Anban Manager on your home screen. Verify package fingerprints with the SHA256 above.">安装后在桌面核对「安伴」「安伴健康」「安伴服务」「安伴管家」名称与对应图标；如需核对安装包指纹，可在上方 SHA256 查看。</p>
         <svg viewBox="0 0 300 74" aria-hidden="true"><rect x="26" y="14" width="104" height="46" rx="9" fill="#f0fdfa" stroke="#99f6e4"/><circle cx="48" cy="37" r="11" fill="#14b8a6"/><path d="m43 37 4 4 7-8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text id="svg3" x="66" y="41" font-size="11" fill="#0f766e" font-family="sans-serif">安装完成</text><path d="M144 37h40" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="4 4"/><rect x="196" y="20" width="80" height="34" rx="7" fill="#f8fafc" stroke="#cbd5e1"/><text id="svg3b" x="236" y="41" text-anchor="middle" font-size="10" fill="#334155" font-family="sans-serif">校验通过</text></svg>
       </div></div>
       <div class="step"><div class="no">4</div><div>
         <h3 data-i18n data-i18n-zh="打开应用，体验演示链路" data-i18n-en="Open the App and Explore">打开应用，体验演示链路</h3>
-        <p data-i18n data-i18n-zh="应用按「选机构类型 → 选机构 → 手机号验证码登录」进入，也提供明确标注的演示快捷登录；下单、语音查血压、血压计上报均为虚构演示数据，模拟测量·演示数据·非医疗诊断。" data-i18n-en="Sign in via Choose Type → Choose Organisation → Phone Code (or the labelled demo quick sign-in). Orders, voice lookup and monitor readings are fictional demo data: simulated measurement, demo data, not a medical diagnosis.">应用按「选机构类型 → 选机构 → 手机号验证码登录」进入，也提供明确标注的演示快捷登录；下单、语音查血压、血压计上报均为虚构演示数据，模拟测量·演示数据·非医疗诊断。</p>
-        <svg viewBox="0 0 300 74" aria-hidden="true"><rect x="44" y="10" width="42" height="54" rx="7" fill="#0f766e"/><rect x="49" y="18" width="32" height="36" rx="3" fill="#ecfeff"/><circle cx="65" cy="60" r="2" fill="#fff"/><path d="M100 37h44m0 0-8-8m8 8-8 8" stroke="#14b8a6" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="158" y="16" width="108" height="42" rx="8" fill="#fff" stroke="#cbd5e1"/><text id="svg4" x="170" y="34" font-size="11" fill="#0f172a" font-family="sans-serif">语音查血压 · 下单</text><text id="svg4b" x="170" y="49" font-size="10" fill="#64748b" font-family="sans-serif">自动登录演示账号</text></svg>
+        <p data-i18n data-i18n-zh="「安伴」按演示手机号一键进入并自动带入预绑定长辈与机构；「安伴服务」保留机构选择；下单、语音查健康与多指标上报均为虚构演示数据，模拟测量·演示数据·非医疗诊断。" data-i18n-en="Anban signs in with the pre-bound demo phone number and auto-fills the senior and organisation; Anban Service keeps organisation selection. Orders, voice lookup and metric reports are fictional: simulated measurement, demo data, not medical diagnosis.">「安伴」按演示手机号一键进入并自动带入预绑定长辈与机构；「安伴服务」保留机构选择；下单、语音查健康与多指标上报均为虚构演示数据，模拟测量·演示数据·非医疗诊断。</p>
+        <svg viewBox="0 0 300 74" aria-hidden="true"><rect x="44" y="10" width="42" height="54" rx="7" fill="#0f766e"/><rect x="49" y="18" width="32" height="36" rx="3" fill="#ecfeff"/><circle cx="65" cy="60" r="2" fill="#fff"/><path d="M100 37h44m0 0-8-8m8 8-8 8" stroke="#14b8a6" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="158" y="16" width="108" height="42" rx="8" fill="#fff" stroke="#cbd5e1"/><text id="svg4" x="170" y="34" font-size="11" fill="#0f172a" font-family="sans-serif">语音查健康 · 多指标</text><text id="svg4b" x="170" y="49" font-size="10" fill="#64748b" font-family="sans-serif">手机号预绑定登录</text></svg>
       </div></div>
     </div>
   </section>
 
-  <section class="card sim-card" id="bp-simulator">
-    <div class="sim-head">
-      <h2 data-i18n data-i18n-zh="模拟血压计 · 安伴模拟血压计" data-i18n-en="BP Monitor Simulator · Anban BP Simulator">模拟血压计 · 安伴模拟血压计</h2>
-      <span class="sim-badge" data-i18n data-i18n-zh="新增独立包" data-i18n-en="New Separate App">新增独立包</span>
-    </div>
-    <p class="sim-lead" data-i18n data-i18n-zh="与上方两个安伴版本独立分发，包名不同、可同时安装；本包不替换安伴原生版或安伴家属 · uni-app跨端版的安装包与图标。" data-i18n-en="Distributed separately from both Anban editions above: different package name, both can be installed side by side. This package does not replace the Anban Native Edition or Anban Family · uni-app Cross-Platform Edition APK or icon.">与上方两个安伴版本独立分发，包名不同、可同时安装；本包不替换安伴原生版或安伴家属 · uni-app跨端版的安装包与图标。</p>
-    <div class="sim-meta">
-      <b data-i18n data-i18n-zh="版本" data-i18n-en="Version">版本</b><span>1.0.0 (versionCode 1)</span>
-      <b data-i18n data-i18n-zh="大小" data-i18n-en="Size">大小</b><span data-i18n data-i18n-zh="16.59 MB（17,399,836 字节）" data-i18n-en="16.59 MB (17,399,836 bytes)">16.59 MB（17,399,836 字节）</span>
-      <b data-i18n data-i18n-zh="包名" data-i18n-en="Package">包名</b><span><code>com.eldercare.bpsimulator</code></span>
-      <b data-i18n data-i18n-zh="系统要求" data-i18n-en="Requires">系统要求</b><span data-i18n data-i18n-zh="Android 8.0 及以上" data-i18n-en="Android 8.0 or later">Android 8.0 及以上</span>
-      <b data-i18n data-i18n-zh="图标状态" data-i18n-en="Icon status">图标状态</b><span data-i18n data-i18n-zh="预览版待确认、未定版（本卡不使用安伴机器人图标）" data-i18n-en="Preview pending confirmation, not finalised (this card does not use the Anban robot icon)">预览版待确认、未定版（本卡不使用安伴机器人图标）</span>
-    </div>
-    <p class="hash">SHA256: e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172</p>
-    <a class="dl-btn sim-dl" href="/download/anban-bp-simulator-1.0.0.apk" download data-i18n data-i18n-zh="下载模拟血压计安装包" data-i18n-en="Download BP Simulator APK">下载模拟血压计安装包</a>
-    <div class="sim-block">
-      <h3 data-i18n data-i18n-zh="安装与使用说明" data-i18n-en="Install & Use">安装与使用说明</h3>
-      <ol>
-        <li data-i18n data-i18n-zh="下载上方安装包，按提示临时允许「来自此来源的应用」，安装完成后可关闭该授权。" data-i18n-en="Download the installer above, temporarily allow installation from this source, and turn the permission off after installing.">下载上方安装包，按提示临时允许「来自此来源的应用」，安装完成后可关闭该授权。</li>
-        <li data-i18n data-i18n-zh="打开「安伴模拟血压计」，选择演示老人与设备；目录从公网真实接口拉取，连不上时使用标注的内置演示目录。" data-i18n-en="Open Anban BP Simulator and pick a demo senior and device. Catalogues load from the live API; if unavailable, a clearly labelled built-in demo catalogue is used.">打开「安伴模拟血压计」，选择演示老人与设备；目录从公网真实接口拉取，连不上时使用标注的内置演示目录。</li>
-        <li data-i18n data-i18n-zh="调整收缩压/舒张压/心率或一键选预设，点「一键测量并上报」；默认 MQTT（经网关由服务端发布主题入库），也可切换 HTTP 直连。" data-i18n-en="Adjust systolic/diastolic/heart rate or pick a preset, then tap Measure & Report. MQTT (gateway → server-side topic publishing) is the default; HTTP direct is also available.">调整收缩压/舒张压/心率或一键选预设，点「一键测量并上报」；默认 MQTT（经网关由服务端发布主题入库），也可切换 HTTP 直连。</li>
-        <li data-i18n data-i18n-zh="上报成功后应用会回读最新血压与语音查询进行校验；演示结束后请关闭「定时自动上报」开关。" data-i18n-en="After reporting, the app reads back the latest BP and voice lookup to verify. Turn off timed auto-report when the demo ends.">上报成功后应用会回读最新血压与语音查询进行校验；演示结束后请关闭「定时自动上报」开关。</li>
-      </ol>
-    </div>
-    <div class="sim-block">
-      <h3 data-i18n data-i18n-zh="与安伴机器人 App 的关系" data-i18n-en="How It Works with the Anban Robot App">与安伴机器人 App 的关系</h3>
-      <div class="flow" data-i18n data-i18n-zh="模拟血压计上报 → 系统（MQTT/HTTP 入库与告警）→ 安伴机器人 App「AI 语音查血压」读到刚上报值" data-i18n-en="BP simulator report → Platform (MQTT/HTTP persistence & alert) → Anban Robot App 'AI Voice BP Lookup' reads the newly reported value">模拟血压计上报 → 系统（MQTT/HTTP 入库与告警）→ 安伴机器人 App「AI 语音查血压」读到刚上报值</div>
-      <p class="sim-note" data-i18n data-i18n-zh="可同时安装：血压计负责产生演示读数并上报，安伴原生版负责语音与 AI 问答；公网 MQTT Broker 仅绑回环，手机不直连 MQTT TCP。" data-i18n-en="Both can be installed side by side: the simulator produces and reports demo readings, while the Anban Native Edition handles voice and AI Q&A. The public MQTT broker is loopback-only; the phone never connects to MQTT TCP directly.">可同时安装：血压计负责产生演示读数并上报，安伴原生版负责语音与 AI 问答；公网 MQTT Broker 仅绑回环，手机不直连 MQTT TCP。</p>
-    </div>
-    <div class="warn" data-i18n data-i18n-zh="演示边界：debug 演示 APK，老人、设备与数值全虚构；充气/放气动画为手机端模拟，告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。" data-i18n-en="Demo boundary: debug demo APK; seniors, devices and readings are fictional. Inflation/deflation animation is simulated on the phone; alerts only create in-app family notification records, not real pushes, and are not medical advice.">演示边界：debug 演示 APK，老人、设备与数值全虚构；充气/放气动画为手机端模拟，告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
-  </section>
-
   <section class="card">
     <h2 data-i18n data-i18n-zh="演示账号与入口" data-i18n-en="Demo Access & Links">演示账号与入口</h2>
-    <p class="tips" data-i18n data-i18n-zh="应用与网页端均支持选机构类型、选机构与手机号验证码登录（演示码 246810，仅演示机构可用），也保留明确标注的演示快捷登录。" data-i18n-en="Both the app and web pages support organisation type, organisation and phone-code sign-in (demo code 246810, demo organisations only), plus a labelled demo quick sign-in.">应用与网页端均支持选机构类型、选机构与手机号验证码登录（演示码 246810，仅演示机构可用），也保留明确标注的演示快捷登录。</p>
+    <p class="tips" data-i18n data-i18n-zh="「安伴」使用后台预绑定演示手机号 13800000001，点获取演示验证码即可进入（正式短信通道未接通）；「安伴服务」网页与 App 支持选机构类型、选机构与手机号验证码登录（演示码 246810）。" data-i18n-en="Anban uses the pre-bound demo phone 13800000001 with a real demo code endpoint (production SMS is not connected). Anban Service web/app support organisation type, organisation and phone code sign-in (demo code 246810).">「安伴」使用后台预绑定演示手机号 13800000001，点获取演示验证码即可进入（正式短信通道未接通）；「安伴服务」网页与 App 支持选机构类型、选机构与手机号验证码登录（演示码 246810）。</p>
     <p class="tips" data-debug-only style="margin-top:8px">业务演示账号：<code>demo</code> / <code>ElderDemo@2026</code><br>后台只读账号：<code>demo</code> / <code>ElderDemo@2026</code>；只读账号：<code>viewer</code> / <code>ElderView@2026</code></p>
     <p class="tips" style="margin-top:8px">
+      <a class="inline" href="/" data-i18n data-i18n-zh="官网首页" data-i18n-en="Homepage">官网首页</a> ·
       <a class="inline" href="/app/" data-i18n data-i18n-zh="家属端网页" data-i18n-en="Family Web App">家属端网页</a> ·
       <a class="inline" href="/robot/" data-i18n data-i18n-zh="机器人模拟器" data-i18n-en="Robot Simulator">机器人模拟器</a> ·
-      <a class="inline" href="/iot/" data-i18n data-i18n-zh="血压计面板" data-i18n-en="Monitor Panel">血压计面板</a> ·
+      <a class="inline" href="/iot/" data-i18n data-i18n-zh="健康设备面板" data-i18n-en="Health Device Panel">健康设备面板</a> ·
       <a class="inline" href="/admin/" data-i18n data-i18n-zh="管理后台" data-i18n-en="Admin Console">管理后台</a>
     </p>
     <div class="warn" data-i18n data-i18n-zh="安全提示：本页面仅分发本原型演示安装包，请勿安装来源不明的包。演示数据每 6 小时自动重置，真实租户数据不受影响。" data-i18n-en="Safety notice: this page only distributes this prototype's demo installers. Do not install packages from unknown sources. Demo data resets automatically every 6 hours; real tenant data is unaffected.">安全提示：本页面仅分发本原型演示安装包，请勿安装来源不明的包。演示数据每 6 小时自动重置，真实租户数据不受影响。</div>
-    <div class="warn" data-debug-only>调试信息：debug 演示 APK，不用于生产；安装前请核对 SHA256 与对应包名（com.eldercare.robot / com.eldercare.uniapp）。</div>
+    <div class="warn" data-debug-only>调试信息：debug 演示 APK，不用于生产；安装前请核对 SHA256 与对应包名（com.eldercare.robot / com.eldercare.bpsimulator / com.eldercare.uniapp / com.eldercare.admin）。</div>
   </section>
 
   <div class="foot" data-i18n data-i18n-zh="安伴 · 智慧养老服务 · 虚构演示数据" data-i18n-en="Anban · Smart Elder Care Service · Fictional Demo Data">安伴 · 智慧养老服务 · 虚构演示数据</div>
@@ -243,16 +254,91 @@
 <script>
 (function(){
   const SVG = {
-    zh: { svg1:'安装包', svg1b:'17.87 MB / 1.25 MB', svg2:'安装未知应用', svg2b:'允许本次', svg2c:'仅授权可信包', svg3:'安装完成', svg3b:'校验通过', svg4:'语音查血压 · 下单', svg4b:'自动登录演示账号' },
-    en: { svg1:'Installer', svg1b:'17.87 MB / 1.25 MB', svg2:'Unknown apps', svg2b:'Allow once', svg2c:'Trusted only', svg3:'Installed', svg3b:'Verified', svg4:'Voice BP · Booking', svg4b:'Auto sign-in' }
+    zh: { svg1:'安装包', svg1b:'4 款应用 · SHA256', svg2:'安装未知应用', svg2b:'允许本次', svg2c:'仅授权可信包', svg3:'安装完成', svg3b:'校验通过', svg4:'语音查健康 · 多指标', svg4b:'手机号预绑定登录' },
+    en: { svg1:'Installer', svg1b:'4 Apps · SHA256', svg2:'Unknown apps', svg2b:'Allow once', svg2c:'Trusted only', svg3:'Installed', svg3b:'Verified', svg4:'Voice health · Multi-metric', svg4b:'Pre-bound phone sign-in' }
   };
+  const APPS = ['anban', 'health', 'service', 'admin'];
+  const CURRENT = { anban: '2.0.4', health: '1.1.0', service: '1.0.2', admin: '1.0.0' };
+  const fmtBytes = n => Number(n || 0).toLocaleString('en-US');
+  const fmtSize = n => (Number(n || 0) / 1048576).toFixed(2) + ' MB';
+
   function applySvg(){
     const d = SVG[window.ElderI18n.getLocale()] || SVG.zh;
     Object.keys(d).forEach(k => { const el = document.getElementById(k); if(el) el.textContent = d[k]; });
   }
+
+  function renderHistory(appKey, list){
+    const box = document.querySelector('[data-history="' + appKey + '"]');
+    if (!box) return;
+    const zh = window.ElderI18n.getLocale() !== 'en';
+    if (!list || !list.length) {
+      box.innerHTML = '<div class="hist-item">' + (zh ? '暂无历史版本' : 'No previous builds') + '</div>';
+      return;
+    }
+    box.innerHTML = list.map(v => {
+      const label = zh ? '字节' : 'bytes';
+      const note = zh
+        ? (v.changelog || '')
+        : (appKey === 'service' && v.latestVersion !== '1.0.2'
+            ? 'Formerly released under a previous name; bytes unchanged.'
+            : 'Previously released build; bytes unchanged.');
+      return '<div class="hist-item">'
+        + '<a href="' + v.downloadUrl + '" download>' + v.latestVersion + '</a>'
+        + ' · ' + v.releaseDate + ' · ' + fmtBytes(v.fileSize) + ' ' + label
+        + (v.forceUpdate ? (zh ? ' · 强制更新' : ' · Required') : '')
+        + '<p class="hash">SHA256: ' + v.sha256 + '</p>'
+        + (note ? '<p class="hist-note">' + note.replace(/</g, '&lt;') + '</p>' : '')
+        + '</div>';
+    }).join('');
+  }
+
+  async function syncApp(appKey){
+    const card = document.querySelector('[data-app="' + appKey + '"]');
+    if (!card) return;
+    try {
+      const [latestRes, histRes] = await Promise.all([
+        fetch('/api/app-versions/' + appKey + '/latest?currentVersion=' + CURRENT[appKey]),
+        fetch('/api/app-versions/' + appKey + '/history')
+      ]);
+      if (!latestRes.ok || !histRes.ok) return;
+      const latest = (await latestRes.json()).data;
+      const history = (await histRes.json()).data || [];
+      if (!latest) return;
+      const zh = window.ElderI18n.getLocale() !== 'en';
+      card.querySelector('[data-field="version"]').textContent = latest.latestVersion;
+      card.querySelector('[data-field="size"]').textContent = fmtSize(latest.fileSize);
+      card.querySelector('[data-field="versionCode"]').textContent = latest.versionCode + ' (versionCode ' + latest.versionCode + ')';
+      card.querySelector('[data-field="bytes"]').textContent = fmtBytes(latest.fileSize) + (zh ? ' 字节' : ' bytes');
+      card.querySelector('[data-field="shaLine"]').textContent = 'SHA256: ' + latest.sha256;
+      const a = card.querySelector('[data-field="download"]');
+      a.href = latest.downloadUrl;
+      renderHistory(appKey, history);
+    } catch (_) { /* 离线保留页面快照 */ }
+  }
+
   window.ElderI18n.init();
   applySvg();
-  window.ElderI18n.onChange(applySvg);
+  window.ElderI18n.onChange(function(){
+    applySvg();
+    APPS.forEach(k => {
+      const box = document.querySelector('[data-history="' + k + '"]');
+      if (box && box.dataset.historyJson) {
+        try { renderHistory(k, JSON.parse(box.dataset.historyJson)); } catch(_) {}
+      }
+    });
+  });
+  APPS.forEach(async k => {
+    await syncApp(k);
+    const box = document.querySelector('[data-history="' + k + '"]');
+    if (box && box.children.length) {
+      // 缓存历史数据供中英切换重绘
+      try {
+        const res = await fetch('/api/app-versions/' + k + '/history');
+        const j = await res.json();
+        box.dataset.historyJson = JSON.stringify(j.data || []);
+      } catch(_) {}
+    }
+  });
 })();
 </script>
 </body>

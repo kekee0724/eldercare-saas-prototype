@@ -5,6 +5,7 @@ import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 /** 统一公网入口，所有接口使用相对路径，界面不展示任何地址、端口或技术栈细节。 */
 object BpApiConstants {
@@ -35,9 +36,14 @@ data class UserDto(
 data class IotReadingRequest(
     val deviceId: String,
     val elderUserId: Long,
-    val systolic: Int,
-    val diastolic: Int,
-    val heartRate: Int,
+    val recordType: String = "BLOOD_PRESSURE",
+    val systolic: Int? = null,
+    val diastolic: Int? = null,
+    val heartRate: Int? = null,
+    val glucoseValue: Double? = null,
+    val glucoseContext: String? = null,
+    val spo2: Int? = null,
+    val temperature: Double? = null,
     val protocol: String,
     val model: String,
 )
@@ -61,9 +67,14 @@ data class DirectHeartbeatRequest(
 data class GatewayReportRequest(
     val deviceId: String,
     val elderUserId: Long,
-    val systolic: Int,
-    val diastolic: Int,
-    val heartRate: Int,
+    val recordType: String = "BLOOD_PRESSURE",
+    val systolic: Int? = null,
+    val diastolic: Int? = null,
+    val heartRate: Int? = null,
+    val glucoseValue: Double? = null,
+    val glucoseContext: String? = null,
+    val spo2: Int? = null,
+    val temperature: Double? = null,
     val protocol: String,
     val model: String,
 )
@@ -71,19 +82,25 @@ data class GatewayReportRequest(
 data class GatewayPublishedDto(
     val deviceId: String? = null,
     val elderUserId: Long? = null,
+    val recordType: String? = null,
     val systolic: Int? = null,
     val diastolic: Int? = null,
     val heartRate: Int? = null,
+    val glucoseValue: Double? = null,
+    val glucoseContext: String? = null,
+    val spo2: Int? = null,
+    val temperature: Double? = null,
     val measuredAt: String? = null,
     val model: String? = null,
 )
 
-/** 网关 MQTT 上报响应：published 为服务端发布到 MQTT 主题的报文，latestBloodPressure 为服务端入库后回读值。 */
+/** 网关 MQTT 上报响应：published 为服务端发布到 MQTT 主题的报文，latestMetric 为服务端入库后回读值。 */
 data class GatewayReportResult(
     val protocol: String? = null,
     val mqttTopic: String? = null,
     val published: GatewayPublishedDto? = null,
     val alert: AlertDto? = null,
+    val latestMetric: HealthRecordDto? = null,
     val latestBloodPressure: HealthRecordDto? = null,
 )
 
@@ -94,6 +111,10 @@ data class HealthRecordDto(
     val systolic: Int? = null,
     val diastolic: Int? = null,
     val heartRate: Int? = null,
+    val glucoseValue: Double? = null,
+    val glucoseContext: String? = null,
+    val spo2: Int? = null,
+    val temperature: Double? = null,
     val measuredAt: String? = null,
     val source: String? = null,
 )
@@ -188,6 +209,14 @@ interface BpApiService {
     @GET("api/health/elder/{elderId}/latest-blood-pressure")
     suspend fun latestBloodPressure(
         @Path("elderId") elderId: Long,
+        @Header("Authorization") authorization: String,
+        @Header("X-Tenant-Id") tenantId: String,
+    ): ApiEnvelope<HealthRecordDto>
+
+    @GET("api/health/elder/{elderId}/latest")
+    suspend fun latestMetric(
+        @Path("elderId") elderId: Long,
+        @Query("recordType") recordType: String,
         @Header("Authorization") authorization: String,
         @Header("X-Tenant-Id") tenantId: String,
     ): ApiEnvelope<HealthRecordDto>

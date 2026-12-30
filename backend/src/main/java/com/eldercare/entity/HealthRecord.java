@@ -16,6 +16,9 @@ public class HealthRecord {
     private Integer diastolic;
     private Integer heartRate;
     private BigDecimal glucoseValue;
+    private String glucoseContext;
+    private Integer spo2;
+    private BigDecimal temperature;
     private LocalDateTime measuredAt;
     private String source;
     private LocalDateTime createdAt;
@@ -36,6 +39,12 @@ public class HealthRecord {
     public void setHeartRate(Integer heartRate) { this.heartRate = heartRate; }
     public BigDecimal getGlucoseValue() { return glucoseValue; }
     public void setGlucoseValue(BigDecimal glucoseValue) { this.glucoseValue = glucoseValue; }
+    public String getGlucoseContext() { return glucoseContext; }
+    public void setGlucoseContext(String glucoseContext) { this.glucoseContext = glucoseContext; }
+    public Integer getSpo2() { return spo2; }
+    public void setSpo2(Integer spo2) { this.spo2 = spo2; }
+    public BigDecimal getTemperature() { return temperature; }
+    public void setTemperature(BigDecimal temperature) { this.temperature = temperature; }
     public LocalDateTime getMeasuredAt() { return measuredAt; }
     public void setMeasuredAt(LocalDateTime measuredAt) { this.measuredAt = measuredAt; }
     public String getSource() { return source; }
