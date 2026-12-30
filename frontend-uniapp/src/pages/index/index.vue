@@ -74,7 +74,7 @@ async function askVoice(kind: 'bp' | 'summary' = 'bp') {
   voiceDisclaimer.value = ''
   voiceTitle.value = kind === 'summary' ? t('home.askSummary') : t('home.voicePrefix')
   try {
-    // 规则意图引擎按中文关键词解析；统一发中文查询词，再由前端按当前语言本地化展示
+    // 后端 DeepSeek 负责意图理解与回答组织（不可用时降级关键词规则引擎）；统一发中文查询词，再由前端按当前语言本地化展示
     const res = await api.voiceQuery(kind === 'summary' ? t('voice.summaryQuery') : t('voice.query'), users.value.elderId)
     voiceAnswer.value = voiceAnswerLocalized(res.answer, latestBp.value)
     voiceDisclaimer.value = locale.value === 'zh' ? (res.disclaimer || t('home.aiNote')) : t('home.aiNote')

@@ -33,8 +33,8 @@ flowchart LR
         IOT["IoT 模拟服务 · 18090<br/>MQTT 1883 + 血压计面板 /iot/"]
     end
 
-    subgraph EXT["可选外部模型"]
-        DS["DeepSeek api.deepseek.com<br/>仅意图枚举分类"]
+    subgraph EXT["外部模型（真调接入）"]
+        DS["DeepSeek api.deepseek.com<br/>意图理解 + 回答组织<br/>数值来自数据库事实"]
     end
 
     SITE --> TUNNEL

@@ -378,7 +378,7 @@ fun VoiceScreen(
                 colors = CardDefaults.cardColors(containerColor = tokens.Soft),
             ) {
                 Text(
-                    "AI 生成说明：回答由规则与关键词解析生成，数值来自${elderName}的真实演示健康档案，非医疗诊断",
+                    "AI 生成说明：DeepSeek 负责意图理解与回答组织，数值来自${elderName}的真实演示健康档案，非医疗诊断，不可用时降级规则引擎",
                     modifier = Modifier.padding(tokens.CardPadding),
                     style = MaterialTheme.typography.labelMedium,
                     color = tokens.BrandDark,
@@ -592,7 +592,7 @@ fun VoiceScreen(
                         fontWeight = FontWeight.SemiBold,
                     )
                     Spacer(Modifier.height(6.dp))
-                    Text("AI 生成说明：规则与关键词解析，数值来自${elderName}的真实演示档案，非医疗诊断", style = MaterialTheme.typography.labelMedium, color = tokens.BrandDark)
+                    Text("AI 生成说明：DeepSeek 负责意图理解与回答组织，数值来自${elderName}的真实演示档案，非医疗诊断，不可用时降级规则引擎", style = MaterialTheme.typography.labelMedium, color = tokens.BrandDark)
                     Spacer(Modifier.height(4.dp))
                     Text("模拟测量·演示数据·非医疗诊断", style = MaterialTheme.typography.labelMedium, color = tokens.Warn)
                 }

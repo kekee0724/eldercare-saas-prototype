@@ -149,3 +149,27 @@
    - 后端单测 `MYSQL_PORT=3307 REDIS_PORT=6380 mvn -B test` → **32/32 PASS**；全流程脚本 `python3 scripts/full-flow/full_flow_check.py` → **54 PASS / 0 FAIL**；`node deploy/verify-final-release.mjs` → **210/210 PASS**（含新增官网全流程板块与两张证据截图校验），证据 `docs/final-release-public-evidence.txt`。
    - 主交付提交 `44e46e4` + 报告回填提交（见下方 `git log`），一次推送 GitHub `origin/main` 与 Gitee `gitee/main`，`ls-remote` 三方核对一致；两个未跟踪 `.miora` 文件未触碰。
    - 计费继续 Hy4.1 flash new 0.03x、未切更高费率、未绑卡；界面不可见具体积分余额，如实说明不臆测。
+
+## 15. 追加：DeepSeek 公网真调与官网 AI 描述同步（单列）
+
+1. **密钥定位与注入（不打印、不记录、不进仓、不发对话）**
+   - 来源：尚安 / SMIS 智能体代码库的应用 JSON 配置文件 `DeepSeek:ApiKey` 项；此前已脱敏落在本机 `~/.eldercare_deepseek_env`（0600），本轮仅将其合并进公网运行文件 `~/.eldercare-demo/env`（`0600`，`DEEPSEEK_API_KEY`），未输出密钥值、未写入仓库、报告或对话。
+   - 生效：`launchctl kickstart -k gui/$(id -u)/com.eldercare.backend` 重启保活后端，`deploy/start-service.sh` 加载运行 env；`/api/system/health` 返回 `200`、`mysql=UP / redis=UP`。
+2. **后端真调实现（意图理解 + 回答组织 + 数值防编造）**
+   - `SpringAiConfig.java`：`@Conditional(DeepSeekEnvCondition)` 仅在进程环境变量存在时装配 Spring AI `ChatClient`，经 OpenAI 兼容协议对接 `https://api.deepseek.com`，模型 `deepseek-chat`（公网路由 `deepseek-flash`）。
+   - `DeepSeekIntentClient.java`：两段真调——`classify()` 意图理解、`compose()` 基于数据库事实组织口语回答；回答经数字守卫（回答中所有数字归一化后必须已出现在数据库事实中）、长度守卫与政策守卫（禁止诊断/免责声明），任一环节失败返回脱敏状态并降级规则模板；诊断元数据只含模型名、耗时、状态。
+   - `VoiceIntentService.java`：先由 MyBatis 查询 MySQL 真实记录形成事实（血压、心率、血糖、血氧、体温、预约、订单），再交模型组织回答；每条回答附「AI 生成说明：DeepSeek 负责意图理解与回答组织，数值来自数据库真实演示记录，非医疗诊断依据」；`mode=auto` 真调失败自动降级 `rule-keywords-prototype`，`mode=rule` 可强制规则兜底，`mode=deepseek` 显式真调。
+3. **公网真调证据（脱敏，39 PASS / 0 FAIL）**
+   - 复跑脚本 `node deploy/verify-deepseek-live.mjs`，证据 `docs/deepseek-live-evidence-20261231.txt`，仅记录模型名、耗时、HTTP 状态、引擎、意图、数值一致性与脱敏检查布尔值，不含密钥、令牌、验证码或 Cookie。
+   - 标准问法「帮我查一下上次量的血压」：`engine=deepseek-intent-and-answer`，`intent=LATEST_BLOOD_PRESSURE`，血压 `138/86` 与数据库一致，回答带 AI 生成说明；`model=deepseek-flash`，意图理解 `924 ms`、回答组织 `903 ms`，`status=ok / fallback=false`。
+   - 语义口语「帮我看看最近一次量压的结果」（不含「血压/高压/低压」规则关键词）：`deepseek-flash` 仍正确识别 `LATEST_BLOOD_PRESSURE` 并组织回答与 `138/86` 同值，证明语义意图理解真生效（意图 `979 ms`、回答 `1194 ms`）。
+   - `mode=deepseek` 显式真调（`832 ms / 1034 ms`）与 `mode=rule` 规则兜底（`engine=rule-keywords-prototype`，数值同值）均通过；心率、血糖、血氧、体温与健康摘要五项数值均与数据库同值，脱敏守卫核验响应无密钥泄露。
+4. **官网与多端 AI 描述同步口径**
+   - 官网 `#ai-capabilities` 三场景与全站统一口径改为：已接 DeepSeek 真调（意图理解 + 回答组织）、数值由数据库真实查询不由模型编造（数字守卫校验）、DeepSeek 不可用时关键词规则降级、管理后台 `erupt-ai` 工具调用与业务后端 Spring AI 对接 DeepSeek 分工；中英单语不混排，`AI / DeepSeek` 不翻译，移除「当前公网未配置」「仅做意图枚举分类」旧表述。
+   - `README.md` 第 3、7、8、12、16 节及架构图 `docs/design/architecture.{mmd,svg}` 同步；`frontend-uniapp/src/i18n/index.ts` 的 `home.aiNote` 中英与 `pages/index/index.vue` 注释同步并重建 H5 产物；`android-robot/.../VoiceScreen.kt` 两处 AI 生成说明同步口径。
+   - 诚实边界：公网官网与 H5 已生效；安伴已发布 `2.0.4` APK 内文案仍为上一版口径，源码已同步，待下次发版随新 APK 生效，不伪造已发布包内容。
+5. **测试与部署复测**
+   - 后端 `mvn -B package`（含单测）**37/37 PASS**（新增 `DeepSeekLiveContractTest` 5 项：数字守卫、真调链路、守卫拒绝降级、规则模式零外呼、无 Key 降级）。
+   - H5 `npm run build:h5` 构建成功；安伴 Kotlin `:app:compileDebugKotlin` 编译成功（仅历史 MediaRecorder 弃用警告）；`bash deploy/sync-www.sh` 同步官网、H5、设计图，四 App APK SHA 保持不变。
+   - `node deploy/verify-final-release.mjs` **210/210 PASS**（证据 `docs/final-release-public-evidence.txt`）；`node deploy/verify-deepseek-live.mjs` **39/39 PASS**；公网官网 224 组中英属性对应、中文段无整句英文混排、英文段无中文字符。
+   - 计费与安全：继续 Hy4.1 flash new 0.03x、未切更高、未绑卡；界面不可见积分余额如实说明；未读取浏览器 Cookie、钥匙串、密码管理器或凭证存储，未打印 key/token/验证码。

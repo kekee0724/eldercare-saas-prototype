@@ -76,8 +76,8 @@
   <text x="88" y="516" class="s">数值只读 MySQL，不让模型编造</text>
   <rect x="316" y="458" width="244" height="68" rx="9" fill="#EFF6FF" stroke="#2563EB"/>
   <text x="330" y="480" class="t" font-size="15" fill="#1E40AF">Spring AI ChatClient</text>
-  <text x="330" y="499" class="s">DeepSeekIntentClient（可选）</text>
-  <text x="330" y="516" class="s">仅意图枚举分类 · 失败降级规则引擎</text>
+  <text x="330" y="499" class="s">DeepSeekIntentClient（Spring AI 真调）</text>
+  <text x="330" y="516" class="s">意图理解 + 回答组织 · 数字守卫 · 失败降级规则</text>
 
   <rect class="card" x="612" y="402" width="286" height="140" stroke="#0F766E"/>
   <text x="628" y="427" class="t" font-size="16" fill="#0B5A54">erupt 2.5.0 · 8083</text>
@@ -115,8 +115,8 @@
   <!-- 层 5：可选外部模型 -->
   <text x="36" y="722" class="layer">05 可选外部模型（诚实边界）</text>
   <rect class="card" x="36" y="734" width="1168" height="62" stroke="#64748B" stroke-dasharray="6 4"/>
-  <text x="56" y="760" class="t" fill="#334155">DeepSeek · api.deepseek.com（Spring AI OpenAI 兼容协议）</text>
-  <text x="56" y="782" class="s">仅当进程环境变量 DEEPSEEK_API_KEY 存在时用于意图枚举分类；未配置、超时或鉴权失败自动降级规则引擎；绝不生成健康数值或诊断结论</text>
+  <text x="56" y="760" class="t" fill="#334155">DeepSeek · api.deepseek.com（Spring AI OpenAI 兼容协议 · 已真调）</text>
+  <text x="56" y="782" class="s">密钥仅从进程环境变量读取；数值先查数据库形成事实，模型组织回答并经数字守卫校验；不可用时自动降级规则引擎，非医疗诊断依据</text>
   <path class="line-g" d="M520 526 L520 734"/>
 
   <!-- 图例 -->

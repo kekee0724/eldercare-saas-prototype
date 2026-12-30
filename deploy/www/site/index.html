@@ -84,7 +84,7 @@
           <article class="card feature">
             <div class="icon-chip">04</div>
             <h3 data-i18n data-i18n-zh="语音查血压闭环" data-i18n-en="Voice Blood-Pressure Loop">语音查血压闭环</h3>
-            <p data-i18n data-i18n-zh="助老机器人支持语音识别与文字兜底，规则意图读取最近一次血压并播报；可选云端意图分类，绝不让模型生成健康数值。" data-i18n-en="The companion robot supports speech recognition with text fallback, resolving the latest blood pressure from stored records and announcing it. Optional cloud classification never fabricates health values.">助老机器人支持语音识别与文字兜底，规则意图读取最近一次血压并播报；可选云端意图分类，绝不让模型生成健康数值。</p>
+            <p data-i18n data-i18n-zh="助老机器人支持语音识别与文字兜底，DeepSeek 理解意图并组织回答，最近一次血压来自数据库真实查询，模型不生成数值，不可用时自动降级规则引擎。" data-i18n-en="The companion robot supports speech recognition with text fallback. DeepSeek understands intent and composes the reply, while the latest blood pressure is queried from the database; the model never fabricates values and falls back to rules when unavailable.">助老机器人支持语音识别与文字兜底，DeepSeek 理解意图并组织回答，最近一次血压来自数据库真实查询，模型不生成数值，不可用时自动降级规则引擎。</p>
           </article>
           <article class="card feature">
             <div class="icon-chip">05</div>
@@ -105,12 +105,12 @@
         <div class="section-head">
           <span class="eyebrow" data-i18n data-i18n-zh="AI 能力 · 多场景实测" data-i18n-en="AI Capabilities · Multi-Scene Live">AI 能力 · 多场景实测</span>
           <h2 data-i18n data-i18n-zh="AI 在哪里、怎么接线、边界是什么" data-i18n-en="Where AI Lives, How It Wires Up, and Its Limits">AI 在哪里、怎么接线、边界是什么</h2>
-          <p data-i18n data-i18n-zh="H5、机器人与 Android 四处入口均显著标出「AI 语音助手」，回答卡标出「AI 生成说明」；以下三个场景均由真实接口与虚构演示数据驱动，并如实标注规则兜底与未接通边界。" data-i18n-en="H5, robot and Android entries are clearly labelled AI Voice Assistant, with an AI generation note on every answer card. All three scenes run on real APIs and fictional demo data, with rule fallback and unconnected boundaries stated honestly.">H5、机器人与 Android 四处入口均显著标出「AI 语音助手」，回答卡标出「AI 生成说明」；以下三个场景均由真实接口与虚构演示数据驱动，并如实标注规则兜底与未接通边界。</p>
+          <p data-i18n data-i18n-zh="网页端、助老机器人与安伴终端四处入口均显著标出「AI 语音助手」，回答卡标出「AI 生成说明」；公网已接通 DeepSeek 真调，负责意图理解与回答组织，数值由数据库真实查询，并如实标注规则兜底与未接通边界。" data-i18n-en="H5, robot and Android entries are clearly labelled AI Voice Assistant, with an AI generation note on every answer card. The public demo runs a live DeepSeek integration for intent understanding and answer composition, with all values queried from the database; rule fallback and unconnected boundaries are stated honestly.">网页端、助老机器人与安伴终端四处入口均显著标出「AI 语音助手」，回答卡标出「AI 生成说明」；公网已接通 DeepSeek 真调，负责意图理解与回答组织，数值由数据库真实查询，并如实标注规则兜底与未接通边界。</p>
         </div>
         <div class="grid-3 ai-grid">
           <article class="card ai-scene">
             <div class="ai-scene-head"><span class="ai-pill">AI</span><h3 data-i18n data-i18n-zh="场景一 · AI 语音查血压" data-i18n-en="Scene 1 · AI Voice BP Lookup">场景一 · AI 语音查血压</h3></div>
-            <p data-i18n data-i18n-zh="点击「AI 语音助手」说或输入「帮我查一下上次量的血压」→ 查的是绑定老人梁秀兰的血压 → 规则意图解析 → 读取真实演示档案最近一次血压 → 生成「AI 回答」与「AI 生成说明」并播报。语音识别不可用时可文字兜底，模型绝不生成健康数值。" data-i18n-en="Tap AI Voice Assistant and ask for the latest blood pressure → the query is bound to Liang Xiulan → rule-based intent resolution → reads the latest real demo record → renders an AI Reply with an AI generation note and speaks it. Text input falls back when speech recognition is unavailable; the model never fabricates health values.">点击「AI 语音助手」说或输入「帮我查一下上次量的血压」→ 查的是绑定老人梁秀兰的血压 → 规则意图解析 → 读取真实演示档案最近一次血压 → 生成「AI 回答」与「AI 生成说明」并播报。语音识别不可用时可文字兜底，模型绝不生成健康数值。</p>
+            <p data-i18n data-i18n-zh="点击「AI 语音助手」说或输入「帮我查一下上次量的血压」→ 查询绑定老人梁秀兰的档案 → DeepSeek 理解意图 → 数据库读取最近一次血压形成事实 → DeepSeek 组织口语回答并经数值守卫校验 → 生成「AI 回答」与「AI 生成说明」并播报。语音识别不可用时可文字输入，DeepSeek 不可用时自动降级关键词规则引擎。" data-i18n-en="Tap AI Voice Assistant and ask for the latest blood pressure → the query is bound to Liang Xiulan → DeepSeek resolves the intent → the database supplies the latest real reading as grounded facts → DeepSeek composes a spoken reply checked by a numeric guard → renders an AI Reply with an AI generation note and speaks it. Text input falls back when speech recognition is unavailable, and keyword rules take over when DeepSeek is unavailable.">点击「AI 语音助手」说或输入「帮我查一下上次量的血压」→ 查询绑定老人梁秀兰的档案 → DeepSeek 理解意图 → 数据库读取最近一次血压形成事实 → DeepSeek 组织口语回答并经数值守卫校验 → 生成「AI 回答」与「AI 生成说明」并播报。语音识别不可用时可文字输入，DeepSeek 不可用时自动降级关键词规则引擎。</p>
             <figure class="ai-shot" data-shot="ai-voice-bp">
               <img src="/shots/ai-voice-bp-zh.png" alt="AI 语音助手与 AI 回答卡">
               <figcaption data-i18n data-i18n-zh="AI 语音助手回答卡 · 公网实拍" data-i18n-en="AI Voice Assistant answer card · Live capture">AI 语音助手回答卡 · 公网实拍</figcaption>
@@ -119,7 +119,7 @@
           </article>
           <article class="card ai-scene">
             <div class="ai-scene-head"><span class="ai-pill">AI</span><h3 data-i18n data-i18n-zh="场景二 · AI 健康摘要" data-i18n-en="Scene 2 · AI Health Summary">场景二 · AI 健康摘要</h3></div>
-            <p data-i18n data-i18n-zh="点击「AI 健康摘要」触发 HEALTH_SUMMARY 意图，基于同一位长辈的真实血压、心率、血糖记录由确定性规则模板汇总；缺少某项明确提示「暂无记录」，不编造数值、不输出诊断结论，非医疗诊断依据。" data-i18n-en="Tap AI Health Summary to trigger the HEALTH_SUMMARY intent. A deterministic rule template summarises the same senior's real blood-pressure, heart-rate and glucose records. Missing items are reported as unavailable; no values are fabricated and no diagnosis is issued.">点击「AI 健康摘要」触发 HEALTH_SUMMARY 意图，基于同一位长辈的真实血压、心率、血糖记录由确定性规则模板汇总；缺少某项明确提示「暂无记录」，不编造数值、不输出诊断结论，非医疗诊断依据。</p>
+            <p data-i18n data-i18n-zh="点击「AI 健康摘要」触发健康摘要意图，由数据库读取同一位长辈的血压、心率、血糖、血氧与体温真实记录形成事实，再由 DeepSeek 组织成适老口语摘要；缺少某项明确提示「暂无记录」，不编造数值、不输出诊断结论，非医疗诊断依据。" data-i18n-en="Tap AI Health Summary to trigger the health-summary intent. The database supplies the same senior's real blood-pressure, heart-rate, glucose, oxygen and temperature records as grounded facts, and DeepSeek composes an elder-friendly summary. Missing items are reported as unavailable; no values are fabricated and no diagnosis is issued.">点击「AI 健康摘要」触发健康摘要意图，由数据库读取同一位长辈的血压、心率、血糖、血氧与体温真实记录形成事实，再由 DeepSeek 组织成适老口语摘要；缺少某项明确提示「暂无记录」，不编造数值、不输出诊断结论，非医疗诊断依据。</p>
             <figure class="ai-shot" data-shot="ai-health-summary">
               <img src="/shots/ai-health-summary-zh.png" alt="AI 健康摘要与 AI 生成说明">
               <figcaption data-i18n data-i18n-zh="AI 健康摘要与生成说明 · 公网实拍" data-i18n-en="AI Health Summary and generation note · Live capture">AI 健康摘要与生成说明 · 公网实拍</figcaption>
@@ -128,7 +128,7 @@
           </article>
           <article class="card ai-scene">
             <div class="ai-scene-head"><span class="ai-pill">AI</span><h3 data-i18n data-i18n-zh="场景三 · AI 意图识别与工具调用" data-i18n-en="Scene 3 · AI Intent &amp; Tool Calling">场景三 · AI 意图识别与工具调用</h3></div>
-            <p data-i18n data-i18n-zh="管理后台 erupt-ai 以 @AiToolbox + langchain4j @Tool 注册 QUERY_LATEST_BP，调用业务后端真实血压接口；业务后端 Spring AI ChatClient 经 OpenAI 兼容协议对接 DeepSeek，仅做意图枚举分类。当前公网未配置 DEEPSEEK_API_KEY，自动降级规则引擎；不冒充已接通大模型。" data-i18n-en="The erupt admin console registers QUERY_LATEST_BP with @AiToolbox and langchain4j @Tool, calling the real backend BP endpoint. In the business backend, Spring AI ChatClient talks to DeepSeek over the OpenAI-compatible protocol for intent enumeration only. The public demo has no DEEPSEEK_API_KEY configured and falls back to rules; it does not claim a live LLM connection.">管理后台 erupt-ai 以 @AiToolbox + langchain4j @Tool 注册 QUERY_LATEST_BP，调用业务后端真实血压接口；业务后端 Spring AI ChatClient 经 OpenAI 兼容协议对接 DeepSeek，仅做意图枚举分类。当前公网未配置 DEEPSEEK_API_KEY，自动降级规则引擎；不冒充已接通大模型。</p>
+            <p data-i18n data-i18n-zh="管理后台的 erupt-ai 工具调用负责注册并触发血压查询工具，直接调用业务后端真实接口；业务后端由 Spring AI 对接 DeepSeek，负责意图理解与回答组织，数值先从数据库查出再交给模型润色，并经数字守卫校验。公网已配置本机运行环境变量并接通 DeepSeek 真调，密钥不进入仓库与页面；远端不可用时自动降级关键词规则引擎。" data-i18n-en="The erupt admin console registers and triggers the blood-pressure tool through erupt-ai tool calling, invoking the real backend endpoint. In the business backend, Spring AI connects to DeepSeek for intent understanding and answer composition: values are queried from the database first, then handed to the model for phrasing and checked by a numeric guard. The public demo has a local runtime environment variable configured and runs a live DeepSeek integration; the secret never enters the repository or pages, and keyword rules take over when the remote service is unavailable.">管理后台的 erupt-ai 工具调用负责注册并触发血压查询工具，直接调用业务后端真实接口；业务后端由 Spring AI 对接 DeepSeek，负责意图理解与回答组织，数值先从数据库查出再交给模型润色，并经数字守卫校验。公网已配置本机运行环境变量并接通 DeepSeek 真调，密钥不进入仓库与页面；远端不可用时自动降级关键词规则引擎。</p>
             <figure class="ai-shot">
               <img src="/design/architecture.svg" alt="真实部署架构图，含 erupt-ai 与 Spring AI 工具调用链">
               <figcaption data-i18n data-i18n-zh="erupt-ai + Spring AI + DeepSeek 工具调用链 · 架构渲染图" data-i18n-en="erupt-ai + Spring AI + DeepSeek tool chain · Architecture rendering">erupt-ai + Spring AI + DeepSeek 工具调用链 · 架构渲染图</figcaption>
@@ -138,7 +138,7 @@
         </div>
         <div class="card ai-boundary">
           <strong data-i18n data-i18n-zh="AI 生成说明（全站统一口径）" data-i18n-en="AI Generation Note (Site-wide)">AI 生成说明（全站统一口径）</strong>
-          <p data-i18n data-i18n-zh="规则模式：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据；DeepSeek 模式：DeepSeek 仅做意图分类，数值与播报来自本地 MySQL 真实记录，演示数据全虚构，非医疗诊断依据。所有健康数值均来自后端真实查询，不让模型编造数值或诊断结论；语音识别与云端模型不可用时自动降级文字兜底与规则引擎。" data-i18n-en="Rule mode: rule and keyword parsing with fictional demo data, not medical diagnosis. DeepSeek mode: DeepSeek only classifies intent; values and replies come from real local MySQL records, with fictional demo data and no medical diagnosis. All health values come from real backend queries; the model never fabricates numbers or diagnoses. When speech recognition or the cloud model is unavailable, text fallback and the rule engine take over.">规则模式：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据；DeepSeek 模式：DeepSeek 仅做意图分类，数值与播报来自本地 MySQL 真实记录，演示数据全虚构，非医疗诊断依据。所有健康数值均来自后端真实查询，不让模型编造数值或诊断结论；语音识别与云端模型不可用时自动降级文字兜底与规则引擎。</p>
+          <p data-i18n data-i18n-zh="DeepSeek 真调口径：负责意图理解与回答组织；所有血压、心率、血糖、血氧与体温数值均来自数据库真实查询，不由模型编造，并经数字守卫校验。规则兜底：DeepSeek 不可用时自动降级关键词规则引擎，回答仍由真实记录生成。演示数据全虚构，非医疗诊断依据；语音识别不可用时支持文字兜底。" data-i18n-en="Live DeepSeek scope: intent understanding and answer composition; every blood-pressure, heart-rate, glucose, oxygen and temperature value comes from real database queries, is never fabricated by the model, and passes a numeric guard. Rule fallback: when DeepSeek is unavailable, keyword rules take over and replies are still generated from real records. All demo data is fictional and not medical diagnosis; text fallback is available when speech recognition is unavailable.">DeepSeek 真调口径：负责意图理解与回答组织；所有血压、心率、血糖、血氧与体温数值均来自数据库真实查询，不由模型编造，并经数字守卫校验。规则兜底：DeepSeek 不可用时自动降级关键词规则引擎，回答仍由真实记录生成。演示数据全虚构，非医疗诊断依据；语音识别不可用时支持文字兜底。</p>
         </div>
       </div>
     </section>
@@ -379,7 +379,7 @@
               <tr>
                 <td>10</td>
                 <td data-i18n data-i18n-zh="语音意图查询、适老大字前端、机器人防误触与真实联调截图" data-i18n-en="Voice intent query, elder-friendly frontend, robot tap guard and real integration screenshots">语音意图查询、适老大字前端、机器人防误触与真实联调截图</td>
-                <td data-i18n data-i18n-zh="规则语音原型读取真实血压，可选云端意图分类；界面实拍全部来自真跑环境" data-i18n-en="Rule-based voice prototype reads real BP with optional cloud classification; every screenshot comes from the running system">规则语音原型读取真实血压，可选云端意图分类；界面实拍全部来自真跑环境</td>
+                <td data-i18n data-i18n-zh="DeepSeek 真调理解意图并组织回答，数值来自真实数据库查询并支持规则兜底；界面实拍全部来自真跑环境" data-i18n-en="Live DeepSeek integration understands intent and composes replies from real database values with rule fallback; every screenshot comes from the running system">DeepSeek 真调理解意图并组织回答，数值来自真实数据库查询并支持规则兜底；界面实拍全部来自真跑环境</td>
               </tr>
               <tr>
                 <td>11</td>

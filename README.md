@@ -58,7 +58,7 @@
 | 7 | 健康数据接口：血压 / 心率 / 血糖上报与查询、最近一次血压查询接口（语音原型用） | `controller/HealthController.java`、`service/HealthService.java`、`mapper/HealthRecordMapper.xml` | `POST/GET /api/health/records`；`GET /api/health/elder/1/latest-blood-pressure` 返回 138/86 mmHg（2026-12-30 08:30） |
 | 8 | 预约：家属上门服务预约（时段、服务类型），**Redis 防重复提交** | `controller/AppointmentController.java`、`service/AppointmentService.java`（`SETNX + TTL 600s` + DB 唯一索引兜底） | H5 家属端「服务预约」；同 `requestKey` 第二次提交返回 HTTP 409（`docs/curl-evidence.txt` §9） |
 | 9 | 护理任务：护理员任务列表、接单、提交服务记录（文字 + 健康测量值） | `controller/CareTaskController.java`、`service/CareTaskService.java` | H5 护理员端「护理任务」→ 确认接单 → 提交服务记录；测量值自动写入健康档案并刷新 Redis 缓存 |
-| 10 | AI 语音意图接口：`POST /api/voice/query` 文本意图解析（规则 + 关键词即可，诚实标注原型）；验收补齐 **Spring AI + erupt-ai 分工** | `controller/VoiceController.java`、`service/VoiceIntentService.java`（默认/无环境变量返回 `engine: rule-keywords-prototype` 与免责声明）；`service/DeepSeekIntentClient.java` + `config/SpringAiConfig.java`（**Spring AI 1.1.2 ChatClient** 经 OpenAI 兼容对接 DeepSeek，仅读环境变量 `DEEPSEEK_API_KEY`）；`admin-erupt/.../ai/ElderCareAiTools.java`（**erupt-ai 2.5.0 @AiToolbox** 注册 `QUERY_LATEST_BP` 工具） | 请求「帮我查一下上次量的血压」→ 返回 `intent=LATEST_BLOOD_PRESSURE`、播报文本与 MySQL 记录；`mode=auto/rule/deepseek` 可切换，无 Key 离线规则兜底；管理后台启动日志 `AiToolbox initialized, 17 tool(s) registered: ElderCareAiTools [QUERY_LATEST_BP]`，工具真调用返回 138/86 |
+| 10 | AI 语音意图接口：`POST /api/voice/query` DeepSeek 真调（意图理解 + 回答组织）+ 规则兜底；验收补齐 **Spring AI + erupt-ai 分工** | `controller/VoiceController.java`、`service/VoiceIntentService.java`（先查 MySQL 形成事实，再交 DeepSeek 组织回答并做数字守卫；不可用时返回 `engine: rule-keywords-prototype` 与免责声明）；`service/DeepSeekIntentClient.java` + `config/SpringAiConfig.java`（**Spring AI 1.1.2 ChatClient** 经 OpenAI 兼容对接 DeepSeek，仅读进程环境变量 `DEEPSEEK_API_KEY`）；`admin-erupt/.../ai/ElderCareAiTools.java`（**erupt-ai 2.5.0 @AiToolbox** 注册 `QUERY_LATEST_BP` 工具） | 请求「帮我查一下上次量的血压」→ 返回 `intent=LATEST_BLOOD_PRESSURE`、`engine=deepseek-intent-and-answer`、口语回答与 MySQL 记录同值并带 AI 生成说明；`mode=auto/rule/deepseek` 可切换，无 Key 或远端失败自动降级规则引擎；管理后台启动日志 `AiToolbox initialized, 17 tool(s) registered: ElderCareAiTools [QUERY_LATEST_BP]`，工具真调用返回 138/86 |
 | 11 | 前端家属端 / 护理员端页面、大字适老开关、调真实后端 API 不造假；机器人大字首页三入口 / 健康大字列表 / 防误触 / 语音查血压；Web 模拟器；真截图 | `frontend-uniapp/src/pages/family/*`、`pages/caregiver/*`、`api/{request,endpoints,elder-mode}.ts`、`components/ElderToggle.vue`；`android-robot/app/src/main/.../{MainActivity,HealthRecordActivity,VoiceAssistantActivity}.kt`；`robot-simulator/{index.html,app.js}`；`docs/screenshots/01~04.png`、`docs/screenshots/05-erupt-admin.png`、`docs/screenshots/05-iot-panel.png` | 见第 1 节 6 张真跑截图；停掉后端时前端与模拟器显示明确错误提示，无假数据冒充；首页亲情通话点击/长按 2s 触发二次确认 |
 | 12（补充 12，非原始 JD 条款） | **IoT 服务端模拟**：MQTT/HTTP 设备接入模拟血压计上报、心跳在线状态、异常阈值告警推送家属（站内通知记录，诚实标注） | `iot-simulator/{server.py,mqtt_client.py,one_click_demo.sh,README.md}`（内嵌最小 MQTT 3.1.1 Broker 1883 + HTTP 8090）；后端 `controller/IotController.java`、`controller/NotificationController.java`、`service/IotService.java`、`mapper/{IotDeviceMapper,NotificationMapper}.xml`、`db/schema.sql`（`iot_device`、`notification` 表） | `./iot-simulator/one_click_demo.sh` 一键：心跳(HTTP) → MQTT 上报 152/96 → 写 MySQL + 刷新 Redis → `/api/voice/query` 读到 **152 比 96** → 家属站内通知；证据 `docs/iot-evidence.txt`；内置独立 MQTT 客户端可订阅 `eldercare/alert/2` 收到告警广播 |
 | 13（补充 13，非原始 JD 条款） | **IoT 模拟控制面板**：可调收缩压/舒张压/心率、选老人/设备、模拟测量过程（充气倒计时动画）、一键上报、定时自动上报开关、异常值预设（正常/偏高/危急/偏低一键填），像真血压计一样操作 | `iot-simulator/panel.html`（血压计 LCD + 袖带充气动画 + 滑块/预设/定时器）；`iot-simulator/server.py`（`GET /api/panel/config`、`POST /api/voice/query` 同源代理、按所选 `deviceId` 路由 MQTT 主题与告警回传） | 打开 `http://127.0.0.1:8090/` → 选「演示老人甲 / BP-DEMO-001」→ 点「偏高 152/96/88」→ 点「开始测量并上报」观察 5 秒充气/放气动画 → 右侧显示告警与语音播报「152 比 96」；切换老人 #4 / BP-DEMO-002 与「危急 182/112/112」经 MQTT 上报并触发家属 #5 站内通知；截图 `docs/screenshots/05-iot-panel.png`，证据 `docs/iot-panel-evidence.txt` |
@@ -79,7 +79,7 @@
 | Android 原生 Kotlin 机器人 | Kotlin 2.0.21 + AGP 8.7.3 + compileSdk 35 + Java 17，`SpeechRecognizer` + `TextToSpeech`，SharedPreferences 离线缓存最近血压，真编译出 `app-debug.apk` | `android-robot/` |
 | Web 机器人模拟器 | 原生 HTML/CSS/JS + Web Speech API + `speechSynthesis`，静态页独立端口 | `robot-simulator/` |
 | 附加：Erupt 管理后台 + erupt-ai | `xyz.erupt:erupt-spring-boot-starter:2.5.0` + `xyz.erupt:erupt-ai:2.5.0`（含 langchain4j 1.14.1，Boot 3.5.16 基线），`@AiToolbox` Agent/工具注册 | `admin-erupt/` |
-| 附加：Spring AI 对话/意图理解 | `spring-ai-bom:1.1.2` + `spring-ai-starter-model-openai:1.1.2`（Boot 3.5.8 基线兼容 Boot 3.5.0），`ChatClient` 经 OpenAI 兼容协议对接 DeepSeek `deepseek-chat`，仅读进程环境变量 `DEEPSEEK_API_KEY`；无 Key 离线规则兜底 | `backend/src/main/java/com/eldercare/config/SpringAiConfig.java`、`service/DeepSeekIntentClient.java` |
+| 附加：Spring AI 对话/意图理解与回答组织 | `spring-ai-bom:1.1.2` + `spring-ai-starter-model-openai:1.1.2`（Boot 3.5.8 基线兼容 Boot 3.5.0），`ChatClient` 经 OpenAI 兼容协议对接 DeepSeek `deepseek-chat`（公网实测路由 `deepseek-flash`），仅读进程环境变量 `DEEPSEEK_API_KEY`；数值先查库后交模型组织并经数字守卫校验，无 Key 或远端失败降级规则引擎 | `backend/src/main/java/com/eldercare/config/SpringAiConfig.java`、`service/DeepSeekIntentClient.java` |
 | 附加（补充 12）：IoT 服务端模拟器 | Python 3 标准库（零第三方依赖）：最小 MQTT 3.1.1 Broker `:1883` + HTTP `:8090`；后端复用 MyBatis + Redis 心跳 TTL 90s | `iot-simulator/`、`backend/.../service/IotService.java` |
 | 附加（补充 13）：IoT 血压计控制面板 | 原生 HTML/CSS/JS（`panel.html`），LCD 大数字 + SVG 袖带充气动画 + 5 秒倒计时 + 浏览器端定时开关，零前端框架依赖，同源代理到真实后端 | `iot-simulator/panel.html`、`iot-simulator/server.py` |
 
@@ -94,10 +94,10 @@
 
 | 框架 | 版本与兼容性 | 职责 | 落点与证据 |
 | --- | --- | --- | --- |
-| **Spring AI** | `1.1.2`（`spring-ai-bom`，依赖 Boot 3.5.8，兼容本工程 Boot 3.5.0） | 业务侧 `backend` 的**对话 / 意图理解**：`ChatClient` 经 OpenAI 兼容协议 `https://api.deepseek.com` 调用 `deepseek-chat`，只输出 7 类意图枚举；`SpringAiConfig` 通过 `@Conditional(DeepSeekEnvCondition)` 仅在 `DEEPSEEK_API_KEY` 存在时装配模型 Bean，无 Key 时 `VoiceIntentService` 离线降级规则引擎 | `backend/.../config/SpringAiConfig.java`、`service/DeepSeekIntentClient.java`；`/api/voice/query` 三种模式实测（`docs/acceptance-evidence.txt`） |
+| **Spring AI** | `1.1.2`（`spring-ai-bom`，依赖 Boot 3.5.8，兼容本工程 Boot 3.5.0） | 业务侧 `backend` 的**意图理解与回答组织**：`ChatClient` 经 OpenAI 兼容协议 `https://api.deepseek.com` 调用 `deepseek-chat`，先做意图分类，再由数据库事实组织口语回答并做数字守卫；`SpringAiConfig` 通过 `@Conditional(DeepSeekEnvCondition)` 仅在 `DEEPSEEK_API_KEY` 存在时装配模型 Bean，无 Key 或调用失败时 `VoiceIntentService` 降级规则引擎 | `backend/.../config/SpringAiConfig.java`、`service/DeepSeekIntentClient.java`；`/api/voice/query` 三种模式实测（`docs/acceptance-evidence.txt`、`docs/deepseek-live-evidence-20261231.txt`） |
 | **erupt-ai** | `2.5.0`（依赖 `erupt-upms` → JPA，Boot 3.5.16 基线） | 独立管理后台 `admin-erupt` 的 **Agent / 工具注册**：`@AiToolbox` + langchain4j `@Tool` 注册 `QUERY_LATEST_BP` 工具，按老人 ID 调业务后端 `/api/health/elder/{id}/latest-blood-pressure` 读取真实 MySQL 记录；JPA 不进入 `backend` | `admin-erupt/.../ai/ElderCareAiTools.java`、`admin-erupt/src/test/.../ElderCareAiToolsTest.java`；启动日志 `AiToolbox initialized, 17 tool(s) registered: ElderCareAiTools [QUERY_LATEST_BP]` |
 
-两者共享同一个环境变量来源 `DEEPSEEK_API_KEY`（只读 `System.getenv`），数值与播报文本始终来自 MySQL/MyBatis-Plus，不让模型生成健康数值或诊断结论。
+两者共享同一个环境变量来源 `DEEPSEEK_API_KEY`（只读 `System.getenv`），公网已接通 DeepSeek 真调：所有健康数值先由 MySQL/MyBatis-Plus 查询形成事实，再交模型组织口语回答并经数字守卫校验，模型不得编造数值或诊断结论；DeepSeek 不可用时自动降级关键词规则引擎。
 
 ### Redis 的两处明确用途
 1. **健康数据最新值缓存**：`eldercare:health:latest:{BLOOD_PRESSURE|HEART_RATE|BLOOD_GLUCOSE}:{elderUserId}`，TTL 1800s。上报血压时主动刷新缓存（仅当新测量时间不早于缓存时间），`GET /api/health/elder/{id}/latest-blood-pressure` 优先读缓存，未命中查 MySQL 并回填；Redis 异常时降级直查 MySQL。
@@ -109,7 +109,7 @@
 
 1. **栈对齐**：JD 每一项技术栈都有明确版本与文件落点；业务后端 `backend` 零 JPA/Hibernate，Mapper XML 手写 SQL；Erupt 2.5.0 作为独立管理后台补齐 CRUD/权限，且坐标经过 Maven Central 核验与真跑验证，不硬凑。
 2. **订单状态机**：`PENDING → ACCEPTED → IN_SERVICE → COMPLETED` 四态严格流转，非法跃迁直接拒绝（如不能从 PENDING 跳到 COMPLETED），接单与护理任务联动，避免订单状态被前端随意改写。
-3. **IoT→健康→语音闭环**：护理员提交服务记录 / 健康上报，或 IoT 血压计经 **MQTT/HTTP** 上报（控制面板可选 `BP-DEMO-001` / `BP-DEMO-002`，支持正常/偏高/危急/偏低预设与充气倒计时测量动画）→ 写入 `health_record` 并刷新 Redis 最新值缓存 → `GET /api/health/elder/{id}/latest-blood-pressure` → `POST /api/voice/query` 意图解析（默认规则关键词；注入本地环境变量 `DEEPSEEK_API_KEY` 后可选用 DeepSeek 仅做意图枚举分类）→ 由本地 MySQL 记录生成播报文本 → Android `TextToSpeech` / 浏览器 `speechSynthesis` 读出「测量时间 + 血压值」；同时设备心跳在线状态写 Redis TTL 90s，异常阈值自动落家属站内通知记录，形成设备到语音的完整可演示链路。
+3. **IoT→健康→语音闭环**：护理员提交服务记录 / 健康上报，或 IoT 血压计经 **MQTT/HTTP** 上报（控制面板可选 `BP-DEMO-001` / `BP-DEMO-002`，支持正常/偏高/危急/偏低预设与充气倒计时测量动画）→ 写入 `health_record` 并刷新 Redis 最新值缓存 → `GET /api/health/elder/{id}/latest-blood-pressure` → `POST /api/voice/query` 由 DeepSeek 真调理解意图（不可用时降级关键词规则引擎），数值先由本地 MySQL 记录查出形成事实，再由模型组织口语回答并经数字守卫校验 → Android `TextToSpeech` / 浏览器 `speechSynthesis` 读出「测量时间 + 血压值」；同时设备心跳在线状态写 Redis TTL 90s，异常阈值自动落家属站内通知记录，形成设备到语音的完整可演示链路。
 4. **适老数值**：前端大字适老开关将正文字号从 **16px 放大到 22px**、提高对比度并加大按钮（`api/elder-mode.ts`、`App.vue` CSS 变量），持久化到 uni storage；机器人端大字首页三入口，亲情通话等关键操作采用**点击二次确认 + 长按 2 秒**双重防误触（`MainActivity.kt`、`robot-simulator/app.js`）。
 5. **Redis 实处**：缓存与防重两处均为业务必需路径——最新值缓存 TTL 1800s 并带异常降级，预约 SETNX 锁 TTL 600s 配合 DB 唯一索引，重复请求实测 HTTP 409，而非装饰性接入。
 
@@ -255,7 +255,7 @@ node docs/capture-iot-panel.mjs
 - **后端集成测试**：`MYSQL_PORT=3307 REDIS_PORT=6380 mvn test` → `Tests run: 11, Failures: 0, Errors: 0, Skipped: 0`，真连 MySQL 与 Redis（默认端口 3306/6379 时按 `application.yml` 环境变量覆盖），覆盖系统健康检查、用户 CRUD、订单状态机、健康上报与 Redis 最新值缓存、预约 SETNX 防重复、护理任务接单+服务记录、语音查血压意图与无环境变量时的 DeepSeek 诚实降级、IoT 心跳/MQTT 上报/异常告警/语音读到新血压闭环，以及补充 14 的 MyBatis-Plus `BaseMapper` 与 XML 复杂 SQL 共存、`tenant_id` 行级过滤隔离。测试事务回滚，不污染演示 seed。
 - **三端构建**：`npm run build:h5`、`npm run build:mp-weixin`、`npm run build:mp-alipay` 均 `DONE Build complete.`
 - **真联调 curl 证据**：`docs/curl-evidence.txt`（12 组真实响应，含重复预约 HTTP 409、Redis 缓存内容、Erupt 登录/菜单/CRUD 与后端 MyBatis 数据一致性、DeepSeek 可选意图分类三种模式）。
-- **DeepSeek 可选能力调通**：配置文件位置类型为尚安智能体代码库的应用 JSON 配置文件 `DeepSeek:ApiKey` 项，密钥仅注入本地环境变量 `DEEPSEEK_API_KEY`（不出现在聊天、报告、仓库、commit）。直连验证 HTTP 200（`deepseek-chat` 请求返回 `deepseek-flash`）；后端 `mode=auto`/`mode=deepseek` 返回 `engine=deepseek-intent-classifier`，`mode=rule` 返回 `engine=rule-keywords-prototype`，三组返回的血压均为 MySQL 真实记录 `138/86`（`docs/curl-evidence.txt` §12）。
+- **DeepSeek 公网真调**：密钥来源为尚安智能体代码库的应用 JSON 配置文件 `DeepSeek:ApiKey` 项，仅注入本机运行环境 `~/.eldercare-demo/env`（0600）的 `DEEPSEEK_API_KEY`（不出现在聊天、报告、仓库、commit）。直连验证 HTTP 200（`deepseek-chat` 请求路由 `deepseek-flash`）；公网 `mode=auto`/`mode=deepseek` 返回 `engine=deepseek-intent-and-answer`，意图理解与回答组织两段均真调成功，回答血压与 MySQL 真实记录 `138/86` 同值并带 AI 生成说明；`mode=rule` 返回 `engine=rule-keywords-prototype` 验证规则兜底；脱敏证据 39/39 PASS 见 `docs/deepseek-live-evidence-20261231.txt`（复现：`node deploy/verify-deepseek-live.mjs`）。
 - **Erupt 模块**：`mvn package -DskipTests` 成功，`Spring Boot v3.5.0 Erupt Engine v2.5.0` 真跑，UPMS 建 `e_upms_*` 表，业务表结构零改动。
 - **Gradle Wrapper 与 Android 真编译**：`./gradlew --version` 输出 Gradle 8.9 (Launcher JVM 17.0.14)；安装 Android SDK 35 + build-tools 35.0.0 后 `./gradlew :app:assembleDebug --no-daemon` → `BUILD SUCCESSFUL`（33 tasks），产出 `android-robot/app/build/outputs/apk/debug/app-debug.apk`（5.6 MB，SHA-256 见 `docs/android-build-evidence.txt`）。
 - **补充 14 验收证据**：`docs/acceptance-evidence.txt`（由 `docs/acceptance-verify.py` 采集）记录 MyBatis-Plus 依赖树零 JPA、Spring AI 三模式真跑、erupt-ai `QUERY_LATEST_BP` 工具测试 1/1 与 `tenant_id` 行级隔离演示。
@@ -267,7 +267,7 @@ node docs/capture-iot-panel.mjs
 
 ## 8. 诚实边界与遗留问题（不删，逐条保留并补充）
 
-1. **原型定位与语音意图**：`POST /api/voice/query` 默认引擎是**规则 + 关键词匹配**（`engine: rule-keywords-prototype`），**不是大模型、不是 LLM/NLP 语义理解**，不包装为 AI 大模型能力；仅覆盖「查血压」等固定句式。注入本地环境变量 `DEEPSEEK_API_KEY` 后，`mode=auto`/`deepseek` 可调用 DeepSeek **仅做 7 类意图枚举分类**（`engine: deepseek-intent-classifier`），绝不生成健康数值或诊断结论，播报文本与数值一律由本地 MySQL/MyBatis 记录拼接；环境变量未设置或远端失败时自动降级规则引擎，不虚构结果。密钥**只从进程环境变量读取**，未写入仓库、报告或提交记录。两类引擎的测量值均仅作演示，不构成医疗诊断依据。
+1. **语音意图与 DeepSeek 真调边界**：`POST /api/voice/query` 在公网已接通 DeepSeek 真调：`mode=auto`（默认）与 `mode=deepseek` 由 DeepSeek 负责**意图理解与回答组织**（`engine: deepseek-intent-and-answer`，实测模型 `deepseek-flash`）；所有健康数值与测量时间先由 MySQL/MyBatis 真实查询形成事实，再交给模型组织口语回答，并经数字守卫校验（回答中出现的任何数字都必须来自数据库事实），模型**不得编造数值或诊断结论**，回答统一附「AI 生成说明」。环境变量未设置、超时或鉴权失败时自动降级关键词规则引擎（`engine: rule-keywords-prototype`），`mode=rule` 可强制走规则兜底，不虚构结果。密钥**只从进程环境变量读取**，未写入仓库、报告或对话。两类引擎的测量值均仅作演示，不构成医疗诊断依据。
 2. **亲情通话占位与 RTC 边界**：Android 与 Web 模拟器中的「亲情通话」均为**入口占位**，带防误触二次确认/长按确认，**不接通真实通话**。如需真实通话，需另行接入 RTC 服务（如声网 Agora、腾讯云 TRTC 或 WebRTC）及信令、号码隐私保护、录制合规等，当前工程未实现。
 3. **多租户与角色隔离边界（补充 14⑥ 更新）**：7 张业务表已加入 `tenant_id` 字段与索引，seed 为单租户 `T-DEMO-001`；MyBatis-Plus `TenantLineInnerInterceptor` 对 SELECT/UPDATE/DELETE 自动追加 `tenant_id = ?`、INSERT 自动注入租户，支持请求头 `X-Tenant-Id` 白名单切换演示隔离（如 `T-OTHER` 可见 0 条用户）。但这**不是生产级鉴权**：尚未接入登录态与服务端 RBAC，租户身份可经请求头指定，也未做多 schema / 租户级密钥隔离；Erupt UPMS 的权限仅属管理后台。正式 SaaS 化需引入认证网关、租户绑定令牌与数据范围中间件。
 4. **合规主动提示**：血压/心率/血糖等健康数据属于敏感个人信息。若面向真实用户上线，须遵循《个人信息保护法》《数据安全法》及健康管理服务相关监管要求，落实最小必要采集、单独同意、传输与存储加密、访问审计、脱敏展示与数据保留/删除策略；本项目演示数据全虚构，**未采集任何真实个人健康信息**，不可直接用于医疗场景。
@@ -337,7 +337,7 @@ eldercare-saas-prototype/
 | --- | --- | --- |
 | 订单状态机与幂等 | Coach `csg-api-server` 的 OMS 订单创建/状态回调/详情 VO 语义；BiPark OA 审批状态流转语义 | `OrderService` 四态 `PENDING → ACCEPTED → IN_SERVICE → COMPLETED` 严格校验，非法跃迁 HTTP 409；预约 `requestKey` + Redis SETNX + DB 唯一索引幂等；订单字段与 VO 全部重定义，不照搬电商字段 |
 | 护理任务待办 | BiPark `approvallist` 待办列表信息架构 + `reco-oa-ide` 的 domain/model/web 分层经验 | `CareTask` 的 `ASSIGNED → ACCEPTED → COMPLETED` 待办流与 H5 护理员工作台；OA 后端源码本地不存在，仅借信息架构与状态语义 |
-| 语音查血压工具链 | SMIS `SafetyManageTools` 的 langchain4j `@Tool`「意图 → 工具查数据 → 组装回答」思路 | `QUERY_LATEST_BP` 工具（`admin-erupt/.../ElderCareAiTools.java`）与 `/api/voice/query`：意图枚举 → 查 MySQL 最近血压 → 拼装播报，工具入参校验与归属过滤按思路重做；不夸大 LLM 能力，数值不让模型生成 |
+| 语音查血压工具链 | SMIS `SafetyManageTools` 的 langchain4j `@Tool`「意图 → 工具查数据 → 组装回答」思路 | `QUERY_LATEST_BP` 工具（`admin-erupt/.../ElderCareAiTools.java`）与 `/api/voice/query`：意图理解 → 查 MySQL 最近血压形成事实 → DeepSeek 组织口语回答并经数字守卫校验，工具入参校验与归属过滤按思路重做；不夸大 LLM 能力，数值不让模型生成 |
 | uni-app 工程结构 | TreLoop `treloop-applet` 物圆小程序、康宝莱 `wlc-app` 健康数据打卡小程序的一套代码三端组织与提审经验 | `frontend-uniapp` Vue3 + Vite 一套代码输出 `mp-weixin` / `mp-alipay` / `h5`，健康记录/趋势页与适老大字重做；不引入 cherry 框架、不复制源码 |
 | 通知与 MQTT 告警 | BiPark `notice` 通知应用 + TongJin `AlarmNotice` / `MQTTNotice` 的订阅→告警链路 | IoT 服务端模拟 `notification` 站内记录 + MQTT 主题广播（诚实标注未接真实推送）；阈值仅演示规则 |
 | 多租户隔离叙事 | AcCloud 多 schema 与网关鉴权取舍经验 | 采用共享库 + `tenant_id` 逻辑隔离演示（补充 14⑥），不上多 schema；生产网关与鉴权列为边界 |
@@ -455,7 +455,7 @@ docker compose up -d --build
 
 - **隔离模型差异**：NAS UGOS 登录失效、无部署写权限，故未在 NAS Docker 部署；Mac 上以「本机进程 + 全服务只绑 127.0.0.1 + 单入口 Nginx」达到等效隔离，`docker-compose.yml` 全栈入仓保证可迁移。
 - **端口说明**：8090 与 1883 已被既有回环 Python 进程占用，未杀旧进程；IoT 模拟器改用回环 `18090 / 18830`，公网无直达。
-- **DeepSeek key**：未配置到运行时环境，语音走规则关键词模式（诚实标注）；设置 `DEEPSEEK_API_KEY` 环境变量即可启用意图分类。
+- **DeepSeek key**：已注入公网运行环境变量（`~/.eldercare-demo/env`，0600），语音走 DeepSeek 真调（意图理解 + 回答组织，数值来自数据库并经数字守卫）；未设置或远端不可用时自动降级规则关键词模式，脱敏证据见 `docs/deepseek-live-evidence-20261231.txt`。
 - **APK 下载页**：只读参考 `/Volumes/software/workspace/WebProjects_/app-down`（移动端下载首页 + APK 直链 + 分步安装图文结构），页面、SVG 插画与二维码均为本项目原创实现，未复制任何公司代码或素材（详见第 13 节）。
 - **完整验收证据**：`REPORT-deploy.md`（§17 双审逐条对照与同批证据索引）、`docs/deploy-curl-evidence.txt`、`docs/public-live-evidence.txt`（公网真操作下单/语音/IoT）、`docs/site-evidence.txt`（官网逐页/逐区块中英截图与放大）、`docs/site-links-evidence.txt`（演示入口可达性）、`docs/mvp-loop-evidence.txt`（MVP 闭环与 401/403/409）、`docs/i18n-evidence.txt`（26 态中英单语）。
 
@@ -547,7 +547,7 @@ docker compose up -d --build
 ### 16.2 官网 AI 能力三场景与设计原型区
 
 - 官网 `deploy/www/site/index.html` 新增 `#ai-capabilities`（AI 语音查血压 / AI 健康摘要 / AI 意图识别与工具调用）与 `#design-prototype`（Gemini 技术设计稿摘录、真实部署架构图、页面原型图、真实入口链接、源文件下载）；样式见 `deploy/www/site/site.css`，双语截图同步见 `deploy/sync-www.sh`。
-- 三场景接线口径：`admin-erupt` 的 `ElderCareAiTools.java` 以 `@AiToolbox` + langchain4j `@Tool` 注册 `QUERY_LATEST_BP`；`backend` 的 `SpringAiConfig.java` / `DeepSeekIntentClient.java` 经 Spring AI `ChatClient` 对接 DeepSeek 仅做意图枚举分类；`DEEPSEEK_API_KEY` 未配置或调用失败时自动降级 `rule-keywords-prototype`。**所有健康数值来自 MyBatis 查询 MySQL，不让模型编造数值或诊断结论。**
+- 三场景接线口径：`admin-erupt` 的 `ElderCareAiTools.java` 以 `@AiToolbox` + langchain4j `@Tool` 注册 `QUERY_LATEST_BP` 工具调用；`backend` 的 `SpringAiConfig.java` / `DeepSeekIntentClient.java` 经 Spring AI `ChatClient` 对接 DeepSeek，负责意图理解与基于数据库事实的回答组织；`DEEPSEEK_API_KEY` 未配置或调用失败时自动降级 `rule-keywords-prototype`。**所有健康数值先由 MyBatis 查询 MySQL 形成事实，再交模型组织回答并经数字守卫校验，不让模型编造数值或诊断结论。**
 - 设计原型区每项直达真实页面：官网 `/`、H5 `/app/`、机器人 `/robot/`、IoT `/iot/`、下载页 `/download/`；公网静态源文件下载前缀 `/design/`。
 
 ### 16.3 真实部署架构图（与 `docs/design/architecture.mmd` 一致）
