@@ -1,17 +1,22 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { api, HealthRecord, STATUS_TEXT } from '../../api/endpoints'
-import { request, API_BASE } from '../../api/request'
+import { onShow } from '@dcloudio/uni-app'
+import { api, HealthRecord } from '../../api/endpoints'
+import { request } from '../../api/request'
 import { elderMode } from '../../api/elder-mode'
+import { t, isDebug, mapValue, setNavTitle, voiceAnswerLocalized } from '../../i18n'
 import ElderToggle from '../../components/ElderToggle.vue'
+import LangToggle from '../../components/LangToggle.vue'
 
 const loading = ref(true)
 const error = ref('')
 const backend = ref('')
+const apiBase = ref('')
 const latestBp = ref<HealthRecord | null>(null)
 const orders = ref<any[]>([])
 const voiceAnswer = ref('')
 const voiceLoading = ref(false)
+const debug = isDebug()
 
 async function load() {
   loading.value = true
@@ -23,10 +28,12 @@ async function load() {
       api.orders(1)
     ])
     backend.value = `MySQL ${ping.mysql} · Redis ${ping.redis}`
+    apiBase.value = 'API ' + (typeof window !== 'undefined' ? window.location.origin : '')
     latestBp.value = bp
     orders.value = orderList
   } catch (e: any) {
-    error.value = e?.message || '后端数据加载失败'
+    console.error('[H5 home load]', e)
+    error.value = t('home.loadError') + (debug ? ': ' + (e?.message || e) : '')
   } finally {
     loading.value = false
   }
@@ -36,10 +43,10 @@ async function askVoice() {
   voiceLoading.value = true
   voiceAnswer.value = ''
   try {
-    const res = await api.voiceQuery('帮我查一下上次量的血压', 1)
-    voiceAnswer.value = res.answer
+    const res = await api.voiceQuery(t('voice.query'), 1)
+    voiceAnswer.value = voiceAnswerLocalized(res.answer, latestBp.value)
   } catch (e: any) {
-    voiceAnswer.value = e?.message || '语音查询失败'
+    voiceAnswer.value = t('home.voiceFail')
   } finally {
     voiceLoading.value = false
   }
@@ -49,64 +56,67 @@ function navigate(url: string) {
   uni.navigateTo({ url })
 }
 
+onShow(() => setNavTitle('nav.home'))
 onMounted(load)
 </script>
 
 <template>
   <view :class="['page-wrap', { 'elder-mode': elderMode.enabled }]">
+    <LangToggle />
     <view class="hero">
-      <text class="hero-title">智慧养老 · 家属与护理端</text>
-      <text class="hero-sub">JD 技术栈原型 · 全部演示数据均为虚构</text>
+      <text class="hero-title">{{ t('home.heroTitle') }}</text>
+      <text class="hero-sub">{{ t('home.heroSub') }}</text>
     </view>
 
     <ElderToggle />
 
-    <view v-if="loading" class="card loading-box">正在连接后端 API ...</view>
+    <view v-if="loading" class="card loading-box">{{ t('common.connecting') }}</view>
     <view v-if="error" class="card error-box">
       <text>{{ error }}</text>
-      <view class="btn" @click="load">重新连接</view>
+      <view class="btn" @click="load">{{ t('common.retry') }}</view>
     </view>
 
     <block v-if="!loading && !error">
       <view class="card">
         <view class="row">
-          <text class="title">后端运行状态</text>
-          <text class="badge">已连接</text>
+          <text class="title">{{ t('home.serviceStatus') }}</text>
+          <text class="badge">{{ t('home.connected') }}</text>
         </view>
-        <text class="subtitle">{{ backend }}</text>
-        <text class="subtitle">API 地址：{{ API_BASE }}</text>
+        <view v-if="debug" class="subtitle">{{ backend }} · {{ apiBase }}</view>
       </view>
 
       <view class="card">
-        <text class="title">演示老人甲 · 最近一次血压</text>
+        <text class="title">{{ t('home.latestBp') }}</text>
         <view class="row" style="margin-top: 8px;">
           <text class="big-value">{{ latestBp?.systolic }} / {{ latestBp?.diastolic }}</text>
-          <text class="subtitle">mmHg</text>
+          <text class="subtitle">{{ t('home.unitBp') }}</text>
         </view>
-        <text class="subtitle">测量时间：{{ latestBp?.measuredAt }} · 来源：{{ latestBp?.source }}</text>
-        <view class="btn secondary" @click="askVoice">{{ voiceLoading ? '查询中...' : '模拟语音查血压（调用 /api/voice/query）' }}</view>
-        <view v-if="voiceAnswer" class="voice-result">播报：{{ voiceAnswer }}</view>
+        <text class="subtitle">{{ t('home.measuredAt') }}{{ latestBp?.measuredAt }}</text>
+        <text v-if="debug" class="subtitle">{{ t('home.source') }}{{ latestBp?.source }}</text>
+        <view class="btn secondary" @click="askVoice">{{ voiceLoading ? t('home.asking') : t('home.askVoice') }}</view>
+        <view v-if="voiceAnswer" class="voice-result">{{ t('home.voicePrefix') }}{{ voiceAnswer }}</view>
       </view>
 
-      <text class="section-title">家属端</text>
+      <text class="section-title">{{ t('home.familySection') }}</text>
       <view class="grid">
-        <view class="btn" @click="navigate('/pages/family/appointment')">服务预约</view>
-        <view class="btn secondary" @click="navigate('/pages/family/orders')">订单列表</view>
-        <view class="btn secondary" @click="navigate('/pages/family/health')">健康数据</view>
-        <view class="btn secondary" @click="navigate('/pages/family/orders')">订单详情</view>
+        <view class="btn" @click="navigate('/pages/family/appointment')">{{ t('home.serviceBooking') }}</view>
+        <view class="btn secondary" @click="navigate('/pages/family/orders')">{{ t('home.orderList') }}</view>
+        <view class="btn secondary" @click="navigate('/pages/family/health')">{{ t('home.healthData') }}</view>
+        <view class="btn secondary" @click="navigate('/pages/family/orders')">{{ t('home.orderDetailBtn') }}</view>
       </view>
 
-      <text class="section-title">护理员端</text>
-      <view class="btn accent" @click="navigate('/pages/caregiver/tasks')">护理任务列表（{{ orders.length }} 笔订单）</view>
+      <text class="section-title">{{ t('home.caregiverSection') }}</text>
+      <view class="btn accent" @click="navigate('/pages/caregiver/tasks')">{{ t('home.taskList', { n: orders.length }) }}</view>
 
       <view class="card" style="margin-top: 16px;">
-        <text class="title">最新订单</text>
+        <text class="title">{{ t('home.latestOrders') }}</text>
         <view v-for="o in orders.slice(0, 2)" :key="o.id" class="order-mini">
           <view class="row">
-            <text>{{ o.serviceType }}</text>
-            <text :class="['badge', o.status]">{{ STATUS_TEXT[o.status] || o.status }}</text>
+            <text>{{ mapValue('services', o.serviceType) }}</text>
+            <text :class="['badge', o.status]">{{ mapValue('statuses', o.status) }}</text>
           </view>
-          <text class="subtitle">{{ o.orderNo }} · {{ o.timeSlot }}</text>
+          <text class="subtitle">{{ o.timeSlot }}</text>
+          <text v-if="debug" class="subtitle">{{ o.orderNo }}</text>
         </view>
       </view>
     </block>

@@ -1,9 +1,42 @@
 // 智慧养老机器人 Web 模拟器：真实调用后端 API，无后端时明确报错，不使用假数据
 const $ = (id) => document.getElementById(id)
-// 同源相对路径，经 Nginx 单入口网关；也允许在输入框手动覆盖用于本地直连调试
+const I18n = window.ElderI18n
 const apiBase = () => ($('apiBase').value || '/api').replace(/\/$/, '')
 let demoToken = ''
 let authPromise = null
+let lastHealth = null
+let lastVoice = null
+let lastBp = null
+
+const COPY = {
+  zh: {
+    connecting: '正在连接服务…', connected: '服务已连接', unavailable: '服务暂不可用，请稍后重试。',
+    loadingHealth: '正在读取演示健康数据…', latestBp: '最近一次血压（语音查询目标）',
+    measuredAt: '测量时间', source: '来源', unitBp: '毫米汞柱', unitBpm: '次/分', unitGlucose: '毫摩尔/升',
+    healthFail: '健康数据读取失败，请稍后重试。', speakPrefix: '播报：',
+    askEmpty: '请先输入或说出查询内容', asking: '正在查询…', voiceFail: '语音查询失败，请稍后重试。',
+    voiceQuery: '帮我查一下上次量的血压',
+    speechYes: '当前浏览器支持语音识别；不支持或拒绝麦克风时可直接点击「查询并播报」。',
+    speechNo: '当前浏览器不支持语音识别，请使用文字输入查询。',
+    speechErr: '语音识别不可用，请使用文字输入查询。',
+    listening: '正在聆听，请说出查询内容…',
+    callPlaceholder: '亲情通话为演示入口占位：未接通真实通话（防误触确认已生效）。'
+  },
+  en: {
+    connecting: 'Connecting to service…', connected: 'Service connected', unavailable: 'Service unavailable. Please try again later.',
+    loadingHealth: 'Loading demo health records…', latestBp: 'Latest blood pressure (voice query target)',
+    measuredAt: 'Measured at', source: 'Source', unitBp: 'mmHg', unitBpm: 'bpm', unitGlucose: 'mmol/L',
+    healthFail: 'Failed to load health records. Please try again.', speakPrefix: 'Spoken reply: ',
+    askEmpty: 'Please enter or speak your question first', asking: 'Checking…', voiceFail: 'Voice query failed. Please try again.',
+    voiceQuery: 'What was my last blood pressure reading?',
+    speechYes: 'Voice recognition is available. You can also type your question and tap Check and Announce.',
+    speechNo: 'Voice recognition is not available in this browser. Please type your question instead.',
+    speechErr: 'Voice recognition is unavailable. Please type your question instead.',
+    listening: 'Listening, please speak your question…',
+    callPlaceholder: 'Family Call is a demo placeholder: no real call was placed (accidental-tap protection active).'
+  }
+}
+const L = (key) => (COPY[I18n.getLocale()] || COPY.zh)[key]
 
 function setStatus(text, kind = '') {
   const el = $('statusLine')
@@ -16,6 +49,7 @@ function showPanel(name) {
   $('panel-' + name).classList.add('active')
   $('callConfirm').classList.remove('active')
   if (name === 'health') loadHealth()
+  if (name === 'voice') renderVoice()
 }
 
 async function ensureAuth() {
@@ -26,7 +60,7 @@ async function ensureAuth() {
     }).then(async (r) => {
       const body = await r.json()
       demoToken = body?.data?.accessToken || ''
-      if (!demoToken) throw new Error(body.message || '演示租户认证失败')
+      if (!demoToken) throw new Error('auth failed')
       return demoToken
     }).finally(() => { authPromise = null })
   }
@@ -39,7 +73,7 @@ async function api(path, options = {}) {
   const res = await fetch(apiBase() + path, { ...options, headers })
   const body = await res.json()
   if (!res.ok || body.code !== 0) {
-    throw new Error(body.message || `HTTP ${res.status}`)
+    throw new Error(body.message || 'request failed')
   }
   return body.data
 }
@@ -47,36 +81,53 @@ async function api(path, options = {}) {
 async function checkBackend() {
   try {
     const data = await api('/system/ping')
-    setStatus(`后端已连接 · ${data.mysql} · ${data.redis}`, 'ok')
+    setStatus(L('connected') + (I18n.isDebug() ? ` · ${data.mysql} · ${data.redis}` : ''), 'ok')
     return true
   } catch (e) {
-    setStatus(`后端未连接：${e.message}。请启动 Spring Boot + MySQL/Redis 后刷新。`, 'err')
+    setStatus(L('unavailable') + (I18n.isDebug() ? ` · ${e.message}` : ''), 'err')
     return false
   }
 }
 
+function renderHealth() {
+  const box = $('healthList')
+  if (!lastHealth) { box.innerHTML = `<div class="hint">${L('loadingHealth')}</div>`; return }
+  const { bp, records } = lastHealth
+  lastBp = bp
+  const locale = I18n.getLocale()
+  const unitBp = L('unitBp')
+  const bpText = `${bp.systolic} / ${bp.diastolic} ${unitBp}`
+  const meta = (r) => {
+    const src = I18n.loc('sources', r.source)
+    return `${L('measuredAt')}：${r.measuredAt}` + (I18n.isDebug() ? ` · ${r.source}` : (locale === 'en' ? ` · ${src}` : ''))
+  }
+  box.innerHTML = `
+    <div class="record-item" style="border-color:var(--brand);">
+      <div class="hint">${L('latestBp')}</div>
+      <div class="val">${bpText}</div>
+      <div class="meta">${meta(bp)}</div>
+    </div>
+    ${records.map(r => {
+      const val = r.recordType === 'BLOOD_PRESSURE'
+        ? `${r.systolic} / ${r.diastolic} ${unitBp}`
+        : r.recordType === 'HEART_RATE' ? `${r.heartRate} ${L('unitBpm')}` : `${r.glucoseValue} ${L('unitGlucose')}`
+      const type = I18n.loc('recordTypes', r.recordType)
+      return `<div class="record-item"><div style="font-size:22px;font-weight:800;">${type}：${val}</div><div class="meta">${meta(r)}</div></div>`
+    }).join('')}`
+}
+
 async function loadHealth() {
   const box = $('healthList')
-  box.innerHTML = '<div class="hint">正在读取真实后端健康数据...</div>'
+  box.innerHTML = `<div class="hint">${L('loadingHealth')}</div>`
   try {
     const records = await api('/health/records?elderUserId=1&limit=8')
     const bp = await api('/health/elder/1/latest-blood-pressure')
-    box.innerHTML = `
-      <div class="record-item" style="border-color:var(--brand);">
-        <div class="hint">最近一次血压（语音查询目标）</div>
-        <div class="val">${bp.systolic} / ${bp.diastolic} mmHg</div>
-        <div class="meta">测量时间：${bp.measuredAt} · 来源：${bp.source}</div>
-      </div>
-      ${records.map(r => {
-        const val = r.recordType === 'BLOOD_PRESSURE'
-          ? `${r.systolic} / ${r.diastolic} mmHg`
-          : r.recordType === 'HEART_RATE' ? `${r.heartRate} 次/分` : `${r.glucoseValue} mmol/L`
-        const type = { BLOOD_PRESSURE: '血压', HEART_RATE: '心率', BLOOD_GLUCOSE: '血糖' }[r.recordType]
-        return `<div class="record-item"><div style="font-size:22px;font-weight:800;">${type}：${val}</div><div class="meta">${r.measuredAt} · ${r.source}</div></div>`
-      }).join('')}`
+    lastHealth = { bp, records }
+    renderHealth()
     await checkBackend()
   } catch (e) {
-    box.innerHTML = `<div class="status-line err">健康数据读取失败：${e.message}（未使用假数据替代）</div>`
+    lastHealth = null
+    box.innerHTML = `<div class="status-line err">${L('healthFail')}${I18n.isDebug() ? ' · ' + e.message : ''}</div>`
   }
 }
 
@@ -85,42 +136,69 @@ function speak(text) {
     try {
       window.speechSynthesis.cancel()
       const utter = new SpeechSynthesisUtterance(text)
-      utter.lang = 'zh-CN'
+      utter.lang = I18n.getLocale() === 'zh' ? 'zh-CN' : 'en-US'
       utter.rate = 0.95
       window.speechSynthesis.speak(utter)
-    } catch (e) {
-      // 无语音引擎时仅显示文字
-    }
+    } catch (e) {}
   }
+}
+
+function renderVoice() {
+  const result = $('voiceResult')
+  if (lastVoice) {
+    result.style.display = 'block'
+    const answer = I18n.locVoice(lastVoice.answer, lastBp)
+    result.textContent = L('speakPrefix') + answer + (I18n.isDebug() ? `\n[intent=${lastVoice.intent} · engine=${lastVoice.engine}]` : '')
+  } else if (result.style.display === 'block' && result.dataset.loading === '1') {
+    result.textContent = L('asking')
+  }
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
+  $('speechCap').textContent = SpeechRecognition ? L('speechYes') : L('speechNo')
+  $('btn-mic').disabled = !SpeechRecognition
+  $('voiceDebug').textContent = I18n.isDebug() ? `apiBase=${apiBase()} | query=${L('voiceQuery')}` : ''
 }
 
 async function askVoice() {
   const text = $('voiceText').value.trim()
   const result = $('voiceResult')
-  if (!text) { result.textContent = '请先输入或说出查询内容'; result.style.display = 'block'; return }
+  if (!text) { result.textContent = L('askEmpty'); result.style.display = 'block'; return }
   result.style.display = 'block'
-  result.textContent = '正在查询后端...'
+  result.dataset.loading = '1'
+  result.textContent = L('asking')
   try {
+    // 后端规则意图识别使用中文词条；英文界面由前端本地化播报，保证单语不混排
+    const query = I18n.getLocale() === 'en' ? '帮我查一下上次量的血压' : text
     const data = await api('/voice/query', {
-      method: 'POST',
-      body: JSON.stringify({ text, elderUserId: 1 })
+      method: 'POST', body: JSON.stringify({ text: query, elderUserId: 1 })
     })
-    result.textContent = `【播报】${data.answer}\n【意图】${data.intent} · ${data.engine}`
-    speak(data.answer)
+    lastVoice = data
+    delete result.dataset.loading
+    renderVoice()
+    speak(I18n.locVoice(data.answer, lastBp))
     await checkBackend()
   } catch (e) {
-    result.textContent = `查询失败：${e.message}（未使用假数据替代）`
+    delete result.dataset.loading
+    lastVoice = null
+    result.textContent = L('voiceFail') + (I18n.isDebug() ? ` · ${e.message}` : '')
   }
 }
 
-// 防误触：二次确认大按钮 + 长按确认
+function applyLocale() {
+  const input = $('voiceText')
+  if (!input.dataset.touched || input.value === COPY.zh.voiceQuery || input.value === COPY.en.voiceQuery) {
+    input.value = L('voiceQuery')
+  }
+  if (lastHealth) renderHealth()
+  renderVoice()
+  if (!$('statusLine').classList.contains('err')) setStatus(L('connected'), 'ok')
+  updateClock()
+}
+$('voiceText').addEventListener('input', () => { $('voiceText').dataset.touched = '1' })
+
 let holdTimer = null
 function startHold() {
   clearTimeout(holdTimer)
-  holdTimer = setTimeout(() => {
-    $('callConfirm').classList.add('active')
-    holdTimer = null
-  }, 2000)
+  holdTimer = setTimeout(() => { $('callConfirm').classList.add('active'); holdTimer = null }, 2000)
 }
 function cancelHold() { clearTimeout(holdTimer); holdTimer = null }
 
@@ -130,7 +208,7 @@ $('btn-call').addEventListener('pointerup', cancelHold)
 $('btn-call').addEventListener('pointerleave', cancelHold)
 $('btn-call-confirm').addEventListener('click', () => {
   $('callConfirm').classList.remove('active')
-  setStatus('亲情通话为演示入口占位：未接通真实通话（防误触确认已生效）。')
+  setStatus(L('callPlaceholder'))
 })
 $('btn-call-cancel').addEventListener('click', () => $('callConfirm').classList.remove('active'))
 
@@ -142,33 +220,29 @@ document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click'
 $('apiBase').addEventListener('change', checkBackend)
 
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition
-$('speechCap').textContent = SpeechRecognition
-  ? '当前浏览器支持 Web Speech API 语音识别；不支持或拒绝麦克风时可直接点「查询并播报」文本兜底。'
-  : '当前浏览器不支持 Web Speech API，请使用文本输入兜底查询。'
 if (SpeechRecognition) {
   $('btn-mic').addEventListener('click', () => {
     const rec = new SpeechRecognition()
-    rec.lang = 'zh-CN'
+    rec.lang = I18n.getLocale() === 'zh' ? 'zh-CN' : 'en-US'
     rec.interimResults = false
     rec.maxAlternatives = 1
     rec.onresult = (event) => {
       $('voiceText').value = event.results[0][0].transcript
       askVoice()
     }
-    rec.onerror = (event) => {
-      $('speechCap').textContent = `语音识别不可用（${event.error}），请使用下方文本输入兜底。`
-    }
+    rec.onerror = () => { $('speechCap').textContent = L('speechErr') }
     rec.start()
-    setStatus('正在聆听，请说「帮我查一下上次量的血压」...')
+    setStatus(L('listening'))
   })
-} else {
-  $('btn-mic').disabled = true
 }
 
 function updateClock() {
   const d = new Date()
-  $('clock').textContent = d.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+  $('clock').textContent = d.toLocaleTimeString(I18n.getLocale() === 'zh' ? 'zh-CN' : 'en-US', { hour: '2-digit', minute: '2-digit' })
 }
+I18n.init()
+applyLocale()
+I18n.onChange(applyLocale)
 updateClock()
 setInterval(updateClock, 30000)
 checkBackend()

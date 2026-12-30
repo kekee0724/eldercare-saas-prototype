@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { elderMode, toggleElderMode } from '../api/elder-mode'
+import { t } from '../i18n'
 </script>
 
 <template>
   <view class="toggle-row" @click="toggleElderMode">
     <view>
-      <text class="toggle-title">大字适老模式</text>
-      <text class="toggle-sub">{{ elderMode.enabled ? '已开启 · 大字号/高对比/大按钮' : '点击开启适老界面' }}</text>
+      <text class="toggle-title">{{ t('common.elderTitle') }}</text>
+      <text class="toggle-sub">{{ elderMode.enabled ? t('common.elderOn') : t('common.elderOff') }}</text>
     </view>
     <view :class="['switch-box', elderMode.enabled ? 'on' : '']">
       <view class="switch-dot" />

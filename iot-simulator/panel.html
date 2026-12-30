@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IoT 血压计控制面板 · 服务端模拟器</title>
+<title>血压计控制面板 · 演示</title>
 <style>
 :root{
   --bg:#eef3f9; --card:#ffffff; --ink:#16243a; --muted:#64748b; --line:#d9e2ef;
@@ -16,14 +16,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
 .topbar h1{font-size:24px;margin:0 0 2px;letter-spacing:.2px}
 .topbar .sub{color:var(--muted);font-size:13px}
-.pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;align-items:center}
 .pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;background:#e6effd;color:#1a4fa8;border:1px solid #c9dcfa}
 .pill.gray{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
 .pill.ok{background:#e6f7ef;color:#0b6d4b;border-color:#bfe8d5}
-.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.lang-btn{border:2px solid var(--blue);color:var(--blue);background:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+body:not(.debug-on) [data-debug-only]{display:none !important}
 .layout{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(350px,.78fr);gap:16px;align-items:start}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 2px 10px rgba(20,40,80,.04);margin-bottom:14px}
-.card h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between}
+.card h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .card h2 small{font-weight:500;color:var(--muted);font-size:12px}
 .selectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
 .field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
@@ -100,129 +101,190 @@ pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;margin:0;ov
 .compat button{font-size:13px;padding:9px 12px}
 </style>
 </head>
-<body>
+<body data-title-zh="血压计控制面板 · 演示" data-title-en="Blood Pressure Monitor · Demo">
 <div class="wrap">
   <div class="topbar">
     <div>
-      <h1>IoT 血压计控制面板 · 服务端模拟器</h1>
-      <div class="sub">补充 13：像真血压计一样选老人/设备 → 充气测量 → 上报 → 语音播报与家属通知闭环（数据全虚构）</div>
+      <h1 data-i18n data-i18n-zh="血压计控制面板" data-i18n-en="Blood Pressure Monitor">血压计控制面板</h1>
+      <div class="sub" data-i18n data-i18n-zh="选老人与设备 → 充气测量 → 上报 → 语音播报与家属通知（数据全虚构）" data-i18n-en="Select senior and device → Measure → Submit → Spoken reply and family alert (all fictional)">选老人与设备 → 充气测量 → 上报 → 语音播报与家属通知（数据全虚构）</div>
     </div>
     <div class="pills">
-      <span class="pill ok" id="pillBackend"><i class="dot"></i>后端 8081</span>
-      <span class="pill" id="pillMqtt"><i class="dot"></i>MQTT 1883</span>
-      <span class="pill gray">纯 Python 标准库 · 零外部依赖</span>
+      <span class="pill ok" id="pillBackend" data-i18n data-i18n-zh="服务已连接" data-i18n-en="Service connected">服务已连接</span>
+      <span class="pill gray" data-debug-only id="pillMqtt">MQTT</span>
+      <span class="pill gray" data-debug-only data-i18n data-i18n-zh="纯标准库实现" data-i18n-en="Standard library only">纯标准库实现</span>
+      <button class="lang-btn" data-lang-toggle data-i18n data-i18n-zh="切换英文" data-i18n-en="Switch to Chinese">切换英文</button>
     </div>
   </div>
 
   <div class="layout">
-    <!-- 左：血压计主体 -->
     <div>
       <div class="card">
-        <h2>血压计操作台 <small>DEMO-BP 系列 · 演示设备</small></h2>
+        <h2><span data-i18n data-i18n-zh="血压计操作台" data-i18n-en="Monitor Console">血压计操作台</span><small data-debug-only>DEMO-BP · 演示设备</small></h2>
         <div class="selectors">
-          <div class="field"><label>测量老人</label><select id="elderSelect"></select></div>
-          <div class="field"><label>血压计设备</label><select id="deviceSelect"></select></div>
-          <div class="field"><label>上报通道</label><select id="protocolSelect">
-            <option value="MQTT">MQTT 1883（推荐）</option>
-            <option value="HTTP">HTTP 8090</option>
+          <div class="field"><label data-i18n data-i18n-zh="测量老人" data-i18n-en="Senior">测量老人</label><select id="elderSelect"></select></div>
+          <div class="field"><label data-i18n data-i18n-zh="血压计设备" data-i18n-en="Monitor Device">血压计设备</label><select id="deviceSelect"></select></div>
+          <div class="field"><label data-i18n data-i18n-zh="上报通道" data-i18n-en="Reporting Channel">上报通道</label><select id="protocolSelect">
+            <option value="MQTT" data-i18n data-i18n-zh="无线上报（推荐）" data-i18n-en="Wireless (Recommended)">无线上报（推荐）</option>
+            <option value="HTTP" data-i18n data-i18n-zh="在线上报" data-i18n-en="Online Channel">在线上报</option>
           </select></div>
         </div>
 
         <div class="lcd">
           <div class="lcd-head">
-            <span>DEMO-BP · 上臂式电子血压计（模拟）</span>
-            <span class="live" id="lcdLive"><i></i><span id="lcdState">待机 · 请按开始测量</span></span>
+            <span data-i18n data-i18n-zh="上臂式电子血压计（演示）" data-i18n-en="Upper-Arm Blood Pressure Monitor (Demo)">上臂式电子血压计（演示）</span>
+            <span class="live" id="lcdLive"><i></i><span id="lcdState" data-i18n data-i18n-zh="待机 · 请按开始测量" data-i18n-en="Standby · Tap Start Measurement">待机 · 请按开始测量</span></span>
           </div>
           <div class="lcd-values">
-            <div class="lcd-cell"><div class="lcd-label"><span>SYS 收缩压</span><span>mmHg</span></div><div class="lcd-num" id="lcdSys">128</div></div>
-            <div class="lcd-cell"><div class="lcd-label"><span>DIA 舒张压</span><span>mmHg</span></div><div class="lcd-num" id="lcdDia">82</div></div>
-            <div class="lcd-cell"><div class="lcd-label"><span>PULSE 心率</span><span>次/分</span></div><div class="lcd-num" id="lcdPulse">72</div></div>
+            <div class="lcd-cell"><div class="lcd-label"><span data-i18n data-i18n-zh="收缩压" data-i18n-en="Systolic">收缩压</span><span id="unitBpLcd">毫米汞柱</span></div><div class="lcd-num" id="lcdSys">128</div></div>
+            <div class="lcd-cell"><div class="lcd-label"><span data-i18n data-i18n-zh="舒张压" data-i18n-en="Diastolic">舒张压</span><span id="unitBpLcd2">毫米汞柱</span></div><div class="lcd-num" id="lcdDia">82</div></div>
+            <div class="lcd-cell"><div class="lcd-label"><span data-i18n data-i18n-zh="心率" data-i18n-en="Pulse">心率</span><span id="unitBpmLcd">次/分</span></div><div class="lcd-num" id="lcdPulse">72</div></div>
           </div>
-          <div class="lcd-foot"><span id="lcdTime">测量时间：等待开始</span><span id="lcdDevice">设备：BP-DEMO-001</span></div>
+          <div class="lcd-foot"><span id="lcdTime">测量时间：等待开始</span><span id="lcdDevice">设备：演示血压计 1</span></div>
         </div>
 
         <div class="cuff-row">
-          <svg class="cuff-svg" viewBox="0 0 150 96" aria-label="袖带充气示意">
+          <svg class="cuff-svg" viewBox="0 0 150 96" aria-label="Cuff">
             <rect x="4" y="24" width="142" height="48" rx="24" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
             <rect x="34" y="16" width="70" height="64" rx="12" fill="#dbeafe" stroke="#93c5fd" stroke-width="2"/>
             <rect id="cuffFill" x="38" y="20" width="0" height="56" rx="9" fill="#3b82f6" opacity=".35"/>
             <path d="M36 48 L102 48" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
             <path id="heartIcon" d="M120 42 C120 36 128 36 128 42 C128 36 136 36 136 42 C136 49 128 54 128 54 C128 54 120 49 120 42 Z" fill="#94a3b8"/>
-            <text x="69" y="93" text-anchor="middle" font-size="11" fill="#64748b">袖带充气/放气示意</text>
+            <text id="svgCuff" x="69" y="93" text-anchor="middle" font-size="11" fill="#64748b">袖带充气/放气示意</text>
           </svg>
           <div class="cuff-info">
-            <div class="cuff-title" id="phaseTitle">待机 · 袖带未充气</div>
-            <div class="cuff-sub" id="phaseSub">预设参数后点击「开始测量并上报」，模拟 5 秒充气与放气测量过程</div>
+            <div class="cuff-title" id="phaseTitle" data-i18n data-i18n-zh="待机 · 袖带未充气" data-i18n-en="Standby · Cuff not inflated">待机 · 袖带未充气</div>
+            <div class="cuff-sub" id="phaseSub" data-i18n data-i18n-zh="选择参数后点击「开始测量并上报」，模拟 5 秒充气与放气过程" data-i18n-en="Select values then tap Start Measurement to simulate a 5-second inflation and release">选择参数后点击「开始测量并上报」，模拟 5 秒充气与放气过程</div>
             <div class="bar" id="measureBar"><i id="barFill"></i></div>
-            <div class="cuff-meta"><span id="pressureText">袖带压力 0 mmHg</span><span id="countdownText">倒计时 —</span></div>
+            <div class="cuff-meta"><span id="pressureText">袖带压力 0 毫米汞柱</span><span id="countdownText">倒计时 —</span></div>
           </div>
         </div>
 
         <div class="controls">
-          <div class="ctrl"><span class="name">收缩压 SYS</span><input type="range" id="sysRange" min="70" max="220" value="128"><span class="num"><input type="number" id="sysNum" min="70" max="220" value="128"><span>mmHg</span></span></div>
-          <div class="ctrl"><span class="name">舒张压 DIA</span><input type="range" id="diaRange" min="40" max="140" value="82"><span class="num"><input type="number" id="diaNum" min="40" max="140" value="82"><span>mmHg</span></span></div>
-          <div class="ctrl"><span class="name">心率 PULSE</span><input type="range" id="pulseRange" min="40" max="160" value="72"><span class="num"><input type="number" id="pulseNum" min="40" max="160" value="72"><span>次/分</span></span></div>
+          <div class="ctrl"><span class="name" data-i18n data-i18n-zh="收缩压" data-i18n-en="Systolic">收缩压</span><input type="range" id="sysRange" min="70" max="220" value="128"><span class="num"><input type="number" id="sysNum" min="70" max="220" value="128"><span id="unitCtrlBp">毫米汞柱</span></span></div>
+          <div class="ctrl"><span class="name" data-i18n data-i18n-zh="舒张压" data-i18n-en="Diastolic">舒张压</span><input type="range" id="diaRange" min="40" max="140" value="82"><span class="num"><input type="number" id="diaNum" min="40" max="140" value="82"><span id="unitCtrlBp2">毫米汞柱</span></span></div>
+          <div class="ctrl"><span class="name" data-i18n data-i18n-zh="心率" data-i18n-en="Pulse">心率</span><input type="range" id="pulseRange" min="40" max="160" value="72"><span class="num"><input type="number" id="pulseNum" min="40" max="160" value="72"><span id="unitCtrlBpm">次/分</span></span></div>
           <div class="presets" id="presets"></div>
           <div class="actions">
-            <button class="btn-main" id="btnMeasure">▶ 开始测量并上报</button>
-            <button class="btn-sub" id="btnDirect">一键上报（跳过动画）</button>
-            <button class="btn-gray" id="btnHeartbeat">仅发送心跳</button>
+            <button class="btn-main" id="btnMeasure" data-i18n data-i18n-zh="▶ 开始测量并上报" data-i18n-en="▶ Start Measurement & Submit">▶ 开始测量并上报</button>
+            <button class="btn-sub" id="btnDirect" data-i18n data-i18n-zh="一键上报（跳过动画）" data-i18n-en="Submit Immediately">一键上报（跳过动画）</button>
+            <button class="btn-gray" id="btnHeartbeat" data-i18n data-i18n-zh="仅发送心跳" data-i18n-en="Send Heartbeat Only">仅发送心跳</button>
           </div>
           <div class="auto-row">
             <label class="switch"><input type="checkbox" id="autoToggle"><span class="slider"></span></label>
-            <strong>定时自动上报</strong>
-            <select id="autoInterval"><option value="10">每 10 秒</option><option value="30" selected>每 30 秒</option><option value="60">每 60 秒</option></select>
-            <span class="auto-count" id="autoCount">未开启</span>
+            <strong data-i18n data-i18n-zh="定时自动上报" data-i18n-en="Automatic Reporting">定时自动上报</strong>
+            <select id="autoInterval"><option value="10" data-i18n data-i18n-zh="每 10 秒" data-i18n-en="Every 10 seconds">每 10 秒</option><option value="30" selected data-i18n data-i18n-zh="每 30 秒" data-i18n-en="Every 30 seconds">每 30 秒</option><option value="60" data-i18n data-i18n-zh="每 60 秒" data-i18n-en="Every 60 seconds">每 60 秒</option></select>
+            <span class="auto-count" id="autoCount" data-i18n data-i18n-zh="未开启" data-i18n-en="Off">未开启</span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- 右：结果与状态 -->
     <div>
       <div class="card">
-        <h2>本次上报结果 <small>后端 /api/iot/readings + /api/voice/query</small></h2>
+        <h2><span data-i18n data-i18n-zh="本次上报结果" data-i18n-en="Latest Submission Result">本次上报结果</span><small data-debug-only>/api/iot/readings + /api/voice/query</small></h2>
         <div class="result-box" id="resultBox">
-          <div class="line"><span>状态</span><strong id="resStatus">等待上报</strong></div>
-          <div class="line"><span>老人 / 设备</span><strong id="resTarget">—</strong></div>
-          <div class="line"><span>上报血压</span><strong id="resBp">—</strong></div>
-          <div class="line"><span>阈值告警</span><strong id="resAlert">—</strong></div>
-          <div class="line"><span>数据来源</span><strong id="resSource">—</strong></div>
-          <div class="voice-line" id="resVoice">语音播报文本将在上报后自动刷新</div>
+          <div class="line"><span data-i18n data-i18n-zh="状态" data-i18n-en="Status">状态</span><strong id="resStatus" data-i18n data-i18n-zh="等待上报" data-i18n-en="Awaiting submission">等待上报</strong></div>
+          <div class="line"><span data-i18n data-i18n-zh="老人与设备" data-i18n-en="Senior / Device">老人与设备</span><strong id="resTarget">—</strong></div>
+          <div class="line"><span data-i18n data-i18n-zh="上报血压" data-i18n-en="Submitted Reading">上报血压</span><strong id="resBp">—</strong></div>
+          <div class="line"><span data-i18n data-i18n-zh="阈值提醒" data-i18n-en="Threshold Alert">阈值提醒</span><strong id="resAlert">—</strong></div>
+          <div class="line" data-debug-only><span>数据来源</span><strong id="resSource">—</strong></div>
+          <div class="voice-line" id="resVoice" data-i18n data-i18n-zh="语音播报文本将在上报后自动刷新" data-i18n-en="Spoken reply will appear after submission">语音播报文本将在上报后自动刷新</div>
         </div>
-        <div class="muted">演示阈值：≥140/90 偏高，&lt;90/60 偏低；告警仅落家属站内通知记录，非真实推送。</div>
+        <div class="muted" data-i18n data-i18n-zh="演示阈值：≥140/90 偏高，<90/60 偏低；提醒仅落家属站内通知，非真实推送。" data-i18n-en="Demo thresholds: ≥140/90 elevated, <90/60 low; alerts are saved as in-app family notifications only.">演示阈值：≥140/90 偏高，&lt;90/60 偏低；提醒仅落家属站内通知，非真实推送。</div>
       </div>
 
       <div class="card">
-        <h2>设备在线状态与家属站内通知 <small>Redis 心跳 TTL 90s</small></h2>
+        <h2><span data-i18n data-i18n-zh="设备在线状态与家属站内通知" data-i18n-en="Device Status & Family Notifications">设备在线状态与家属站内通知</span><small data-debug-only>心跳与站内通知</small></h2>
         <div class="status-list" id="deviceStatus"></div>
-        <div style="font-weight:700;font-size:13px;margin:10px 0 6px">家属站内通知（最近 5 条）</div>
+        <div style="font-weight:700;font-size:13px;margin:10px 0 6px" data-i18n data-i18n-zh="家属站内通知（最近 5 条）" data-i18n-en="Family In-App Notifications (Latest 5)">家属站内通知（最近 5 条）</div>
         <pre id="notifications">加载中…</pre>
       </div>
 
-      <div class="card">
+      <div class="card" data-debug-only>
         <h2>设备事件流 <small>最近 8 条</small></h2>
         <pre id="events">—</pre>
       </div>
 
       <div class="card">
-        <h2>兼容入口 · 补充 12 一键演示</h2>
+        <h2 data-i18n data-i18n-zh="快捷演示" data-i18n-en="Quick Demo">快捷演示</h2>
         <div class="compat">
-          <button class="btn-sub" id="oneClick">一键演示（152/96 + 语音）</button>
-          <button class="btn-gray" id="normalReport">HTTP 正常上报 128/82</button>
+          <button class="btn-sub" id="oneClick" data-i18n data-i18n-zh="一键演示（偏高提醒 + 语音）" data-i18n-en="One-Click Demo (Elevated + Voice)">一键演示（偏高提醒 + 语音）</button>
+          <button class="btn-gray" id="normalReport" data-i18n data-i18n-zh="正常读数上报" data-i18n-en="Submit Normal Reading">正常读数上报</button>
         </div>
-        <div class="note">面板的「定时自动上报」为浏览器端演示定时器，关闭页面即停止，并非设备固件定时任务；所有测量值与老人/设备编号均为虚构演示数据，不构成医疗诊断依据。</div>
+        <div class="note" data-i18n data-i18n-zh="定时自动上报为页面演示定时器，关闭页面即停止；所有测量值与老人、设备编号均为虚构演示数据，不构成医疗诊断依据。" data-i18n-en="Automatic reporting is a browser demo timer and stops when the page closes. All readings, senior names and device identifiers are fictional demo data and are not medical advice.">定时自动上报为页面演示定时器，关闭页面即停止；所有测量值与老人、设备编号均为虚构演示数据，不构成医疗诊断依据。</div>
       </div>
     </div>
   </div>
 </div>
+<script src="/shared/i18n.js"></script>
 <script>
 const $ = id => document.getElementById(id);
+const I18n = window.ElderI18n;
 let PANEL = { elders: [], devices: [], presets: [], thresholds: {} };
 let measuring = false, autoTimer = null, autoLeft = 0;
+let lastSubmit = null, lastNotif = [], lastDevices = [], lastEvents = [];
+
+const COPY = {
+  zh: {
+    bp: '毫米汞柱', bpm: '次/分', online: '在线', offline: '离线', noDevice: '尚无设备心跳记录',
+    noNotif: '暂无告警通知', loading: '加载中…', refreshFail: '刷新失败',
+    statusWait: '等待上报', statusSubmitting: '上报中…', statusOk: '上报成功', statusFail: '上报失败',
+    statusHeartbeat: '心跳已发送', statusOneClick: '一键演示完成',
+    normalRange: '正常范围（无告警）', elevated: '血压偏高阈值提醒（演示）', low: '血压偏低阈值提醒（演示）',
+    target: (name, dev) => name + ' · ' + dev,
+    deviceLabel: (i) => '演示血压计 ' + i,
+    submitted: (sys, dia, hr) => `${sys}/${dia} 毫米汞柱 · 心率 ${hr} 次/分`,
+    measuredAt: '测量时间', device: '设备', countdown: '倒计时', countdownNone: '倒计时 —',
+    cuffPressure: (p) => '袖带压力 ' + p + ' 毫米汞柱', cuffSvg: '袖带充气/放气示意',
+    standby: '待机 · 请按开始测量', phaseDone: '测量完成 · 已上报后端',
+    phaseDoneSub: '新血压已保存并更新健康档案，语音查询即刻读到新值',
+    phaseInflate: (s) => '充气中 · ' + s + ' 秒', phaseInflateTitle: '袖带充气加压中…',
+    phaseInflateSub: '模拟上臂式血压计充气过程（演示动画）',
+    phaseRelease: (s) => '放气测量中 · ' + s + ' 秒', phaseReleaseTitle: '放气并测量血压与脉搏…',
+    phaseReleaseSub: '检测脉搏波，计算收缩压、舒张压与心率',
+    phaseSending: '测量完成 · 正在上报', phaseSendingTitle: '测量完成 · 正在上报后端',
+    phaseSendingSub: (sys, dia, hr) => `血压 ${sys}/${dia} 毫米汞柱，心率 ${hr} 次/分`,
+    phaseCuffIdle: '待机 · 袖带未充气',
+    phaseIdleSub: '选择参数后点击「开始测量并上报」，模拟 5 秒充气与放气过程',
+    autoOff: '未开启', autoNext: (s) => '下次自动上报 ' + s + ' 秒',
+    voiceWait: '语音播报文本将在上报后自动刷新', voiceRunning: '一键演示执行中…',
+    voiceError: (m) => '错误：' + m, voiceHeartbeat: (ok) => '设备在线：' + (ok ? '是' : '否'),
+    errorInit: (m) => '初始化失败：' + m, errorAlert: '收缩压必须大于舒张压',
+    noteItemMeta: '站内通知记录', familyLabel: '家属'
+  },
+  en: {
+    bp: 'mmHg', bpm: 'bpm', online: 'Online', offline: 'Offline', noDevice: 'No device heartbeats yet',
+    noNotif: 'No alert notifications yet', loading: 'Loading…', refreshFail: 'Refresh failed',
+    statusWait: 'Awaiting submission', statusSubmitting: 'Submitting…', statusOk: 'Submitted', statusFail: 'Submission failed',
+    statusHeartbeat: 'Heartbeat sent', statusOneClick: 'One-click demo complete',
+    normalRange: 'Normal range (no alert)', elevated: 'High Blood Pressure Alert (Demo)', low: 'Low Blood Pressure Alert (Demo)',
+    target: (name, dev) => name + ' · ' + dev,
+    deviceLabel: (i) => 'Demo Monitor ' + i,
+    submitted: (sys, dia, hr) => `${sys}/${dia} mmHg · Pulse ${hr} bpm`,
+    measuredAt: 'Measured at', device: 'Device', countdown: 'Countdown', countdownNone: 'Countdown —',
+    cuffPressure: (p) => 'Cuff pressure ' + p + ' mmHg', cuffSvg: 'Cuff inflation diagram',
+    standby: 'Standby · Tap Start Measurement', phaseDone: 'Measurement complete · Submitted',
+    phaseDoneSub: 'New reading saved; the spoken reply now reflects the latest value',
+    phaseInflate: (s) => 'Inflating · ' + s + ' s', phaseInflateTitle: 'Inflating cuff…',
+    phaseInflateSub: 'Simulating upper-arm cuff inflation (demo animation)',
+    phaseRelease: (s) => 'Measuring · ' + s + ' s', phaseReleaseTitle: 'Releasing and measuring…',
+    phaseReleaseSub: 'Detecting pulse wave to calculate systolic, diastolic and pulse',
+    phaseSending: 'Measurement complete · Submitting', phaseSendingTitle: 'Measurement complete · Submitting',
+    phaseSendingSub: (sys, dia, hr) => `Blood pressure ${sys}/${dia} mmHg, pulse ${hr} bpm`,
+    phaseCuffIdle: 'Standby · Cuff not inflated',
+    phaseIdleSub: 'Select values then tap Start Measurement to simulate a 5-second inflation and release',
+    autoOff: 'Off', autoNext: (s) => 'Next auto submission in ' + s + ' s',
+    voiceWait: 'Spoken reply will appear after submission', voiceRunning: 'Running one-click demo…',
+    voiceError: (m) => 'Error: ' + m, voiceHeartbeat: (ok) => 'Device online: ' + (ok ? 'Yes' : 'No'),
+    errorInit: (m) => 'Initialization failed: ' + m, errorAlert: 'Systolic must be greater than diastolic',
+    noteItemMeta: 'In-app notification', familyLabel: 'Family'
+  }
+};
+const L = () => (COPY[I18n.getLocale()] || COPY.zh);
 
 function fmt(n){ return Number(n); }
 function syncInputs(){
+  const c = L();
   const sys = fmt($('sysNum').value), dia = fmt($('diaNum').value), pulse = fmt($('pulseNum').value);
   $('sysRange').value = sys; $('diaRange').value = dia; $('pulseRange').value = pulse;
   $('lcdSys').textContent = sys; $('lcdDia').textContent = dia; $('lcdPulse').textContent = pulse;
@@ -245,21 +307,55 @@ async function post(path, body){
   const r = await fetch(path, {method:'POST',headers,body:JSON.stringify(body||{})});
   return r.json();
 }
-async function refresh(){
+function deviceLabel(deviceId){
+  const c = L();
+  const idx = String(deviceId || '').match(/(\d+)$/);
+  return I18n.isDebug() ? deviceId : c.deviceLabel(idx ? idx[1] : '1');
+}
+function elderLabel(id){
+  const e = PANEL.elders.find(x => String(x.id) === String(id));
+  return e ? I18n.loc('names', e.name) : (I18n.getLocale() === 'zh' ? '演示老人' : 'Demo Senior');
+}
+function alertLabel(title){
+  return I18n.loc('alerts', title) || title;
+}
+function notifContent(n){
+  const c = L();
+  const m = String(n.content || '').match(/(\d+)\/(\d+).*?(\d+)\/(\d+).*?(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})/);
+  if (!m) return I18n.loc('notes', n.content);
+  const high = n.title && n.title.indexOf('偏高') >= 0;
+  const dev = I18n.isDebug() ? n.content.match(/设备 ([^（]+)/)?.[1] : deviceLabel(n.content.match(/设备 ([^（]+)/)?.[1] || '');
+  if (I18n.getLocale() === 'zh') {
+    return `设备 ${dev} 上报血压 ${m[1]}/${m[2]} 毫米汞柱，${high ? '超过' : '低于'}演示阈值 ${m[3]}/${m[4]}；测量时间 ${m[5]}。仅站内通知，非医疗诊断依据。`;
+  }
+  return `Demo Monitor ${dev.replace(/\D/g, '') || '1'} reported ${m[1]}/${m[2]} mmHg, ${high ? 'above' : 'below'} the demo threshold ${m[3]}/${m[4]}. Measured at ${m[5]}. In-app notification only, not a medical diagnosis.`;
+}
+
+function refresh(){
+  const c = L();
+  $('deviceStatus').innerHTML = (lastDevices.length ? lastDevices.map(d =>
+    `<div class="status-item"><span>${elderLabel(d.elderUserId)} · ${deviceLabel(d.deviceId)}</span>
+     <span class="badge ${d.online?'ok':'warn'}">${d.online?c.online:c.offline}</span></div>`).join('')
+    : `<div class="muted">${c.noDevice}</div>`) +
+    (I18n.isDebug() ? lastDevices.map(d => `<div class="status-item"><span>${d.deviceId} / ${d.elderUserId}</span><span>${d.online?c.online:c.offline}</span></div>`).join('') : '');
+  $('notifications').innerHTML = lastNotif.length ? lastNotif.map(n =>
+    `<div class="note-item"><span class="badge ${n.severity==='HIGH'?'danger':'warn'}">${alertLabel(n.title)}</span>
+     <div class="muted">${notifContent(n)}</div><div class="muted">${n.createdAt} · ${c.familyLabel} · ${c.noteItemMeta}</div></div>`).join('')
+    : `<div class="muted">${c.noNotif}</div>`;
+  $('events').textContent = (lastEvents||[]).slice(-8).reverse().map(e => `[${e.time}] ${e.kind}: ${e.detail}`).join('\n');
+}
+async function poll(){
   try{
     const st = await (await fetch('/iot-api/device/status')).json();
-    $('deviceStatus').innerHTML = (st.devices||[]).map(d =>
-      `<div class="status-item"><span>${d.deviceId} · ${d.model||'DEMO-BP'} · 老人 #${d.elderUserId}</span>
-       <span class="badge ${d.online?'ok':'warn'}">${d.online?'在线':'离线'}</span></div>`).join('') || '<div class="muted">尚无设备心跳记录</div>';
-    $('notifications').innerHTML = (st.familyNotifications||[]).map(n =>
-      `<div class="note-item"><span class="badge ${n.severity==='HIGH'?'danger':'warn'}">${n.alertType}</span><strong>${n.title}</strong>
-       <div class="muted">${n.content}</div><div class="muted">${n.createdAt} · 家属 #${n.familyUserId} · 站内通知记录</div></div>`).join('')
-      || '<div class="muted">暂无告警通知</div>';
+    lastDevices = st.devices || [];
+    lastNotif = st.familyNotifications || [];
     const ev = await (await fetch('/iot-api/events')).json();
-    $('events').textContent = (ev||[]).slice(-8).reverse().map(e => `[${e.time}] ${e.kind}: ${e.detail}`).join('\n');
-  }catch(e){ $('events').textContent = '刷新失败：' + e.message; }
+    lastEvents = ev || [];
+    refresh();
+  }catch(e){ $('events').textContent = L().refreshFail + (I18n.isDebug() ? ': ' + e.message : ''); }
 }
 function setPhase(state, title, sub, pct, pressure, countdown){
+  const c = L();
   $('lcdState').textContent = state;
   $('lcdLive').classList.toggle('measuring', pct > 0 && pct < 100);
   $('phaseTitle').textContent = title;
@@ -268,44 +364,47 @@ function setPhase(state, title, sub, pct, pressure, countdown){
   $('measureBar').classList.toggle('measuring', pct > 0 && pct < 100);
   $('cuffFill').setAttribute('width', (70 * pct / 100).toFixed(1));
   $('heartIcon').setAttribute('fill', pct > 0 && pct < 100 ? '#dc2626' : '#94a3b8');
-  $('pressureText').textContent = '袖带压力 ' + pressure + ' mmHg';
-  $('countdownText').textContent = countdown;
+  $('pressureText').textContent = c.cuffPressure(pressure);
+  $('countdownText').textContent = countdown === '—' ? c.countdownNone : countdown;
 }
 async function submitReport(measuredAt){
+  const c = L();
   const elderId = +$('elderSelect').value, deviceId = $('deviceSelect').value;
   const protocol = $('protocolSelect').value;
   const body = {deviceId, elderUserId:elderId, systolic:fmt($('sysNum').value),
     diastolic:fmt($('diaNum').value), heartRate:fmt($('pulseNum').value),
     protocol, model: selectedDevice().model, measuredAt};
-  const elderName = selectedElder().name;
-  $('resStatus').textContent = '上报中…';
-  $('resTarget').textContent = elderName + ' / ' + deviceId;
+  const elderName = elderLabel(elderId);
+  $('resStatus').textContent = c.statusSubmitting;
+  $('resTarget').textContent = c.target(elderName, deviceLabel(deviceId));
   try{
     await post('/iot-api/device/heartbeat', {deviceId, elderUserId:elderId, model:body.model});
     const res = await post('/iot-api/device/report', body);
     const voice = await post('/api/voice/query', {text:'帮我查一下上次量的血压', elderUserId:elderId, mode:'rule'});
     const data = res.data || res;
     const alert = data.alert || null;
-    $('resStatus').innerHTML = '<span class="badge ok">上报成功</span>';
-    $('resBp').textContent = body.systolic + '/' + body.diastolic + ' mmHg · 心率 ' + body.heartRate;
+    lastSubmit = { alert, voice: voice.data?.answer || '', bp: body };
+    $('resStatus').innerHTML = '<span class="badge ok">' + c.statusOk + '</span>';
+    $('resBp').textContent = c.submitted(body.systolic, body.diastolic, body.heartRate);
     $('resAlert').innerHTML = alert
-      ? `<span class="badge ${alert.severity==='HIGH'?'danger':'warn'}">${alert.title}</span>`
-      : '<span class="badge ok">正常范围（无告警）</span>';
+      ? `<span class="badge ${alert.severity==='HIGH'?'danger':'warn'}">${alertLabel(alert.title)}</span>`
+      : '<span class="badge ok">' + c.normalRange + '</span>';
     $('resSource').textContent = 'IOT:' + protocol + ':' + deviceId;
-    $('resVoice').textContent = '🔊 ' + (voice.data?.answer || voice.message || '—');
-    $('lcdTime').textContent = '测量时间：' + (measuredAt || body.measuredAt || '刚刚');
-    $('lcdDevice').textContent = '设备：' + deviceId;
-    setPhase('已上报 · 等待下一次测量', '测量完成 · 已上报后端', '新血压已写入 MySQL 并刷新 Redis 最新血压缓存，语音查询即刻读到新值', 100, 0, '完成');
+    $('resVoice').textContent = '🔊 ' + I18n.locVoice(lastSubmit.voice, body);
+    $('lcdTime').textContent = c.measuredAt + (I18n.getLocale()==='zh'?'：':': ') + (measuredAt || body.measuredAt || (I18n.getLocale()==='zh'?'刚刚':'Just now'));
+    $('lcdDevice').textContent = c.device + (I18n.getLocale()==='zh'?'：':': ') + deviceLabel(deviceId);
+    setPhase(c.phaseDone, c.phaseDoneTitle, c.phaseDoneSub, 100, 0, I18n.getLocale()==='zh'?'完成':'Done');
   }catch(e){
-    $('resStatus').innerHTML = '<span class="badge danger">上报失败</span>';
-    $('resVoice').textContent = '错误：' + e.message;
+    $('resStatus').innerHTML = '<span class="badge danger">' + c.statusFail + '</span>';
+    $('resVoice').textContent = c.voiceError(e.message);
   }
-  await refresh();
+  await poll();
 }
 function measureCountdown(){
   if(measuring) return;
+  const c = L();
   const sys = fmt($('sysNum').value), dia = fmt($('diaNum').value);
-  if(!(sys > dia)){ alert('收缩压必须大于舒张压'); return; }
+  if(!(sys > dia)){ alert(c.errorAlert); return; }
   measuring = true; $('btnMeasure').disabled = true; $('btnDirect').disabled = true;
   const now = new Date();
   const measuredAt = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
@@ -315,23 +414,26 @@ function measureCountdown(){
     const pct = Math.min(100, Math.round(t / total * 100));
     const left = Math.max(0, Math.ceil((total - t) / 1000));
     const pressure = t < 2500 ? Math.round(pct / 50 * 180) : Math.round((100 - pct) / 50 * 180);
-    if(t < 2500) setPhase('充气中 · ' + left + 's', '袖带充气加压中…', '模拟上臂式血压计充气过程（演示动画）', pct, pressure, left + 's');
-    else setPhase('放气测量中 · ' + left + 's', '放气并测量血压与脉搏…', '检测柯氏音与脉搏波，计算 SYS / DIA / PULSE', pct, pressure, left + 's');
+    if(t < 2500) setPhase(c.phaseInflate(left), c.phaseInflateTitle, c.phaseInflateSub, pct, pressure, left + (I18n.getLocale()==='zh'?' 秒':' s'));
+    else setPhase(c.phaseRelease(left), c.phaseReleaseTitle, c.phaseReleaseSub, pct, pressure, left + (I18n.getLocale()==='zh'?' 秒':' s'));
     if(t >= total){
       clearInterval(tick); measuring = false; $('btnMeasure').disabled = false; $('btnDirect').disabled = false;
-      setPhase('测量完成 · 正在上报', '测量完成 · 正在上报后端', '血压 ' + sys + '/' + dia + ' mmHg，心率 ' + fmt($('pulseNum').value) + ' 次/分', 100, 0, '0s');
+      setPhase(c.phaseSending, c.phaseSendingTitle, c.phaseSendingSub(sys, dia, fmt($('pulseNum').value)), 100, 0, I18n.getLocale()==='zh'?'0 秒':'0 s');
       submitReport(measuredAt);
     }
   }, 100);
 }
-function selectedElder(){ return PANEL.elders.find(e => String(e.id) === String($('elderSelect').value)) || {name:'演示老人'}; }
+function selectedElder(){ return PANEL.elders.find(e => String(e.id) === String($('elderSelect').value)) || {name:'演示老人甲'}; }
 function selectedDevice(){ return PANEL.devices.find(d => d.deviceId === $('deviceSelect').value) || {deviceId:$('deviceSelect').value, model:'DEMO-BP-100'}; }
 
 function populate(){
-  $('elderSelect').innerHTML = PANEL.elders.map(e => `<option value="${e.id}">${e.name}（#${e.id} · ${e.contactCode||'ELDER'}）</option>`).join('');
-  $('deviceSelect').innerHTML = PANEL.devices.map(d => `<option value="${d.deviceId}" data-elder="${d.elderUserId}" data-model="${d.model||'DEMO-BP-100'}">${d.deviceId}（${d.model||'DEMO-BP-100'} · 老人 #${d.elderUserId}）</option>`).join('');
+  const c = L();
+  $('elderSelect').innerHTML = PANEL.elders.map(e =>
+    `<option value="${e.id}">${I18n.loc('names', e.name)}</option>`).join('');
+  $('deviceSelect').innerHTML = PANEL.devices.map(d =>
+    `<option value="${d.deviceId}" data-elder="${d.elderUserId}" data-model="${d.model||'DEMO-BP-100'}">${deviceLabel(d.deviceId)}${I18n.isDebug() ? ' (' + d.model + ')' : ''}</option>`).join('');
   $('presets').innerHTML = PANEL.presets.map(p =>
-    `<button class="preset ${p.key}" data-sys="${p.systolic}" data-dia="${p.diastolic}" data-pulse="${p.heartRate}"><span class="tag"></span>${p.label} ${p.systolic}/${p.diastolic}/${p.heartRate}</button>`).join('');
+    `<button class="preset ${p.key}" data-sys="${p.systolic}" data-dia="${p.diastolic}" data-pulse="${p.heartRate}"><span class="tag"></span>${I18n.loc('presetLabels', p.label)} ${p.systolic}/${p.diastolic}/${p.heartRate}</button>`).join('');
   document.querySelectorAll('.preset').forEach(b => b.onclick = () => {
     $('sysNum').value = b.dataset.sys; $('diaNum').value = b.dataset.dia; $('pulseNum').value = b.dataset.pulse; syncInputs();
   });
@@ -342,20 +444,18 @@ function populate(){
   syncInputs();
 }
 function toggleAuto(){
+  const c = L();
   const on = $('autoToggle').checked;
   if(on){
     autoLeft = +$('autoInterval').value;
-    $('autoCount').textContent = '下次自动上报 ' + autoLeft + 's';
+    $('autoCount').textContent = c.autoNext(autoLeft);
     autoTimer = setInterval(() => {
       autoLeft -= 1;
-      if(autoLeft <= 0){
-        autoLeft = +$('autoInterval').value;
-        measureCountdown();
-      }
-      $('autoCount').textContent = '下次自动上报 ' + autoLeft + 's';
+      if(autoLeft <= 0){ autoLeft = +$('autoInterval').value; measureCountdown(); }
+      $('autoCount').textContent = c.autoNext(autoLeft);
     }, 1000);
   }else{
-    clearInterval(autoTimer); autoTimer = null; $('autoCount').textContent = '未开启';
+    clearInterval(autoTimer); autoTimer = null; $('autoCount').textContent = c.autoOff;
   }
 }
 $('autoToggle').onchange = toggleAuto;
@@ -363,27 +463,64 @@ $('autoInterval').onchange = () => { if($('autoToggle').checked){ clearInterval(
 $('btnMeasure').onclick = measureCountdown;
 $('btnDirect').onclick = () => submitReport();
 $('btnHeartbeat').onclick = async() => {
+  const c = L();
   const r = await post('/iot-api/device/heartbeat', {deviceId:$('deviceSelect').value, elderUserId:+$('elderSelect').value, model:selectedDevice().model});
-  $('resStatus').textContent = '心跳已发送'; $('resVoice').textContent = '设备在线：' + (r.data?.online ?? true);
-  await refresh();
+  $('resStatus').textContent = c.statusHeartbeat; $('resVoice').textContent = c.voiceHeartbeat(r.data?.online ?? true);
+  await poll();
 };
-$('oneClick').onclick = async() => { $('resVoice').textContent = '一键演示执行中…'; const r = await post('/iot-api/demo/one-click',{systolic:152,diastolic:96,heartRate:88});
-  $('resStatus').textContent = '一键演示完成'; $('resBp').textContent = '152/96 mmHg · 心率 88';
-  $('resAlert').innerHTML = '<span class="badge danger">血压偏高阈值提醒（演示）</span>';
-  $('resVoice').textContent = '🔊 ' + (r.voice?.answer||'—'); await refresh(); };
+$('oneClick').onclick = async() => {
+  const c = L();
+  $('resVoice').textContent = c.voiceRunning;
+  const r = await post('/iot-api/demo/one-click',{systolic:152,diastolic:96,heartRate:88});
+  $('resStatus').textContent = c.statusOneClick;
+  $('resBp').textContent = c.submitted(152, 96, 88);
+  $('resAlert').innerHTML = '<span class="badge danger">' + c.elevated + '</span>';
+  $('resVoice').textContent = '🔊 ' + I18n.locVoice(r.voice?.answer, { systolic:152, diastolic:96 });
+  await poll();
+};
 $('normalReport').onclick = async() => { $('sysNum').value=128; $('diaNum').value=82; $('pulseNum').value=72; syncInputs(); await submitReport(); };
+
+function applyLocale(){
+  const c = L();
+  $('unitBpLcd').textContent = c.bp; $('unitBpLcd2').textContent = c.bp;
+  $('unitBpmLcd').textContent = c.bpm; $('unitCtrlBp').textContent = c.bp;
+  $('unitCtrlBp2').textContent = c.bp; $('unitCtrlBpm').textContent = c.bpm;
+  $('svgCuff').textContent = c.cuffSvg;
+  $('countdownText').textContent = c.countdownNone;
+  $('pressureText').textContent = c.cuffPressure(0);
+  $('autoCount').textContent = $('autoToggle').checked ? c.autoNext(autoLeft) : c.autoOff;
+  if(!measuring && $('lcdState').textContent !== c.standby){
+    $('lcdState').textContent = $('phaseTitle').textContent === c.phaseCuffIdle ? c.standby : c.phaseDone;
+  }
+  if(lastSubmit){
+    $('resBp').textContent = c.submitted(lastSubmit.bp.systolic, lastSubmit.bp.diastolic, lastSubmit.bp.heartRate);
+    $('resAlert').innerHTML = lastSubmit.alert
+      ? `<span class="badge ${lastSubmit.alert.severity==='HIGH'?'danger':'warn'}">${alertLabel(lastSubmit.alert.title)}</span>`
+      : '<span class="badge ok">' + c.normalRange + '</span>';
+    $('resVoice').textContent = '🔊 ' + I18n.locVoice(lastSubmit.voice, lastSubmit.bp);
+    $('resTarget').textContent = c.target(elderLabel(+$('elderSelect').value), deviceLabel($('deviceSelect').value));
+  }
+  $('lcdDevice').textContent = c.device + (I18n.getLocale()==='zh'?'：':': ') + deviceLabel($('deviceSelect').value);
+  if(!lastSubmit) $('lcdTime').textContent = c.measuredAt + (I18n.getLocale()==='zh'?'：':': ') + (I18n.getLocale()==='zh'?'等待开始':'Awaiting start');
+  if (!lastNotif.length) $('notifications').textContent = c.loading;
+  populate();
+  refresh();
+}
 
 (async function init(){
   try{
     await authHeaders();
     PANEL = await (await fetch('/iot-api/panel/config')).json();
     const health = await (await fetch('/iot-api/health')).json();
-    $('pillBackend').textContent = '后端 8081 · ' + (health.backend||'UP');
+    $('pillBackend').textContent = I18n.isDebug() ? ('后端 8081 · ' + (health.backend||'UP')) : (I18n.getLocale()==='zh' ? '服务已连接' : 'Service connected');
     $('pillMqtt').textContent = 'MQTT ' + health.mqttPort;
     populate();
-  }catch(e){ $('resVoice').textContent = '初始化失败：' + e.message; }
-  await refresh(); setInterval(refresh, 8000);
+  }catch(e){ $('resVoice').textContent = L().errorInit(e.message); }
+  applyLocale(); await poll(); setInterval(poll, 8000);
 })();
+I18n.init();
+applyLocale();
+I18n.onChange(applyLocale);
 </script>
 </body>
 </html>

@@ -1,0 +1,470 @@
+import { ref } from 'vue'
+
+export type Locale = 'zh' | 'en'
+const STORAGE_KEY = 'eldercare_locale'
+const DEBUG_KEY = 'eldercare_debug'
+
+const messages: Record<Locale, Record<string, any>> = {
+  zh: {
+    common: {
+      langToggle: '切换英文',
+      elderTitle: '大字适老模式',
+      elderOn: '已开启 · 大字号、高对比度、大按钮',
+      elderOff: '点击开启适老界面',
+      loading: '正在加载…',
+      connecting: '正在连接服务…',
+      retry: '重新连接',
+      reload: '重新加载',
+      submit: '确认提交',
+      submitting: '提交中…',
+      cancel: '取消',
+      none: '无',
+      empty: '暂无记录',
+      demoNotice: '全部演示数据均为虚构',
+      retryFailed: '加载失败，请稍后重试'
+    },
+    nav: {
+      home: '智慧养老 · 家属与护理端',
+      appointment: '上门服务预约',
+      orders: '服务订单',
+      orderDetail: '订单详情',
+      health: '老人健康数据',
+      tasks: '护理任务',
+      taskRecord: '提交服务记录'
+    },
+    home: {
+      heroTitle: '智慧养老 · 家属与护理端',
+      heroSub: '全部演示数据均为虚构',
+      serviceStatus: '服务状态',
+      connected: '已连接',
+      latestBp: '演示老人甲 · 最近一次血压',
+      measuredAt: '测量时间：',
+      source: '来源：',
+      askVoice: '模拟语音查血压',
+      asking: '查询中…',
+      voicePrefix: '播报：',
+      voiceFail: '语音查询失败',
+      familySection: '家属端',
+      caregiverSection: '护理员端',
+      serviceBooking: '服务预约',
+      orderList: '订单列表',
+      healthData: '健康数据',
+      orderDetailBtn: '订单详情',
+      latestOrders: '最新订单',
+      taskList: '护理任务列表（{n} 笔订单）',
+      loadError: '服务数据加载失败',
+      unitBp: '毫米汞柱',
+      sourceApp: '手机上报',
+      sourceDemo: '演示数据',
+      sourceMonitor: '血压计上报'
+    },
+    appointment: {
+      title: '家属上门服务预约',
+      subtitle: '全部演示数据均为虚构',
+      serviceType: '服务类型',
+      serviceDate: '服务日期',
+      serviceSlot: '服务时段',
+      address: '服务地址',
+      remark: '备注',
+      idempotencyKey: '防重复提交标识',
+      confirmSubmit: '确认预约',
+      submitSuccess: '预约成功：{service} {date} {slot}',
+      submitFail: '预约提交失败',
+      loadFail: '预约列表加载失败',
+      cancelFail: '取消预约失败',
+      existing: '已有预约（演示老人甲）',
+      cancelBooking: '取消预约',
+      empty: '暂无预约',
+      datePlaceholder: '请选择日期'
+    },
+    orders: {
+      title: '服务订单列表',
+      all: '全部',
+      orderNo: '订单号：{no}',
+      timeSlot: '服务时段：{slot}',
+      address: '地址：{addr}',
+      viewDetail: '点击查看订单详情',
+      empty: '暂无订单',
+      loadFail: '订单加载失败'
+    },
+    orderDetail: {
+      title: '订单详情',
+      orderNo: '订单号：{no}',
+      serviceSlot: '服务时段：{slot}',
+      serviceAddress: '服务地址：{addr}',
+      people: '家属：{family} · 老人：{elder} · 护理员：{caregiver}',
+      createdAt: '创建时间：{time}',
+      remark: '备注：{text}',
+      advance: '推进状态：{from} → {to}',
+      completed: '订单已完成',
+      updateSuccess: '状态已更新为「{status}」',
+      flowFail: '状态流转失败',
+      loadFail: '订单详情加载失败',
+      unassigned: '待分配',
+      noRemark: '无'
+    },
+    health: {
+      title: '演示老人甲 · 健康数据',
+      subtitle: '血压、心率、血糖，按测量时间倒序',
+      recordTime: '测量时间：{time}',
+      sourceApp: '手机上报',
+      sourceDemo: '演示数据',
+      sourceMonitor: '血压计上报',
+      quickReport: '快捷上报血压',
+      systolic: '收缩压（毫米汞柱）',
+      diastolic: '舒张压（毫米汞柱）',
+      systolicPlaceholder: '如 138',
+      diastolicPlaceholder: '如 86',
+      submitBp: '提交血压测量值',
+      success: '血压上报成功，记录已更新',
+      fail: '血压上报失败',
+      validation: '请填写收缩压和舒张压',
+      loadFail: '健康数据加载失败',
+      unitBpm: '次/分',
+      unitGlucose: '毫摩尔/升',
+      unitBp: '毫米汞柱'
+    },
+    tasks: {
+      heroTitle: '护理员工作台',
+      heroSub: '演示护理员丙 · 任务接单与服务记录',
+      taskNo: '任务 {n}',
+      elderLabel: '老人：{name}',
+      orderLabel: '关联订单：{no}',
+      dueTime: '计划时间：{time}',
+      serviceNote: '服务记录：{text}',
+      measuredBp: '测量血压：{sys}/{dia} {unit} · 心率 {hr} {bpm}',
+      accept: '确认接单',
+      goRecord: '提交服务记录',
+      empty: '暂无护理任务',
+      acceptSuccess: '任务 {n} 已接单',
+      acceptFail: '接单失败',
+      loadFail: '护理任务加载失败'
+    },
+    taskRecord: {
+      title: '提交服务记录',
+      taskNo: '任务 {n} · {service}',
+      noteLabel: '服务记录文字',
+      notePlaceholder: '请输入本次护理服务情况',
+      systolic: '收缩压',
+      diastolic: '舒张压',
+      heartRate: '心率',
+      glucose: '血糖（毫摩尔/升）',
+      submit: '确认提交服务记录',
+      submitting: '提交中…',
+      success: '服务记录已提交，测量值已写入健康档案',
+      fail: '提交失败',
+      loadFail: '任务加载失败'
+    },
+    voice: {
+      query: '帮我查一下上次量的血压',
+      asking: '正在查询…',
+      prefix: '播报：',
+      answer: '最近一次血压为 {sys} 比 {dia} 毫米汞柱，测量时间 {time}。',
+      noData: '暂未查到最近一次血压记录，请先上报测量值。',
+      fail: '语音查询失败'
+    },
+    map: {
+      services: {
+        '助浴护理': '助浴护理', '康复按摩': '康复按摩', '上门测血压': '上门测血压', '陪伴问诊': '陪伴问诊'
+      },
+      statuses: {
+        PENDING: '待接单', ACCEPTED: '已接单', IN_SERVICE: '服务中', COMPLETED: '已完成',
+        ASSIGNED: '待接单', BOOKED: '已预约'
+      },
+      recordTypes: { BLOOD_PRESSURE: '血压', HEART_RATE: '心率', BLOOD_GLUCOSE: '血糖' },
+      sources: {
+        H5_DEMO: '手机上报', DEMO: '演示数据',
+        'IOT:MQTT:BP-DEMO-001': '血压计上报', 'IOT:MQTT:BP-DEMO-002': '血压计上报',
+        'IOT:HTTP:BP-DEMO-001': '血压计上报', 'IOT:HTTP:BP-DEMO-002': '血压计上报'
+      },
+      names: {
+        '演示老人甲': '演示老人甲', '演示老人乙': '演示老人乙', '演示老人丁': '演示老人丁',
+        '演示家属乙': '演示家属乙', '演示家属戊': '演示家属戊', '演示护理员丙': '演示护理员丙'
+      },
+      addresses: {
+        '演示小区 1 号楼 101': '演示小区 1 号楼 101',
+        '演示小区 2 号楼 202': '演示小区 2 号楼 202',
+        '演示服务站 A': '演示服务站 A'
+      },
+      notes: {
+        '虚构演示数据': '虚构演示数据', '虚构演示订单': '虚构演示订单', '虚构演示预约': '虚构演示预约',
+        '已完成上门护理，测量生命体征并叮嘱按时用药': '已完成上门护理，测量生命体征并叮嘱按时用药'
+      }
+    }
+  },
+  en: {
+    common: {
+      langToggle: 'Switch to Chinese',
+      elderTitle: 'Large Text Mode',
+      elderOn: 'Enabled · Larger text, higher contrast, larger buttons',
+      elderOff: 'Tap to enable accessible view',
+      loading: 'Loading…',
+      connecting: 'Connecting to service…',
+      retry: 'Reconnect',
+      reload: 'Reload',
+      submit: 'Confirm',
+      submitting: 'Submitting…',
+      cancel: 'Cancel',
+      none: 'None',
+      empty: 'No records yet',
+      demoNotice: 'All demo data is fictional',
+      retryFailed: 'Failed to load. Please try again.'
+    },
+    nav: {
+      home: 'Elder Care · Family & Staff',
+      appointment: 'Home Visit Booking',
+      orders: 'Service Orders',
+      orderDetail: 'Order Details',
+      health: 'Health Records',
+      tasks: 'Care Tasks',
+      taskRecord: 'Submit Care Record'
+    },
+    home: {
+      heroTitle: 'Elder Care · Family & Staff',
+      heroSub: 'All demo data is fictional',
+      serviceStatus: 'Service Status',
+      connected: 'Connected',
+      latestBp: 'Demo Senior A · Latest Blood Pressure',
+      measuredAt: 'Measured at: ',
+      source: 'Source: ',
+      askVoice: 'Ask Voice Assistant for Blood Pressure',
+      asking: 'Checking…',
+      voicePrefix: 'Spoken reply: ',
+      voiceFail: 'Voice query failed',
+      familySection: 'Family',
+      caregiverSection: 'Care Staff',
+      serviceBooking: 'Book a Visit',
+      orderList: 'Orders',
+      healthData: 'Health Records',
+      orderDetailBtn: 'Order Details',
+      latestOrders: 'Recent Orders',
+      taskList: 'Care Tasks ({n} orders)',
+      loadError: 'Failed to load service data',
+      unitBp: 'mmHg',
+      sourceApp: 'App Submission',
+      sourceDemo: 'Demo Record',
+      sourceMonitor: 'Monitor Reading'
+    },
+    appointment: {
+      title: 'Book a Home Visit',
+      subtitle: 'All demo data is fictional',
+      serviceType: 'Service Type',
+      serviceDate: 'Service Date',
+      serviceSlot: 'Time Slot',
+      address: 'Service Address',
+      remark: 'Notes',
+      idempotencyKey: 'Duplicate Submission Key',
+      confirmSubmit: 'Confirm Booking',
+      submitSuccess: 'Booking confirmed: {service} on {date}, {slot}',
+      submitFail: 'Failed to submit booking',
+      loadFail: 'Failed to load bookings',
+      cancelFail: 'Failed to cancel booking',
+      existing: 'Existing Bookings (Demo Senior A)',
+      cancelBooking: 'Cancel Booking',
+      empty: 'No bookings yet',
+      datePlaceholder: 'Select a date'
+    },
+    orders: {
+      title: 'Service Orders',
+      all: 'All',
+      orderNo: 'Order number: {no}',
+      timeSlot: 'Time slot: {slot}',
+      address: 'Address: {addr}',
+      viewDetail: 'Tap to view order details',
+      empty: 'No orders yet',
+      loadFail: 'Failed to load orders'
+    },
+    orderDetail: {
+      title: 'Order Details',
+      orderNo: 'Order number: {no}',
+      serviceSlot: 'Time slot: {slot}',
+      serviceAddress: 'Service address: {addr}',
+      people: 'Family: {family} · Senior: {elder} · Caregiver: {caregiver}',
+      createdAt: 'Created at: {time}',
+      remark: 'Notes: {text}',
+      advance: 'Advance status: {from} → {to}',
+      completed: 'Order completed',
+      updateSuccess: 'Status updated to {status}',
+      flowFail: 'Failed to update status',
+      loadFail: 'Failed to load order details',
+      unassigned: 'Unassigned',
+      noRemark: 'None'
+    },
+    health: {
+      title: 'Demo Senior A · Health Records',
+      subtitle: 'Blood pressure, heart rate and glucose, newest first',
+      recordTime: 'Measured at: {time}',
+      sourceApp: 'App Submission',
+      sourceDemo: 'Demo Record',
+      sourceMonitor: 'Monitor Reading',
+      quickReport: 'Quick Blood Pressure Entry',
+      systolic: 'Systolic (mmHg)',
+      diastolic: 'Diastolic (mmHg)',
+      systolicPlaceholder: 'e.g. 138',
+      diastolicPlaceholder: 'e.g. 86',
+      submitBp: 'Submit Reading',
+      success: 'Reading saved and health records updated',
+      fail: 'Failed to submit reading',
+      validation: 'Please enter both systolic and diastolic values',
+      loadFail: 'Failed to load health records',
+      unitBpm: 'bpm',
+      unitGlucose: 'mmol/L',
+      unitBp: 'mmHg'
+    },
+    tasks: {
+      heroTitle: 'Caregiver Workspace',
+      heroSub: 'Demo Caregiver C · Accept tasks and submit care records',
+      taskNo: 'Task {n}',
+      elderLabel: 'Senior: {name}',
+      orderLabel: 'Linked order: {no}',
+      dueTime: 'Scheduled: {time}',
+      serviceNote: 'Care note: {text}',
+      measuredBp: 'Blood pressure: {sys}/{dia} {unit} · Heart rate {hr} {bpm}',
+      accept: 'Accept Task',
+      goRecord: 'Submit Care Record',
+      empty: 'No care tasks yet',
+      acceptSuccess: 'Task {n} accepted',
+      acceptFail: 'Failed to accept task',
+      loadFail: 'Failed to load care tasks'
+    },
+    taskRecord: {
+      title: 'Submit Care Record',
+      taskNo: 'Task {n} · {service}',
+      noteLabel: 'Care Note',
+      notePlaceholder: 'Describe this home care visit',
+      systolic: 'Systolic',
+      diastolic: 'Diastolic',
+      heartRate: 'Heart Rate',
+      glucose: 'Glucose (mmol/L)',
+      submit: 'Submit Care Record',
+      submitting: 'Submitting…',
+      success: 'Care record submitted and health records updated',
+      fail: 'Failed to submit care record',
+      loadFail: 'Failed to load task'
+    },
+    voice: {
+      query: 'What was my last blood pressure reading?',
+      asking: 'Checking…',
+      prefix: 'Spoken reply: ',
+      answer: 'Your latest blood pressure is {sys} over {dia} mmHg, measured at {time}.',
+      noData: 'No recent blood pressure reading was found. Please submit a reading first.',
+      fail: 'Voice query failed'
+    },
+    map: {
+      services: {
+        '助浴护理': 'Bathing Care', '康复按摩': 'Rehabilitation Massage',
+        '上门测血压': 'Home Blood Pressure Check', '陪伴问诊': 'Companion Consultation'
+      },
+      statuses: {
+        PENDING: 'Awaiting Acceptance', ACCEPTED: 'Accepted', IN_SERVICE: 'In Service', COMPLETED: 'Completed',
+        ASSIGNED: 'Awaiting Acceptance', BOOKED: 'Booked'
+      },
+      recordTypes: { BLOOD_PRESSURE: 'Blood Pressure', HEART_RATE: 'Heart Rate', BLOOD_GLUCOSE: 'Blood Glucose' },
+      sources: {
+        H5_DEMO: 'App Submission', DEMO: 'Demo Record',
+        'IOT:MQTT:BP-DEMO-001': 'Monitor Reading', 'IOT:MQTT:BP-DEMO-002': 'Monitor Reading',
+        'IOT:HTTP:BP-DEMO-001': 'Monitor Reading', 'IOT:HTTP:BP-DEMO-002': 'Monitor Reading'
+      },
+      names: {
+        '演示老人甲': 'Demo Senior A', '演示老人乙': 'Demo Senior B', '演示老人丁': 'Demo Senior D',
+        '演示家属乙': 'Demo Family B', '演示家属戊': 'Demo Family E', '演示护理员丙': 'Demo Caregiver C'
+      },
+      addresses: {
+        '演示小区 1 号楼 101': 'Demo Community, Bldg 1, Unit 101',
+        '演示小区 2 号楼 202': 'Demo Community, Bldg 2, Unit 202',
+        '演示服务站 A': 'Demo Service Station A'
+      },
+      notes: {
+        '虚构演示数据': 'Fictional demo data', '虚构演示订单': 'Fictional demo order', '虚构演示预约': 'Fictional demo booking',
+        '已完成上门护理，测量生命体征并叮嘱按时用药': 'Home care completed; vital signs checked and medication reminders given'
+      }
+    }
+  }
+}
+
+function readLocale(): Locale {
+  try {
+    // #ifdef H5
+    if (typeof window !== 'undefined') {
+      const q = new URLSearchParams(window.location.search).get('lang')
+      if (q === 'en' || q === 'zh') return q
+      return localStorage.getItem(STORAGE_KEY) === 'en' ? 'en' : 'zh'
+    }
+    // #endif
+    return uni.getStorageSync(STORAGE_KEY) === 'en' ? 'en' : 'zh'
+  } catch (e) { return 'zh' }
+}
+
+export const locale = ref<Locale>(readLocale())
+
+export function initI18n() {
+  setLocale(locale.value)
+}
+
+export function setLocale(next: Locale) {
+  locale.value = next === 'en' ? 'en' : 'zh'
+  try {
+    uni.setStorageSync(STORAGE_KEY, locale.value)
+    // #ifdef H5
+    if (typeof document !== 'undefined') document.documentElement.lang = locale.value === 'zh' ? 'zh-CN' : 'en'
+    // #endif
+  } catch (e) {}
+}
+
+export function toggleLocale() {
+  setLocale(locale.value === 'zh' ? 'en' : 'zh')
+}
+
+export function isDebug(): boolean {
+  try {
+    // #ifdef H5
+    if (typeof window !== 'undefined') {
+      if (new URLSearchParams(window.location.search).get('debug') === '1') return true
+      if (localStorage.getItem(DEBUG_KEY) === '1') return true
+    }
+    // #endif
+    return uni.getStorageSync(DEBUG_KEY) === '1'
+  } catch (e) { return false }
+}
+
+export function t(path: string, params?: Record<string, string | number>): string {
+  const parts = path.split('.')
+  let cur: any = messages[locale.value]
+  for (const p of parts) {
+    if (cur == null) return path
+    cur = cur[p]
+  }
+  let out = typeof cur === 'string' ? cur : ''
+  if (params) {
+    for (const [k, v] of Object.entries(params)) out = out.split('{' + k + '}').join(String(v))
+  }
+  return out
+}
+
+export function canonicalNote(value: string): string {
+  const enToZh: Record<string, string> = {
+    'Fictional demo data': '虚构演示数据',
+    'Fictional demo order': '虚构演示订单',
+    'Fictional demo booking': '虚构演示预约',
+    'Home care completed; vital signs checked and medication reminders given': '已完成上门护理，测量生命体征并叮嘱按时用药'
+  }
+  return enToZh[value] || value
+}
+
+export function mapValue(group: 'services' | 'statuses' | 'recordTypes' | 'sources' | 'names' | 'addresses' | 'notes', value?: string | null): string {
+  if (!value) return ''
+  const table = messages[locale.value].map[group] || {}
+  return table[value] || value
+}
+
+export function setNavTitle(key: string) {
+  uni.setNavigationBarTitle({ title: t(key) })
+}
+
+export function voiceAnswerLocalized(raw: string, latestBp?: { systolic?: number; diastolic?: number; measuredAt?: string } | null): string {
+  if (locale.value === 'zh') return raw
+  const m = String(raw || '').match(/(\d+)\s*比\s*(\d+)\s*毫米汞柱/)
+  if (m) return t('voice.answer', { sys: m[1], dia: m[2], time: latestBp?.measuredAt || '' })
+  if (latestBp?.systolic) return t('voice.answer', { sys: latestBp.systolic, dia: latestBp.diastolic, time: latestBp.measuredAt || '' })
+  return t('voice.noData')
+}

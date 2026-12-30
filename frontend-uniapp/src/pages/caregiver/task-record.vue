@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
+import { onShow } from '@dcloudio/uni-app'
 import { api, CareTask } from '../../api/endpoints'
 import { elderMode } from '../../api/elder-mode'
+import { t, isDebug, mapValue, canonicalNote, setNavTitle } from '../../i18n'
 import ElderToggle from '../../components/ElderToggle.vue'
+import LangToggle from '../../components/LangToggle.vue'
 
 const id = ref(2)
 const task = ref<CareTask | null>(null)
@@ -14,13 +17,14 @@ const glucose = ref('5.7')
 const error = ref('')
 const message = ref('')
 const submitting = ref(false)
+const debug = isDebug()
 
 async function load() {
   try {
     task.value = await api.careTasks(3)
-      .then(list => list.find(t => t.id === id.value) || null)
+      .then(list => list.find(item => item.id === id.value) || null)
   } catch (e: any) {
-    error.value = e?.message || '任务加载失败'
+    error.value = t('taskRecord.loadFail')
   }
 }
 
@@ -29,7 +33,7 @@ async function submit() {
   error.value = ''
   message.value = ''
   try {
-    const payload: Record<string, unknown> = { serviceNote: serviceNote.value }
+    const payload: Record<string, unknown> = { serviceNote: canonicalNote(serviceNote.value) }
     if (sys.value && dia.value) {
       payload.systolic = Number(sys.value)
       payload.diastolic = Number(dia.value)
@@ -37,14 +41,18 @@ async function submit() {
     if (heartRate.value) payload.heartRate = Number(heartRate.value)
     if (glucose.value) payload.glucoseValue = Number(glucose.value)
     const result = await api.submitTaskRecord(id.value, payload)
-    message.value = `服务记录已提交，任务状态：${result.status}；测量值已写入健康档案并刷新缓存`
+    message.value = t('taskRecord.success') + (debug ? ` [${result.status}]` : '')
   } catch (e: any) {
-    error.value = e?.message || '提交失败'
+    error.value = t('taskRecord.fail')
   } finally {
     submitting.value = false
   }
 }
 
+onShow(() => {
+  setNavTitle('nav.taskRecord')
+  serviceNote.value = mapValue('notes', '已完成上门护理，测量生命体征并叮嘱按时用药')
+})
 onMounted(() => {
   const pages = getCurrentPages()
   const current = pages[pages.length - 1] as any
@@ -55,37 +63,38 @@ onMounted(() => {
 
 <template>
   <view :class="['page-wrap', { 'elder-mode': elderMode.enabled }]">
+    <LangToggle />
     <ElderToggle />
     <view class="card">
-      <text class="title">提交服务记录</text>
-      <text class="subtitle">任务 #{{ id }} · {{ task?.serviceType || '加载中' }}</text>
+      <text class="title">{{ t('taskRecord.title') }}</text>
+      <text class="subtitle">{{ t('taskRecord.taskNo', { n: id, service: task ? mapValue('services', task.serviceType) : t('common.loading') }) }}</text>
 
       <view class="field">
-        <text class="field-label">服务记录文字</text>
-        <textarea class="textarea" v-model="serviceNote" placeholder="请输入本次护理服务情况" />
+        <text class="field-label">{{ t('taskRecord.noteLabel') }}</text>
+        <textarea class="textarea" v-model="serviceNote" :placeholder="t('taskRecord.notePlaceholder')" />
       </view>
       <view class="row">
         <view class="field" style="flex:1;">
-          <text class="field-label">收缩压</text>
+          <text class="field-label">{{ t('taskRecord.systolic') }}</text>
           <input class="input" v-model="sys" type="number" />
         </view>
         <view class="field" style="flex:1;">
-          <text class="field-label">舒张压</text>
+          <text class="field-label">{{ t('taskRecord.diastolic') }}</text>
           <input class="input" v-model="dia" type="number" />
         </view>
       </view>
       <view class="row">
         <view class="field" style="flex:1;">
-          <text class="field-label">心率</text>
+          <text class="field-label">{{ t('taskRecord.heartRate') }}</text>
           <input class="input" v-model="heartRate" type="number" />
         </view>
         <view class="field" style="flex:1;">
-          <text class="field-label">血糖 (mmol/L)</text>
+          <text class="field-label">{{ t('taskRecord.glucose') }}</text>
           <input class="input" v-model="glucose" type="number" />
         </view>
       </view>
 
-      <view class="btn" @click="submit">{{ submitting ? '提交中...' : '确认提交服务记录' }}</view>
+      <view class="btn" @click="submit">{{ submitting ? t('taskRecord.submitting') : t('taskRecord.submit') }}</view>
       <view v-if="message" class="voice-result">{{ message }}</view>
       <view v-if="error" class="error-box" style="margin-top: 12px;">{{ error }}</view>
     </view>

@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { onLaunch } from '@dcloudio/uni-app'
 import { initElderMode } from './api/elder-mode'
+import { initI18n } from './i18n'
 
 onLaunch(() => {
   initElderMode()
+  initI18n()
 })
 </script>
 

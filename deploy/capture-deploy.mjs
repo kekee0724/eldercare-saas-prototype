@@ -60,9 +60,9 @@ try {
   const shots = [
     { name: '06-deploy-h5.png', url: BASE + '/', width: 390, height: 844, mobile: true, waitText: '演示老人甲' },
     { name: '07-deploy-admin-login.png', url: BASE + '/admin/', width: 1440, height: 900, mobile: false, waitText: '账户密码登录' },
-    { name: '08-deploy-iot-panel.png', url: BASE + '/iot/', width: 1440, height: 900, mobile: false, waitText: '血压计控制台' },
-    { name: '09-deploy-download.png', url: BASE + '/download/', width: 390, height: 844, mobile: true, waitText: '立即下载 APK' },
-    { name: '10-deploy-robot.png', url: BASE + '/robot/', width: 1440, height: 900, mobile: false, waitText: '后端已连接' },
+    { name: '08-deploy-iot-panel.png', url: BASE + '/iot/', width: 1440, height: 900, mobile: false, waitText: '血压计操作台' },
+    { name: '09-deploy-download.png', url: BASE + '/download/', width: 390, height: 844, mobile: true, waitText: '立即下载安装包' },
+    { name: '10-deploy-robot.png', url: BASE + '/robot/', width: 1440, height: 900, mobile: false, waitText: '服务已连接' },
   ]
 
   const selected = process.env.CAPTURE_ONLY ? shots.filter(s => s.name === process.env.CAPTURE_ONLY) : shots

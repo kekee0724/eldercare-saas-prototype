@@ -3,19 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>智慧养老机器人 · Web 模拟器</title>
+  <title>智慧养老助老机器人 · 语音模拟器</title>
   <style>
     :root {
-      --brand: #1E6F67;
-      --brand-dark: #14524B;
-      --accent: #E07A3F;
-      --bg: #E8EFED;
-      --screen: #FFFFFF;
-      --text: #142422;
-      --sub: #4C6562;
-      --border: #C8D9D6;
-      --danger: #C0392B;
-      --fs: 20px;
+      --brand: #1E6F67; --brand-dark: #14524B; --accent: #E07A3F;
+      --bg: #E8EFED; --screen: #FFFFFF; --text: #142422; --sub: #4C6562;
+      --border: #C8D9D6; --danger: #C0392B; --fs: 20px;
     }
     * { box-sizing: border-box; }
     body {
@@ -23,8 +16,10 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       display: flex; flex-direction: column; align-items: center; padding: 24px 16px 48px;
     }
-    .topbar { width: 100%; max-width: 520px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-size: 15px; color: var(--sub); }
-    .topbar input { width: 240px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+    .topbar { width: 100%; max-width: 520px; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 15px; color: var(--sub); }
+    .topbar input { width: 220px; padding: 6px 10px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; }
+    .lang-btn { border: 2px solid var(--brand); color: var(--brand); background: #fff; border-radius: 999px; padding: 5px 12px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    body:not(.debug-on) [data-debug-only] { display: none !important; }
     .robot-shell {
       width: 100%; max-width: 520px; background: #233A37; border-radius: 34px; padding: 18px;
       box-shadow: 0 18px 50px rgba(20, 52, 48, .28);
@@ -70,63 +65,69 @@
     .back-btn { background: none; border: none; color: var(--brand); font-size: 18px; font-weight: 700; cursor: pointer; text-align: left; padding: 0; }
   </style>
 </head>
-<body>
+<body data-title-zh="智慧养老助老机器人 · 语音模拟器" data-title-en="Elder Care Robot · Voice Simulator">
   <div class="topbar">
-    <span>机器人 Web 模拟器 · 语音查血压原型（演示数据全虚构）</span>
-    <label>后端 API：<input id="apiBase" value="/api" /></label>
+    <span data-i18n data-i18n-zh="演示数据全虚构" data-i18n-en="All demo data is fictional">演示数据全虚构</span>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <label data-debug-only data-i18n data-i18n-zh="后端地址：" data-i18n-en="API base:">后端地址：</label>
+      <input id="apiBase" value="/api" data-debug-only />
+      <button class="lang-btn" data-lang-toggle data-i18n data-i18n-zh="切换英文" data-i18n-en="Switch to Chinese">切换英文</button>
+    </div>
   </div>
 
   <div class="robot-shell">
     <div class="speaker"></div>
     <div class="screen" id="screen">
       <div class="screen-header">
-        <span class="screen-title">智慧养老助老机器人</span>
+        <span class="screen-title" data-i18n data-i18n-zh="智慧养老助老机器人" data-i18n-en="Elder Care Robot">智慧养老助老机器人</span>
         <span class="clock" id="clock">--:--</span>
       </div>
-      <div class="status-line" id="statusLine">正在连接后端服务...</div>
+      <div class="status-line" id="statusLine" data-i18n data-i18n-zh="正在连接服务…" data-i18n-en="Connecting to service…">正在连接服务…</div>
 
       <!-- 首页 -->
       <div class="panel active" id="panel-home">
         <button class="entry" id="btn-call">
-          <span>亲情通话<small>入口占位：演示防误触二次确认</small></span><span>→</span>
+          <span><span data-i18n data-i18n-zh="亲情通话" data-i18n-en="Family Call">亲情通话</span><small data-i18n data-i18n-zh="演示防误触二次确认" data-i18n-en="Demo accidental-tap protection">演示防误触二次确认</small></span><span>→</span>
         </button>
         <button class="entry secondary" id="btn-health">
-          <span>健康记录<small>大字列表 · 读取真实后端 API</small></span><span>→</span>
+          <span><span data-i18n data-i18n-zh="健康记录" data-i18n-en="Health Records">健康记录</span><small data-i18n data-i18n-zh="大字列表 · 真实演示数据" data-i18n-en="Large print · Live demo records">大字列表 · 真实演示数据</small></span><span>→</span>
         </button>
         <button class="entry accent" id="btn-voice">
-          <span>语音助手<small>语音查最近血压 + TTS 播报</small></span><span>→</span>
+          <span><span data-i18n data-i18n-zh="语音助手" data-i18n-en="Voice Assistant">语音助手</span><small data-i18n data-i18n-zh="查最近血压 · 语音播报" data-i18n-en="Latest blood pressure · Spoken reply">查最近血压 · 语音播报</small></span><span>→</span>
         </button>
         <div class="confirm-box" id="callConfirm">
-          <div class="confirm-title">确认发起亲情通话？</div>
-          <div class="hint">演示占位：本原型不接通真实通话，仅验证防误触二次确认与长按确认。</div>
-          <button class="big-btn danger" id="btn-call-confirm">确认（二次确认大按钮）</button>
-          <button class="big-btn secondary" id="btn-call-cancel">取消</button>
+          <div class="confirm-title" data-i18n data-i18n-zh="确认发起亲情通话？" data-i18n-en="Start a family call?">确认发起亲情通话？</div>
+          <div class="hint" data-i18n data-i18n-zh="演示占位：本原型不接通真实通话，仅验证防误触二次确认。" data-i18n-en="Demo placeholder: no real call is placed; this only verifies accidental-tap protection.">演示占位：本原型不接通真实通话，仅验证防误触二次确认。</div>
+          <button class="big-btn danger" id="btn-call-confirm" data-i18n data-i18n-zh="确认" data-i18n-en="Confirm">确认</button>
+          <button class="big-btn secondary" id="btn-call-cancel" data-i18n data-i18n-zh="取消" data-i18n-en="Cancel">取消</button>
         </div>
-        <div class="hint" id="longpress-hint">提示：长按「亲情通话」2 秒也可触发防误触确认。</div>
+        <div class="hint" id="longpress-hint" data-i18n data-i18n-zh="提示：长按「亲情通话」2 秒也可触发确认。" data-i18n-en="Tip: Press and hold Family Call for 2 seconds to confirm.">提示：长按「亲情通话」2 秒也可触发确认。</div>
       </div>
 
       <!-- 健康记录 -->
       <div class="panel" id="panel-health">
-        <button class="back-btn" data-back="true">← 返回首页</button>
-        <div class="title-lg" style="font-size:26px;font-weight:800;">健康记录（大字版）</div>
+        <button class="back-btn" data-back="true" data-i18n data-i18n-zh="← 返回首页" data-i18n-en="← Back to Home">← 返回首页</button>
+        <div style="font-size:26px;font-weight:800;" data-i18n data-i18n-zh="健康记录（大字版）" data-i18n-en="Health Records (Large Print)">健康记录（大字版）</div>
         <div id="healthList"></div>
-        <button class="big-btn secondary" id="btn-health-refresh">刷新健康数据</button>
+        <button class="big-btn secondary" id="btn-health-refresh" data-i18n data-i18n-zh="刷新健康数据" data-i18n-en="Refresh Health Records">刷新健康数据</button>
       </div>
 
       <!-- 语音助手 -->
       <div class="panel" id="panel-voice">
-        <button class="back-btn" data-back="true">← 返回首页</button>
-        <div style="font-size:26px;font-weight:800;">语音助手 · 查最近血压</div>
-        <div class="hint">规则关键词解析原型，非大模型；播报文本由后端 /api/voice/query 返回。</div>
+        <button class="back-btn" data-back="true" data-i18n data-i18n-zh="← 返回首页" data-i18n-en="← Back to Home">← 返回首页</button>
+        <div style="font-size:26px;font-weight:800;" data-i18n data-i18n-zh="语音助手 · 查最近血压" data-i18n-en="Voice Assistant · Latest Blood Pressure">语音助手 · 查最近血压</div>
+        <div class="hint" data-i18n data-i18n-zh="请说出或输入问题，播报内容来自演示健康档案。" data-i18n-en="Speak or type your question. Replies come from the demo health records.">请说出或输入问题，播报内容来自演示健康档案。</div>
         <input class="voice-input" id="voiceText" value="帮我查一下上次量的血压" />
-        <button class="big-btn" id="btn-mic">🎙 点击说话（Web Speech API）</button>
-        <button class="big-btn secondary" id="btn-ask">查询并播报（文本兜底）</button>
+        <button class="big-btn" id="btn-mic" data-i18n data-i18n-zh="🎙 点击说话" data-i18n-en="🎙 Tap to Speak">🎙 点击说话</button>
+        <button class="big-btn secondary" id="btn-ask" data-i18n data-i18n-zh="查询并播报" data-i18n-en="Check and Announce">查询并播报</button>
         <div class="voice-result" id="voiceResult" style="display:none;"></div>
         <div class="hint" id="speechCap"></div>
+        <div class="hint" data-debug-only id="voiceDebug"></div>
       </div>
     </div>
   </div>
 
+  <script src="/shared/i18n.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

@@ -59,7 +59,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?set in .env}
       DEMO_ADMIN_TOKEN: ${DEMO_ADMIN_TOKEN:?set in .env}
       PLATFORM_ADMIN_PASSWORD: ${PLATFORM_ADMIN_PASSWORD:?set in .env}
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://eldercare.0520888.xyz}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://eldercare.0520888.xyz,http://127.0.0.1:18088,http://localhost:18088}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
     expose: ["8081"]
     healthcheck:
