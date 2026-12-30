@@ -1,0 +1,60 @@
+package com.eldercare.robot.data
+
+import java.io.IOException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLException
+
+/** 面向老人的错误文案：只表达「连不上 / 稍后再试」，绝不暴露地址、端口、状态码或技术栈。 */
+object UserFacingError {
+    const val NETWORK_MESSAGE = "暂时连不上服务，请检查手机网络后稍后再试。"
+    const val SLOW_MESSAGE = "服务响应有点慢，请稍等一下再点重试。"
+    const val BUSY_MESSAGE = "现在查询的人有点多，请稍后再试。"
+    const val GENERIC_MESSAGE = "刚才没查成功，请稍后再试。"
+    const val OFFLINE_BANNER = "暂时连不上服务，下面显示上次看到的记录，不是最新结果。"
+
+    fun message(error: Throwable): String = when (error) {
+        is SocketTimeoutException -> SLOW_MESSAGE
+        is UnknownHostException -> NETWORK_MESSAGE
+        is SSLException -> NETWORK_MESSAGE
+        is IOException -> NETWORK_MESSAGE
+        else -> GENERIC_MESSAGE
+    }
+
+    fun httpMessage(code: Int): String = when (code) {
+        429 -> BUSY_MESSAGE
+        in 500..599 -> "服务正在整理数据，请稍后再试。"
+        401, 403 -> "登录已过期，请稍后再点重试。"
+        else -> GENERIC_MESSAGE
+    }
+
+    fun requireSuccess(code: Int) {
+        if (code != 0) throw IllegalStateException("服务返回异常")
+    }
+
+    fun friendlySource(source: String?): String = when {
+        source == null -> "健康设备"
+        source.startsWith("IOT:") -> "血压计"
+        source == "DEMO" -> "演示记录"
+        source == "VOICE" -> "语音记录"
+        source == "MANUAL" -> "手动录入"
+        else -> "健康设备"
+    }
+
+    fun friendlyTime(raw: String?): String =
+        raw?.trim()?.replace('T', ' ')?.take(16) ?: "时间未记录"
+
+    fun friendlyRecordTitle(type: String?): String = when (type) {
+        "BLOOD_PRESSURE" -> "血压"
+        "HEART_RATE" -> "心率"
+        "BLOOD_GLUCOSE" -> "血糖"
+        else -> "健康记录"
+    }
+
+    fun friendlyRecordValue(dto: HealthRecordDto): String = when (dto.recordType) {
+        "BLOOD_PRESSURE" -> "${dto.systolic ?: "-"} / ${dto.diastolic ?: "-"} mmHg"
+        "HEART_RATE" -> "${dto.heartRate ?: "-"} 次/分"
+        "BLOOD_GLUCOSE" -> "${dto.glucoseValue ?: "-"} mmol/L"
+        else -> "暂无数值"
+    }
+}

@@ -29,3 +29,33 @@ output-metadata.json：applicationId=com.eldercare.robot, variantName=debug, ver
 [边界]
 - 已真编译出 Debug APK，但未在真实 Android 设备/模拟器运行语音识别、TTS 与局域网后端联调；离线缓存为 SharedPreferences（非 Room）。
 - 本机 SDK 位于 .runtime/android-sdk，不入库；其他人复现时安装 Android SDK Platform 35 + build-tools 35.0.0 后执行 ./gradlew :app:assembleDebug 即可。
+
+=== 补充十三：Material3 / Jetpack Compose 重做与公网地址改造（本地 assembleDebug 验证，未发布） ===
+
+[改造要点]
+- 后端地址从 http://10.0.2.2:8081/api 改为 https://eldercare.0520888.xyz/ + 相对 api/... 路径（data/ApiConstants.kt、data/ApiService.kt）。
+- 新增 AuthInterceptor：自动 POST api/auth/demo-login 获取 Bearer 令牌，401 时静默重新登录并重试一次。
+- 所有错误经 UserFacingError 映射为老人可读中文文案，界面不显示 IP、端口、状态码、异常堆栈或技术栈；IOT:MQTT:... 来源映射为「血压计」。
+- UI 由 XML 布局 + 多 Activity 改为单 ComponentActivity + Navigation Compose + Material3，视觉令牌与官网 site.css 一致；大字模式默认开启；Room 缓存离线降级，DataStore 保存会话与大字开关，Hilt 注入。
+
+[命令]
+cd /Users/xiaole/eldercare-saas-prototype/android-robot
+export ANDROID_HOME=/Users/xiaole/eldercare-saas-prototype/.runtime/android-sdk
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+./gradlew :app:assembleDebug --no-daemon
+
+[结果]
+BUILD SUCCESSFUL in 16s（40 actionable tasks，0 编译警告）
+关键任务：:app:kspDebugKotlin、:app:compileDebugKotlin、:app:hiltJavaCompileDebug、:app:dexBuilderDebug、:app:packageDebug、:app:assembleDebug
+
+[产物（仅本地验证，未替换下载页 APK）]
+android-robot/app/build/outputs/apk/debug/app-debug.apk
+大小：18,407,610 bytes
+SHA-256：d1e22f580cb9de1d3c5fdc61d20af009b25139ff2e153fc3c5fe228dee269f0e
+output-metadata.json：applicationId=com.eldercare.robot, versionCode=2, versionName=2.0.0, minSdkVersionForDexing=26
+
+[公网接口验收]
+deploy/verify-android-api.mjs → docs/android-public-api-evidence.txt（5 个 APK 使用接口全部 200、鉴权链路正常、无本机地址/端口/技术栈泄漏）
+
+[界面预览]
+docs/android-preview/preview.html 与 docs/screenshots/android-preview/01~04.png（按 Compose/Material3 视觉令牌 1:1 渲染，数据取自公网真实接口；非模拟器实拍，待小乐确认后再更新下载页 APK）

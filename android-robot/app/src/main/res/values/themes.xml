@@ -1,8 +1,8 @@
 <resources>
-    <style name="Theme.ElderCareRobot" parent="Theme.AppCompat.Light.NoActionBar">
-        <item name="colorPrimary">#1E6F67</item>
-        <item name="colorPrimaryDark">#14524B</item>
-        <item name="colorAccent">#E07A3F</item>
-        <item name="android:windowLightStatusBar">true</item>
+    <!-- 仅作为系统启动窗口底色；全部界面由 Jetpack Compose + Material3 绘制 -->
+    <style name="Theme.ElderCareRobot" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F4F7F6</item>
+        <item name="android:statusBarColor">#0F766E</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>

@@ -325,3 +325,33 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 | `deploy/verify-i18n.mjs` | `08:26:38Z` | PASS（26 态、0 违规、debug 门控通过） | `docs/i18n-evidence.txt`、`docs/screenshots/i18n/`（27 张） |
 | `deploy/verify-site.mjs` | `08:28:10Z` | PASS（官网中英/桌面移动端/逐区块/放大/语言同步全部通过，违规 NONE） | `docs/site-evidence.txt`、`docs/screenshots/site/`（17 张） |
 | `deploy/verify-site-links.mjs` | `08:29:08Z` | PASS（18 个按钮地址合规、6 个唯一公网入口 200） | `docs/site-links-evidence.txt` |
+
+---
+
+## 20. Android APK 紧急重做与公网后端改造（补充十三，待界面确认）
+
+**结论**：Android 工程已按 Material3 / Jetpack Compose 重做并改为公网相对 `api/` 路径，本地 `assembleDebug` 编译通过、公网接口全部可达；**下载页 APK 未替换，等待小乐确认界面预览**。
+
+### 20.1 问题与修复
+
+| 项 | 旧版 | 新版 |
+| --- | --- | --- |
+| 后端地址 | `http://10.0.2.2:8081/api`（仅模拟器宿主机，真机不可达） | `https://eldercare.0520888.xyz/` + 相对 `api/...` 路径 |
+| 鉴权 | 无令牌，业务接口 401 | `POST api/auth/demo-login` 自动获取 Bearer 令牌；401 静默重登重试 |
+| 错误提示 | 直接显示异常文本（含地址/端口/技术栈） | 老人可读中文文案：「暂时连不上服务，请检查手机网络后稍后再试。」等；零 IP/端口/状态码/堆栈 |
+| 数据来源 | `IOT:MQTT:BP-DEMO-001` 原文 | 「血压计」 |
+| 界面 | XML 布局 + 3 个 AppCompatActivity | 单 `ComponentActivity` + Navigation Compose + Material3，大字适老默认开启，亲情通话二次确认 |
+| 视觉 | 旧色值 `#1E6F67` / `#F4F7F6` | 与官网 `site.css` 一致：`#0F766E` / `#14B8A6` / `#0B5A54` / `#F4F7F6` / `#E7F5F2` / `#DCE7E4` / `#B45309`，16dp 卡片圆角、12dp 按钮圆角、16dp 图标胶囊 |
+| 离线缓存 | SharedPreferences | Room，明确标注「不是最新结果」 |
+
+实际使用栈见 `android-robot/README.md`：Kotlin / Compose + Material3 / Navigation Compose / MVVM + StateFlow / Coroutines + Flow / Hilt / Retrofit + OkHttp + Gson / Room / DataStore Preferences / `SpeechRecognizer` + `TextToSpeech`；未使用 Coil，无 XML 布局与 Fragment（`ComposeView` 桥接说明已写入 README）。
+
+### 20.2 验收与证据
+
+| 项目 | 时间（UTC） | 结果 | 证据 |
+| --- | --- | --- | --- |
+| `./gradlew :app:assembleDebug` | `08:43:09Z` | BUILD SUCCESSFUL（40 tasks，0 警告）；18,407,610 bytes，SHA-256 `d1e22f580cb9de1d3c5fdc61d20af009b25139ff2e153fc3c5fe228dee269f0e`，versionCode 2 / 2.0.0 | `docs/android-build-evidence.txt` |
+| `deploy/verify-android-api.mjs` | `08:36:41Z` | PASS（demo-login / system/health / latest-blood-pressure / health/records / voice/query 全部 200，无令牌 401，零本机地址与技术栈泄漏） | `docs/android-public-api-evidence.txt` |
+| 新界面预览 | `08:44Z` | 首页 / 防误触弹窗 / 健康记录 / 语音助手 4 张 412×915 预览图（按 Compose 令牌 1:1 渲染，数据取自公网真实接口） | `docs/android-preview/preview.html`、`docs/screenshots/android-preview/` |
+
+**发布边界**：下载页 `/download/` 与 APK 直链保持旧版不变；确认预览后需同步替换 APK、更新下载页大小/SHA-256 与相关文档，并重跑 `verify-site.mjs` / `verify-i18n.mjs` / `verify-site-links.mjs`。

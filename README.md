@@ -516,3 +516,15 @@ docker compose up -d --build
 - 官网视觉与逐区块验收：`deploy/verify-site.mjs` → `docs/site-evidence.txt` 与 `docs/screenshots/site/`（17 张，桌面/移动端中英全页 + 6 个区块 × 2 语言 + 一键进演示 + 双态放大），校验品牌主色 `#0f766e`、卡片圆角 `16px`、零横向溢出、8 组双语截图随语言同步、跨页语言一致，结果 **PASS**。
 
 **诚实边界**：`/admin/` 为第三方 Erupt 管理后台（技术管理界面，保持上游自带语言），Android APK 内置原生界面未做应用内双语；本节的「全站」指全部业务 Web 入口（H5 7 页、机器人首页/健康/语音、IoT 面板、下载页）。
+
+---
+
+## 15. Android 原生 APK 重做与公网后端改造（补充十三，待界面确认）
+
+**状态：新界面预览已交回，下载页 APK 尚未替换。** 公网下载页仍提供旧版 APK（`5.62 MB`、SHA-256 `8df7150c...`），新版 Compose 工程仅完成本地 `assembleDebug` 验证，等待小乐确认预览后再更新下载页与校验值。
+
+- **根因**：旧版 `ApiClient` 默认指向 `http://10.0.2.2:8081/api`（Android 模拟器宿主机地址），真机无法连接；错误提示直接展示异常文本与地址。
+- **修复**：`ApiConstants.BASE_URL = https://eldercare.0520888.xyz/`，所有端点使用相对 `api/...` 路径；`AuthInterceptor` 自动演示登录并附带 Bearer 令牌，401 静默重登重试；`UserFacingError` 统一映射为老人可读中文文案，不露 IP、端口、状态码、异常堆栈或技术栈，数据来源显示「血压计」。
+- **界面**：按 Material3 / Jetpack Compose 重做，单 `ComponentActivity` + Navigation Compose 三页；视觉令牌与官网 `site.css` 一致（`#0F766E` / `#14B8A6` / `#F4F7F6` / `#E7F5F2` / `#B45309`，16dp 卡片圆角、12dp 按钮圆角、16dp 图标胶囊）；大字模式默认开启，亲情通话二次确认，Room 离线缓存降级、DataStore 存储令牌与大字开关。
+- **实际使用栈**：Kotlin、Jetpack Compose + Material3 + Material Icons Extended、Navigation Compose、MVVM（ViewModel + StateFlow）、Coroutines + Flow、Hilt、Retrofit + OkHttp + Gson、Room、DataStore Preferences、Android `SpeechRecognizer` / `TextToSpeech`。未使用 Coil，无 XML 布局与 Fragment；Activity/Fragment 桥接说明见 `android-robot/README.md`。
+- **验收**：`./gradlew :app:assembleDebug` → `BUILD SUCCESSFUL`（40 tasks，0 警告），产物 `android-robot/app/build/outputs/apk/debug/app-debug.apk`（18,407,610 bytes，SHA-256 `d1e22f580cb9de1d3c5fdc61d20af009b25139ff2e153fc3c5fe228dee269f0e`，versionCode 2 / versionName 2.0.0）；公网接口验收 `deploy/verify-android-api.mjs` → `docs/android-public-api-evidence.txt`（5 个接口全部 200、无地址/端口/技术栈泄漏）；界面预览 `docs/android-preview/preview.html` 与 `docs/screenshots/android-preview/01~04.png`（按 Compose 令牌 1:1 渲染，数据取自公网真实接口）。

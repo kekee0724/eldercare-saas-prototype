@@ -1,0 +1,13 @@
+=== Android APK 公网接口验收（补充十三） ===
+时间: 2026-12-30T08:36:41.770Z
+公网基址: https://eldercare.0520888.xyz（相对 /api 路径，无 10.0.2.2 / 8081）
+
+[PASS] POST /api/auth/demo-login -> 200 | code=0 | 令牌已签发（219 字符）
+[PASS] GET /api/system/health -> 200 | 服务状态=UP（界面仅提示「服务已连接，可以正常使用」）
+[PASS] GET /api/health/elder/1/latest-blood-pressure -> 200 | 血压=152 / 96 | 测量时间=2026-12-30 15:55:06
+[PASS] GET /api/health/records?elderUserId=1&limit=8 -> 200 | 记录数=7
+[PASS] POST /api/voice/query -> 200 | 播报文案=最近一次血压为 152 比 96 毫米汞柱，测量时间 2026年12月30日 15:55。
+[PASS] 无令牌访问业务接口 -> 401 | 客户端显示「登录已过期，请稍后再点重试。」或自动重新登录
+
+结论: PASS — 5 个 APK 使用接口全部公网可达，鉴权链路正常，响应无本机地址/端口/技术栈泄漏。
+说明: 本证据仅覆盖接口层；新界面截图预览待小乐确认后才替换下载页 APK。
