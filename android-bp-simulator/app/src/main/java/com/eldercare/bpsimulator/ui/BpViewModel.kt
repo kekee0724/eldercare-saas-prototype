@@ -58,9 +58,12 @@ data class BpUiState(
 }
 
 data class BpLoginUiState(
+    val step: Int = 1,
     val phone: String = "13800000001",
     val bound: Boolean = false,
     val elderName: String? = null,
+    val maskedPhone: String? = null,
+    val phoneVerifyToken: String? = null,
     val tenants: List<BoundTenantDto> = emptyList(),
     val selectedTenantId: String? = null,
     val smsSent: Boolean = false,
@@ -90,30 +93,64 @@ class BpViewModel(
         if (repository.hasSession()) refreshCatalog()
     }
 
+    /** 统一顺序：修改手机号回到第 1 步，未验证前不查机构列表。 */
     fun setLoginPhone(value: String) {
         val digits = value.filter { it.isDigit() }.take(11)
         _login.value = BpLoginUiState(phone = digits)
-        if (digits.length == 11) checkBinding(digits)
     }
 
     fun selectLoginTenant(tenantId: String) {
-        _login.update { it.copy(selectedTenantId = tenantId, smsSent = false, demoCodeHint = null, error = null) }
+        _login.update { if (it.step != 2) it else it.copy(selectedTenantId = tenantId, error = null) }
     }
 
-    private fun checkBinding(phone: String) {
+    fun backToPhoneStep() {
+        _login.value = BpLoginUiState(phone = _login.value.phone)
+    }
+
+    /** 第 1 步发码：仅手机号。 */
+    fun sendLoginCode() {
+        val current = _login.value
+        if (current.phone.trim().length != 11) return
         viewModelScope.launch {
             _login.update { it.copy(loading = true, error = null) }
             try {
-                val data = repository.binding(phone)
+                val data = repository.sendCode(current.phone)
+                _login.update { it.copy(loading = false, smsSent = true, demoCodeHint = data.demoCode) }
+            } catch (ex: Exception) {
+                _login.update { it.copy(loading = false, error = BpSimulatorLogic.friendlyError(ex)) }
+            }
+        }
+    }
+
+    /** 第 1 步验证：手机号 + 验证码通过后进入第 2 步机构选择。 */
+    fun verifyLoginPhone(code: String) {
+        val current = _login.value
+        if (current.phone.trim().length != 11 || code.trim().length < 4) return
+        viewModelScope.launch {
+            _login.update { it.copy(loading = true, error = null) }
+            try {
+                val data = repository.verifyPhone(current.phone, code)
                 val tenants = data.tenants.orEmpty()
+                if (!data.bound || tenants.isEmpty()) {
+                    _login.update {
+                        it.copy(
+                            loading = false,
+                            error = data.message ?: "这个手机号还没有绑定长辈，请联系社区工作人员登记后再登录",
+                        )
+                    }
+                    return@launch
+                }
                 _login.update {
                     it.copy(
                         loading = false,
-                        bound = data.bound,
+                        step = 2,
+                        bound = true,
                         elderName = data.elderName,
+                        maskedPhone = data.maskedPhone,
+                        phoneVerifyToken = data.phoneVerifyToken,
                         tenants = tenants,
-                        selectedTenantId = tenants.firstOrNull()?.tenantId ?: data.tenantId,
-                        error = if (data.bound) null else (data.message ?: "这个手机号还没有绑定长辈，请联系社区工作人员登记后再登录"),
+                        selectedTenantId = data.defaultTenantId ?: tenants.firstOrNull()?.tenantId ?: data.tenantId,
+                        error = null,
                     )
                 }
             } catch (ex: Exception) {
@@ -122,33 +159,20 @@ class BpViewModel(
         }
     }
 
-    fun sendLoginCode() {
+    /** 第 2 步登录：凭已验证手机号凭证与所选机构完成登录。 */
+    fun submitLogin(onResult: (Boolean) -> Unit) {
         val current = _login.value
+        val token = current.phoneVerifyToken
         val tenantId = current.selectedTenantId ?: current.tenants.firstOrNull()?.tenantId
-        if (!current.bound || tenantId.isNullOrBlank()) return
-        viewModelScope.launch {
-            _login.update { it.copy(loading = true, error = null) }
-            try {
-                val data = repository.sendCode(tenantId, current.phone)
-                _login.update { it.copy(loading = false, smsSent = true, demoCodeHint = data.demoCode) }
-            } catch (ex: Exception) {
-                _login.update { it.copy(loading = false, error = BpSimulatorLogic.friendlyError(ex)) }
-            }
-        }
-    }
-
-    fun submitLogin(code: String, onResult: (Boolean) -> Unit) {
-        val current = _login.value
-        val tenantId = current.selectedTenantId ?: current.tenants.firstOrNull()?.tenantId
-        if (!current.bound || tenantId.isNullOrBlank()) {
-            _login.update { it.copy(error = "请先选择已绑定机构") }
+        if (current.step != 2 || token.isNullOrBlank() || tenantId.isNullOrBlank()) {
+            _login.update { it.copy(error = "请先输入手机号并完成验证码验证，再选择机构") }
             onResult(false)
             return
         }
         viewModelScope.launch {
             val ok = try {
                 _login.update { it.copy(loading = true, error = null) }
-                repository.login(tenantId, current.phone, code)
+                repository.login(token, tenantId, current.phone)
                 _login.update { it.copy(loading = false) }
                 _authenticated.value = true
                 refreshCatalog()

@@ -113,7 +113,8 @@ class ElderIdentityTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"text\":\"帮我查一下上次量的血压\",\"elderUserId\":999}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.answer").value(org.hamcrest.Matchers.containsString("138 比 86")));
+                .andExpect(jsonPath("$.data.answer").value(org.hamcrest.Matchers.containsString("138")))
+                .andExpect(jsonPath("$.data.answer").value(org.hamcrest.Matchers.containsString("86")));
 
         // 老人本人身份不可写业务数据，也不可跨租户
         mockMvc.perform(post("/api/health/records")

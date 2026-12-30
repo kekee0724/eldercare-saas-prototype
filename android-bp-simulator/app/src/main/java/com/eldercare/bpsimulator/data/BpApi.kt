@@ -40,6 +40,10 @@ data class BoundTenantDto(
     val lastUsed: Boolean = false,
     val elderUserId: Long? = null,
     val elderName: String? = null,
+    val distanceKm: Double? = null,
+    val defaultTenant: Boolean = false,
+    val nearestTenant: Boolean = false,
+    val selectionHint: String? = null,
 )
 
 data class PhoneBindingDto(
@@ -48,12 +52,33 @@ data class PhoneBindingDto(
     val tenantName: String? = null,
     val elderName: String? = null,
     val tenants: List<BoundTenantDto>? = null,
+    val defaultTenantId: String? = null,
     val message: String? = null,
 )
 
-data class SmsCodeRequestDto(val tenantId: String, val phone: String)
+data class PhoneVerifyRequestDto(val phone: String, val code: String)
+data class PhoneVerifyData(
+    val phoneVerifyToken: String = "",
+    val verified: Boolean = false,
+    val loginOrder: String? = null,
+    val bound: Boolean = false,
+    val maskedPhone: String? = null,
+    val elderName: String? = null,
+    val tenants: List<BoundTenantDto>? = null,
+    val defaultTenantId: String? = null,
+    val tenantId: String? = null,
+    val tenantName: String? = null,
+    val message: String? = null,
+)
+
+data class SmsCodeRequestDto(val phone: String, val tenantId: String? = null)
 data class SmsCodeData(val demoCode: String? = null, val demoHint: String? = null, val productionBoundary: String? = null)
-data class ElderLoginRequestDto(val tenantId: String, val phone: String, val code: String)
+data class ElderLoginRequestDto(
+    val phoneVerifyToken: String? = null,
+    val tenantId: String? = null,
+    val phone: String? = null,
+    val code: String? = null,
+)
 data class RefreshRequestDto(val refreshToken: String)
 
 data class UserDto(
@@ -192,10 +217,16 @@ interface BpApiService {
     suspend fun demoLogin(): ApiEnvelope<DemoLoginData>
 
     @GET("api/public/phone-binding")
-    suspend fun phoneBinding(@Query("phone") phone: String): ApiEnvelope<PhoneBindingDto>
+    suspend fun phoneBinding(
+        @Query("phone") phone: String,
+        @Header("X-Phone-Verify-Token") verifyToken: String? = null,
+    ): ApiEnvelope<PhoneBindingDto>
 
     @POST("api/auth/sms-code")
     suspend fun smsCode(@Body request: SmsCodeRequestDto): ApiEnvelope<SmsCodeData>
+
+    @POST("api/auth/phone-verify")
+    suspend fun phoneVerify(@Body request: PhoneVerifyRequestDto): ApiEnvelope<PhoneVerifyData>
 
     @POST("api/auth/elder-login")
     suspend fun elderLogin(@Body request: ElderLoginRequestDto): ApiEnvelope<DemoLoginData>

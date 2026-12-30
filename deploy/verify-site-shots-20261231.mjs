@@ -25,8 +25,10 @@ const html = (await get('/')).buf.toString('utf8')
 const galleryIds = [...html.matchAll(/data-shot="([^"]+)"/g)].map(m => m[1])
 const aiIds = ['ai-voice-bp', 'ai-health-summary']
 const ids = [...new Set([...galleryIds, ...aiIds])]
-ok(ids.length === 12 && galleryIds.length === 12, '官网画廊 10 组 + AI 场景 2 组截图引用齐全',
+ok(ids.length === 14 && galleryIds.length === 14, '官网画廊 12 组 + AI 场景 2 组截图引用齐全',
   `total=${ids.length} gallery=${galleryIds.length} ai=${aiIds.length}`)
+ok(galleryIds.includes('15-h5-phone-verify') && galleryIds.includes('16-h5-org-choice'),
+  '官网展示统一登录顺序两步实拍截图（先手机号验证再选机构）')
 
 const hashes = new Map()
 let dupCount = 0

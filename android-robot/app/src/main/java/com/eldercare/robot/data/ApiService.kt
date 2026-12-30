@@ -22,7 +22,16 @@ interface ApiService {
         @Query("phone") phone: String,
         @Query("lat") lat: Double? = null,
         @Query("lng") lng: Double? = null,
+        @Header("X-Phone-Verify-Token") verifyToken: String? = null,
     ): ApiEnvelope<PhoneBindingData>
+
+    /** 第 1 步：手机号+验证码完成身份验证，签发机构选择凭证。 */
+    @POST("api/auth/phone-verify")
+    suspend fun phoneVerify(
+        @Body request: PhoneVerifyRequest,
+        @Query("lat") lat: Double? = null,
+        @Query("lng") lng: Double? = null,
+    ): ApiEnvelope<PhoneVerifyData>
 
     @GET("api/app-versions/{appKey}/latest")
     suspend fun latestVersion(@Path("appKey") appKey: String,

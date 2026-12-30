@@ -35,9 +35,10 @@ public class AuthController {
 
     public record LoginRequest(@NotBlank String username, @NotBlank String password) {}
     public record RefreshRequest(String refreshToken) {}
-    public record SmsCodeRequest(@NotBlank String tenantId, @NotBlank String phone) {}
-    public record PhoneLoginRequest(@NotBlank String tenantId, @NotBlank String phone, @NotBlank String code) {}
-    public record ElderLoginRequest(String tenantId, @NotBlank String phone, @NotBlank String code) {}
+    public record SmsCodeRequest(@NotBlank String phone, String tenantId) {}
+    public record PhoneVerifyRequest(@NotBlank String phone, @NotBlank String code) {}
+    public record PhoneLoginRequest(String phoneVerifyToken, String tenantId, String phone, String code) {}
+    public record ElderLoginRequest(String phoneVerifyToken, String tenantId, String phone, String code) {}
     public record ElderSwitchTenantRequest(@NotBlank String tenantId, String refreshToken) {}
     public record WechatDemoBindRequest(@NotBlank String tenantId, @NotBlank String phone,
                                         @NotBlank String code, String nickname) {}
@@ -68,26 +69,58 @@ public class AuthController {
 
     @PostMapping("/sms-code")
     public ApiResponse<Map<String, Object>> smsCode(@jakarta.validation.Valid @RequestBody SmsCodeRequest req) {
+        if (req.tenantId() == null || req.tenantId().isBlank()) {
+            return ApiResponse.ok(smsCodeService.sendCodeForPhone(req.phone()));
+        }
         return ApiResponse.ok(smsCodeService.sendCode(req.tenantId(), req.phone()));
     }
 
+    /** 统一登录第 1 步：仅凭手机号 + 验证码完成身份验证，签发短时效凭证并带出绑定机构列表。 */
+    @PostMapping("/phone-verify")
+    public ApiResponse<Map<String, Object>> phoneVerify(@jakarta.validation.Valid @RequestBody PhoneVerifyRequest req,
+                                                        @RequestParam(required = false) Double lat,
+                                                        @RequestParam(required = false) Double lng,
+                                                        HttpServletRequest request) {
+        Map<String, Object> data = authService.verifyPhoneAndIssueToken(req.phone(), req.code(), lat, lng);
+        auditService.record(String.valueOf(data.getOrDefault("tenantId", "T-DEMO-001")),
+                String.valueOf(data.get("maskedPhone")), "PHONE_VERIFIED", "POST", "/api/auth/phone-verify",
+                200, "SUCCESS", "phone verified before organisation selection", AuthFilter.clientIp(request));
+        return ApiResponse.ok(data);
+    }
+
     @PostMapping("/phone-login")
-    public ApiResponse<Map<String, Object>> phoneLogin(@jakarta.validation.Valid @RequestBody PhoneLoginRequest req,
+    public ApiResponse<Map<String, Object>> phoneLogin(@RequestBody PhoneLoginRequest req,
                                                        HttpServletRequest request) {
-        Map<String, Object> tokens = authService.phoneLogin(req.tenantId(), req.phone(), req.code());
+        Map<String, Object> tokens;
+        if (req.phoneVerifyToken() != null && !req.phoneVerifyToken().isBlank()) {
+            tokens = authService.phoneLoginWithVerifiedToken(req.phoneVerifyToken(), req.tenantId(), null, null);
+        } else {
+            if (req.tenantId() == null || req.phone() == null || req.code() == null) {
+                throw com.eldercare.common.BusinessException.badRequest("请先输入手机号并完成验证码验证，再选择机构");
+            }
+            tokens = authService.phoneLogin(req.tenantId(), req.phone(), req.code());
+        }
         auditService.record((String) tokens.get("tenantId"), (String) tokens.get("username"),
                 (String) tokens.get("role"), "POST", "/api/auth/phone-login", 200, "SUCCESS",
                 "demo phone code login", AuthFilter.clientIp(request));
         return ApiResponse.ok(tokens);
     }
 
-    /** 安伴终端老人本人身份登录：与工作人员端分离，返回真实绑定的老人与家属档案。 */
+    /** 安伴终端老人本人身份登录：第 1 步手机号验证后，按所选机构或默认最近机构签发身份令牌。 */
     @PostMapping("/elder-login")
-    public ApiResponse<Map<String, Object>> elderLogin(@jakarta.validation.Valid @RequestBody ElderLoginRequest req,
+    public ApiResponse<Map<String, Object>> elderLogin(@RequestBody ElderLoginRequest req,
                                                        @RequestParam(required = false) Double lat,
                                                        @RequestParam(required = false) Double lng,
                                                        HttpServletRequest request) {
-        Map<String, Object> tokens = authService.elderLogin(req.tenantId(), req.phone(), req.code(), lat, lng);
+        Map<String, Object> tokens;
+        if (req.phoneVerifyToken() != null && !req.phoneVerifyToken().isBlank()) {
+            tokens = authService.elderLoginWithVerifiedToken(req.phoneVerifyToken(), req.tenantId(), lat, lng);
+        } else {
+            if (req.phone() == null || req.code() == null) {
+                throw com.eldercare.common.BusinessException.badRequest("请先输入手机号并完成验证码验证，再选择机构");
+            }
+            tokens = authService.elderLogin(req.tenantId(), req.phone(), req.code(), lat, lng);
+        }
         auditService.record((String) tokens.get("tenantId"), (String) tokens.get("username"),
                 (String) tokens.get("role"), "POST", "/api/auth/elder-login", 200, "SUCCESS",
                 "elder self identity login", AuthFilter.clientIp(request));

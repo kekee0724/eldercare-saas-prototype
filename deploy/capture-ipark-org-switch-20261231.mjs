@@ -20,8 +20,24 @@ mkdirSync(TMP, { recursive: true })
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 
+/** 统一登录顺序：先手机号发码+验证，再带凭证查询机构绑定（不打印凭证/验证码）。 */
 async function liveBinding(query) {
-  const r = await fetch(`${BASE}/api/public/phone-binding?${query}`)
+  const phone = '13800000001'
+  const sms = await fetch(`${BASE}/api/auth/sms-code`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone })
+  })
+  const code = (await sms.json())?.data?.demoCode
+  if (!code) throw new Error('live sms-code failed')
+  const geo = query.split('&').filter(p => p.startsWith('lat=') || p.startsWith('lng=')).join('&')
+  const v = await fetch(`${BASE}/api/auth/phone-verify${geo ? '?' + geo : ''}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, code })
+  })
+  const vj = await v.json()
+  const verifyToken = vj?.data?.phoneVerifyToken
+  if (!verifyToken) throw new Error('live phone-verify failed')
+  const r = await fetch(`${BASE}/api/public/phone-binding?${query}`, {
+    headers: { 'X-Phone-Verify-Token': verifyToken }
+  })
   if (!r.ok) throw new Error('live binding failed: ' + r.status)
   const j = await r.json()
   if (j?.code !== 0 || !j?.data?.bound) throw new Error('binding payload invalid')

@@ -24,13 +24,13 @@ class AppUpdateManager @Inject constructor(@dagger.hilt.android.qualifiers.Appli
     }
 
     fun currentVersion(): String = runCatching {
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.0.7"
-    }.getOrDefault("2.0.7")
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.0.8"
+    }.getOrDefault("2.0.8")
 
     fun currentVersionCode(): Long = runCatching {
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode else info.versionCode.toLong()
-    }.getOrDefault(9L)
+    }.getOrDefault(10L)
 
     fun fetchLatest(appKey: String = "anban"): AppVersionData? {
         val url = "${ApiConstants.BASE_URL}api/app-versions/$appKey/latest"

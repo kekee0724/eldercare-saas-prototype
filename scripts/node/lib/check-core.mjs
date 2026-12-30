@@ -12,8 +12,12 @@ import { resolve } from 'node:path'
 
 export const BASE = process.env.ELDERCARE_BASE || 'https://eldercare.0520888.xyz'
 export const REPO = process.cwd()
-export const CURRENT_APPS = { anban: '2.0.7', health: '1.1.2', service: '1.0.5', admin: '1.0.2' }
+export const CURRENT_APPS = { anban: '2.0.8', health: '1.1.3', service: '1.0.6', admin: '1.0.3' }
 export const APK_FILES = [
+  ['/download/anban-2.0.8.apk', '.runtime/apks/anban-2.0.8.apk', 'anban-2.0.8.apk'],
+  ['/download/anban-health-1.1.3.apk', '.runtime/apks/anban-health-1.1.3.apk', 'anban-health-1.1.3.apk'],
+  ['/download/anban-service-1.0.6.apk', '.runtime/apks/anban-service-1.0.6.apk', 'anban-service-1.0.6.apk'],
+  ['/download/anban-guanjia-1.0.3.apk', '.runtime/apks/anban-guanjia-1.0.3.apk', 'anban-guanjia-1.0.3.apk'],
   ['/download/anban-2.0.7.apk', '.runtime/apks/anban-2.0.7.apk', 'anban-2.0.7.apk'],
   ['/download/anban-health-1.1.2.apk', '.runtime/apks/anban-health-1.1.2.apk', 'anban-health-1.1.2.apk'],
   ['/download/anban-service-1.0.5.apk', '.runtime/apks/anban-service-1.0.5.apk', 'anban-service-1.0.5.apk'],
@@ -55,8 +59,17 @@ export function createChecker() {
 }
 
 export async function get(path, base = BASE) {
-  const res = await fetch(base + path, { redirect: 'manual', signal: AbortSignal.timeout(30000) })
-  return { status: res.status, headers: res.headers, buf: Buffer.from(await res.arrayBuffer()) }
+  let lastErr
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(base + path, { redirect: 'manual', signal: AbortSignal.timeout(30000) })
+      return { status: res.status, headers: res.headers, buf: Buffer.from(await res.arrayBuffer()) }
+    } catch (err) {
+      lastErr = err
+      if (attempt < 2) await new Promise(r => setTimeout(r, 400 * (attempt + 1)))
+    }
+  }
+  throw lastErr
 }
 
 export function postJson(path, body, token, base = BASE) {
@@ -85,6 +98,33 @@ export function curlGet(path, outName, tmpDir, base = BASE) {
   const status = codes.length ? codes[codes.length - 1] : 0
   const disposition = (headerText.match(/content-disposition:\s*([^\r\n]+)/i) || [])[1] || '-'
   return { status, buf: readFileSync(out), disposition }
+}
+
+/** 统一登录顺序真接口助手：手机号发码 → 验证码验证 → 带凭证查询机构，不打印令牌/验证码。 */
+export async function verifiedPhoneBinding(phone, lat, lng, base = BASE) {
+  const send = async () => {
+    const r = await postJson('/api/auth/sms-code', { phone }, null, base)
+    const j = await r.json()
+    return { status: r.status, code: j?.data?.demoCode }
+  }
+  let sms = await send()
+  if (sms.status === 429) {
+    await new Promise(r => setTimeout(r, 1500))
+    sms = await send()
+  }
+  if (sms.status !== 200 || !sms.code) throw new Error('手机号发码失败: ' + sms.status)
+  const geo = lat != null && lng != null ? `?lat=${lat}&lng=${lng}` : ''
+  const vRes = await postJson('/api/auth/phone-verify' + geo, { phone, code: sms.code }, null, base)
+  const vJ = await vRes.json()
+  const token = vJ?.data?.phoneVerifyToken
+  if (vRes.status !== 200 || !token) throw new Error('手机号验证失败: ' + vRes.status)
+  const q = `?phone=${encodeURIComponent(phone)}${lat != null && lng != null ? `&lat=${lat}&lng=${lng}` : ''}`
+  const r = await fetch(base + '/api/public/phone-binding' + q, {
+    headers: { 'X-Phone-Verify-Token': token }, signal: AbortSignal.timeout(30000)
+  })
+  const j = await r.json()
+  if (r.status !== 200 || j?.code !== 0) throw new Error('已验证机构查询失败: ' + r.status)
+  return { verifyToken: token, data: j.data }
 }
 
 /** 演示身份：仅用于辅助校验读取真实接口，令牌仅存内存、不打印。

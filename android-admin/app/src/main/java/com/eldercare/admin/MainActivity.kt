@@ -169,7 +169,7 @@ class MainActivity : ComponentActivity() {
         }
         AlertDialog.Builder(this)
             .setTitle("登录后进入后台管理")
-            .setMessage("未登录时仅展示公开介绍与服务内容。登录完成后将直达管理后台，当前浏览位置不会丢失。")
+            .setMessage("未登录时仅展示公开介绍与服务内容。登录顺序统一为先输入手机号与验证码完成身份验证，再选择机构；完成后将直达管理后台，当前浏览位置不会丢失。")
             .setPositiveButton("去登录") { _, _ ->
                 errorView.visibility = View.GONE
                 webView.loadUrl(ADMIN_URL)
@@ -320,15 +320,15 @@ class MainActivity : ComponentActivity() {
     }
 
     private val currentVersion: String
-        get() = runCatching { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.2" }
-            .getOrDefault("1.0.2")
+        get() = runCatching { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.3" }
+            .getOrDefault("1.0.3")
 
     private val currentVersionCode: Long
         get() = runCatching {
             val info = packageManager.getPackageInfo(packageName, 0)
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) info.longVersionCode
             else info.versionCode.toLong()
-        }.getOrDefault(3L)
+        }.getOrDefault(4L)
 
     companion object {
         private const val HOST = "eldercare.0520888.xyz"

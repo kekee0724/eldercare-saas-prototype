@@ -719,3 +719,18 @@ docker compose up -d --build
   | 安伴管家 | `1.0.2` (code 3) | 2,834,799 字节 | `e86a833ad048cbb2acb726f4537f16200b820c5044a0a227b346e5462c0de20b` |
 - **历史包处置（诚实说明）**：`deploy/build-uniapp-apk.sh` 输出名曾停留在 `anban-service-1.0.4.apk`，本轮构建覆盖了该历史文件字节；已修正输出名为 `anban-service-1.0.5.apk`，并从版本清单、下载页、Nginx 直链、同步脚本与 `APK_FILES` 移除不可校验的 `1.0.4` 条目及公网旧文件，不再提供哈希不符的历史包。
 - **全量门禁**：后端 44/44 PASS；`verify-final-release.mjs` **243 PASS**、`verify-site-shots-20261231.mjs` **50 PASS**、`verify-version-compare.mjs` **36 PASS**、`verify-multi-tenant-binding.mjs` **32 PASS**、`verify-browse-login.mjs` **36 PASS**、`verify-ipark-org-switch.mjs` **30 PASS**、`verify-copy-clean.py` **72 PASS**、`verify-icon-clean.py` **98 PASS**、`verify-bp-screenshots.mjs` **52 PASS**、`scripts/node/check-release.mjs` **16 PASS**；公网健康 `UP`。
+
+### 25. 统一登录顺序：先手机号验证码验证，再选机构（2026-12-31）
+
+- **契约与接口顺序**：统一为 `PHONE_CODE_FIRST` → `PHONE_CODE_THEN_ORGANISATION`。第 1 步 `POST /api/auth/sms-code` 仅传手机号（`SmsCodeService.PHONE_SCOPE = "PHONE"`，手机号级命名空间，不要求也不暴露机构），`POST /api/auth/phone-verify` 校验验证码后签发 300 秒短时效 `phoneVerifyToken`（Redis 保存 `sha256(token) → phone`，不承载 `tenantId`/`role`，不能直接访问业务接口）。第 2 步凭该凭证查询绑定机构并选择登录机构：`GET /api/public/phone-binding` 必须携带 `X-Phone-Verify-Token` 或已认证 `Authorization: Bearer JWT`，否则 401；已验证手机号与查询手机号不一致返回 403；`POST /api/auth/phone-login`、`POST /api/auth/elder-login` 接受 `phoneVerifyToken` 完成登录，旧「先选机构再输手机号且未先验证手机号」顺序一律 400/401 拒绝。
+- **端侧与文案同步**：H5 `src/pages/tenant/phone.vue` 重写为两步（第 1 步仅手机号+验证码，验证前不展示机构；第 2 步显示已验证手机号、默认最近机构、距离与切换列表），旧 `tenant/type.vue` / `tenant/org.vue` 入口 `uni.reLaunch` 到 `/pages/tenant/phone`；安伴 `LoginViewModel.kt` / `PhoneLoginScreen.kt` / `AuthInterceptor.kt`（401 恢复也改为手机号发码 → `phone-verify` → `elder-login`，不绕过验证查公开机构接口）；安伴健康 `BpRepository.kt` / `BpViewModel.kt` / `BpBrowseScreen.kt`；安伴管家 `MainActivity.kt` 登录提示；官网入口改为 `/app/#/pages/tenant/phone` 并标注「手机号验证码登录」，下载页与中英文案同步。未登录浏览主页与登录后直达原功能（`pendingAction`）口径不变；老人本人手机号验证后自动绑定其机构，多机构时再选机构切换，切换按机构隔离并记忆最近使用。
+- **真接口证据**：`deploy/verify-login-order.mjs` → `docs/login-order-evidence-20261231.txt` **25 PASS / 0 FAIL**：未验手机号调机构接口 401、伪造凭证 401、旧顺序 400、错误验证码 400、验证码不可重放、验后默认最近机构 `T-DEMO-001` 与 2 家机构、距离 `0.2 / 2.3 km`、跨手机号 403、未绑定机构 403、切换至 `T-DEMO-002` 后 `elderUserId=106` 且血压 `122/76` 与机构 1 隔离、切回后主链路 `138/86` 恢复；后端 `LoginOrderTest.java` 3 项测试与全量 **47/47 PASS**。
+- **截图**：`deploy/recapture-site-shots-20261231.mjs` 新增公网实拍 `15-h5-phone-verify`（第 1 步仅手机号验证）与 `16-h5-org-choice`（第 2 步机构选择带距离），全站 22 组 × 中英 = **44 张**重截，哈希查重 **0 重复**，官网画廊同步展示；`deploy/verify-site-shots-20261231.mjs` **57 PASS / 0 FAIL**。
+- **本轮四 App 版本与 SHA（下载页 / 版本接口 / Nginx / 校验内核同源）**：
+  | 应用 | 版本 | 大小 | SHA-256 |
+  | --- | --- | --- | --- |
+  | 安伴 | `2.0.8` (code 10) | 18,820,678 字节 | `a8f7557b18df92c9b451a5edb5f9470c215722e690f05cc1473ea2bd7095bf07` |
+  | 安伴健康 | `1.1.3` (code 5) | 17,332,900 字节 | `5e0fa28c9e250ff59b430c59a50bdb4ef6aadd459fed459576aa15891c618481` |
+  | 安伴服务 | `1.0.6` (code 7) | 1,178,975 字节 | `68d83ebe7e5fccb077f2461fc2eb5b6ff18554cdcd6b3f5bbdcba151e73edc5d` |
+  | 安伴管家 | `1.0.3` (code 4) | 2,834,871 字节 | `a4f490b6b82a11b27a239df2722aa19fba10e1ba0e29d0e44a9e12639fe970b9` |
+- **门禁与边界**：`verify-final-release.mjs` **265 PASS / 0 FAIL**、`verify-login-order.mjs` **25 PASS**、`verify-browse-login.mjs` **36 PASS**、`verify-ipark-org-switch.mjs` **32 PASS**、`verify-multi-tenant-binding.mjs` **33 PASS**、`verify-site-shots-20261231.mjs` **57 PASS**、`verify-version-compare.mjs` **36 PASS**、`verify-copy-clean.py` **72 PASS**、`verify-icon-clean.py` **102 PASS**、`scripts/node/check-release.mjs` **16 PASS**；Nginx 重载与后端重启后公网健康 `UP`，主链路血压 `138/86` 未污染。真机安装、启动更新提示、401 过期恢复与定位权限弹窗仍需小乐真机实测；计费继续 Hy4.1 flash new 0.03x，不切更高、不绑卡；未读取 Cookie/钥匙串/密码管理器/凭证存储，不打印 key/token/验证码。

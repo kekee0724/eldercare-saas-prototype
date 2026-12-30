@@ -1,9 +1,10 @@
 # 老人多机构绑定切换 + 家属多机构下单 · 公网真接口脱敏证据
 Base: https://eldercare.0520888.xyz
-时间: 2026-12-30T22:59:07.390Z
+时间: 2026-12-30T23:50:10.639Z
 安全：仅记录机构、姓名、关系、数值与状态码，不含令牌、验证码、手机号或 Cookie。
 
-[PASS] GET /api/public/phone-binding → 两家已绑定机构 | tenants=2
+[PASS] 未验手机号调机构接口 → 401 拒绝 | HTTP 401
+[PASS] 手机号验证后查机构 → 两家已绑定机构 | tenants=2
 [PASS] 默认上次机构为 T-DEMO-001 | default=T-DEMO-001
 [PASS] 第二家机构为梁秀兰独立档案 | tenant=T-DEMO-002, elderUserId=106
 [PASS] POST /api/auth/sms-code → 200（T-DEMO-001，验证码不打印）
@@ -25,7 +26,7 @@ Base: https://eldercare.0520888.xyz
 [PASS] 切回后血压基线恢复 138/86
 [PASS] 默认上次机构随切换记住 T-DEMO-001
 [PASS] 两家机构 STAFF 登录成功（验证码不打印） | demo=200/0/ok, sms2=200/0/ok, login2=200/0/ok
-[PASS] 经 T-DEMO-001 会话为梁秀兰向 T-DEMO-002 下单成功 | orderId=221, tenantId=T-DEMO-002
+[PASS] 经 T-DEMO-001 会话为梁秀兰向 T-DEMO-002 下单成功 | orderId=231, tenantId=T-DEMO-002
 [PASS] 目标机构订单列表可见新订单
 [PASS] 原机构订单列表不可见跨机构订单
 [PASS] 跨机构按订单编号查询 → 404
@@ -36,5 +37,5 @@ Base: https://eldercare.0520888.xyz
 [PASS] T-DEMO-001 护工不见另一机构任务
 [PASS] 跨机构接单 → 404
 
-结果: 32 PASS / 0 FAIL
+结果: 33 PASS / 0 FAIL
 注：验收订单保留在 T-DEMO-002 供真接口回查；主链路 T-DEMO-001 梁秀兰血压基线仍为 138/86。

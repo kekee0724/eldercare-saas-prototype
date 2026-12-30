@@ -66,6 +66,7 @@ class AuthInterceptor @Inject constructor(
         val path = request.url.encodedPath
         return path.endsWith("/api/auth/refresh")
                 || path.endsWith("/api/auth/sms-code")
+                || path.endsWith("/api/auth/phone-verify")
                 || path.endsWith("/api/auth/elder-login")
                 || path.endsWith("/api/auth/phone-login")
                 || path.startsWith("/api/app-versions/")
@@ -85,17 +86,6 @@ class AuthInterceptor @Inject constructor(
         }.getOrNull()
     }
 
-    private fun getJson(path: String): JSONObject? {
-        val req = Request.Builder().url(ApiConstants.BASE_URL + path).get().build()
-        return runCatching {
-            plainClient.newCall(req).execute().use { resp ->
-                if (!resp.isSuccessful) return@use null
-                val root = JSONObject(resp.body?.string().orEmpty())
-                if (root.optInt("code", -1) != 0) null else root.optJSONObject("data")
-            }
-        }.getOrNull()
-    }
-
     /** 使用 refreshToken 轮换；仅更新令牌，不打印任何凭据。 */
     private fun tryRefresh(session: UserSession): String? {
         val refresh = session.refreshToken ?: return null
@@ -106,18 +96,19 @@ class AuthInterceptor @Inject constructor(
         return access
     }
 
-    /** refresh 失效时：用后台预绑定手机号自动完成演示验证码登录，实现「失效自动重新登录」。 */
+    /** refresh 失效时：用已验证手机号自动完成演示验证码重登，不绕过手机号验证、也不查公开机构接口。 */
     private fun tryRelogin(session: UserSession): String? {
         val phone = session.loginPhone ?: return null
-        val binding = getJson("api/public/phone-binding?phone=$phone") ?: return null
-        if (!binding.optBoolean("bound")) return null
-        val tenantId = binding.optString("tenantId").ifBlank { session.tenantId }
-        val codeData = postJson("api/auth/sms-code",
-            JSONObject().put("tenantId", tenantId).put("phone", phone)) ?: return null
+        val codeData = postJson("api/auth/sms-code", JSONObject().put("phone", phone)) ?: return null
         val code = codeData.optString("demoCode").ifBlank { return null }
+        val verifyData = postJson("api/auth/phone-verify",
+            JSONObject().put("phone", phone).put("code", code)) ?: return null
+        if (!verifyData.optBoolean("verified")) return null
+        val verifyToken = verifyData.optString("phoneVerifyToken").ifBlank { return null }
         val loginData = postJson("api/auth/elder-login",
-            JSONObject().put("tenantId", tenantId).put("phone", phone).put("code", code)) ?: return null
+            JSONObject().put("phoneVerifyToken", verifyToken)) ?: return null
         val access = loginData.optString("accessToken").ifBlank { return null }
+        val tenantId = loginData.optString("tenantId").ifBlank { session.tenantId }
         val nextSession = UserSession(
             tenantId = loginData.optString("tenantId").ifBlank { tenantId },
             tenantName = loginData.optString("tenantName").ifBlank { session.tenantName },

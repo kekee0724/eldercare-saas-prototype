@@ -6,7 +6,7 @@
  */
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { CURRENT_APPS } from '../scripts/node/lib/check-core.mjs'
+import { CURRENT_APPS, verifiedPhoneBinding } from '../scripts/node/lib/check-core.mjs'
 
 const BASE = 'https://eldercare.0520888.xyz'
 const PHONE = '13800000001'
@@ -73,15 +73,15 @@ for (const [p, method] of PROTECTED) {
 }
 
 LINES.push('', '--- 3. 登录后直达原功能与数据归属 ---', '')
-const bind = await req('/api/public/phone-binding?phone=' + PHONE)
-check(bind.status === 200 && bind.json?.code === 0 && bind.json.data?.bound === true,
-  '公开绑定查询返回已绑定机构', `机构数=${bind.json?.data?.tenants?.length ?? 0}`)
-const tenantId = bind.json?.data?.tenants?.[0]?.tenantId || 'T-DEMO-001'
-const code = await req('/api/auth/sms-code', { method: 'POST', body: { tenantId, phone: PHONE } })
-check(code.status === 200 && code.json?.code === 0 && !!code.json?.data?.demoCode, '真实发码接口返回演示验证码')
+const denied = await req('/api/public/phone-binding?phone=' + PHONE)
+check(denied.status === 401, '未验手机号调机构接口 → 401 拒绝', `HTTP ${denied.status}`)
+const verified = await verifiedPhoneBinding(PHONE)
+check(verified.data.bound === true && verified.data.tenants?.length >= 2,
+  '先手机号验证码验证后返回已绑定机构', `机构数=${verified.data.tenants?.length ?? 0}`)
+const tenantId = verified.data.defaultTenantId || verified.data.tenants?.[0]?.tenantId || 'T-DEMO-001'
 const login = await req('/api/auth/elder-login', {
   method: 'POST',
-  body: { tenantId, phone: PHONE, code: code.json?.data?.demoCode },
+  body: { phoneVerifyToken: verified.verifyToken, tenantId },
 })
 const token = login.json?.data?.accessToken
 check(login.status === 200 && !!token, '手机号登录成功并签发租户令牌')

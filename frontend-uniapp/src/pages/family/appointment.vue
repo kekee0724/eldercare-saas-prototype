@@ -3,7 +3,7 @@ import { ref, onMounted, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { api, Appointment } from '../../api/endpoints'
 import {
-  requireSession, getTenantUsers, publicPhoneBinding, resolveLocation,
+  requireSession, getTenantUsers, authenticatedPhoneBinding, resolveLocation,
   formatDistanceKm, BoundTenantItem, LocationState, DEMO_LOCATION
 } from '../../api/session'
 import { elderMode } from '../../api/elder-mode'
@@ -62,7 +62,7 @@ async function load() {
   try {
     users.value = getTenantUsers()
     loc.value = await resolveLocation()
-    const binding = await publicPhoneBinding('13800000001', loc.value)
+    const binding = await authenticatedPhoneBinding('13800000001', loc.value)
     orderTenants.value = binding.bound ? binding.tenants.filter(x => x.familyUserId) : []
     if (orderTenantIndex.value >= orderTenants.value.length) orderTenantIndex.value = 0
     appointments.value = users.value.empty ? [] : await api.appointments(users.value.elderId)

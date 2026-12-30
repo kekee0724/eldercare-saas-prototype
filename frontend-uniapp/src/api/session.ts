@@ -234,8 +234,44 @@ export async function publicTenants(type?: string, loc?: LocationState): Promise
   return res.body.data
 }
 
-export async function publicPhoneBinding(phone: string, loc?: LocationState): Promise<{
+export interface PhoneVerifyResult {
+  phoneVerifyToken: string
+  verified: boolean
+  loginOrder: string
   bound: boolean
+  phone?: string
+  maskedPhone?: string
+  tenants: BoundTenantItem[]
+  defaultTenantId?: string
+  nearestTenantId?: string
+  tenantId?: string
+  tenantName?: string
+  elderName?: string
+  locationSource?: string
+  locationNote?: string
+  message?: string
+}
+
+/** 第 1 步发码：仅手机号，不要求也不暴露机构。 */
+export async function sendPhoneCode(phone: string): Promise<{ demoCode?: string; phoneVerifiedStep?: string }> {
+  const res = await rawRequest<{ demoCode?: string; phoneVerifiedStep?: string }>('/auth/sms-code', 'POST', { phone })
+  if (res.statusCode !== 200 || res.body.code !== 0) throw new Error(res.body?.message || '验证码发送失败')
+  return res.body.data
+}
+
+/** 第 1 步验证：手机号 + 验证码完成身份验证，签发机构选择凭证并带出已绑定机构。 */
+export async function verifyPhone(phone: string, code: string, loc?: LocationState): Promise<PhoneVerifyResult> {
+  const res = await rawRequest<PhoneVerifyResult>(`/auth/phone-verify${locationQuery(loc)}`, 'POST', { phone, code })
+  if (res.statusCode !== 200 || res.body.code !== 0 || !res.body.data?.phoneVerifyToken) {
+    throw new Error(res.body?.message || '手机号验证失败，请核对验证码')
+  }
+  return res.body.data
+}
+
+/** 第 2 步：凭已验证手机号凭证查询绑定机构，未验证时后端返回 401。 */
+export async function verifiedPhoneBinding(verifyToken: string, phone: string, loc?: LocationState): Promise<{
+  bound: boolean
+  verifiedPhone?: boolean
   tenants: BoundTenantItem[]
   defaultTenantId?: string
   nearestTenantId?: string
@@ -244,41 +280,51 @@ export async function publicPhoneBinding(phone: string, loc?: LocationState): Pr
 }> {
   const res = await rawRequest<{
     bound: boolean
+    verifiedPhone?: boolean
     tenants: BoundTenantItem[]
     defaultTenantId?: string
     nearestTenantId?: string
     locationSource?: string
     locationNote?: string
-  }>(`/public/phone-binding?phone=${encodeURIComponent(phone)}${locationQuery(loc)}`)
-  if (res.statusCode !== 200 || res.body.code !== 0) throw new Error('绑定机构列表加载失败')
+  }>(`/public/phone-binding?phone=${encodeURIComponent(phone)}${locationQuery(loc)}`,
+    'GET', undefined, undefined, verifyToken)
+  if (res.statusCode !== 200 || res.body.code !== 0) throw new Error(res.body?.message || '绑定机构列表加载失败')
   return res.body.data
 }
 
-export async function sendSmsCode(tenantId: string, phone: string): Promise<{ demoCode?: string; smsProvider?: string }> {
-  const res = await rawRequest<{ demoCode?: string; smsProvider?: string }>('/auth/sms-code', 'POST', { tenantId, phone })
-  if (res.statusCode !== 200 || res.body.code !== 0) throw new Error(res.body?.message || '验证码发送失败')
+/** 已登录会话查询多机构绑定（用于家属多机构下单）：会话本身就经手机号验证码验证。 */
+export async function authenticatedPhoneBinding(phone: string, loc?: LocationState): Promise<{
+  bound: boolean
+  tenants: BoundTenantItem[]
+  defaultTenantId?: string
+  nearestTenantId?: string
+  locationSource?: string
+  locationNote?: string
+}> {
+  const session = getSession()
+  const res = await rawRequest<{
+    bound: boolean
+    tenants: BoundTenantItem[]
+    defaultTenantId?: string
+    nearestTenantId?: string
+    locationSource?: string
+    locationNote?: string
+  }>(`/public/phone-binding?phone=${encodeURIComponent(phone)}${locationQuery(loc)}`,
+    'GET', undefined, session?.accessToken)
+  if (res.statusCode !== 200 || res.body.code !== 0) throw new Error(res.body?.message || '绑定机构列表加载失败')
   return res.body.data
 }
 
-export async function phoneLogin(tenantId: string, phone: string, code: string): Promise<SessionState> {
-  const res = await rawRequest<AuthTokens>('/auth/phone-login', 'POST', { tenantId, phone, code })
+/** 第 2 步登录：仅接受已验证手机号凭证与所选机构，禁止未验手机号先选机构。 */
+export async function phoneLogin(verifyToken: string, tenantId?: string): Promise<SessionState> {
+  const res = await rawRequest<AuthTokens>('/auth/phone-login', 'POST',
+    { phoneVerifyToken: verifyToken, tenantId })
   if (res.statusCode !== 200 || res.body.code !== 0 || !res.body.data?.accessToken) {
-    throw new Error(res.body?.message || '登录失败，请核对验证码')
+    throw new Error(res.body?.message || '登录失败，请选择已绑定机构')
   }
-  const directory = await findDirectoryItem(tenantId)
+  const activeTenant = res.body.data.tenantId
+  const directory = await findDirectoryItem(activeTenant)
   const session = saveSession(res.body.data, directory, 'SMS')
-  await refreshTenantUsers()
-  return session
-}
-
-/** 演示快捷登录：明确标记为快捷入口，与选机构验证码登录区分。 */
-export async function demoQuickLogin(): Promise<SessionState> {
-  const res = await rawRequest<AuthTokens>('/auth/demo-login', 'POST')
-  if (res.statusCode !== 200 || res.body.code !== 0 || !res.body.data?.accessToken) {
-    throw new Error('演示快捷登录失败')
-  }
-  const directory = await findDirectoryItem(res.body.data.tenantId)
-  const session = saveSession(res.body.data, directory, 'DEMO_QUICK')
   await refreshTenantUsers()
   return session
 }
@@ -312,7 +358,7 @@ export async function refreshTenantUsers(): Promise<TenantUsers> {
 export function requireSession(): SessionState | null {
   const s = getSession()
   if (!s) {
-    uni.reLaunch({ url: '/pages/tenant/type' })
+    uni.reLaunch({ url: '/pages/tenant/phone' })
     return null
   }
   return s

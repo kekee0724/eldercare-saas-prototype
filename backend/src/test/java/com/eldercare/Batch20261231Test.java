@@ -41,21 +41,32 @@ class Batch20261231Test {
         return postJson("/api/auth/demo-login", "{}", null).path("accessToken").asText();
     }
 
+    /** 统一登录顺序测试助手：先手机号发码+验证，再带凭证查询机构。 */
+    private JsonNode verifiedBinding(String phone) throws Exception {
+        redis.delete(com.eldercare.service.SmsCodeService.codeKey("PHONE", phone));
+        redis.delete(com.eldercare.service.SmsCodeService.rateKey("PHONE", phone));
+        String code = postJson("/api/auth/sms-code", "{\"phone\":\"" + phone + "\"}", null)
+                .path("demoCode").asText();
+        JsonNode verify = postJson("/api/auth/phone-verify",
+                "{\"phone\":\"" + phone + "\",\"code\":\"" + code + "\"}", null);
+        String verifyToken = verify.path("phoneVerifyToken").asText();
+        String body = mockMvc.perform(get("/api/public/phone-binding").param("phone", phone)
+                        .header("X-Phone-Verify-Token", verifyToken))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        return mapper.readTree(body).path("data");
+    }
+
     @Test
     void phoneBindingAutoFillsTenantAndUnboundPhoneIsFriendly() throws Exception {
         redis.delete(com.eldercare.service.SmsCodeService.codeKey("T-DEMO-001", "13800000001"));
         redis.delete(com.eldercare.service.SmsCodeService.rateKey("T-DEMO-001", "13800000001"));
-        JsonNode bound = mapper.readTree(mockMvc.perform(get("/api/public/phone-binding")
-                        .param("phone", "13800000001"))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+        JsonNode bound = verifiedBinding("13800000001");
         assertThat(bound.path("bound").asBoolean()).isTrue();
         assertThat(bound.path("tenantId").asText()).isEqualTo("T-DEMO-001");
         assertThat(bound.path("tenantName").asText()).isEqualTo("榕安邻里照护站");
         assertThat(bound.path("elderName").asText()).isEqualTo("梁秀兰");
 
-        JsonNode unbound = mapper.readTree(mockMvc.perform(get("/api/public/phone-binding")
-                        .param("phone", "13999999999"))
-                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+        JsonNode unbound = verifiedBinding("13999999999");
         assertThat(unbound.path("bound").asBoolean()).isFalse();
         assertThat(unbound.path("message").asText()).contains("还没有绑定长辈");
 

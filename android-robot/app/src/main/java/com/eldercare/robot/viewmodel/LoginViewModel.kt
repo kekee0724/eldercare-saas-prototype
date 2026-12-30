@@ -3,9 +3,11 @@ package com.eldercare.robot.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eldercare.robot.data.ApiService
+import com.eldercare.robot.data.BoundTenantDto
 import com.eldercare.robot.data.DeviceLocationState
 import com.eldercare.robot.data.ElderLoginRequest
 import com.eldercare.robot.data.PhoneBindingData
+import com.eldercare.robot.data.PhoneVerifyRequest
 import com.eldercare.robot.data.SessionManager
 import com.eldercare.robot.data.SmsCodeRequest
 import com.eldercare.robot.data.UserFacingError
@@ -20,8 +22,9 @@ import retrofit2.HttpException
 import javax.inject.Inject
 
 /**
- * 安伴终端仅手机号登录：机构与老人由后台预绑定自动带入，无选机构/选类型/微信入口。
- * 演示验证码由真实发码接口返回；正式短信通道未接通，界面明确说明，不模拟短信下发。
+ * 安伴终端统一登录顺序：第 1 步仅手机号 + 验证码完成身份验证；
+ * 第 2 步凭验证凭证进入机构选择（默认最近机构、显示距离、可切换）；老人本人自动绑定其所属机构。
+ * 禁止未验手机号先选机构或先选机构再输手机号；演示验证码由真实发码接口返回，不模拟短信下发。
  */
 @HiltViewModel
 class LoginViewModel @Inject constructor(
@@ -29,8 +32,11 @@ class LoginViewModel @Inject constructor(
     private val sessionManager: SessionManager,
 ) : ViewModel() {
     data class UiState(
+        val step: Int = 1,
         val phone: String = "",
         val code: String = "",
+        val phoneVerifyToken: String? = null,
+        val maskedPhone: String? = null,
         val binding: PhoneBindingData? = null,
         val selectedTenantId: String? = null,
         val locationNote: String = DeviceLocationState.DEMO.note,
@@ -53,6 +59,9 @@ class LoginViewModel @Inject constructor(
         _ui.update {
             it.copy(
                 phone = digits,
+                step = 1,
+                phoneVerifyToken = null,
+                maskedPhone = null,
                 binding = null,
                 selectedTenantId = null,
                 bindingChecked = false,
@@ -63,7 +72,6 @@ class LoginViewModel @Inject constructor(
                 errorSource = null,
             )
         }
-        if (digits.length == 11) checkBinding(digits)
     }
 
     fun setCode(value: String) = _ui.update { it.copy(code = value.filter { it.isDigit() }.take(6)) }
@@ -73,83 +81,26 @@ class LoginViewModel @Inject constructor(
     fun setDeviceLocation(lat: Double, lng: Double) {
         DeviceLocationState.useDevice(lat, lng)
         _ui.update { it.copy(locationNote = DeviceLocationState.current.note) }
-        if (_ui.value.phone.length == 11) checkBinding(_ui.value.phone)
+        if (_ui.value.step == 2 && _ui.value.phoneVerifyToken != null) refreshBinding(lat, lng)
     }
 
     fun useDemoLocation() {
         DeviceLocationState.useDemo()
         _ui.update { it.copy(locationNote = DeviceLocationState.current.note) }
-        if (_ui.value.phone.length == 11) checkBinding(_ui.value.phone)
+        if (_ui.value.step == 2 && _ui.value.phoneVerifyToken != null) refreshBinding(null, null)
     }
 
-    /** 登录前从已绑定机构列表中选择初始机构；验证码与登录均按所选机构校验。 */
-    fun selectTenant(tenantId: String) = _ui.update {
-        it.copy(
-            selectedTenantId = tenantId,
-            smsSent = false,
-            code = "",
-            demoCodeHint = null,
-            errorMessage = null,
-            errorSource = null,
-        )
-    }
-
-    private fun selectedTenant(state: UiState) =
-        state.binding?.tenants?.firstOrNull { it.tenantId == state.selectedTenantId }
-
-    private fun checkBinding(phone: String) {
-        viewModelScope.launch {
-            _ui.update { it.copy(loading = true, errorMessage = null, errorSource = null) }
-            try {
-                val (lat, lng) = DeviceLocationState.query()
-                val envelope = api.phoneBinding(phone, lat, lng)
-                UserFacingError.requireSuccess(envelope.code)
-                val data = envelope.data ?: PhoneBindingData(bound = false)
-                _ui.update {
-                    it.copy(
-                        loading = false,
-                        binding = data,
-                        selectedTenantId = data.defaultTenantId
-                            ?: data.tenants.firstOrNull { it.defaultTenant }?.tenantId
-                            ?: data.tenants.firstOrNull()?.tenantId
-                            ?: data.tenantId,
-                        locationNote = data.locationNote ?: DeviceLocationState.current.note,
-                        bindingChecked = true,
-                        errorMessage = if (data.bound) null else data.message,
-                        errorSource = if (data.bound) null else UserFacingError.SOURCE_REAL,
-                    )
-                }
-            } catch (error: Exception) {
-                _ui.update {
-                    it.copy(
-                        loading = false,
-                        bindingChecked = true,
-                        errorMessage = friendly(error),
-                        errorSource = UserFacingError.SOURCE_REAL,
-                    )
-                }
-            }
-        }
-    }
-
+    /** 第 1 步发码：仅手机号，不要求机构。 */
     fun sendCode() {
         val current = _ui.value
-        val binding = current.binding
-        if (binding == null || !binding.bound) {
-            _ui.update {
-                it.copy(
-                    errorMessage = binding?.message ?: "这个手机号还没有绑定长辈，请联系社区工作人员登记后再登录",
-                    errorSource = UserFacingError.SOURCE_REAL,
-                )
-            }
+        if (current.phone.trim().length != 11) {
+            _ui.update { it.copy(errorMessage = "请输入正确的 11 位手机号码", errorSource = UserFacingError.SOURCE_REAL) }
             return
         }
-        val target = selectedTenant(current)
-        val tenantId = target?.tenantId ?: binding.tenantId.orEmpty()
         viewModelScope.launch {
             _ui.update { it.copy(loading = true, errorMessage = null, errorSource = null) }
             try {
-                val envelope = api.smsCode(SmsCodeRequest(tenantId, current.phone.trim()))
+                val envelope = api.smsCode(SmsCodeRequest(current.phone.trim()))
                 UserFacingError.requireSuccess(envelope.code)
                 val data = envelope.data
                 _ui.update {
@@ -173,26 +124,142 @@ class LoginViewModel @Inject constructor(
         }
     }
 
+    /** 第 1 步验证：手机号 + 验证码通过后才进入第 2 步机构选择。 */
+    fun verifyPhoneCode() {
+        val current = _ui.value
+        if (current.phone.trim().length != 11 || current.code.trim().length < 4) return
+        viewModelScope.launch {
+            _ui.update { it.copy(loading = true, errorMessage = null, errorSource = null) }
+            try {
+                val (lat, lng) = DeviceLocationState.query()
+                val envelope = api.phoneVerify(PhoneVerifyRequest(current.phone.trim(), current.code.trim()), lat, lng)
+                UserFacingError.requireSuccess(envelope.code)
+                val data = envelope.data ?: throw IllegalStateException("服务返回异常")
+                if (!data.verified || data.phoneVerifyToken.isBlank()) {
+                    throw IllegalStateException("手机号验证失败，请重新获取验证码")
+                }
+                val binding = PhoneBindingData(
+                    bound = data.bound,
+                    tenantId = data.tenantId,
+                    tenantName = data.tenantName,
+                    tenantType = null,
+                    tenantTypeName = null,
+                    communityLabel = null,
+                    elderUserId = data.elderUserId,
+                    elderName = data.elderName,
+                    familyUserId = data.familyUserId,
+                    familyName = data.familyName,
+                    tenants = data.tenants,
+                    defaultTenantId = data.defaultTenantId,
+                    nearestTenantId = data.nearestTenantId,
+                    locationSource = data.locationSource,
+                    locationNote = data.locationNote,
+                    distanceKm = data.distanceKm,
+                    message = data.message,
+                )
+                if (!data.bound || data.tenants.isEmpty()) {
+                    _ui.update {
+                        it.copy(
+                            loading = false,
+                            bindingChecked = true,
+                            errorMessage = data.message ?: "这个手机号还没有绑定长辈，请联系社区工作人员登记后再登录",
+                            errorSource = UserFacingError.SOURCE_REAL,
+                        )
+                    }
+                    return@launch
+                }
+                _ui.update {
+                    it.copy(
+                        loading = false,
+                        step = 2,
+                        phoneVerifyToken = data.phoneVerifyToken,
+                        maskedPhone = data.maskedPhone,
+                        binding = binding,
+                        selectedTenantId = data.defaultTenantId
+                            ?: data.tenants.firstOrNull { t -> t.defaultTenant }?.tenantId
+                            ?: data.tenants.firstOrNull()?.tenantId
+                            ?: data.tenantId,
+                        locationNote = data.locationNote ?: DeviceLocationState.current.note,
+                        bindingChecked = true,
+                        errorMessage = null,
+                        code = "",
+                    )
+                }
+            } catch (error: Exception) {
+                _ui.update {
+                    it.copy(
+                        loading = false,
+                        errorMessage = friendly(error),
+                        errorSource = UserFacingError.SOURCE_REAL,
+                    )
+                }
+            }
+        }
+    }
+
+    /** 第 2 步：按参考位置刷新已验证机构列表的距离与默认机构。 */
+    private fun refreshBinding(lat: Double?, lng: Double?) {
+        val token = _ui.value.phoneVerifyToken ?: return
+        val phone = _ui.value.phone.trim()
+        viewModelScope.launch {
+            try {
+                val envelope = api.phoneBinding(phone, lat, lng, token)
+                UserFacingError.requireSuccess(envelope.code)
+                val data = envelope.data ?: return@launch
+                _ui.update {
+                    it.copy(
+                        binding = data,
+                        selectedTenantId = data.defaultTenantId ?: it.selectedTenantId,
+                        locationNote = data.locationNote ?: it.locationNote,
+                    )
+                }
+            } catch (_: Exception) {
+                // 距离更新失败不阻断已验证的机构选择流程
+            }
+        }
+    }
+
+    /** 第 2 步：在已绑定机构中切换，无需重新输入验证码。 */
+    fun selectTenant(tenantId: String) = _ui.update {
+        if (it.step != 2) it else it.copy(selectedTenantId = tenantId, errorMessage = null, errorSource = null)
+    }
+
+    fun backToPhoneStep() = _ui.update {
+        it.copy(
+            step = 1,
+            phoneVerifyToken = null,
+            maskedPhone = null,
+            binding = null,
+            selectedTenantId = null,
+            bindingChecked = false,
+            smsSent = false,
+            code = "",
+            demoCodeHint = null,
+            errorMessage = null,
+            errorSource = null,
+        )
+    }
+
+    /** 第 2 步登录：凭手机号验证凭证与所选机构签发老人本人身份令牌。 */
     fun loginWithCode() {
         val current = _ui.value
-        val binding = current.binding
-        if (binding == null || !binding.bound) {
+        val token = current.phoneVerifyToken
+        if (current.step != 2 || token.isNullOrBlank()) {
             _ui.update {
                 it.copy(
-                    errorMessage = "这个手机号还没有绑定长辈，请联系社区工作人员登记后再登录",
+                    errorMessage = "请先输入手机号并完成验证码验证，再选择机构",
                     errorSource = UserFacingError.SOURCE_REAL,
                 )
             }
             return
         }
-        val target = selectedTenant(current)
-        val tenantId = target?.tenantId ?: binding.tenantId
+        val tenantId = current.selectedTenantId
         viewModelScope.launch {
             _ui.update { it.copy(loading = true, errorMessage = null, errorSource = null) }
             try {
                 val (lat, lng) = DeviceLocationState.query()
                 val envelope = api.elderLogin(
-                    ElderLoginRequest(tenantId, current.phone.trim(), current.code.trim()), lat, lng)
+                    ElderLoginRequest(phoneVerifyToken = token, tenantId = tenantId), lat, lng)
                 UserFacingError.requireSuccess(envelope.code)
                 val data = envelope.data ?: throw IllegalStateException("服务返回异常")
                 val access = data.accessToken.orEmpty()
@@ -200,18 +267,18 @@ class LoginViewModel @Inject constructor(
                 val activeTenant = data.tenantId ?: tenantId.orEmpty()
                 val session = UserSession(
                     tenantId = activeTenant,
-                    tenantName = data.tenantName ?: target?.tenantName ?: binding.tenantName.orEmpty(),
-                    tenantType = data.tenantType ?: target?.tenantType ?: binding.tenantType.orEmpty(),
-                    tenantTypeName = data.tenantTypeName ?: target?.tenantTypeName ?: binding.tenantTypeName.orEmpty(),
-                    communityLabel = data.communityLabel ?: target?.communityLabel ?: binding.communityLabel.orEmpty(),
+                    tenantName = data.tenantName.orEmpty(),
+                    tenantType = data.tenantType.orEmpty(),
+                    tenantTypeName = data.tenantTypeName.orEmpty(),
+                    communityLabel = data.communityLabel.orEmpty(),
                     role = data.role.orEmpty(),
                     username = data.username.orEmpty(),
                     accessToken = access,
                     refreshToken = data.refreshToken,
-                    elderUserId = data.elderUserId ?: target?.elderUserId ?: binding.elderUserId,
-                    elderName = data.elderName ?: target?.elderName ?: binding.elderName,
-                    familyUserId = data.familyUserId ?: target?.familyUserId ?: binding.familyUserId,
-                    familyName = data.familyName ?: target?.familyName ?: binding.familyName,
+                    elderUserId = data.elderUserId ?: current.binding?.elderUserId,
+                    elderName = data.elderName ?: current.binding?.elderName,
+                    familyUserId = data.familyUserId ?: current.binding?.familyUserId,
+                    familyName = data.familyName ?: current.binding?.familyName,
                     identity = data.identity,
                     loginPhone = current.phone.trim(),
                 )

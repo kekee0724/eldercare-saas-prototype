@@ -71,7 +71,7 @@ for (const [appKey, expectedVersion] of Object.entries(CURRENT_APPS)) {
   ok(badCode.status === 400, `${appKey} 非法 currentVersionCode=0 → 400`)
 }
 
-// 跨大版本 2.0.10 vs 2.0.9：两者均高于当前 anban 2.0.7，按数值比较不得误报更新
+// 跨大版本 2.0.10 vs 2.0.9：两者均高于当前 anban 2.0.8，按数值比较不得误报更新
 for (const v of ['2.0.9', '2.0.10']) {
   const r = await api(`/api/app-versions/anban/latest?currentVersion=${v}`)
   ok(r.status === 200 && r.json?.data?.hasUpdate === false, `跨大版本数值比较 currentVersion=${v} 不误报更新`)

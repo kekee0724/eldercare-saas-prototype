@@ -42,15 +42,22 @@ class BpRepository(private val api: BpApiService) {
     private suspend fun ensureSession(): BpSession =
         session ?: throw IllegalStateException("请先登录后继续使用此功能")
 
-    /** 真实手机号验证码登录：机构与长辈由后台预绑定带入；不打印令牌与验证码。 */
-    suspend fun binding(phone: String): PhoneBindingDto =
-        unwrap(api.phoneBinding(phone.trim()))
+    /** 第 1 步发码：仅手机号，不要求、不暴露机构。 */
+    suspend fun sendCode(phone: String): SmsCodeData =
+        unwrap(api.smsCode(SmsCodeRequestDto(phone.trim())))
 
-    suspend fun sendCode(tenantId: String, phone: String): SmsCodeData =
-        unwrap(api.smsCode(SmsCodeRequestDto(tenantId, phone.trim())))
+    /** 第 1 步验证：手机号 + 验证码通过，返回短时效凭证与第 2 步可选机构。 */
+    suspend fun verifyPhone(phone: String, code: String): PhoneVerifyData {
+        val data = unwrap(api.phoneVerify(PhoneVerifyRequestDto(phone.trim(), code.trim())))
+        if (!data.verified || data.phoneVerifyToken.isBlank()) {
+            throw IllegalStateException("手机号验证失败，请重新获取验证码")
+        }
+        return data
+    }
 
-    suspend fun login(tenantId: String, phone: String, code: String): BpSession {
-        val data = unwrap(api.elderLogin(ElderLoginRequestDto(tenantId, phone.trim(), code.trim())))
+    /** 第 2 步登录：凭手机号验证凭证与所选机构签发会话；不打印令牌与验证码。 */
+    suspend fun login(verifyToken: String, tenantId: String, phone: String): BpSession {
+        val data = unwrap(api.elderLogin(ElderLoginRequestDto(phoneVerifyToken = verifyToken, tenantId = tenantId)))
         val access = data.accessToken.orEmpty()
         val activeTenant = data.tenantId.orEmpty().ifBlank { tenantId }
         if (access.isBlank() || activeTenant.isBlank()) {

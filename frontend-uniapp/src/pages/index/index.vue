@@ -81,7 +81,7 @@ function requestFeature(action: Exclude<PendingAction, null>, labelKey: string) 
     success: (res) => {
       if (res.confirm) {
         setPendingAction(action)
-        uni.reLaunch({ url: '/pages/tenant/type' })
+        uni.reLaunch({ url: '/pages/tenant/phone' })
       }
     }
   })

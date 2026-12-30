@@ -18,6 +18,8 @@ import java.util.Map;
 @Service
 public class AuthService {
     private static final String REFRESH_PREFIX = "eldercare:auth:refresh:";
+    private static final String PHONE_VERIFY_PREFIX = "eldercare:auth:phone-verify:";
+    private static final long PHONE_VERIFY_TTL_SECONDS = 300;
     private static final String DEMO_TENANT = "T-DEMO-001";
     /** 面向老人的停用提示：不暴露 IP、端口、状态码或技术栈。 */
     public static final String TENANT_DISABLED_MESSAGE = "这个服务站暂时停止服务了，请联系社区工作人员";
@@ -60,13 +62,33 @@ public class AuthService {
         return login("demo", "ElderDemo@2026");
     }
 
-    /** 手机号验证码登录：绑定所选租户类型/机构，JWT 含 tid + role，展示信息来自真实登录返回。 */
+    /** 兼容旧调用：按机构校验验证码后签发令牌；新流程统一走 phoneLoginWithVerifiedToken。 */
     public Map<String, Object> phoneLogin(String tenantId, String phone, String code) {
-        Map<String, Object> dir = smsCodeService.requirePublicDemoTenant(tenantId);
         if (phone == null || !phone.matches("1[3-9]\\d{9}")) {
             throw BusinessException.badRequest("请输入正确的 11 位手机号码");
         }
         smsCodeService.verifyCode(tenantId, phone, code);
+        return phoneLoginResolved(tenantId, phone);
+    }
+
+    /** 第 2 步：手机号验证通过后选定机构完成登录；凭证缺失或机构未绑定一律拒绝。 */
+    public Map<String, Object> phoneLoginWithVerifiedToken(String phoneVerifyToken, String tenantId, Double lat, Double lng) {
+        String phone = verifiedPhone(phoneVerifyToken);
+        Map<String, Object> binding = phoneBinding(phone, lat, lng);
+        String target = (tenantId != null && !tenantId.isBlank()) ? tenantId : (String) binding.get("tenantId");
+        if (Boolean.TRUE.equals(binding.get("bound"))) {
+            boolean allowed = ((List<?>) binding.get("tenants")).stream()
+                    .anyMatch(t -> target.equals(((Map<?, ?>) t).get("tenantId")));
+            if (!allowed) throw new AuthRejected(403, "这个手机号未绑定所选机构，请从已绑定机构中选择");
+        }
+        Map<String, Object> tokens = phoneLoginResolved(target, phone);
+        tokens.put("loginOrder", "PHONE_CODE_THEN_ORGANISATION");
+        tokens.put("boundTenants", binding.get("tenants"));
+        return tokens;
+    }
+
+    private Map<String, Object> phoneLoginResolved(String tenantId, String phone) {
+        Map<String, Object> dir = smsCodeService.requirePublicDemoTenant(tenantId);
         String username = (String) dir.get("demo_username");
         String expectedRole = (String) dir.get("demo_role");
         List<Map<String, Object>> rows = jdbc.queryForList(
@@ -88,20 +110,69 @@ public class AuthService {
         return tokens;
     }
 
-    /** 公开只读：按手机号查询后台预绑定老人与全部绑定机构，默认上次机构优先，不返回任何凭证。 */
+    /**
+     * 第 1 步：仅凭手机号 + 验证码完成身份验证，签发短时效手机号验证凭证，并返回已绑定机构列表。
+     * 此阶段不要求、也不接受机构选择；凭证不承载租户身份，不能用于业务接口。
+     */
+    public Map<String, Object> verifyPhoneAndIssueToken(String phone, String code, Double lat, Double lng) {
+        if (phone == null || !phone.matches("1[3-9]\\d{9}")) {
+            throw BusinessException.badRequest("请输入正确的 11 位手机号码");
+        }
+        String normalized = phone.trim();
+        smsCodeService.verifyCodeForPhone(normalized, code);
+        String token = JwtService.newRefreshToken();
+        redis.opsForValue().set(PHONE_VERIFY_PREFIX + JwtService.sha256(token), normalized,
+                Duration.ofSeconds(PHONE_VERIFY_TTL_SECONDS));
+        Map<String, Object> binding = phoneBinding(normalized, lat, lng);
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("phoneVerifyToken", token);
+        result.put("verified", true);
+        result.put("loginOrder", "PHONE_CODE_THEN_ORGANISATION");
+        result.put("expiresIn", PHONE_VERIFY_TTL_SECONDS);
+        result.put("maskedPhone", normalized.substring(0, 3) + "****" + normalized.substring(7));
+        result.putAll(binding);
+        result.put("phone", normalized);
+        return result;
+    }
+
+    /** 校验手机号验证凭证并返回对应手机号；未验证或已过期一律 401。 */
+    public String verifiedPhone(String phoneVerifyToken) {
+        if (phoneVerifyToken == null || phoneVerifyToken.isBlank()) {
+            throw new AuthRejected(401, "请先输入手机号并完成验证码验证，再选择机构");
+        }
+        String phone = redis.opsForValue().get(PHONE_VERIFY_PREFIX + JwtService.sha256(phoneVerifyToken.trim()));
+        if (phone == null || phone.isBlank()) {
+            throw new AuthRejected(401, "手机号验证已过期，请重新输入手机号并完成验证码验证");
+        }
+        return phone;
+    }
+
+    /** 第 2 步：凭已验证手机号凭证查询绑定机构；未验手机号调用直接拒绝。 */
+    public Map<String, Object> verifiedPhoneBinding(String phoneVerifyToken, String phone, Double lat, Double lng) {
+        String verified = verifiedPhone(phoneVerifyToken);
+        if (phone != null && !phone.isBlank() && !phone.trim().equals(verified)) {
+            throw new AuthRejected(403, "越权拒绝：查询手机号与已验证身份不一致");
+        }
+        Map<String, Object> result = phoneBinding(verified, lat, lng);
+        result.remove("publicReadOnly");
+        result.put("verifiedPhone", true);
+        result.put("loginOrder", "PHONE_CODE_THEN_ORGANISATION");
+        return result;
+    }
+
+    /** 内部查询：按已验证手机号查询后台预绑定老人与全部绑定机构，默认上次机构优先，不返回任何凭证。 */
     public Map<String, Object> phoneBinding(String phone) {
         return phoneBinding(phone, null, null);
     }
 
     /**
-     * 公开只读：按手机号查询绑定机构并计算至参考位置的距离。
+     * 内部查询：按手机号查询绑定机构并计算至参考位置的距离。
      * 默认机构 = 最近使用机构（无使用记录时取距离最近）；切换列表首项为默认机构，其余按距离升序。
      * 设备坐标缺失或定位权限被拒绝时回退演示位置并显式标注，不伪造真实定位。
      */
     public Map<String, Object> phoneBinding(String phone, Double lat, Double lng) {
         Map<String, Object> info = new LinkedHashMap<>();
         info.put("bound", false);
-        info.put("publicReadOnly", true);
         TenantDistanceService.Location loc = TenantDistanceService.resolve(lat, lng);
         info.putAll(TenantDistanceService.locationInfo(loc));
         if (phone == null || !phone.matches("1[3-9]\\d{9}")) {
@@ -250,6 +321,25 @@ public class AuthService {
         if (phone == null || !phone.matches("1[3-9]\\d{9}")) {
             throw BusinessException.badRequest("请输入正确的 11 位手机号码");
         }
+        String codeScope = tenantId;
+        if (codeScope == null || codeScope.isBlank()) {
+            Map<String, Object> preBinding = phoneBinding(phone, lat, lng);
+            codeScope = Boolean.TRUE.equals(preBinding.get("bound"))
+                    ? String.valueOf(preBinding.get("tenantId")) : DEMO_TENANT;
+        }
+        smsCodeService.verifyCode(codeScope, phone, code);
+        return elderLoginResolved(tenantId, phone, lat, lng);
+    }
+
+    /** 第 2 步：手机号验证码已通过，按选定机构或默认最近机构签发安伴老人本人身份令牌。 */
+    public Map<String, Object> elderLoginWithVerifiedToken(String phoneVerifyToken, String tenantId, Double lat, Double lng) {
+        String phone = verifiedPhone(phoneVerifyToken);
+        Map<String, Object> tokens = elderLoginResolved(tenantId, phone, lat, lng);
+        tokens.put("loginOrder", "PHONE_CODE_THEN_ORGANISATION");
+        return tokens;
+    }
+
+    private Map<String, Object> elderLoginResolved(String tenantId, String phone, Double lat, Double lng) {
         Map<String, Object> binding = phoneBinding(phone, lat, lng);
         Map<String, Object> explicitBinding = null;
         if (Boolean.TRUE.equals(binding.get("bound"))) {
@@ -265,7 +355,10 @@ public class AuthService {
             throw new AuthRejected(403, "这个手机号还没有绑定长辈，请联系社区工作人员登记后再登录");
         }
         Map<String, Object> dir = smsCodeService.requirePublicDemoTenant(tenantId);
-        smsCodeService.verifyCode(tenantId, phone, code);
+        // 记住本次登录所选机构，下次默认最近使用机构优先
+        jdbc.update("UPDATE elder_tenant_binding SET last_used_at = NULL WHERE phone = ?", phone);
+        jdbc.update("UPDATE elder_tenant_binding SET last_used_at = CURRENT_TIMESTAMP WHERE phone = ? AND tenant_id = ?",
+                phone, tenantId);
         Map<String, Object> chosen = explicitBinding != null ? explicitBinding : bindingFor(phone, tenantId);
         Long boundElderId = chosen != null && chosen.get("elder_user_id") != null
                 ? ((Number) chosen.get("elder_user_id")).longValue() : null;
@@ -301,7 +394,7 @@ public class AuthService {
         tokens.put("identity", "ELDER_SELF");
         tokens.put("boundTenants", binding.get("tenants"));
         tokens.putAll(TenantDistanceService.locationInfo(TenantDistanceService.resolve(lat, lng)));
-        tokens.put("defaultTenantId", binding.get("defaultTenantId"));
+        tokens.put("defaultTenantId", tenantId);
         tokens.put("nearestTenantId", binding.get("nearestTenantId"));
         tokens.put("demo", true);
         return tokens;

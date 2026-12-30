@@ -18,6 +18,8 @@ import java.util.Map;
 @Service
 public class SmsCodeService {
     public static final String TENANT_DISABLED_MESSAGE = "这个服务站暂时停止服务了，请联系社区工作人员";
+    /** 手机号级验证码命名空间：先验证手机号，再选择机构，发码阶段不依赖任何机构。 */
+    public static final String PHONE_SCOPE = "PHONE";
     private static final String CODE_PREFIX = "eldercare:sms:code:";
     private static final String RATE_PREFIX = "eldercare:sms:rate:";
     private static final int MAX_SEND_PER_WINDOW = 3;
@@ -36,9 +38,34 @@ public class SmsCodeService {
         this.demoCode = demoCode;
     }
 
+    /** 先手机号后机构的统一发码：仅凭手机号发码，不暴露或要求任何机构信息。 */
+    public Map<String, Object> sendCodeForPhone(String phone) {
+        if (phone == null || !phone.matches("1[3-9]\\d{9}")) {
+            throw new BusinessException(400, "请输入正确的 11 位手机号码");
+        }
+        String rateKey = RATE_PREFIX + PHONE_SCOPE + ":" + phone;
+        Long count = redis.opsForValue().increment(rateKey);
+        if (count != null && count == 1L) redis.expire(rateKey, Duration.ofSeconds(RATE_WINDOW_SECONDS));
+        if (count != null && count > MAX_SEND_PER_WINDOW) {
+            throw new BusinessException(429, "获取验证码太频繁，请稍后再试");
+        }
+        redis.opsForValue().set(codeKey(PHONE_SCOPE, phone), demoCode + "|0", Duration.ofSeconds(CODE_TTL_SECONDS));
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("scope", PHONE_SCOPE);
+        result.put("phoneVerifiedStep", "PHONE_CODE_FIRST");
+        result.put("maskedPhone", phone.substring(0, 3) + "****" + phone.substring(7));
+        result.put("demo", true);
+        result.put("demoCode", demoCode);
+        result.put("expiresIn", CODE_TTL_SECONDS);
+        result.put("smsProvider", "DEMO_FIXED_CODE");
+        result.put("demoHint", "演示验证码固定为 " + demoCode + "；请先完成手机号验证，再选择机构。验证码已存 Redis 并校验过期与次数");
+        result.put("productionBoundary", "生产环境须接入短信服务商下发真实验证码，当前未接通任何短信通道");
+        return result;
+    }
+
     public Map<String, Object> sendCode(String tenantId, String phone) {
         Map<String, Object> dir = requirePublicDemoTenant(tenantId);
-        if (!phone.matches("1[3-9]\\d{9}")) {
+        if (phone == null || !phone.matches("1[3-9]\\d{9}")) {
             throw new BusinessException(400, "请输入正确的 11 位手机号码");
         }
         String rateKey = RATE_PREFIX + tenantId + ":" + phone;
@@ -62,10 +89,22 @@ public class SmsCodeService {
         return result;
     }
 
+    /** 手机号级验证码校验：用于「先手机号+验证码完成身份验证」阶段，不依赖机构。 */
+    public void verifyCodeForPhone(String phone, String code) {
+        if (phone == null || !phone.matches("1[3-9]\\d{9}")) {
+            throw new BusinessException(400, "请输入正确的 11 位手机号码");
+        }
+        verifyCodeInScope(PHONE_SCOPE, phone, code);
+    }
+
     /** 正确返回；错码/过期/超次抛 BusinessException，由全局异常处理器返回真实状态码。 */
     public void verifyCode(String tenantId, String phone, String code) {
         requirePublicDemoTenant(tenantId);
-        String key = codeKey(tenantId, phone);
+        verifyCodeInScope(tenantId, phone, code);
+    }
+
+    private void verifyCodeInScope(String scope, String phone, String code) {
+        String key = codeKey(scope, phone);
         String stored = redis.opsForValue().get(key);
         if (stored == null) {
             throw new BusinessException(400, "验证码已过期或尚未获取，请重新获取验证码");

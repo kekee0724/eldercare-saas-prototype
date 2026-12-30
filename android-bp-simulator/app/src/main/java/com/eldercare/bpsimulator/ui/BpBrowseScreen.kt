@@ -176,9 +176,9 @@ fun BpBrowseScreen(
             text = {
                 Text(
                     if (target == "手机号登录") {
-                        "登录后可使用一键测量并上报、定时自动上报与 AI 语音查血压。"
-                    } else {
-                        "「$target」需要登录后关联绑定长辈与设备。登录完成后将自动直达该功能，不会丢失当前选择。"
+                        "登录顺序统一为先输入手机号与验证码完成身份验证，再选择机构；完成后可使用一键测量并上报、定时自动上报与 AI 语音查血压。"
+                } else {
+                    "「$target」需要登录后关联绑定长辈与设备。请先输入手机号与验证码完成身份验证，再选择机构；完成后将自动直达该功能，不会丢失当前选择。"
                     },
                     fontSize = 16.sp, lineHeight = 23.sp, color = AnbanColors.Text,
                 )
@@ -198,7 +198,7 @@ fun BpBrowseScreen(
     }
 }
 
-/** 真实手机号验证码登录页：机构与长辈由后台预绑定带入，与安伴登录口径一致。 */
+/** 统一登录顺序：第 1 步手机号+验证码身份验证，第 2 步再选机构（默认最近机构、显示距离、可切换）。 */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BpPhoneLoginScreen(
@@ -210,7 +210,6 @@ fun BpPhoneLoginScreen(
     val state by viewModel.login.collectAsState()
     var code by remember { mutableStateOf("") }
     var submitting by remember { mutableStateOf(false) }
-    val selectedTenant = state.tenants.firstOrNull { it.tenantId == state.selectedTenantId }
 
     Column(
         modifier = Modifier
@@ -227,46 +226,6 @@ fun BpPhoneLoginScreen(
             Text("安伴健康 · 手机号登录", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = AnbanColors.PrimaryDark)
         }
 
-        BpBrowseCard("输入手机号", "机构与长辈由后台预绑定带入") {
-            OutlinedTextField(
-                value = state.phone,
-                onValueChange = viewModel::setLoginPhone,
-                label = { Text("11 位手机号", fontSize = 15.sp) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-                textStyle = MaterialTheme.typography.titleLarge,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            )
-        }
-
-        if (state.bound) {
-            BpBrowseCard("已绑定长辈", state.elderName.orEmpty()) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("已绑定 ${state.tenants.size} 家机构 · 点选本次登录机构", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = AnbanColors.Text)
-                    state.tenants.forEach { item ->
-                        val active = item.tenantId == state.selectedTenantId
-                        OutlinedButton(
-                            onClick = { viewModel.selectLoginTenant(item.tenantId.orEmpty()) },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 58.dp),
-                            border = BorderStroke(if (active) 2.dp else 1.dp, if (active) AnbanColors.Primary else Color(0xFFCBD5E1)),
-                            colors = ButtonDefaults.outlinedButtonColors(
-                                containerColor = if (active) Color(0xFFE6F4F1) else Color.White,
-                                contentColor = AnbanColors.Text,
-                            ),
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    "${item.tenantName.orEmpty()}${if (item.lastUsed) " · 上次机构" else ""}",
-                                    fontSize = 16.sp, fontWeight = FontWeight.Bold,
-                                )
-                                Text("${item.communityLabel.orEmpty()} · ${item.tenantTypeName.orEmpty()}", fontSize = 12.sp, color = AnbanColors.Muted)
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
         state.error?.let { message ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -276,47 +235,107 @@ fun BpPhoneLoginScreen(
             }
         }
 
-        Button(
-            onClick = viewModel::sendLoginCode,
-            enabled = !state.loading && state.bound && state.phone.length == 11,
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-            shape = RoundedCornerShape(14.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = AnbanColors.Primary),
-        ) { Text("获取验证码", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
-
-        if (state.smsSent) {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7E6)),
-            ) {
-                Text(
-                    "演示验证码：${state.demoCodeHint ?: "246810"}（由真实发码接口返回并写入服务端校验）",
-                    fontSize = 14.sp, color = Color(0xFF8A5A00), modifier = Modifier.padding(12.dp),
+        if (state.step == 1) {
+            BpBrowseCard("第 1 步：手机号身份验证", "先输入手机号并验证验证码；未验证前不展示机构列表") {
+                OutlinedTextField(
+                    value = state.phone,
+                    onValueChange = viewModel::setLoginPhone,
+                    label = { Text("11 位手机号", fontSize = 15.sp) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+                    textStyle = MaterialTheme.typography.titleLarge,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
+                Spacer(Modifier.height(10.dp))
+                Button(
+                    onClick = viewModel::sendLoginCode,
+                    enabled = !state.loading && state.phone.length == 11,
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = AnbanColors.Primary),
+                ) { Text("获取验证码", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
             }
-            OutlinedTextField(
-                value = code,
-                onValueChange = { code = it.filter { ch -> ch.isDigit() }.take(6) },
-                label = { Text("请输入 6 位验证码", fontSize = 15.sp) },
-                modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-                textStyle = MaterialTheme.typography.titleLarge,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            )
-            Button(
-                onClick = {
-                    if (submitting || selectedTenant == null) return@Button
-                    submitting = true
-                    viewModel.submitLogin(code) { ok ->
-                        submitting = false
-                        if (ok) onSuccess(pendingAction)
+
+            if (state.smsSent) {
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7E6)),
+                ) {
+                    Text(
+                        "演示验证码：${state.demoCodeHint ?: "246810"}（由真实发码接口返回并写入服务端校验）",
+                        fontSize = 14.sp, color = Color(0xFF8A5A00), modifier = Modifier.padding(12.dp),
+                    )
+                }
+                OutlinedTextField(
+                    value = code,
+                    onValueChange = { code = it.filter { ch -> ch.isDigit() }.take(6) },
+                    label = { Text("请输入 6 位验证码", fontSize = 15.sp) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+                    textStyle = MaterialTheme.typography.titleLarge,
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                )
+                Button(
+                    onClick = { viewModel.verifyLoginPhone(code) },
+                    enabled = !state.loading && code.length >= 4,
+                    modifier = Modifier.fillMaxWidth().height(56.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = AnbanColors.Primary),
+                ) { Text("验证手机号并进入选机构", fontSize = 17.sp, fontWeight = FontWeight.Bold) }
+            }
+        } else {
+            BpBrowseCard(
+                "第 2 步：选择机构",
+                "手机号已验证${state.maskedPhone?.let { " · $it" } ?: ""} · 默认最近机构（最近使用优先、距离兜底），可切换",
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("已绑定长辈：${state.elderName.orEmpty()} · 演示", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = AnbanColors.Text)
+                    Text("已绑定 ${state.tenants.size} 家机构 · 点选本次登录机构", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = AnbanColors.Text)
+                    state.tenants.forEach { item ->
+                        val active = item.tenantId == state.selectedTenantId
+                        OutlinedButton(
+                            onClick = { viewModel.selectLoginTenant(item.tenantId.orEmpty()) },
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp),
+                            border = BorderStroke(if (active) 2.dp else 1.dp, if (active) AnbanColors.Primary else Color(0xFFCBD5E1)),
+                            colors = ButtonDefaults.outlinedButtonColors(
+                                containerColor = if (active) Color(0xFFE6F4F1) else Color.White,
+                                contentColor = AnbanColors.Text,
+                            ),
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    "${item.tenantName.orEmpty()}${if (item.lastUsed) " · 上次机构" else ""}"
+                                        + "${if (item.nearestTenant) " · 距离最近" else ""}",
+                                    fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                                )
+                                Text(
+                                    item.selectionHint ?: item.distanceKm?.let { "距您 $it km" } ?: "距离待补充",
+                                    fontSize = 13.sp, fontWeight = FontWeight.Bold, color = AnbanColors.PrimaryDark,
+                                )
+                                Text("${item.communityLabel.orEmpty()} · ${item.tenantTypeName.orEmpty()}", fontSize = 12.sp, color = AnbanColors.Muted)
+                            }
+                        }
                     }
-                },
-                enabled = !state.loading && !submitting && code.length >= 4 && selectedTenant != null,
-                modifier = Modifier.fillMaxWidth().height(56.dp),
-                shape = RoundedCornerShape(14.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = AnbanColors.Primary),
-            ) { Text("登录并继续", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                    Button(
+                        onClick = {
+                            if (submitting) return@Button
+                            submitting = true
+                            viewModel.submitLogin { ok ->
+                                submitting = false
+                                if (ok) onSuccess(pendingAction)
+                            }
+                        },
+                        enabled = !state.loading && !submitting && state.selectedTenantId != null,
+                        modifier = Modifier.fillMaxWidth().height(56.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = AnbanColors.Primary),
+                    ) { Text("进入所选机构", fontSize = 18.sp, fontWeight = FontWeight.Bold) }
+                    OutlinedButton(
+                        onClick = { code = ""; viewModel.backToPhoneStep() },
+                        modifier = Modifier.fillMaxWidth().height(50.dp),
+                    ) { Text("返回重输手机号", fontSize = 15.sp) }
+                }
+            }
         }
         Text(
             "正式短信通道尚未接通，当前仅演示机构使用真实发码接口返回的演示验证码；不保存账号密码。",

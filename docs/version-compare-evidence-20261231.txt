@@ -1,41 +1,41 @@
 四 App 版本比较与更新判定真接口证据（脱敏，2026-12-31）
 Base: https://eldercare.0520888.xyz
 
-[PASS 1] anban 清单最新版本 2.0.7 | code=9 minCode=3
+[PASS 1] anban 清单最新版本 2.0.8 | code=10 minCode=3
 [PASS 2] anban 刚下载最新版（versionCode 等于/versionName 等于）不提示更新 | hasUpdate=false forceUpdate=false
 [PASS 3] anban 高于最新版（含跨大版本）不提示更新
-[PASS 4] anban 低于最新版但高于最低支持版：提示更新但不强制 | current=8 hasUpdate=true forceUpdate=false
+[PASS 4] anban 低于最新版但高于最低支持版：提示更新但不强制 | current=9 hasUpdate=true forceUpdate=false
 [PASS 5] anban 接口暴露最低支持版本码 | minCode=3
 [PASS 6] anban 低于最低支持版才触发强制更新（不受 24h 稍后再说抑制） | current=2 forceUpdate=true
 [PASS 7] anban 兼容旧调用方：versionName 等于最新版 hasUpdate=false
 [PASS 8] anban 兼容旧调用方：versionName 低于最新版 hasUpdate=true
 [PASS 9] anban 非法 currentVersionCode=0 → 400
-[PASS 10] health 清单最新版本 1.1.2 | code=4 minCode=1
+[PASS 10] health 清单最新版本 1.1.3 | code=5 minCode=1
 [PASS 11] health 刚下载最新版（versionCode 等于/versionName 等于）不提示更新 | hasUpdate=false forceUpdate=false
 [PASS 12] health 高于最新版（含跨大版本）不提示更新
-[PASS 13] health 低于最新版但高于最低支持版：提示更新但不强制 | current=3 hasUpdate=true forceUpdate=false
+[PASS 13] health 低于最新版但高于最低支持版：提示更新但不强制 | current=4 hasUpdate=true forceUpdate=false
 [PASS 14] health 接口暴露最低支持版本码 | minCode=1
 [PASS 15] health 兼容旧调用方：versionName 等于最新版 hasUpdate=false
 [PASS 16] health 兼容旧调用方：versionName 低于最新版 hasUpdate=true
 [PASS 17] health 非法 currentVersionCode=0 → 400
-[PASS 18] service 清单最新版本 1.0.5 | code=6 minCode=1
+[PASS 18] service 清单最新版本 1.0.6 | code=7 minCode=1
 [PASS 19] service 刚下载最新版（versionCode 等于/versionName 等于）不提示更新 | hasUpdate=false forceUpdate=false
 [PASS 20] service 高于最新版（含跨大版本）不提示更新
-[PASS 21] service 低于最新版但高于最低支持版：提示更新但不强制 | current=5 hasUpdate=true forceUpdate=false
+[PASS 21] service 低于最新版但高于最低支持版：提示更新但不强制 | current=6 hasUpdate=true forceUpdate=false
 [PASS 22] service 接口暴露最低支持版本码 | minCode=1
 [PASS 23] service 兼容旧调用方：versionName 等于最新版 hasUpdate=false
 [PASS 24] service 兼容旧调用方：versionName 低于最新版 hasUpdate=true
 [PASS 25] service 非法 currentVersionCode=0 → 400
-[PASS 26] admin 清单最新版本 1.0.2 | code=3 minCode=1
+[PASS 26] admin 清单最新版本 1.0.3 | code=4 minCode=1
 [PASS 27] admin 刚下载最新版（versionCode 等于/versionName 等于）不提示更新 | hasUpdate=false forceUpdate=false
 [PASS 28] admin 高于最新版（含跨大版本）不提示更新
-[PASS 29] admin 低于最新版但高于最低支持版：提示更新但不强制 | current=2 hasUpdate=true forceUpdate=false
+[PASS 29] admin 低于最新版但高于最低支持版：提示更新但不强制 | current=3 hasUpdate=true forceUpdate=false
 [PASS 30] admin 接口暴露最低支持版本码 | minCode=1
 [PASS 31] admin 兼容旧调用方：versionName 等于最新版 hasUpdate=false
 [PASS 32] admin 兼容旧调用方：versionName 低于最新版 hasUpdate=true
 [PASS 33] admin 非法 currentVersionCode=0 → 400
 [PASS 34] 跨大版本数值比较 currentVersion=2.0.9 不误报更新
 [PASS 35] 跨大版本数值比较 currentVersion=2.0.10 不误报更新
-[PASS 36] H5 产物使用与 manifest 同源的当前版本常量 | current=1.0.5 stale=false
+[PASS 36] H5 产物使用与 manifest 同源的当前版本常量 | current=1.0.6 stale=false
 
 结论：36 PASS / 0 FAIL

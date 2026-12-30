@@ -28,7 +28,7 @@ public class AuthFilter extends OncePerRequestFilter {
     private static final Set<String> PUBLIC_PATHS = Set.of(
             "/api/system/ping", "/api/system/health",
             "/api/auth/login", "/api/auth/refresh", "/api/auth/demo-login",
-            "/api/auth/sms-code", "/api/auth/phone-login", "/api/auth/elder-login",
+            "/api/auth/sms-code", "/api/auth/phone-verify", "/api/auth/phone-login", "/api/auth/elder-login",
             "/api/auth/wechat/status", "/api/auth/wechat/demo-bind",
             "/api/public/tenant-types", "/api/public/tenants", "/api/public/phone-binding");
 

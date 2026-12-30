@@ -9,6 +9,7 @@ import { spawn } from 'node:child_process'
 import { mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { tmpdir } from 'node:os'
+import { verifiedPhoneBinding } from '../scripts/node/lib/check-core.mjs'
 
 const BASE = 'https://eldercare.0520888.xyz'
 const OUT = resolve('docs/screenshots/multi-tenant-20261231')
@@ -38,10 +39,11 @@ async function api(path, body, token) {
 }
 
 const PHONE = '13800000001'
-const binding = await api('/api/public/phone-binding?phone=' + PHONE)
+const verified = await verifiedPhoneBinding(PHONE)
+const binding = verified.data
 if (binding?.tenants?.length !== 2) throw new Error('绑定机构不是 2 家')
-const code1 = await api('/api/auth/sms-code', { tenantId: 'T-DEMO-001', phone: PHONE })
-const login1 = await api('/api/auth/elder-login', { tenantId: 'T-DEMO-001', phone: PHONE, code: code1.demoCode })
+const login1 = await api('/api/auth/elder-login',
+  { phoneVerifyToken: verified.verifyToken, tenantId: 'T-DEMO-001' })
 const bp1 = await api('/api/health/elder/1/latest-blood-pressure', null, login1.accessToken)
 const contacts1 = await api('/api/family/contacts?elderUserId=999', null, login1.accessToken)
 

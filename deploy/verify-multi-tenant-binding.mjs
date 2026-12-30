@@ -6,6 +6,7 @@
  */
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { verifiedPhoneBinding } from '../scripts/node/lib/check-core.mjs'
 
 const BASE = 'https://eldercare.0520888.xyz'
 const OUT = resolve('docs/multi-tenant-binding-evidence-20261231.txt')
@@ -59,11 +60,15 @@ lines.push(`时间: ${new Date().toISOString()}`)
 lines.push('安全：仅记录机构、姓名、关系、数值与状态码，不含令牌、验证码、手机号或 Cookie。')
 lines.push('')
 
-// 1. 公开只读绑定列表
-const binding0 = await call('/api/public/phone-binding?phone=' + PHONE)
+// 1. 先手机号验证码验证，再查询绑定机构（未验手机号调用机构接口应拒绝）
+const denied = await call('/api/public/phone-binding?phone=' + PHONE)
+ok(denied.status === 401, '未验手机号调机构接口 → 401 拒绝', `HTTP ${denied.status}`)
+const verified = await verifiedPhoneBinding(PHONE)
+const verifyHeaders = { 'X-Phone-Verify-Token': verified.verifyToken }
+const binding0 = await call('/api/public/phone-binding?phone=' + PHONE, null, null, verifyHeaders)
 const b0 = binding0.json?.data
-ok(binding0.status === 200 && b0?.bound === true && b0?.tenants?.length === 2,
-  'GET /api/public/phone-binding → 两家已绑定机构', `tenants=${b0?.tenants?.length}`)
+ok(binding0.status === 200 && b0?.bound === true && b0?.tenants?.length === 2 && b0?.verifiedPhone === true,
+  '手机号验证后查机构 → 两家已绑定机构', `tenants=${b0?.tenants?.length}`)
 ok(b0?.tenantId === TENANT_ONE && b0?.tenants?.[0]?.lastUsed === true,
   '默认上次机构为 T-DEMO-001', `default=${b0?.tenantId}`)
 ok(b0?.tenants?.[1]?.tenantId === TENANT_TWO && b0?.tenants?.[1]?.elderUserId === 106
@@ -136,7 +141,7 @@ ok(swBack.status === 200 && swBack.json?.data?.elderUserId === 1, '切回 T-DEMO
 const bp3 = await call('/api/health/elder/999/latest-blood-pressure', null, t3)
 ok(bp3.status === 200 && bp3.json?.data?.systolic === 138 && bp3.json?.data?.diastolic === 86,
   '切回后血压基线恢复 138/86')
-const binding1 = await call('/api/public/phone-binding?phone=' + PHONE)
+const binding1 = await call('/api/public/phone-binding?phone=' + PHONE, null, null, verifyHeaders)
 ok(binding1.json?.data?.tenantId === TENANT_ONE, '默认上次机构随切换记住 T-DEMO-001')
 
 // 5. 家属多机构下单与订单/任务隔离

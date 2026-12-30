@@ -6,7 +6,7 @@
  */
 import { writeFileSync, readFileSync, readdirSync, existsSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { CURRENT_APPS } from '../scripts/node/lib/check-core.mjs'
+import { CURRENT_APPS, verifiedPhoneBinding } from '../scripts/node/lib/check-core.mjs'
 
 const BASE = 'https://eldercare.0520888.xyz'
 const OUT = resolve('docs/ipark-org-switch-evidence-20261231.txt')
@@ -23,7 +23,7 @@ function ok(condition, label, detail = '') {
   lines.push(`[${condition ? 'PASS' : 'FAIL'}] ${label}${detail ? ' | ' + detail : ''}`)
 }
 
-async function call(path, body, token) {
+async function call(path, body, token, extraHeaders = {}) {
   for (let i = 0; i < 5; i++) {
     const r = await fetch(BASE + path, {
       method: body ? 'POST' : 'GET',
@@ -31,6 +31,7 @@ async function call(path, body, token) {
         'Content-Type': 'application/json',
         Accept: 'application/json',
         ...(token ? { Authorization: 'Bearer ' + token } : {}),
+        ...extraHeaders,
       },
       body: body ? JSON.stringify(body) : undefined,
     })
@@ -50,10 +51,16 @@ lines.push('安全：仅记录机构、距离与状态码，不含令牌、验�
 lines.push('参考边界：仅借鉴 iPark React 登录→取可用单位→默认单位→我的页切换入口→按当前单位过滤数据的流程；未复制 iPark 代码、组件或素材。')
 lines.push('')
 
-lines.push('--- 1. 定位权限拒绝：演示位置标注与默认机构 ---')
-const demoRes = await call(`/api/public/phone-binding?phone=${PHONE}`)
+lines.push('--- 1. 先手机号验证码验证，再选机构：未验拒绝 / 演示位置标注 / 默认机构 ---')
+const denied = await call(`/api/public/phone-binding?phone=${PHONE}`)
+ok(denied.status === 401, '未验手机号调机构接口 → 401 拒绝', `HTTP ${denied.status}`)
+const verified = await verifiedPhoneBinding(PHONE)
+const verifyHeaders = { 'X-Phone-Verify-Token': verified.verifyToken }
+ok(verified.data?.verifiedPhone === true && verified.data?.defaultTenantId === TENANT_ONE,
+  '先手机号+验证码验证后再查机构接口 → 默认最近机构 T-DEMO-001')
+const demoRes = await call(`/api/public/phone-binding?phone=${PHONE}`, null, null, verifyHeaders)
 const demo = demoRes.json?.data
-ok(demoRes.status === 200 && demo?.bound === true, 'GET /api/public/phone-binding → 200 且已绑定长辈')
+ok(demoRes.status === 200 && demo?.bound === true, '凭验证凭证 GET /api/public/phone-binding → 200 且已绑定长辈')
 ok(demo?.locationSource === 'DEMO' && (demo?.locationNote || '').includes('演示位置 · 定位权限未授予'),
   '定位权限拒绝时回退演示位置并显式标注', `${demo?.locationSource} | ${demo?.locationNote}`)
 ok(demo?.defaultTenantId === TENANT_ONE && demo?.nearestTenantId === TENANT_ONE,
@@ -70,7 +77,7 @@ ok((demo?.tenants?.[1]?.selectionHint || '').includes('距您 2.3 km'), '第二�
 
 lines.push('')
 lines.push('--- 2. 设备定位：距离重算、最近机构变化、默认上次机构不变 ---')
-const deviceRes = await call(`/api/public/phone-binding?phone=${PHONE}&lat=30.2890&lng=120.1720`)
+const deviceRes = await call(`/api/public/phone-binding?phone=${PHONE}&lat=30.2890&lng=120.1720`, null, null, verifyHeaders)
 const device = deviceRes.json?.data
 ok(deviceRes.status === 200 && device?.locationSource === 'DEVICE' && device?.locationNote === '设备定位',
   '上报设备坐标时标注设备定位', `${device?.locationSource}`)
@@ -133,8 +140,8 @@ const dlHtml = await dl.text()
 ok(dl.status === 200 && dlHtml.includes(CURRENT_APPS.anban) && dlHtml.includes(CURRENT_APPS.service),
   '下载页包含本轮最新版本', `anban=${CURRENT_APPS.anban}, service=${CURRENT_APPS.service}`)
 for (const [url, name] of [
-  ['/download/anban-2.0.7.apk', 'anban-2.0.7.apk'],
-  ['/download/anban-service-1.0.5.apk', 'anban-service-1.0.5.apk'],
+  ['/download/anban-2.0.8.apk', 'anban-2.0.8.apk'],
+  ['/download/anban-service-1.0.6.apk', 'anban-service-1.0.6.apk'],
 ]) {
   const r = await fetch(BASE + url, { method: 'HEAD' })
   ok(r.status === 200, `新版 APK 直链可下载 | ${name}`)
@@ -147,7 +154,7 @@ const bundle = jsFiles.map(f => readFileSync(resolve(assetDir, f), 'utf8')).join
 const h5All = indexHtml + '\n' + bundle
 ok(h5All.includes('演示位置 · 定位权限未授予'), 'H5 构建产物包含定位权限拒绝标注')
 ok(h5All.includes('默认最近机构') || h5All.includes('默认机构'), 'H5 构建产物包含默认最近机构文案')
-ok(h5All.includes('距您') && h5All.includes('selectionHint'), 'H5 构建产物包含机构距离与提示字段')
+ok(h5All.includes('selectionHint') && h5All.includes('distanceKm'), 'H5 构建产物包含机构距离与提示字段')
 ok(!indexHtml.includes('13800000001') && !indexHtml.includes('梁秀兰'), 'H5 入口 HTML 不露个人数据')
 const shotDir = resolve('docs/screenshots/ipark-org-switch-20261231')
 const shots = existsSync(shotDir) ? readdirSync(shotDir).filter(f => f.endsWith('.png')) : []

@@ -9,8 +9,8 @@ export async function request<T>(path: string, method: 'GET' | 'POST' | 'PUT' | 
   const auth = getSession()
   if (!auth?.accessToken) {
     setPendingAction('home')
-    uni.reLaunch({ url: '/pages/tenant/type' })
-    throw new ApiError(401, '请先选择机构并登录')
+    uni.reLaunch({ url: '/pages/tenant/phone' })
+    throw new ApiError(401, '请先输入手机号并验证验证码，再选择机构')
   }
   let res = await rawRequest<T>(path, method, data, auth.accessToken)
   if (res.statusCode === 401 && auth.refreshToken) {
@@ -28,12 +28,12 @@ export async function request<T>(path: string, method: 'GET' | 'POST' | 'PUT' | 
       } else {
         clearSession()
         setPendingAction('home')
-        uni.reLaunch({ url: '/pages/tenant/type' })
+        uni.reLaunch({ url: '/pages/tenant/phone' })
       }
     } catch (e) {
       clearSession()
       setPendingAction('home')
-      uni.reLaunch({ url: '/pages/tenant/type' })
+      uni.reLaunch({ url: '/pages/tenant/phone' })
     }
   }
   const body = res.body

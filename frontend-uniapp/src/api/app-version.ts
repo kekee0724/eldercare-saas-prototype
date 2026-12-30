@@ -16,8 +16,8 @@ export interface AppVersion {
   history?: AppVersion[]
 }
 
-export const CURRENT_APP_VERSION = '1.0.5'
-export const CURRENT_APP_VERSION_CODE = 6
+export const CURRENT_APP_VERSION = '1.0.6'
+export const CURRENT_APP_VERSION_CODE = 7
 const APP_KEY = 'service'
 const LATER_KEY = 'anban_service_update_later'
 

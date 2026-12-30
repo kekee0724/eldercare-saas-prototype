@@ -3,9 +3,11 @@ package com.eldercare.controller;
 import com.eldercare.common.ApiResponse;
 import com.eldercare.common.BusinessException;
 import com.eldercare.security.AuthService;
+import com.eldercare.security.JwtService;
 import com.eldercare.service.TenantDistanceService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -15,7 +17,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/** 公开只读租户类型与演示机构目录：字段白名单，仅返回演示/公开字段，不泄漏真实租户隐私。 */
+/**
+ * 公开只读租户类型与演示机构目录：字段白名单，仅返回演示/公开字段，不泄漏真实租户隐私。
+ * 绑定机构列表属于身份验证后的第 2 步，必须携带 X-Phone-Verify-Token，未验手机号一律 401。
+ */
 @RestController
 @RequestMapping("/api/public")
 public class PublicTenantController {
@@ -23,17 +28,45 @@ public class PublicTenantController {
 
     private final JdbcTemplate jdbc;
     private final AuthService authService;
+    private final JwtService jwt;
 
-    public PublicTenantController(JdbcTemplate jdbc, AuthService authService) {
+    public PublicTenantController(JdbcTemplate jdbc, AuthService authService, JwtService jwt) {
         this.jdbc = jdbc;
         this.authService = authService;
+        this.jwt = jwt;
     }
 
+    /**
+     * 第 2 步：凭手机号验证凭证或已认证 JWT 查询绑定机构。
+     * 未带任何凭证（未验证手机号）一律 401 拒绝，禁止先选机构再验手机号。
+     */
     @GetMapping("/phone-binding")
-    public ApiResponse<Map<String, Object>> phoneBinding(@RequestParam String phone,
-                                                         @RequestParam(required = false) Double lat,
-                                                         @RequestParam(required = false) Double lng) {
-        return ApiResponse.ok(authService.phoneBinding(phone, lat, lng));
+    public ApiResponse<Map<String, Object>> phoneBinding(
+            @RequestParam(required = false) String phone,
+            @RequestParam(required = false) Double lat,
+            @RequestParam(required = false) Double lng,
+            @RequestHeader(value = "X-Phone-Verify-Token", required = false) String verifyToken,
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
+        if (verifyToken != null && !verifyToken.isBlank()) {
+            return ApiResponse.ok(authService.verifiedPhoneBinding(verifyToken, phone, lat, lng));
+        }
+        if (authorization != null && authorization.startsWith("Bearer ")) {
+            var claims = jwt.verify(authorization.substring(7).trim());
+            if (claims == null) throw new AuthService.AuthRejected(401, "登录已过期，请先输入手机号并完成验证码验证");
+            String tenantId = claims.path("tid").asText();
+            String username = claims.path("sub").asText();
+            if (!authService.isTenantActive(tenantId)
+                    || !authService.accountStatus(username, tenantId).contains("ACTIVE")) {
+                throw new AuthService.AuthRejected(401, "登录已过期，请先输入手机号并完成验证码验证");
+            }
+            Map<String, Object> result = authService.phoneBinding(phone, lat, lng);
+            result.remove("publicReadOnly");
+            result.put("verifiedPhone", true);
+            result.put("authenticated", true);
+            result.put("loginOrder", "PHONE_CODE_THEN_ORGANISATION");
+            return ApiResponse.ok(result);
+        }
+        throw new AuthService.AuthRejected(401, "请先输入手机号并完成验证码验证，再选择机构");
     }
 
     @GetMapping("/tenant-types")

@@ -1,6 +1,19 @@
 [
   {
     "appKey": "anban",
+    "versionName": "2.0.8",
+    "versionCode": 10,
+    "releaseDate": "2026-12-31",
+    "forceUpdate": false,
+    "minSupportedVersion": "2.0.0",
+    "minSupportedVersionCode": 3,
+    "downloadUrl": "/download/anban-2.0.8.apk",
+    "sha256": "a8f7557b18df92c9b451a5edb5f9470c215722e690f05cc1473ea2bd7095bf07",
+    "fileSize": 18820678,
+    "changelog": "统一登录顺序：先输入手机号与验证码完成身份验证，再选择机构（默认最近机构、列表显示距离、可切换）；未验手机号无法查询机构或跳过验证"
+  },
+  {
+    "appKey": "anban",
     "versionName": "2.0.7",
     "versionCode": 9,
     "releaseDate": "2026-12-31",
@@ -92,6 +105,19 @@
   },
   {
     "appKey": "health",
+    "versionName": "1.1.3",
+    "versionCode": 5,
+    "releaseDate": "2026-12-31",
+    "forceUpdate": false,
+    "minSupportedVersion": "1.0.0",
+    "minSupportedVersionCode": 1,
+    "downloadUrl": "/download/anban-health-1.1.3.apk",
+    "sha256": "5e0fa28c9e250ff59b430c59a50bdb4ef6aadd459fed459576aa15891c618481",
+    "fileSize": 17332900,
+    "changelog": "统一登录顺序：先输入手机号与验证码完成身份验证，再选择机构；401 登录过期自动恢复也按手机号验证码优先执行"
+  },
+  {
+    "appKey": "health",
     "versionName": "1.1.2",
     "versionCode": 4,
     "releaseDate": "2026-12-31",
@@ -144,6 +170,19 @@
   },
   {
     "appKey": "service",
+    "versionName": "1.0.6",
+    "versionCode": 7,
+    "releaseDate": "2026-12-31",
+    "forceUpdate": false,
+    "minSupportedVersion": "1.0.0",
+    "minSupportedVersionCode": 1,
+    "downloadUrl": "/download/anban-service-1.0.6.apk",
+    "sha256": "68d83ebe7e5fccb077f2461fc2eb5b6ff18554cdcd6b3f5bbdcba151e73edc5d",
+    "fileSize": 1178975,
+    "changelog": "统一登录顺序：先手机号验证码身份验证，再选择机构（默认最近机构、显示距离、可切换）；家属多机构下单沿用此顺序"
+  },
+  {
+    "appKey": "service",
     "versionName": "1.0.5",
     "versionCode": 6,
     "releaseDate": "2026-12-31",
@@ -193,6 +232,19 @@
     "fileSize": 1315540,
     "changelog": "曾用名「安伴家属 / Anban Family」，原创「安家」图标初始版（历史发布，字节未改动）",
     "minSupportedVersionCode": 1
+  },
+  {
+    "appKey": "admin",
+    "versionName": "1.0.3",
+    "versionCode": 4,
+    "releaseDate": "2026-12-31",
+    "forceUpdate": false,
+    "minSupportedVersion": "1.0.0",
+    "minSupportedVersionCode": 1,
+    "downloadUrl": "/download/anban-guanjia-1.0.3.apk",
+    "sha256": "a4f490b6b82a11b27a239df2722aa19fba10e1ba0e29d0e44a9e12639fe970b9",
+    "fileSize": 2834871,
+    "changelog": "统一登录提示口径：先手机号验证码身份验证，再选择机构；后台登录由管理页面完成"
   },
   {
     "appKey": "admin",

@@ -78,8 +78,8 @@ data class TenantDirectoryData(
 )
 
 data class SmsCodeRequest(
-    val tenantId: String,
     val phone: String,
+    val tenantId: String? = null,
 )
 
 data class SmsCodeData(
@@ -89,8 +89,37 @@ data class SmsCodeData(
     val demo: Boolean = false,
     val demoCode: String? = null,
     val expiresIn: Int = 0,
+    val phoneVerifiedStep: String? = null,
     val demoHint: String? = null,
     val productionBoundary: String? = null,
+)
+
+data class PhoneVerifyRequest(
+    val phone: String,
+    val code: String,
+)
+
+/** 第 1 步手机号验证结果：含短时效凭证与第 2 步可选机构列表。 */
+data class PhoneVerifyData(
+    val phoneVerifyToken: String = "",
+    val verified: Boolean = false,
+    val loginOrder: String? = null,
+    val bound: Boolean = false,
+    val phone: String? = null,
+    val maskedPhone: String? = null,
+    val tenants: List<BoundTenantDto> = emptyList(),
+    val defaultTenantId: String? = null,
+    val nearestTenantId: String? = null,
+    val tenantId: String? = null,
+    val tenantName: String? = null,
+    val elderUserId: Long? = null,
+    val elderName: String? = null,
+    val familyUserId: Long? = null,
+    val familyName: String? = null,
+    val locationSource: String? = null,
+    val locationNote: String? = null,
+    val distanceKm: Double? = null,
+    val message: String? = null,
 )
 
 data class PhoneLoginRequest(
@@ -100,9 +129,10 @@ data class PhoneLoginRequest(
 )
 
 data class ElderLoginRequest(
+    val phoneVerifyToken: String? = null,
     val tenantId: String? = null,
-    val phone: String,
-    val code: String,
+    val phone: String? = null,
+    val code: String? = null,
 )
 
 data class BoundTenantDto(

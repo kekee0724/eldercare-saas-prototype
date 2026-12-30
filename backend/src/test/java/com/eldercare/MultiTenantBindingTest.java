@@ -64,6 +64,22 @@ class MultiTenantBindingTest {
         return mapper.readTree(body).path("data");
     }
 
+    /** 先手机号+验证码完成身份验证，返回第 2 步机构查询凭证。 */
+    private String phoneVerifyToken(String phone) throws Exception {
+        String key = "eldercare:sms:code:PHONE:" + phone;
+        codeKeys.add(key);
+        String code = mapper.readTree(mockMvc.perform(post("/api/auth/sms-code")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"phone\":\"" + phone + "\"}"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString())
+                .path("data").path("demoCode").asText();
+        String body = mockMvc.perform(post("/api/auth/phone-verify")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"phone\":\"" + phone + "\",\"code\":\"" + code + "\"}"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        return mapper.readTree(body).path("data").path("phoneVerifyToken").asText();
+    }
+
     private JsonNode claims(String jwt) throws Exception {
         return mapper.readTree(new String(Base64.getUrlDecoder().decode(jwt.split("\\.")[1])));
     }
@@ -90,7 +106,8 @@ class MultiTenantBindingTest {
     @Test
     void elderPhoneBindingListsBothOrganisationsWithLastUsedDefault() throws Exception {
         JsonNode binding = mapper.readTree(mockMvc.perform(get("/api/public/phone-binding")
-                        .param("phone", "13800000001"))
+                        .param("phone", "13800000001")
+                        .header("X-Phone-Verify-Token", phoneVerifyToken("13800000001")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.bound").value(true))
                 .andReturn().getResponse().getContentAsString()).path("data");
         assertThat(binding.path("tenants")).hasSize(2);
@@ -179,7 +196,8 @@ class MultiTenantBindingTest {
                 .andExpect(jsonPath("$.data.systolic").value(138))
                 .andExpect(jsonPath("$.data.diastolic").value(86));
         JsonNode binding = mapper.readTree(mockMvc.perform(get("/api/public/phone-binding")
-                        .param("phone", "13800000001"))
+                        .param("phone", "13800000001")
+                        .header("X-Phone-Verify-Token", phoneVerifyToken("13800000001")))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
         assertThat(binding.path("tenantId").asText()).isEqualTo("T-DEMO-001");
     }

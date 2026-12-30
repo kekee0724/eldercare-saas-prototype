@@ -16,7 +16,7 @@ const { ok, lines } = checker
 const TMP = mkdtempSync(resolve(tmpdir(), 'eldercare-verify-'))
 const curlGet = (path, outName) => curlGetCore(path, outName, TMP)
 
-lines.push('四 App 整批交付（安伴 2.0.7 / 安伴健康 1.1.2 / 安伴服务 1.0.5 / 安伴管家 1.0.2）公网复测证据（脱敏，2026-12-31）')
+lines.push('四 App 整批交付（安伴 2.0.8 / 安伴健康 1.1.3 / 安伴服务 1.0.6 / 安伴管家 1.0.3）公网复测证据（脱敏，2026-12-31）')
 lines.push(`Base: ${BASE}`)
 lines.push('')
 
@@ -36,7 +36,7 @@ for (const p of [
 }
 
 const versionsJson = JSON.parse(readFileSync(resolve(REPO, 'backend/src/main/resources/app-versions.json'), 'utf8'))
-const EXPECTED_HISTORY_COUNT = { anban: 7, health: 4, service: 4, admin: 3 }
+const EXPECTED_HISTORY_COUNT = { anban: 8, health: 5, service: 5, admin: 4 }
 const latestMap = {}
 for (const appKey of Object.keys(CURRENT)) {
   const lr = await get(`/api/app-versions/${appKey}/latest?currentVersion=${CURRENT[appKey]}`)
@@ -66,10 +66,10 @@ lines.push('--- 2. 旧别名兼容、分段比较、未知与非法版本 ---')
 const alias = await get('/api/app-versions/anban-family/latest?currentVersion=1.0.1')
 const aliasJ = JSON.parse(alias.buf.toString('utf8'))
 ok(alias.status === 200 && aliasJ?.data?.appKey === 'service' && aliasJ?.data?.hasUpdate === true,
-  '旧别名 anban-family 映射到 service 且 1.0.1 → 1.0.5 有更新')
+  '旧别名 anban-family 映射到 service 且 1.0.1 → 1.0.6 有更新')
 const seg = await get('/api/app-versions/service/latest?currentVersion=1.9.0')
 const segJ = JSON.parse(seg.buf.toString('utf8'))
-ok(seg.status === 200 && segJ?.data?.hasUpdate === false, '分段数值比较：1.0.5 不误判为高于 1.9.0')
+ok(seg.status === 200 && segJ?.data?.hasUpdate === false, '分段数值比较：1.0.6 不误判为高于 1.9.0')
 const unknown = await get('/api/app-versions/unknown-app/latest')
 ok(unknown.status === 404, '未知 appKey → 404')
 const badVer = await get('/api/app-versions/anban/latest?currentVersion=abc')
@@ -95,7 +95,7 @@ lines.push('--- 4. 下载页四卡、双语、旧名清零（仅历史曾用名�
 for (const needle of [
   'data-app="anban"', 'data-app="health"', 'data-app="service"', 'data-app="admin"',
   '安伴健康', '安伴服务', 'Anban Service', '安伴管家', 'Anban Manager',
-  '1.0.5', '2.0.7', '1.1.2', '1.0.2',
+  '1.0.6', '2.0.8', '1.1.3', '1.0.3', '1.0.5', '2.0.7', '1.1.2', '1.0.2',
   '/download/anban-health-icon.png', '/download/anban-service-icon.png', '/download/anban-guanjia-icon.png',
   '/api/app-versions/', 'data-history="anban"', 'data-history="health"', 'data-history="service"', 'data-history="admin"'
 ]) {
@@ -171,23 +171,36 @@ ok(new Set(appIconHashes).size === 4, '四 App 图标哈希互不相同', appIco
 lines.push('')
 lines.push('--- 5. 手机号预绑定登录链路与过期恢复（不打印令牌/验证码） ---')
 const AUTH_PHONE = '13800000001'
-const bind = await get('/api/public/phone-binding?phone=' + AUTH_PHONE)
-const bindJ = JSON.parse(bind.buf.toString('utf8'))
-ok(bind.status === 200 && bindJ?.data?.elderName === '梁秀兰' && bindJ?.data?.tenantId === 'T-DEMO-001',
-  'GET /api/public/phone-binding 返回预绑定老人梁秀兰与机构 T-DEMO-001')
-const unbound = await get('/api/public/phone-binding?phone=13999999999')
-ok(unbound.status === 200 && !unbound.buf.toString('utf8').includes('accessToken'),
-  '未绑定手机号返回人话提示且不返回凭证')
-const sms = await postJson('/api/auth/sms-code', { tenantId: bindJ.data.tenantId, phone: AUTH_PHONE })
+const denied = await get('/api/public/phone-binding?phone=' + AUTH_PHONE)
+ok(denied.status === 401, '未验手机号调机构接口 → 401 拒绝', `HTTP ${denied.status}`)
+const wrongOrder = await postJson('/api/auth/elder-login', { tenantId: 'T-DEMO-001', phone: AUTH_PHONE })
+ok(wrongOrder.status === 400, '旧顺序（先选机构再输手机号且无验证凭证）→ 400 拒绝')
+const sms = await postJson('/api/auth/sms-code', { phone: AUTH_PHONE })
 const smsJ = await sms.json()
-ok(sms.status === 200 && typeof smsJ?.data?.demoCode === 'string' && smsJ.data.demoCode.length === 6,
-  'POST /api/auth/sms-code 真演示发码接口可用（验证码不打印）')
-const elderLogin = await postJson('/api/auth/elder-login', { phone: AUTH_PHONE, code: smsJ.data.demoCode })
+ok(sms.status === 200 && typeof smsJ?.data?.demoCode === 'string' && smsJ.data.demoCode.length === 6
+  && smsJ?.data?.phoneVerifiedStep === 'PHONE_CODE_FIRST' && !smsJ?.data?.tenantId,
+  'POST /api/auth/sms-code 仅凭手机号发码，不暴露机构（验证码不打印）')
+const verify = await postJson('/api/auth/phone-verify', { phone: AUTH_PHONE, code: smsJ.data.demoCode })
+const verifyJ = await verify.json()
+const verifyToken = verifyJ?.data?.phoneVerifyToken
+ok(verify.status === 200 && verifyJ?.data?.verified === true && !!verifyToken
+  && verifyJ?.data?.loginOrder === 'PHONE_CODE_THEN_ORGANISATION',
+  'POST /api/auth/phone-verify 手机号验证码身份验证通过并签发凭证')
+const bindWithHeader = await fetch(BASE + '/api/public/phone-binding?phone=' + AUTH_PHONE, {
+  headers: { 'X-Phone-Verify-Token': verifyToken }
+})
+const bindJ = await bindWithHeader.json()
+ok(bindWithHeader.status === 200 && bindJ?.data?.elderName === '梁秀兰' && bindJ?.data?.tenantId === 'T-DEMO-001'
+  && bindJ?.data?.tenants?.length === 2 && bindJ?.data?.verifiedPhone === true,
+  '凭已验证凭证查询机构：默认最近机构 T-DEMO-001、梁秀兰、2 家机构带距离')
+const elderLogin = await postJson('/api/auth/elder-login', { phoneVerifyToken: verifyToken })
 const eJ = await elderLogin.json()
 const e = eJ?.data || {}
 ok(elderLogin.status === 200 && e.role === 'ELDER' && e.identity === 'ELDER_SELF'
-  && e.elderUserId === 1 && e.elderName === '梁秀兰' && e.familyName === '梁志远',
-  'POST /api/auth/elder-login 不传 tenantId 自动带入机构并绑定梁秀兰', `elder=${e.elderName} family=${e.familyName}`)
+  && e.elderUserId === 1 && e.elderName === '梁秀兰' && e.familyName === '梁志远'
+  && e.loginOrder === 'PHONE_CODE_THEN_ORGANISATION',
+  'POST /api/auth/elder-login 凭验证凭证不传 tenantId 自动带入默认最近机构并绑定梁秀兰',
+  `elder=${e.elderName} family=${e.familyName}`)
 const refresh = await postJson('/api/auth/refresh', { refreshToken: e.refreshToken })
 const rJ = await refresh.json()
 ok(refresh.status === 200 && rJ?.data?.accessToken && rJ?.data?.refreshToken !== e.refreshToken,

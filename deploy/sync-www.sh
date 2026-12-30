@@ -14,7 +14,7 @@ cp -R "$REPO/deploy/download/." "$WWW/download/"
 cp -R "$REPO/deploy/www/shared/." "$WWW/shared/"
 cp -R "$REPO/deploy/www/site/." "$WWW/site/"
 mkdir -p "$WWW/site/shots" "$WWW/site/design"
-for ID in 00-site-home 01-h5-home 02-h5-appointment 03-h5-orders 04-h5-order-detail 05-h5-health 06-h5-tasks 07-h5-task-record 08-robot-home 09-robot-health 10-robot-voice 11-iot-panel 12-download 13-download-debug 13-admin-login 14-h5-browse-home ai-voice-bp ai-health-summary family-call-list family-call-confirm; do
+for ID in 00-site-home 01-h5-home 02-h5-appointment 03-h5-orders 04-h5-order-detail 05-h5-health 06-h5-tasks 07-h5-task-record 08-robot-home 09-robot-health 10-robot-voice 11-iot-panel 12-download 13-download-debug 13-admin-login 14-h5-browse-home 15-h5-phone-verify 16-h5-org-choice ai-voice-bp ai-health-summary family-call-list family-call-confirm; do
   cp "$REPO/docs/screenshots/i18n/$ID-zh.png" "$WWW/site/shots/"
   cp "$REPO/docs/screenshots/i18n/$ID-en.png" "$WWW/site/shots/"
 done
@@ -22,10 +22,10 @@ cp -R "$REPO/docs/design/." "$WWW/site/design/"
 cp "$REPO/docs/gemini-design-20261230.md" "$WWW/site/design/gemini-design-20261230.md"
 # 定向同步发布 APK：不以构建目录 app-debug.apk 覆盖下载目录，防止版本/字节漂移
 APKS="$REPO/.runtime/apks"
-for F in anban-2.0.7.apk anban-2.0.6.apk anban-2.0.5.apk anban-2.0.4.apk anban-2.0.3.apk anban-2.0.2.apk anban-2.0.1.apk \
-         anban-health-1.1.2.apk anban-health-1.1.1.apk anban-health-1.1.0.apk \
-         anban-service-1.0.5.apk anban-service-1.0.3.apk \
-         anban-guanjia-1.0.2.apk anban-guanjia-1.0.1.apk anban-guanjia-1.0.0.apk \
+for F in anban-2.0.8.apk anban-2.0.7.apk anban-2.0.6.apk anban-2.0.5.apk anban-2.0.4.apk anban-2.0.3.apk anban-2.0.2.apk anban-2.0.1.apk \
+         anban-health-1.1.3.apk anban-health-1.1.2.apk anban-health-1.1.1.apk anban-health-1.1.0.apk \
+         anban-service-1.0.6.apk anban-service-1.0.5.apk anban-service-1.0.3.apk \
+         anban-guanjia-1.0.3.apk anban-guanjia-1.0.2.apk anban-guanjia-1.0.1.apk anban-guanjia-1.0.0.apk \
          eldercare-uniapp-1.0.1.apk eldercare-uniapp-1.0.0.apk; do
   test -f "$APKS/$F" || { echo "missing $APKS/$F" >&2; exit 1; }
   cp "$APKS/$F" "$WWW/download/$F"
@@ -37,10 +37,10 @@ test "$HIST_SHA" = "cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7
   echo "anban-2.0.1.apk bytes changed unexpectedly: $HIST_SHA" >&2; exit 1;
 }
 echo "www synced: site / h5 / robot / iot / download / shared ($(ls "$WWW/site/shots" | wc -l | tr -d ' ') bilingual shots)"
-for F in anban-2.0.7.apk anban-2.0.6.apk anban-2.0.5.apk anban-2.0.4.apk anban-2.0.3.apk anban-2.0.2.apk anban-2.0.1.apk \
-         anban-health-1.1.2.apk anban-health-1.1.1.apk anban-health-1.1.0.apk \
-         anban-service-1.0.5.apk anban-service-1.0.3.apk \
-         anban-guanjia-1.0.2.apk anban-guanjia-1.0.1.apk anban-guanjia-1.0.0.apk \
+for F in anban-2.0.8.apk anban-2.0.7.apk anban-2.0.6.apk anban-2.0.5.apk anban-2.0.4.apk anban-2.0.3.apk anban-2.0.2.apk anban-2.0.1.apk \
+         anban-health-1.1.3.apk anban-health-1.1.2.apk anban-health-1.1.1.apk anban-health-1.1.0.apk \
+         anban-service-1.0.6.apk anban-service-1.0.5.apk anban-service-1.0.3.apk \
+         anban-guanjia-1.0.3.apk anban-guanjia-1.0.2.apk anban-guanjia-1.0.1.apk anban-guanjia-1.0.0.apk \
          eldercare-uniapp-1.0.1.apk eldercare-uniapp-1.0.0.apk anban-bp-simulator-1.0.0.apk; do
   echo "$F sha256: $(shasum -a 256 "$WWW/download/$F" | awk '{print $1}')"
 done
