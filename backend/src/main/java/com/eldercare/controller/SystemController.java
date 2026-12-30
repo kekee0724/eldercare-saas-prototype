@@ -11,6 +11,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.LinkedHashMap;
@@ -34,24 +35,36 @@ public class SystemController {
 
     @GetMapping("/ping")
     public ApiResponse<Map<String, Object>> ping() {
+        Map<String, Object> db = checkMysql();
+        Map<String, Object> cache = checkRedis();
         Map<String, Object> info = new LinkedHashMap<>();
         info.put("service", "eldercare-backend");
-        info.put("mysql", checkMysql());
-        info.put("redis", checkRedis());
+        // 状态与版本/回显分离，避免 "UP:26.10.0" 这类粘连字符串
+        info.put("mysql", db.get("status"));
+        info.put("redis", cache.get("status"));
+        info.put("mysqlVersion", db.get("detail"));
+        info.put("redisPong", cache.get("detail"));
+        info.put("components", Map.of("database", db, "cache", cache));
         return ApiResponse.ok(info);
     }
 
-    /** 健康检查：只读依赖状态，不输出任何凭据或版本细节以外的敏感信息。 */
+    /** 健康检查：只读依赖状态；技术细节仅在 debug=1 时输出，普通态不暴露实现信息。 */
     @GetMapping("/health")
-    public ApiResponse<Map<String, Object>> health() {
+    public ApiResponse<Map<String, Object>> health(@RequestParam(value = "debug", required = false) String debug) {
+        Map<String, Object> db = checkMysql();
+        Map<String, Object> cache = checkRedis();
+        boolean mysql = "UP".equals(db.get("status"));
+        boolean redis = "UP".equals(cache.get("status"));
         Map<String, Object> info = new LinkedHashMap<>();
-        boolean mysql = checkMysql().startsWith("UP:");
-        boolean redis = checkRedis().startsWith("UP:");
         info.put("status", mysql && redis ? "UP" : "DEGRADED");
-        info.put("mysql", mysql ? "UP" : "DOWN");
-        info.put("redis", redis ? "UP" : "DOWN");
-        info.put("auth", "JWT+Refresh/RBAC enabled");
-        info.put("tenantInterceptor", "MyBatis-Plus TenantLineInnerInterceptor");
+        info.put("mysql", db.get("status"));
+        info.put("redis", cache.get("status"));
+        info.put("mysqlVersion", db.get("detail"));
+        info.put("redisPong", cache.get("detail"));
+        if ("1".equals(debug)) {
+            info.put("auth", "JWT+Refresh/RBAC enabled");
+            info.put("tenantInterceptor", "MyBatis-Plus TenantLineInnerInterceptor");
+        }
         return ApiResponse.ok(info);
     }
 
@@ -87,19 +100,27 @@ public class SystemController {
         return ApiResponse.ok(info);
     }
 
-    private String checkMysql() {
+    private Map<String, Object> checkMysql() {
+        Map<String, Object> result = new LinkedHashMap<>();
         try {
-            return "UP:" + jdbcTemplate.queryForObject("SELECT VERSION()", String.class);
+            result.put("status", "UP");
+            result.put("detail", jdbcTemplate.queryForObject("SELECT VERSION()", String.class));
         } catch (DataAccessException ex) {
-            return "DOWN:" + ex.getMostSpecificCause().getMessage();
+            result.put("status", "DOWN");
+            result.put("detail", ex.getMostSpecificCause().getMessage());
         }
+        return result;
     }
 
-    private String checkRedis() {
+    private Map<String, Object> checkRedis() {
+        Map<String, Object> result = new LinkedHashMap<>();
         try {
-            return "UP:" + redisTemplate.getConnectionFactory().getConnection().ping();
+            result.put("status", "UP");
+            result.put("detail", redisTemplate.getConnectionFactory().getConnection().ping());
         } catch (Exception ex) {
-            return "DOWN:" + ex.getMessage();
+            result.put("status", "DOWN");
+            result.put("detail", ex.getMessage());
         }
+        return result;
     }
 }

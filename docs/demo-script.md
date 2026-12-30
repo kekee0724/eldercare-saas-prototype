@@ -11,7 +11,7 @@
 | 基础设施 | MySQL `:3307` + Redis `:6380`（或 `docker-compose up -d`） | Mac 本机回环 `3307 / 6380`，经 Nginx `18088` + Cloudflare Tunnel 转发 |
 | 后端 | `java -jar backend/target/eldercare-backend-1.0.0.jar`（`MYSQL_PORT=3307 REDIS_PORT=6380`） | 真实 Spring Boot 3.5 后端，JWT + Refresh + RBAC + tenant_id 强制过滤 |
 | IoT 模拟器 | `python3 iot-simulator/server.py`（MQTT `:1883` + HTTP `:8090`） | 回环 `18090` + MQTT `18830`，经 `/iot-api/` 上报并写真实 MySQL/Redis |
-| 健康检查 | `curl http://127.0.0.1:8081/api/system/ping` → `mysql: UP:26.10.0`、`redis: UP:PONG` | `curl https://eldercare.0520888.xyz/api/system/ping`（带 Bearer token） |
+| 健康检查 | `curl http://127.0.0.1:8081/api/system/ping` → `mysql: UP`、`mysqlVersion: 26.10.0`、`redis: UP`、`redisPong: PONG` | `curl https://eldercare.0520888.xyz/api/system/ping`（公开只读，无需令牌；技术细节仅 `?debug=1` 显示） |
 
 ---
 

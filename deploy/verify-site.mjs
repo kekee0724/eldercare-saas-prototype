@@ -189,7 +189,38 @@ try {
     lines.push(`- 语言同步 ${name}: ${ok ? 'OK（英文态）' : 'FAIL'}`)
     if (!ok) failures++
   }
-  lines.push('', `汇总: ${failures === 0 ? 'PASS（官网中英两态、桌面/移动端、逐区块截图与跨页语言同步全部通过）' : 'FAIL（' + failures + ' 项未通过）'}`)
+  lines.push('', '## 5. 截图点击放大查看（中英双态）', '')
+  for (const [lang, marker, closeText] of [['en', 'Technology that cares for every senior', 'Close'], ['zh', '让科技守护每一位长辈的日常照护', '关闭']]) {
+    await evalJs(`localStorage.setItem('eldercare_locale', '${lang}')`)
+    await send('Page.navigate', { url: BASE + '/' })
+    await waitFor(`document.body && document.body.innerText.includes(${JSON.stringify(marker)}) && document.querySelector('.shot img')?.complete`)
+    await waitFor(`[...document.querySelectorAll('.shot img')].every(i => i.complete && i.naturalWidth > 0)`, 25000)
+    await evalJs(`document.querySelector('.shot')?.click()`)
+    const opened = await waitFor(`(() => {
+      const lb = document.getElementById('shotLightbox');
+      const img = document.getElementById('lightboxImg');
+      return lb && !lb.hidden && img && img.complete && img.naturalWidth > 0
+        && img.getAttribute('src').includes('-${lang}.png')
+        && document.getElementById('lightboxTitle').innerText.length > 0;
+    })()`, 12000)
+    const text = await evalJs(`document.body.innerText`)
+    const monoOk = lang === 'zh' ? !/[A-Za-z]/.test(text) : !/[\u4e00-\u9fff]/.test(text)
+    const btnOk = await evalJs(`document.querySelector('.lightbox-close')?.innerText.trim() === '${closeText}'`)
+    const shotName = `1${lang === 'en' ? '6' : '7'}-lightbox-${lang}.png`
+    lines.push(`- ${lang === 'zh' ? '中文态' : '英文态'}放大: ${opened ? 'OK' : 'FAIL'} · 单语=${monoOk ? 'OK' : 'FAIL'} · 关闭按钮「${closeText}」=${btnOk ? 'OK' : 'FAIL'} · 截图 docs/screenshots/site/${shotName}`)
+    if (!opened || !monoOk || !btnOk) failures++
+    await shot(shotName)
+    if (lang === 'en') {
+      await evalJs(`document.querySelector('.lightbox-close')?.click()`)
+    } else {
+      await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+      await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+    }
+    const closed = await waitFor(`document.getElementById('shotLightbox')?.hidden === true`, 6000)
+    lines.push(`- ${lang === 'zh' ? '中文态' : '英文态'}关闭(${lang === 'en' ? '点击按钮' : '按 Esc'}): ${closed ? 'OK' : 'FAIL'}`)
+    if (!closed) failures++
+  }
+  lines.push('', `汇总: ${failures === 0 ? 'PASS（官网中英两态、桌面/移动端、逐区块截图、点击放大与跨页语言同步全部通过）' : 'FAIL（' + failures + ' 项未通过）'}`)
   fs.writeFileSync(REPORT, lines.join('\n') + '\n')
   console.log(lines.join('\n'))
   ws.close()

@@ -47,7 +47,7 @@
 | # | JD 要求 | 实现位置（目录 / 文件） | 演示方式 |
 | --- | --- | --- | --- |
 | 1 | 后端 **Java 17 + Spring Boot 3.5.x + MyBatis**（验收换用 **MyBatis-Plus**，基于 MyBatis，**不要 JPA/Hibernate**） | `backend/pom.xml`（`<java.version>17</java.version>`、`spring-boot-starter-parent:3.5.0`、`mybatis-plus-spring-boot3-starter:3.5.19` + `mybatis-plus-jsqlparser:3.5.19`）；`backend/src/main/java/com/eldercare/mapper/*Mapper.java`（均 `extends BaseMapper<Entity>`）、`backend/src/main/resources/mapper/*.xml`（保留手写复杂 SQL）；`config/MybatisPlusConfig.java`、`config/TenantContext.java`、`config/TenantFilter.java` | `mvn dependency:tree` 中 `backend` 无 `spring-boot-starter-data-jpa` / `hibernate-core`；`UserService.get` 走 `BaseMapper.selectById`，动态 WHERE / `ON DUPLICATE KEY` / `ORDER BY FIELD` / 子查询仍由 XML 承载；`mvn test` 11/11 真库全绿 |
-| 2 | **MySQL 8 + Redis**（`spring-boot-starter-data-redis`，健康最新值缓存 / 预约防重复提交 / IoT 心跳，写清用途） | `docker-compose.yml`（`mysql:8.0`、`redis:7-alpine`）；`backend/src/main/resources/db/{schema,data}.sql`（7 表均含 `tenant_id` 与单租户 seed `T-DEMO-001`）；`service/HealthService.java`、`service/AppointmentService.java`、`config/MybatisPlusConfig.java` | `/api/system/ping` 返回 `mysql: UP:26.10.0`、`redis: UP:PONG`；`/api/system/tenant` 默认可见 5 用户，加头 `X-Tenant-Id: T-OTHER` 可见 0 用户（MyBatis-Plus `TenantLineInnerInterceptor` 行级过滤）；`docs/curl-evidence.txt` §9/§10 |
+| 2 | **MySQL 8 + Redis**（`spring-boot-starter-data-redis`，健康最新值缓存 / 预约防重复提交 / IoT 心跳，写清用途） | `docker-compose.yml`（`mysql:8.0`、`redis:7-alpine`）；`backend/src/main/resources/db/{schema,data}.sql`（7 表均含 `tenant_id` 与单租户 seed `T-DEMO-001`）；`service/HealthService.java`、`service/AppointmentService.java`、`config/MybatisPlusConfig.java` | `/api/system/ping` 返回分离字段 `mysql: UP`、`mysqlVersion: 26.10.0`、`redis: UP`、`redisPong: PONG`（状态与版本不粘连）；`/api/system/tenant` 默认可见 5 用户，加头 `X-Tenant-Id: T-OTHER` 可见 0 用户（MyBatis-Plus `TenantLineInnerInterceptor` 行级过滤）；`docs/curl-evidence.txt` §9/§10 |
 | 3 | **uni-app**（Vue3 + Vite 版 `@dcloudio/uni-app`）一套代码：微信小程序 + 支付宝小程序 + H5 三端构建配置齐全，H5 可运行演示 | `frontend-uniapp/package.json`、`vite.config.ts`、`src/manifest.json`（`mp-weixin`/`mp-alipay`/`h5`）、`src/pages.json` | `npm run build:h5` / `build:mp-weixin` / `build:mp-alipay` 三项均通过；H5 打开 `http://127.0.0.1:5174/` |
 | 4 | **机器人 Android 原生 Kotlin**（Gradle 工程 + P0 离线持久化，真编译出 APK） | `android-robot/`（`settings.gradle.kts`、`build.gradle.kts`、`gradle/wrapper/`、`app/src/main/{AndroidManifest.xml,java/com/eldercare/robot/*.kt,res/layout/*.xml}`）；`HealthCacheStore.kt`（SharedPreferences 离线缓存最近血压） | 安装 Android SDK 35 + build-tools 35.0.0 后 `./gradlew :app:assembleDebug` 成功产出 `app/build/outputs/apk/debug/app-debug.apk`（证据 `docs/android-build-evidence.txt`）；断网时展示/播报标注「离线缓存」的真实记录，不造假数据 |
 | 5 | 用户管理：老人 / 家属 / 护理员三角色 CRUD（简化） | `controller/UserController.java`、`service/UserService.java`、`mapper/UserMapper.xml`；`admin-erupt/.../ElderCareProfileErupt.java` | `GET/POST/PUT/DELETE /api/users?role=ELDER\|FAMILY\|CAREGIVER`；Erupt 管理后台「演示档案」同表 CRUD |
@@ -177,7 +177,7 @@ mvn package -DskipTests
 java -jar target/eldercare-backend-1.0.0.jar
 # 默认 http://127.0.0.1:8081/api；可用 MYSQL_PORT / REDIS_PORT / SERVER_PORT 覆盖
 ```
-验证：`curl http://127.0.0.1:8081/api/system/ping` 应返回 `mysql: UP:...`、`redis: UP:PONG`。
+验证：`curl http://127.0.0.1:8081/api/system/ping` 应返回 `mysql: UP`、`mysqlVersion: ...`、`redis: UP`、`redisPong: PONG`。
 
 **可选 DeepSeek 意图分类（环境变量注入）**：代码只调用 `System.getenv("DEEPSEEK_API_KEY")`，仓库内无任何 key 值或配置文件路径依赖。本地可将 key 从尚安智能体代码库的应用 JSON 配置文件（`DeepSeek:ApiKey` 项）注入 shell 环境变量后启动后端：
 ```bash

@@ -81,7 +81,7 @@ async function api(path, options = {}) {
 async function checkBackend() {
   try {
     const data = await api('/system/ping')
-    setStatus(L('connected') + (I18n.isDebug() ? ` · ${data.mysql} · ${data.redis}` : ''), 'ok')
+    setStatus(L('connected') + (I18n.isDebug() ? ` · ${data.mysql} · ${data.redis}` + (data.mysqlVersion ? ` (${data.mysqlVersion})` : '') : ''), 'ok')
     return true
   } catch (e) {
     setStatus(L('unavailable') + (I18n.isDebug() ? ` · ${e.message}` : ''), 'err')

@@ -205,9 +205,16 @@ class ProductionSecurityTest {
 
     @Test
     void healthAndCorsWhitelistWork() throws Exception {
-        mockMvc.perform(get("/api/system/health"))
+        String health = mockMvc.perform(get("/api/system/health"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.status").value("UP"));
+                .andExpect(jsonPath("$.data.status").value("UP"))
+                .andExpect(jsonPath("$.data.mysql").value("UP"))
+                .andExpect(jsonPath("$.data.redis").value("UP"))
+                .andReturn().getResponse().getContentAsString();
+        assertThat(health).doesNotContain("tenantInterceptor").doesNotContain("JWT+Refresh");
+        mockMvc.perform(get("/api/system/health?debug=1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.tenantInterceptor").exists());
 
         mockMvc.perform(get("/api/system/ping")
                         .header("Origin", "https://eldercare.0520888.xyz"))

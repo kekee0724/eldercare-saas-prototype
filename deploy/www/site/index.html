@@ -154,7 +154,7 @@
         <div class="section-head">
           <span class="eyebrow" data-i18n data-i18n-zh="真实运行采集" data-i18n-en="Captured from the Live System">真实运行采集</span>
           <h2 data-i18n data-i18n-zh="界面实拍" data-i18n-en="Product Screenshots">界面实拍</h2>
-          <p data-i18n data-i18n-zh="以下画面均来自真实后端与真实数据库运行中的界面，随语言切换同步展示对应单语版本。" data-i18n-en="Captured from the running system with real services and data; each image switches to its matching language version.">以下画面均来自真实后端与真实数据库运行中的界面，随语言切换同步展示对应单语版本。</p>
+          <p data-i18n data-i18n-zh="以下画面均来自真实后端与真实数据库运行中的界面，随语言切换同步展示对应单语版本，点击任意画面可放大查看。" data-i18n-en="Captured from the running system with real services and data; each image switches to its matching language version. Click any screenshot to enlarge it.">以下画面均来自真实后端与真实数据库运行中的界面，随语言切换同步展示对应单语版本，点击任意画面可放大查看。</p>
         </div>
         <div class="gallery">
           <figure class="card shot" data-shot="01-h5-home">
@@ -323,6 +323,17 @@
       </div>
     </section>
   </main>
+
+  <div class="lightbox" id="shotLightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
+    <div class="lightbox-backdrop" data-lightbox-close></div>
+    <div class="lightbox-panel">
+      <div class="lightbox-head">
+        <strong id="lightboxTitle"></strong>
+        <button type="button" class="lightbox-close" data-lightbox-close data-i18n data-i18n-zh="关闭" data-i18n-en="Close">关闭</button>
+      </div>
+      <img id="lightboxImg" alt="">
+    </div>
+  </div>
 
   <footer class="footer">
     <div class="wrap footer-inner">

@@ -23,11 +23,13 @@ async function load() {
   error.value = ''
   try {
     const [ping, bp, orderList] = await Promise.all([
-      request<{ mysql: string; redis: string }>('/system/ping'),
+      request<{ mysql: string; redis: string; mysqlVersion?: string; redisPong?: string }>('/system/ping'),
       api.latestBloodPressure(1),
       api.orders(1)
     ])
     backend.value = `MySQL ${ping.mysql} · Redis ${ping.redis}`
+      + (debug && ping.mysqlVersion ? ` (${ping.mysqlVersion})` : '')
+      + (debug && ping.redisPong ? ` (${ping.redisPong})` : '')
     apiBase.value = 'API ' + (typeof window !== 'undefined' ? window.location.origin : '')
     latestBp.value = bp
     orders.value = orderList

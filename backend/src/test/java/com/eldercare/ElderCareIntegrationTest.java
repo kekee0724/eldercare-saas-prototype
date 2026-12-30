@@ -40,6 +40,7 @@ class ElderCareIntegrationTest {
     @Autowired MockMvc mockMvc;
     @Autowired ObjectMapper objectMapper;
     @Autowired StringRedisTemplate redisTemplate;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate jdbc;
     @Autowired HealthService healthService;
     @Autowired CareTaskMapper careTaskMapper;
     @Autowired UserMapper userMapper;
@@ -77,8 +78,12 @@ class ElderCareIntegrationTest {
                 .andExpect(jsonPath("$.code").value(0))
                 .andReturn().getResponse().getContentAsString();
         JsonNode info = objectMapper.readTree(body).path("data");
-        assertThat(info.path("mysql").asText()).startsWith("UP:");
-        assertThat(info.path("redis").asText()).startsWith("UP:");
+        assertThat(info.path("mysql").asText()).isEqualTo("UP");
+        assertThat(info.path("redis").asText()).isEqualTo("UP");
+        assertThat(info.path("mysqlVersion").asText()).isNotBlank();
+        assertThat(info.path("redisPong").asText()).isEqualTo("PONG");
+        assertThat(info.path("components").path("database").path("status").asText()).isEqualTo("UP");
+        assertThat(info.path("components").path("cache").path("status").asText()).isEqualTo("UP");
     }
 
     @Test
@@ -198,6 +203,9 @@ class ElderCareIntegrationTest {
 
     @Test
     void careTaskAcceptAndSubmitRecordWork() throws Exception {
+        // 测试事务内重置任务状态，避免与真实演示库中已执行的接单/记录数据耦合
+        jdbc.update("UPDATE care_task SET status='ASSIGNED', service_note='待接单', systolic=NULL, "
+                + "diastolic=NULL, heart_rate=NULL, glucose_value=NULL, completed_at=NULL WHERE id=2");
         req(post("/api/care-tasks/2/accept").param("caregiverUserId", "3"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data.status").value("ACCEPTED"));
 
@@ -216,7 +224,29 @@ class ElderCareIntegrationTest {
     }
 
     @Test
+    void careTaskRecordWithCompletedOrderDoesNotThrowRollbackException() throws Exception {
+        // 当关联订单已处于 COMPLETED 时，服务记录提交不得因非法流转异常污染事务导致 500
+        jdbc.update("UPDATE service_order SET status = 'COMPLETED' WHERE id = 1");
+        jdbc.update("UPDATE care_task SET status='ACCEPTED', service_note='待提交服务记录', "
+                + "systolic=NULL, diastolic=NULL, heart_rate=NULL, glucose_value=NULL, completed_at=NULL WHERE id=1");
+        req(post("/api/care-tasks/1/record").param("caregiverUserId", "3")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"serviceNote":"已完成订单的服务记录补录","systolic":158,"diastolic":98,"heartRate":86}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("COMPLETED"));
+        redisTemplate.delete(healthService.latestCacheKey(1L, "BLOOD_PRESSURE"));
+    }
+
+    @Test
     void voiceQueryReturnsLatestBloodPressureAndBroadcastText() throws Exception {
+        // 从真实数据源读取当前最新血压，避免与演示租户运行时数据（如 IoT 上报）耦合
+        String latest = req(get("/api/health/elder/1/latest-blood-pressure"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode bp = objectMapper.readTree(latest).path("data");
+        String expected = bp.path("systolic").asText() + " 比 " + bp.path("diastolic").asText();
         req(post("/api/voice/query")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -224,7 +254,7 @@ class ElderCareIntegrationTest {
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.intent").value("LATEST_BLOOD_PRESSURE"))
-                .andExpect(jsonPath("$.data.answer").value(org.hamcrest.Matchers.containsString("138 比 86")))
+                .andExpect(jsonPath("$.data.answer").value(org.hamcrest.Matchers.containsString(expected)))
                 .andExpect(jsonPath("$.data.engine").value("rule-keywords-prototype"));
     }
 

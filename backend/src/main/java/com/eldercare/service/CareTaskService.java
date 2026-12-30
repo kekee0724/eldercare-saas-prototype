@@ -4,6 +4,7 @@ import com.eldercare.common.BusinessException;
 import com.eldercare.dto.RequestDtos;
 import com.eldercare.entity.CareTask;
 import com.eldercare.entity.HealthRecord;
+import com.eldercare.entity.ServiceOrder;
 import com.eldercare.mapper.CareTaskMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -88,11 +89,19 @@ public class CareTaskService {
             throw BusinessException.conflict("提交服务记录失败");
         }
         if (task.getOrderId() != null) {
-            try {
+            // 先读取订单当前状态再按合法序列流转；避免捕获 BusinessException 后事务被标记 rollback-only 导致 UnexpectedRollbackException
+            ServiceOrder order = orderService.get(task.getOrderId());
+            String status = order.getStatus();
+            if ("PENDING".equals(status)) {
+                orderService.transition(task.getOrderId(), new RequestDtos.OrderStatusUpdate("ACCEPTED", task.getCaregiverUserId()));
+                status = "ACCEPTED";
+            }
+            if ("ACCEPTED".equals(status)) {
                 orderService.transition(task.getOrderId(), new RequestDtos.OrderStatusUpdate("IN_SERVICE", task.getCaregiverUserId()));
+                status = "IN_SERVICE";
+            }
+            if ("IN_SERVICE".equals(status)) {
                 orderService.transition(task.getOrderId(), new RequestDtos.OrderStatusUpdate("COMPLETED", task.getCaregiverUserId()));
-            } catch (BusinessException ignored) {
-                // 订单已处于完成或后续状态时不阻断服务记录提交
             }
         }
         return get(id);

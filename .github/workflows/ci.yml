@@ -22,7 +22,7 @@ jobs:
           MYSQL_PASSWORD: ci_only_pass
         ports: ['3306:3306']
         options: >-
-          --health-cmd="mysqladmin ping -h 127.0.0.1 -pci_only_pass"
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci_only_pass"
           --health-interval=10s --health-timeout=5s --health-retries=5
       redis:
         image: redis:7-alpine
@@ -37,10 +37,11 @@ jobs:
           java-version: '17'
           cache: maven
       - name: Init schema and seed
+        # schema.sql 含 CREATE DATABASE IF NOT EXISTS；MySQL 8.0 下需用 root 导入，避免受限用户 1044
         run: |
-          mysql -h127.0.0.1 -ueldercare -pci_only_pass eldercare < backend/src/main/resources/db/schema.sql
-          mysql -h127.0.0.1 -ueldercare -pci_only_pass eldercare < backend/src/main/resources/db/data.sql
-          mysql -h127.0.0.1 -ueldercare -pci_only_pass eldercare < backend/src/main/resources/db/production.sql
+          mysql -h127.0.0.1 -uroot -pci_only_pass < backend/src/main/resources/db/schema.sql
+          mysql -h127.0.0.1 -uroot -pci_only_pass eldercare < backend/src/main/resources/db/data.sql
+          mysql -h127.0.0.1 -uroot -pci_only_pass eldercare < backend/src/main/resources/db/production.sql
       - name: Verify no JPA in business backend
         run: |
           if mvn -f backend/pom.xml dependency:tree | grep -qE 'spring-boot-starter-data-jpa|hibernate-core'; then
@@ -48,8 +49,23 @@ jobs:
           fi
       - name: Build and test (real MySQL + Redis)
         env:
+          MYSQL_HOST: 127.0.0.1
+          MYSQL_PORT: 3306
+          MYSQL_DB: eldercare
+          MYSQL_USER: eldercare
           MYSQL_PASSWORD: ci_only_pass
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: 6379
         run: mvn -f backend/pom.xml -B test
+      - name: Publish surefire diagnostics on failure
+        if: failure()
+        run: |
+          echo '## Backend test diagnostics' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          for f in backend/target/surefire-reports/*.txt; do
+            [ -f "$f" ] && head -n 40 "$f" >> "$GITHUB_STEP_SUMMARY"
+          done
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
 
   frontend:
     runs-on: ubuntu-latest
