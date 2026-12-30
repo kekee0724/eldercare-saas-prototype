@@ -1,0 +1,27 @@
+{
+  "name": "eldercare-uniapp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "智慧养老 JD 原型 - uni-app Vue3+Vite 一套代码：微信小程序 / 支付宝小程序 / H5",
+  "scripts": {
+    "dev:h5": "uni -p h5",
+    "build:h5": "uni build -p h5",
+    "dev:mp-weixin": "uni -p mp-weixin",
+    "build:mp-weixin": "uni build -p mp-weixin",
+    "dev:mp-alipay": "uni -p mp-alipay",
+    "build:mp-alipay": "uni build -p mp-alipay"
+  },
+  "dependencies": {
+    "@dcloudio/uni-app": "3.0.0-alpha-5040220261229001",
+    "@dcloudio/uni-h5": "3.0.0-alpha-5040220261229001",
+    "@dcloudio/uni-mp-alipay": "3.0.0-alpha-5040220261229001",
+    "@dcloudio/uni-mp-weixin": "3.0.0-alpha-5040220261229001",
+    "vue": "3.4.21"
+  },
+  "devDependencies": {
+    "@dcloudio/uni-cli-shared": "3.0.0-alpha-5040220261229001",
+    "@dcloudio/uni-stacktracey": "3.0.0-alpha-5040220261229001",
+    "@dcloudio/vite-plugin-uni": "3.0.0-alpha-5040220261229001",
+    "vite": "5.2.8"
+  }
+}

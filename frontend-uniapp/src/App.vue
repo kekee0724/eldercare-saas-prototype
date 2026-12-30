@@ -1,0 +1,193 @@
+<script setup lang="ts">
+import { onLaunch } from '@dcloudio/uni-app'
+import { initElderMode } from './api/elder-mode'
+
+onLaunch(() => {
+  initElderMode()
+})
+</script>
+
+<style>
+:root {
+  --brand: #1E6F67;
+  --brand-dark: #14524B;
+  --accent: #E07A3F;
+  --bg: #F4F7F6;
+  --card: #FFFFFF;
+  --text: #1B2B2A;
+  --subtext: #5A706E;
+  --border: #DCE7E5;
+  --fs-body: 16px;
+  --fs-title: 22px;
+  --fs-big: 32px;
+  --fs-small: 14px;
+  --btn-pad: 12px 18px;
+  --card-pad: 18px;
+}
+
+/* 大字适老模式：字号放大、对比度增强、按钮加大 */
+.elder-mode {
+  --brand: #0B4F47;
+  --brand-dark: #073A34;
+  --accent: #C2571B;
+  --bg: #FFFFFF;
+  --card: #FFFDF5;
+  --text: #000000;
+  --subtext: #1A2B29;
+  --border: #7A8F8C;
+  --fs-body: 22px;
+  --fs-title: 28px;
+  --fs-big: 44px;
+  --fs-small: 18px;
+  --btn-pad: 20px 26px;
+  --card-pad: 24px;
+}
+
+page {
+  background: var(--bg);
+  color: var(--text);
+  font-size: var(--fs-body);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.page-wrap {
+  min-height: 100vh;
+  padding: 20px 16px 40px;
+  max-width: 560px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: var(--card-pad);
+  margin-bottom: 16px;
+  box-shadow: 0 2px 10px rgba(30, 111, 103, 0.06);
+}
+
+.title {
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  font-size: var(--fs-small);
+  color: var(--subtext);
+  line-height: 1.5;
+}
+
+.big-value {
+  font-size: var(--fs-big);
+  font-weight: 800;
+  color: var(--brand);
+  line-height: 1.2;
+}
+
+.btn {
+  background: var(--brand);
+  color: #FFFFFF;
+  border-radius: 12px;
+  padding: var(--btn-pad);
+  font-size: var(--fs-body);
+  font-weight: 700;
+  text-align: center;
+  margin-top: 12px;
+  border: none;
+  line-height: 1.4;
+}
+
+.btn.secondary {
+  background: #FFFFFF;
+  color: var(--brand);
+  border: 2px solid var(--brand);
+}
+
+.btn.accent {
+  background: var(--accent);
+}
+
+.btn.danger {
+  background: var(--danger);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field {
+  margin-bottom: 14px;
+}
+
+.field-label {
+  display: block;
+  font-size: var(--fs-body);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.input, .picker-box, .textarea {
+  width: 100%;
+  box-sizing: border-box;
+  background: #FFFFFF;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: var(--fs-body);
+  color: var(--text);
+  min-height: 46px;
+}
+
+.elder-mode .input, .elder-mode .picker-box, .elder-mode .textarea {
+  min-height: 62px;
+  border-color: #4A6461;
+}
+
+.badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: var(--fs-small);
+  font-weight: 700;
+  color: #FFFFFF;
+  background: var(--brand);
+}
+.badge.PENDING, .badge.ASSIGNED { background: #D97706; }
+.badge.ACCEPTED { background: #2563EB; }
+.badge.IN_SERVICE { background: #7C3AED; }
+.badge.COMPLETED { background: #15803D; }
+
+.error-box {
+  background: #FDECEA;
+  border: 2px solid #E6B0AA;
+  color: #922B21;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: var(--fs-body);
+}
+
+.empty-box {
+  text-align: center;
+  color: var(--subtext);
+  padding: 24px 10px;
+  font-size: var(--fs-body);
+}
+
+.loading-box {
+  text-align: center;
+  color: var(--subtext);
+  padding: 20px;
+}
+</style>

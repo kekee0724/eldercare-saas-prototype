@@ -1,0 +1,30 @@
+{
+  "name": "智慧养老家属护理端",
+  "appid": "__UNI__ELDERCARE",
+  "description": "智慧养老 JD 原型：uni-app 一套代码覆盖微信小程序、支付宝小程序与 H5",
+  "versionName": "1.0.0",
+  "versionCode": "100",
+  "transformPx": false,
+  "vueVersion": "3",
+  "mp-weixin": {
+    "appid": "touristappid",
+    "setting": {
+      "urlCheck": false,
+      "es6": true,
+      "minified": true
+    },
+    "usingComponents": true,
+    "requiredPrivateInfos": []
+  },
+  "mp-alipay": {
+    "usingComponents": true
+  },
+  "h5": {
+    "title": "智慧养老 · 家属与护理员端",
+    "router": {
+      "mode": "hash",
+      "base": "./"
+    },
+    "sdkConfigs": {}
+  }
+}

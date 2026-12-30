@@ -1,0 +1,38 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": { "navigationBarTitleText": "智慧养老 · 演示端", "navigationBarBackgroundColor": "#1E6F67", "navigationBarTextStyle": "white" }
+    },
+    {
+      "path": "pages/family/appointment",
+      "style": { "navigationBarTitleText": "上门服务预约", "navigationBarBackgroundColor": "#1E6F67", "navigationBarTextStyle": "white" }
+    },
+    {
+      "path": "pages/family/orders",
+      "style": { "navigationBarTitleText": "服务订单", "navigationBarBackgroundColor": "#1E6F67", "navigationBarTextStyle": "white" }
+    },
+    {
+      "path": "pages/family/order-detail",
+      "style": { "navigationBarTitleText": "订单详情", "navigationBarBackgroundColor": "#1E6F67", "navigationBarTextStyle": "white" }
+    },
+    {
+      "path": "pages/family/health",
+      "style": { "navigationBarTitleText": "老人健康数据", "navigationBarBackgroundColor": "#1E6F67", "navigationBarTextStyle": "white" }
+    },
+    {
+      "path": "pages/caregiver/tasks",
+      "style": { "navigationBarTitleText": "护理任务", "navigationBarBackgroundColor": "#1E6F67", "navigationBarTextStyle": "white" }
+    },
+    {
+      "path": "pages/caregiver/task-record",
+      "style": { "navigationBarTitleText": "提交服务记录", "navigationBarBackgroundColor": "#1E6F67", "navigationBarTextStyle": "white" }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "智慧养老",
+    "navigationBarBackgroundColor": "#1E6F67",
+    "backgroundColor": "#F4F7F6"
+  }
+}
