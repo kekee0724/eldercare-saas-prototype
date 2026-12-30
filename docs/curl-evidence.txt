@@ -48,3 +48,12 @@ erupt delete:
 HTTP 200
 cleanup backend users count:
 5
+## 12) DeepSeek 可选意图分类（仅读本地环境变量 DEEPSEEK_API_KEY；key 值不入聊天/报告/仓库/commit）
+### 12.1) mode=auto（默认，有环境变量时自动走 DeepSeek 意图分类，数值仍来自 MySQL）
+{"code":0,"message":"ok","data":{"intent":"LATEST_BLOOD_PRESSURE","answer":"最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。","data":{"id":3,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":138,"diastolic":86,"heartRate":null,"glucoseValue":null,"measuredAt":"2026-12-30 08:30:00","source":"DEMO","createdAt":"2026-12-30 12:00:25"},"engine":"deepseek-intent-classifier","disclaimer":"原型说明：DeepSeek 仅做意图分类，数值与播报来自本地 MySQL 真实记录，演示数据全虚构，非医疗诊断依据"},"timestamp":"2026-12-30 12:35:57"}
+### 12.2) mode=deepseek（显式 DeepSeek 意图分类，口语化表述）
+{"code":0,"message":"ok","data":{"intent":"LATEST_BLOOD_PRESSURE","answer":"最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。","data":{"id":3,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":138,"diastolic":86,"heartRate":null,"glucoseValue":null,"measuredAt":"2026-12-30 08:30:00","source":"DEMO","createdAt":"2026-12-30 12:00:25"},"engine":"deepseek-intent-classifier","disclaimer":"原型说明：DeepSeek 仅做意图分类，数值与播报来自本地 MySQL 真实记录，演示数据全虚构，非医疗诊断依据"},"timestamp":"2026-12-30 12:35:58"}
+### 12.3) mode=rule（强制规则关键词引擎，保持原原型行为）
+{"code":0,"message":"ok","data":{"intent":"LATEST_BLOOD_PRESSURE","answer":"最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。","data":{"id":3,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":138,"diastolic":86,"heartRate":null,"glucoseValue":null,"measuredAt":"2026-12-30 08:30:00","source":"DEMO","createdAt":"2026-12-30 12:00:25"},"engine":"rule-keywords-prototype","disclaimer":"原型说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据"},"timestamp":"2026-12-30 12:35:58"}
+### 12.4) 数值来源核对：GET /api/health/elder/1/latest-blood-pressure
+{"code":0,"message":"ok","data":{"id":3,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":138,"diastolic":86,"heartRate":null,"glucoseValue":null,"measuredAt":"2026-12-30 08:30:00","source":"DEMO","createdAt":"2026-12-30 12:00:25"},"timestamp":"2026-12-30 12:35:58"}

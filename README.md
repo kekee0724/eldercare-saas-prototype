@@ -40,7 +40,7 @@
 | 7 | 健康数据接口：血压 / 心率 / 血糖上报与查询、最近一次血压查询接口（语音原型用） | `controller/HealthController.java`、`service/HealthService.java`、`mapper/HealthRecordMapper.xml` | `POST/GET /api/health/records`；`GET /api/health/elder/1/latest-blood-pressure` 返回 138/86 mmHg（2026-12-30 08:30） |
 | 8 | 预约：家属上门服务预约（时段、服务类型），**Redis 防重复提交** | `controller/AppointmentController.java`、`service/AppointmentService.java`（`SETNX + TTL 600s` + DB 唯一索引兜底） | H5 家属端「服务预约」；同 `requestKey` 第二次提交返回 HTTP 409（`docs/curl-evidence.txt` §9） |
 | 9 | 护理任务：护理员任务列表、接单、提交服务记录（文字 + 健康测量值） | `controller/CareTaskController.java`、`service/CareTaskService.java` | H5 护理员端「护理任务」→ 确认接单 → 提交服务记录；测量值自动写入健康档案并刷新 Redis 缓存 |
-| 10 | AI 语音意图接口：`POST /api/voice/query` 文本意图解析（规则 + 关键词即可，诚实标注原型） | `controller/VoiceController.java`、`service/VoiceIntentService.java`（返回 `engine: rule-keywords-prototype` 与免责声明） | 请求「帮我查一下上次量的血压」→ 返回 `intent=LATEST_BLOOD_PRESSURE`、播报文本与记录；模拟器 TTS 读出 |
+| 10 | AI 语音意图接口：`POST /api/voice/query` 文本意图解析（规则 + 关键词即可，诚实标注原型） | `controller/VoiceController.java`、`service/VoiceIntentService.java`（默认/无环境变量返回 `engine: rule-keywords-prototype` 与免责声明）；`service/DeepSeekIntentClient.java`（可选 DeepSeek 意图枚举分类，仅读环境变量 `DEEPSEEK_API_KEY`） | 请求「帮我查一下上次量的血压」→ 返回 `intent=LATEST_BLOOD_PRESSURE`、播报文本与 MySQL 记录；`mode=auto/rule/deepseek` 可切换，模拟器 TTS 读出 |
 | 11 | 前端家属端 / 护理员端页面、大字适老开关、调真实后端 API 不造假；机器人大字首页三入口 / 健康大字列表 / 防误触 / 语音查血压；Web 模拟器；真截图 | `frontend-uniapp/src/pages/family/*`、`pages/caregiver/*`、`api/{request,endpoints,elder-mode}.ts`、`components/ElderToggle.vue`；`android-robot/app/src/main/.../{MainActivity,HealthRecordActivity,VoiceAssistantActivity}.kt`；`robot-simulator/{index.html,app.js}`；`docs/screenshots/01~05.png` | 见第 1 节 5 张真跑截图；停掉后端时前端与模拟器显示明确错误提示，无假数据冒充；首页亲情通话点击/长按 2s 触发二次确认 |
 
 ---
@@ -58,6 +58,7 @@
 | Android 原生 Kotlin 机器人 | Kotlin 2.0.21 + AGP 8.7.3 + compileSdk 35 + Java 17，`SpeechRecognizer` + `TextToSpeech` | `android-robot/` |
 | Web 机器人模拟器 | 原生 HTML/CSS/JS + Web Speech API + `speechSynthesis`，静态页独立端口 | `robot-simulator/` |
 | 附加：Erupt 管理后台 | `xyz.erupt:erupt-spring-boot-starter:2.5.0`（Maven Central 已核实，见下） | `admin-erupt/` |
+| 附加：可选 DeepSeek 意图分类 | JDK 11+ `java.net.http.HttpClient` 调用 `https://api.deepseek.com/v1/chat/completions`（`model=deepseek-chat`），仅读进程环境变量 `DEEPSEEK_API_KEY`，不新增依赖 | `backend/src/main/java/com/eldercare/service/DeepSeekIntentClient.java` |
 
 ### Erupt 2.5.0 与 JD 栈的关系（坐标核实与边界）
 
@@ -76,7 +77,7 @@
 
 1. **栈对齐**：JD 每一项技术栈都有明确版本与文件落点；业务后端 `backend` 零 JPA/Hibernate，Mapper XML 手写 SQL；Erupt 2.5.0 作为独立管理后台补齐 CRUD/权限，且坐标经过 Maven Central 核验与真跑验证，不硬凑。
 2. **订单状态机**：`PENDING → ACCEPTED → IN_SERVICE → COMPLETED` 四态严格流转，非法跃迁直接拒绝（如不能从 PENDING 跳到 COMPLETED），接单与护理任务联动，避免订单状态被前端随意改写。
-3. **健康到语音闭环**：护理员提交服务记录 / 健康上报 → 写入 `health_record` 并刷新 Redis 最新值缓存 → `GET /api/health/elder/{id}/latest-blood-pressure` → `POST /api/voice/query` 规则意图解析 → 返回播报文本 → Android `TextToSpeech` / 浏览器 `speechSynthesis` 读出「测量时间 + 血压值」，形成可演示的完整链路。
+3. **健康到语音闭环**：护理员提交服务记录 / 健康上报 → 写入 `health_record` 并刷新 Redis 最新值缓存 → `GET /api/health/elder/{id}/latest-blood-pressure` → `POST /api/voice/query` 意图解析（默认规则关键词；注入本地环境变量 `DEEPSEEK_API_KEY` 后可选用 DeepSeek 仅做意图枚举分类）→ 由本地 MySQL 记录生成播报文本 → Android `TextToSpeech` / 浏览器 `speechSynthesis` 读出「测量时间 + 血压值」，形成可演示的完整链路。
 4. **适老数值**：前端大字适老开关将正文字号从 **16px 放大到 22px**、提高对比度并加大按钮（`api/elder-mode.ts`、`App.vue` CSS 变量），持久化到 uni storage；机器人端大字首页三入口，亲情通话等关键操作采用**点击二次确认 + 长按 2 秒**双重防误触（`MainActivity.kt`、`robot-simulator/app.js`）。
 5. **Redis 实处**：缓存与防重两处均为业务必需路径——最新值缓存 TTL 1800s 并带异常降级，预约 SETNX 锁 TTL 600s 配合 DB 唯一索引，重复请求实测 HTTP 409，而非装饰性接入。
 
@@ -135,12 +136,20 @@ docker compose up -d
 ### 6.2 业务后端（Java 17 + Maven，纯 MyBatis）
 ```bash
 cd backend
-mvn test                       # 7 项真 MySQL + 真 Redis 集成测试（需先启动基础设施）
+mvn test                       # 8 项真 MySQL + 真 Redis 集成测试（需先启动基础设施）
 mvn package -DskipTests
 java -jar target/eldercare-backend-1.0.0.jar
 # 默认 http://127.0.0.1:8081/api；可用 MYSQL_PORT / REDIS_PORT / SERVER_PORT 覆盖
 ```
 验证：`curl http://127.0.0.1:8081/api/system/ping` 应返回 `mysql: UP:...`、`redis: UP:PONG`。
+
+**可选 DeepSeek 意图分类（环境变量注入）**：代码只调用 `System.getenv("DEEPSEEK_API_KEY")`，仓库内无任何 key 值或配置文件路径依赖。本地可将 key 从尚安智能体代码库的应用 JSON 配置文件（`DeepSeek:ApiKey` 项）注入 shell 环境变量后启动后端：
+```bash
+export DEEPSEEK_API_KEY="<本地注入，不写入仓库/报告>"
+java -jar target/eldercare-backend-1.0.0.jar
+# POST /api/voice/query 传 mode=auto（默认，失败降级规则）| rule（强制规则）| deepseek（强制 DeepSeek）
+```
+未设置该环境变量时自动降级到 `rule-keywords-prototype`，功能完整可用。
 
 ### 6.3 Erupt 2.5.0 管理后台（可选，独立进程）
 ```bash
@@ -191,9 +200,10 @@ node docs/capture-erupt.mjs
 
 ## 7. 验证证据
 
-- **后端集成测试**：`mvn test` → `Tests run: 7, Failures: 0, Errors: 0, Skipped: 0`，真连 MySQL 与 Redis，覆盖系统健康检查、用户 CRUD、订单状态机、健康上报与 Redis 最新值缓存、预约 SETNX 防重复、护理任务接单+服务记录、语音查血压意图。测试事务回滚，不污染演示 seed。
+- **后端集成测试**：`mvn test` → `Tests run: 8, Failures: 0, Errors: 0, Skipped: 0`，真连 MySQL 与 Redis，覆盖系统健康检查、用户 CRUD、订单状态机、健康上报与 Redis 最新值缓存、预约 SETNX 防重复、护理任务接单+服务记录、语音查血压意图与无环境变量时的 DeepSeek 诚实降级。测试事务回滚，不污染演示 seed。
 - **三端构建**：`npm run build:h5`、`npm run build:mp-weixin`、`npm run build:mp-alipay` 均 `DONE Build complete.`
-- **真联调 curl 证据**：`docs/curl-evidence.txt`（11 组真实响应，含重复预约 HTTP 409、Redis 缓存内容、Erupt 登录/菜单/CRUD 与后端 MyBatis 数据一致性）。
+- **真联调 curl 证据**：`docs/curl-evidence.txt`（12 组真实响应，含重复预约 HTTP 409、Redis 缓存内容、Erupt 登录/菜单/CRUD 与后端 MyBatis 数据一致性、DeepSeek 可选意图分类三种模式）。
+- **DeepSeek 可选能力调通**：配置文件位置类型为尚安智能体代码库的应用 JSON 配置文件 `DeepSeek:ApiKey` 项，密钥仅注入本地环境变量 `DEEPSEEK_API_KEY`（不出现在聊天、报告、仓库、commit）。直连验证 HTTP 200（`deepseek-chat` 请求返回 `deepseek-flash`）；后端 `mode=auto`/`mode=deepseek` 返回 `engine=deepseek-intent-classifier`，`mode=rule` 返回 `engine=rule-keywords-prototype`，三组返回的血压均为 MySQL 真实记录 `138/86`（`docs/curl-evidence.txt` §12）。
 - **Erupt 模块**：`mvn package -DskipTests` 成功，`Spring Boot v3.5.0 Erupt Engine v2.5.0` 真跑，UPMS 建 `e_upms_*` 表，业务表结构零改动。
 - **Gradle Wrapper**：`./gradlew --version` 输出 Gradle 8.9 (Launcher JVM 17.0.14)，Wrapper 可执行。
 
@@ -201,7 +211,7 @@ node docs/capture-erupt.mjs
 
 ## 8. 诚实边界与遗留问题（不删，逐条保留并补充）
 
-1. **原型定位与语音意图**：`POST /api/voice/query` 是**规则 + 关键词匹配**（`engine: rule-keywords-prototype`），**不是大模型、不是 LLM/NLP 语义理解**，不包装为 AI 大模型能力；仅覆盖「查血压」等固定句式。测量值仅作演示，不构成医疗诊断依据。
+1. **原型定位与语音意图**：`POST /api/voice/query` 默认引擎是**规则 + 关键词匹配**（`engine: rule-keywords-prototype`），**不是大模型、不是 LLM/NLP 语义理解**，不包装为 AI 大模型能力；仅覆盖「查血压」等固定句式。注入本地环境变量 `DEEPSEEK_API_KEY` 后，`mode=auto`/`deepseek` 可调用 DeepSeek **仅做 7 类意图枚举分类**（`engine: deepseek-intent-classifier`），绝不生成健康数值或诊断结论，播报文本与数值一律由本地 MySQL/MyBatis 记录拼接；环境变量未设置或远端失败时自动降级规则引擎，不虚构结果。密钥**只从进程环境变量读取**，未写入仓库、报告或提交记录。两类引擎的测量值均仅作演示，不构成医疗诊断依据。
 2. **亲情通话占位与 RTC 边界**：Android 与 Web 模拟器中的「亲情通话」均为**入口占位**，带防误触二次确认/长按确认，**不接通真实通话**。如需真实通话，需另行接入 RTC 服务（如声网 Agora、腾讯云 TRTC 或 WebRTC）及信令、号码隐私保护、录制合规等，当前工程未实现。
 3. **多租户与角色隔离预留**：演示库为**单租户**，用户表有 `role` 字段但业务 REST 接口尚未做租户维度数据隔离与服务端 RBAC 鉴权；Erupt UPMS 提供的是**管理后台**的角色/菜单/按钮权限，不等同于业务侧多租户隔离。正式 SaaS 化需引入 `tenant_id`、数据范围过滤与接口鉴权中间件，当前仅作架构预留。
 4. **合规主动提示**：血压/心率/血糖等健康数据属于敏感个人信息。若面向真实用户上线，须遵循《个人信息保护法》《数据安全法》及健康管理服务相关监管要求，落实最小必要采集、单独同意、传输与存储加密、访问审计、脱敏展示与数据保留/删除策略；本项目演示数据全虚构，**未采集任何真实个人健康信息**，不可直接用于医疗场景。
@@ -210,6 +220,7 @@ node docs/capture-erupt.mjs
 7. **小程序构建**：三端构建均通过，但微信小程序/支付宝小程序未在真机开发者工具中运行（需要各自 AppID 与开发者工具）；H5 为可运行演示端。
 8. **公开演示链接**：未部署公网只读演示，本地按第 6 节启动即可完整体验；避免公开写入接口被滥用。
 9. **隐私与 Erupt 演示配置**：无真实姓名、电话、身份证、token、Cookie 或凭证采集；Erupt 管理后台仅本地演示关闭传输加密与遥测，生产须恢复安全配置。
+10. **DeepSeek 密钥边界**：密钥由尚安智能体代码库应用 JSON 配置文件的 `DeepSeek:ApiKey` 项定位，仅注入本地 shell 环境变量 `DEEPSEEK_API_KEY` 使用，代码只读 `System.getenv`；密钥值不进入聊天、报告、README、截图、curl 证据与任何 Git commit。若需公开部署，应改用服务端密钥管理与调用审计，不得在前端或客户端暴露。
 
 ---
 
@@ -226,7 +237,7 @@ eldercare-saas-prototype/
 ├── docs/
 │   ├── screenshots/01~05.png          # 真跑环境无头浏览器截图
 │   ├── capture.mjs / capture-erupt.mjs# 截图复现脚本
-│   └── curl-evidence.txt              # 全接口真联调证据
+│   └── curl-evidence.txt              # 全接口真联调证据（12 组，含 DeepSeek 可选意图分类）
 ├── README.md                          # 本文件
 └── REPORT.md                          # 交付报告（双仓链接、commit、证据、积分、遗留问题）
 ```
