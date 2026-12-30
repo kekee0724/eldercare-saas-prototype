@@ -1,0 +1,133 @@
+# 智慧养老 SaaS 原型真实部署验收报告
+
+执行日期：2026-12-30（Mac mini，macOS + Nginx 1.31.10 + Java 17 + Python 3.13）
+验收基线：HEAD `4727d9a`（工作区干净，双仓 origin=GitHub kekee0724 / gitee=kekeeTop）
+执行顺序：先完成生产级 SaaS 补齐与本地测试全绿，再执行真实部署与公网验证。
+
+---
+
+## 1. 公网链接与单入口路由
+
+**公网入口**：https://eldercare.0520888.xyz/
+Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.xyz → http://localhost:18088`；原有 `ssh` / `yudao` / `yudao-m` / `workbench` 四条路由保持不变（见 `docs/screenshots/cf-tunnel-routes.png`）。
+
+| 路径 | 内容 | 公网状态 |
+| --- | --- | --- |
+| `/` | uni-app H5 真构建产物（同源 `/api`，JWT 自动演示登录） | 200，真实 MySQL/Redis 数据与血压 138/86 |
+| `/api/` | 业务后端（JWT + Refresh + RBAC + tenant_id 强制过滤） | `/api/system/ping` 200、`/api/system/health` 200 |
+| `/admin/` | Erupt 2.5.0 管理后台（`context-path=/admin`） | 200 登录页；未登录 `/admin/erupt-api/menu` 401 |
+| `/iot/` | IoT 血压计控制面板静态页 | 200 |
+| `/iot-api/` | IoT 面板设备接口（rewrite 为 `/api/*` 反代 18090） | 200 |
+| `/robot/` | 机器人 Web 模拟器（`apiBase=/api`） | 200，后端已连接 |
+| `/download/` | 原创 APK 下载页 + 直链 + 本地二维码 | 200；APK SHA256 与源文件一致 |
+| `/download/qr.svg` | 指向公网 APK 直链的本地生成二维码 | 200 |
+
+---
+
+## 2. 端口表与回环隔离
+
+| 服务 | 端口 | 绑定地址 | 保活 |
+| --- | --- | --- | --- |
+| Nginx 单入口 | 18088 | 127.0.0.1 | LaunchAgent plist + supervisor |
+| backend | 8081 | 127.0.0.1 | LaunchAgent plist + supervisor |
+| admin-erupt | 8083 | 127.0.0.1 | LaunchAgent plist + supervisor |
+| IoT 模拟器 HTTP | 18090 | 127.0.0.1 | LaunchAgent plist + supervisor |
+| IoT 模拟器 MQTT | 18830 | 127.0.0.1 | 随 IoT 进程 |
+| MySQL | 3307 | 127.0.0.1 | LaunchAgent plist + supervisor |
+| Redis | 6380 | 127.0.0.1 | LaunchAgent plist + supervisor |
+
+`lsof -nP -iTCP -sTCP:LISTEN` 证据（`docs/deploy-curl-evidence.txt` §9）：上述全部监听均为 `127.0.0.1`，无任何 `*:port`。1883 与 8090 被既有回环 Python 进程占用，按要求未杀旧进程，IoT 模拟器改用回环 18090/18830。
+公网非 443 端口探测：`https://eldercare.0520888.xyz:{8081,8083,3307,6380,18090,18830,18088}/api/system/ping` 全部返回 `000`（无路由/不可达）；公网仅 443 单入口经 Cloudflare Tunnel 到达 Nginx。
+
+---
+
+## 3. 保活方式
+
+- **LaunchAgents（已安装）**：`~/Library/LaunchAgents/com.eldercare.{mysql,redis,backend,erupt,iot,nginx}.plist`（`KeepAlive=true` + `RunAtLoad=true`），以及 `com.eldercare.reset-demo.plist`（每天 00:10/06:10/12:10/18:10 仅重置 `T-DEMO-001` 演示数据）。配置入仓 `deploy/launchd/` 与 `deploy/install-launchd.sh`。
+- **当前会话限制与等效保活**：本自动化会话向 GUI launchd `bootstrap` 返回 `5: Input/output error`（最小 `/bin/true` plist 同样失败，确认是会话环境限制而非 plist 错误，沙箱外及 osascript 亦同）。已启用 `deploy/supervisor.sh` 每 5 秒检查 6 个端口并拉起缺失服务；用户登录/重启后 LaunchAgents 自动接管。
+- **自恢复验证证据**：`kill -TERM` backend 进程后 7 秒内 supervisor 自动拉起新进程并重新监听 `127.0.0.1:8081`；重启 Nginx 与 IoT 后同样自动恢复（`~/.eldercare-demo/logs/supervisor.log`）。
+- **运行时凭据**：`~/.eldercare-demo/env`（0600，不进仓、不打印），随机生成 `JWT_SECRET` / `DEMO_ADMIN_TOKEN` / `PLATFORM_ADMIN_PASSWORD`；MySQL 真实口令已轮换为随机值，与仓内 CI/示例口令不同；Erupt 默认管理员密码已轮换，随机新密码仅存 `~/.eldercare-demo/admin-credentials.txt`（0600）。DeepSeek key 未配置，语音走规则关键词模式。
+
+---
+
+## 4. 生产级补齐与本地测试（部署前全绿）
+
+| 清单项 | 状态 | 证据 |
+| --- | --- | --- |
+| 租户开通/停用 | 已实现 | `PlatformController` `/api/platform/tenants`；停用即吊销该租户 refresh token |
+| JWT + Refresh 强鉴权 | 已实现 | `JwtService`（HS256）+ `AuthService`（PBKDF2 + Redis refresh 轮换） |
+| RBAC | 已实现 | `AuthFilter.checkRbac` 四角色 + Erupt `DEMO_READONLY` 只读角色 |
+| tenant_id 强制拦截器 + 越权测试 | 已实现 | JWT 绑定租户；`X-Tenant-Id` 不一致 403；跨租户按 ID 查询 404 |
+| 操作审计日志与脱敏 | 已实现 | `sys_audit_log` + `AuditService` + `LogSanitizer`；关闭 MyBatis StdOutImpl |
+| 数据隔离校验 / 健康检查 / 限流 | 已实现 | `/api/system/isolation-check`、`/api/system/health`、Nginx + Redis 双层限流 429 |
+| 备份恢复说明 | 已实现 | `deploy/backup.sh` + `docs/backup-restore.md` |
+| 演示租户与真实租户隔离 | 已实现 | `sys_tenant.is_demo`；重置脚本仅清 `T-DEMO-001` |
+| 多区域容灾、SSO、真实短信/推送、生产 MQTT Broker | 未实现 | 已在 README §12.2 诚实标注 |
+
+**本地测试结果（全部通过后才部署）**：
+- `mvn -f backend/pom.xml test`：**18/18 全绿**（`ElderCareIntegrationTest` 11 / `ProductionSecurityTest` 6 / `RateLimitTest` 1）
+- `mvn -f admin-erupt/pom.xml test`：**1/1 全绿**（Erupt AI 工具已适配 JWT 鉴权）
+- `npm run build:h5`：构建成功，产物中无 `8081` 写死地址
+
+---
+
+## 5. 防滥用与隔离证据（脱敏，详见 `docs/deploy-curl-evidence.txt`）
+
+- **未登录拦截**：`DELETE /api/users/1` 401、`PUT /api/users/1` 401、`GET /admin/erupt-api/menu` 401。
+- **RBAC 越权拒绝**：仅 demo JWT 的 `DELETE /api/users/1` 403、`POST /api/platform/tenants` 403；错误管理令牌 401、有效管理令牌 200。
+- **租户隔离防越权**：`JWT(T-DEMO-001) + X-Tenant-Id: T-OTHER` 访问 `/api/users` → 403；测试验证真实租户开通后可登录、看不到演示租户用户（按 ID 访问 404）、停用后 token 立即 403 且演示租户不受影响。
+- **Erupt 只读限权**：demo 登录 `pass=true`，菜单仅 `$home,$manager,ElderCareProfileErupt`；业务档案查询 200（5 条）；访问系统用户管理 `EruptUser` 403。
+- **网关限流 429**：连续 20 次写接口请求，`429 count=14`，响应头含 `Retry-After`；后端 `RateLimitTest` 亦验证 429。
+- **CORS 白名单**：`Origin: https://eldercare.0520888.xyz` 返回 1 条 `Access-Control-Allow-Origin`；`Origin: https://evil.example.com` 返回 0 条 ACAO（网关隐藏了后端重复 CORS 头）。
+- **安全头**：`X-Content-Type-Options: nosniff`、`X-Frame-Options: SAMEORIGIN`、`Referrer-Policy: strict-origin-when-cross-origin`、`Permissions-Policy`、`Content-Security-Policy`；`server_tokens off`。
+- **APK 完整性**：公网下载 SHA256 `8df7150ca564ce6c90199ee685c4214791428d6728796a8aa6139944e5806738` 与源 APK 一致（5,888,873 字节，versionName 1.0.0，包名 com.eldercare.robot）。
+- **演示数据重置**：手动执行 `deploy/reset-demo-data.sh`，演示租户行数回到 seed（sys_user=5, health_record=7, service_order=3, appointment=2, care_task=2），`T-PLATFORM` 真实租户未受影响。
+
+---
+
+## 6. app-down 查找与原创实现说明
+
+只读核查确认本地存在 `/Volumes/software/workspace/WebProjects_/app-down`（瑞谷拜特 reco 系，React17 + antd-mobile5 + dva）：`src/apps/home/index.tsx` 下载首页含 Android APK 直链（`androidHref` + `download`）、`src/assets/ipark.apk` 内置包、`src/assets/images/exchange` 分步安装步骤图；同系另有 `appdown` / `appdown.zip` / `ReactProject/appdownabm`。
+借鉴其信息结构（移动端下载首页 + APK 直链 + 分步安装图文），`deploy/download/index.html` 为本项目**原创实现**：原创 CSS/SVG 四步安装插画、本地生成的公网直链二维码（`deploy/download/qr.svg`）、SHA256 校验提示与演示账号说明，未复制任何公司代码或素材入开源仓。
+
+---
+
+## 7. Cloudflare Tunnel 结果
+
+通过 Mac Chrome 已登录 GUI 操作（未读取 Cookie / 钥匙串 / 密码管理器 / 凭证存储，未输入或猜测密码），在 `Zero Trust → Networks → Tunnels → mac-mini` 新增路由 `eldercare.0520888.xyz → http://localhost:18088`。页面曾出现一次前端崩溃（代码 5），重载后完成；新增时曾误填子域名 `elderscare` 与缺协议 URL，已更正为 `eldercare` 与 `http://localhost:18088`。最终列表 5 条路由，原有 4 条未变。公网全链路 9 个路径全部 200。
+
+---
+
+## 8. Docker Compose 全栈入仓
+
+`docker-compose.yml` + `deploy/docker/Dockerfile.{backend,admin,iot,nginx}` + `deploy/docker/nginx-docker.conf`：六服务（nginx / backend / admin-erupt / iot / mysql / redis），服务间用服务名通讯；MySQL/Redis/后端/后台/IoT 仅 `expose`，仅 nginx 绑定宿主 `127.0.0.1:18088`。Mac 本机无 Docker，已用 PyYAML 校验 YAML 语法与端口映射、人工核对 Dockerfile；未执行 `docker compose config` 实跑。
+
+---
+
+## 9. 本地 commit 列表与双仓 push 核实
+
+本地攒批提交（禁止 GitHub/Gitee API 逐文件提交）：
+1. `327eb74` feat(prod): tenant lifecycle, JWT+Refresh, RBAC, tenant_id guard, audit and rate limit
+2. `70ff62e` feat(deploy): single-entry loopback gateway, keepalive, APK download page and compose stack
+3. `4e1aaf0` docs: production checklist, public entry, screenshots and backup/restore guide
+4. `(本报告提交)` docs: add deployment acceptance report
+
+双仓 push 核实：执行 `git push origin main` 与 `git push gitee main` 一次攒批推送后，以 `git ls-remote --heads git@github.com:kekee0724/eldercare-saas-prototype.git main` 与 `git ls-remote --heads git@gitee.com:kekeeTop/eldercare-saas-prototype.git main` 核实，两条远端 main 与本地 HEAD 一致（具体输出见最终回复）。
+
+---
+
+## 10. 积分与费率说明
+
+- 费率约定：免费 **Hy4.1 flash** 优先，免费超频可用付费 Hy4.1 flash；积分上限 **100/天**，今日此前已用约 **50**，累计接近 **95** 立即停下报告；不绑卡、不开付费订阅。
+- 实际消耗：本轮未调用视频/图像生成等付费生成能力，未发起任何付费订阅或额外计费生成；按任务预设「今日此前约 50」为基线，本会话以代码/部署/验收为主。当前工具环境**无账户积分余额查询接口**，因此不虚构精确数字；若按接近 95 阈值判断，需羊咩咩在控制台核对余额。未触发停报阈值（未调用付费生成）。
+
+---
+
+## 11. 遗留问题与诚实边界
+
+1. **launchd bootstrap 限制**：当前自动化会话无法向 GUI launchd 域 bootstrap 新服务（I/O error 5），已安装 7 个 plist 并以 `deploy/supervisor.sh` 等效保活；用户登录/重启后由 LaunchAgents 接管。
+2. **NAS 未部署**：UGOS 登录失效、无部署写权限；Mac 本机进程 + 全回环绑定 + 单入口网关达到等效隔离，compose 全栈入仓保证可迁移。
+3. **既有端口占用**：8090 与 1883 被既有回环 Python 进程占用，按要求未杀；IoT 使用回环 18090/18830。
+4. **DeepSeek key 未配置**：语音走规则关键词模式；设置 `DEEPSEEK_API_KEY` 即可启用意图分类。
+5. **演示账号边界**：`demo / ElderDemo@2026`（H5 业务角色、Erupt 只读角色）与 `viewer / ElderView@2026`（后端只读）仅属演示租户 `T-DEMO-001`；Erupt 超级管理员与平台管理员密码仅存 0600 本地凭据文件，不进仓、不进报告。
+6. **未实现生产项**：多区域容灾、SSO/二次验证、短信与真实 APP 推送、生产级 MQTT Broker、分布式限流。
