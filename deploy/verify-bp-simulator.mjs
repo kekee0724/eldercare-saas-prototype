@@ -97,6 +97,25 @@ assert(screen.includes('定时自动上报（可选）') && screen.includes('Swi
   vm.includes('autoReportEnabled: Boolean = false') && vm.includes('fun restartAutoReportLoop()') &&
   vm.includes('if (current.busy) return') && screen.includes('一键测量并上报'),
 '定时自动上报开关明确（默认关）、防重复点击与一键上报齐备', '1/5/15 分钟可选，忙碌跳过本轮')
+assert(apiKt.includes('@POST("iot-api/device/heartbeat")') &&
+  apiKt.includes('@POST("iot-api/device/report")') &&
+  apiKt.includes('@POST("api/iot/heartbeat")') &&
+  apiKt.includes('@POST("api/iot/readings")') &&
+  repo.indexOf('api.gatewayHeartbeat') < repo.indexOf('api.gatewayReport') &&
+  repo.indexOf('api.directHeartbeat') < repo.indexOf('api.reportReading') &&
+  logic.includes('const val DEFAULT_REPORT_MODE = "MQTT"'),
+'先心跳再上报：MQTT 网关与 HTTP 直连双路径齐备（默认 MQTT）',
+'MQTT: /iot-api/device/heartbeat→/iot-api/device/report；HTTP: /api/iot/heartbeat→/api/iot/readings')
+assert(logic.includes('公网 MQTT Broker 只绑回环') && logic.includes('手机不直连 MQTT TCP') &&
+  logic.includes('最终写入同一演示库') && screen.includes('deliveryExplanation') &&
+  screen.includes('MQTT（默认·网关）') && screen.includes('HTTP（直连）') &&
+  screen.includes('公网 MQTT Broker 只绑回环'),
+'MQTT/HTTP 模式选择与诚实路径说明齐备', '不假装手机直连 MQTT TCP')
+assert(repo.includes('suspend fun verifyReadback') && vm.includes('repository.verifyReadback') &&
+  screen.includes('回读验证：') && screen.includes('已通知家属（演示）') &&
+  screen.includes('投递路径：') && screen.includes('非医疗诊断依据') &&
+  screen.includes('重试上报') && logic.includes('填写的数值已保留'),
+'上报回读验证、告警家属通知状态、医疗边界与失败保留重试齐备')
 assert(apiKt.includes('const val BASE_URL = "https://eldercare.0520888.xyz/"') &&
   apiKt.includes('@POST("api/iot/readings")') && apiKt.includes('@POST("api/voice/query")') &&
   apiKt.includes('@POST("api/auth/demo-login")'),
@@ -151,7 +170,50 @@ const invalid = await api('/api/iot/readings', {
 assert(invalid.status === 400, '负例：收缩压不大于舒张压被拒绝', `HTTP ${invalid.status} | ${invalid.json.message}`)
 log('')
 
-// 5. 写链路联调：仅老人 #4 上报偏高 152/96/88
+// 5. MQTT 网关真实写链路：先心跳，再经网关发布到回环 MQTT 主题并服务端入库
+const gwHeartbeat = await api('/iot-api/device/heartbeat', {
+  method: 'POST',
+  body: JSON.stringify({ deviceId: 'BP-DEMO-002', elderUserId: 4, model: 'DEMO-BP-200' }),
+})
+assert(gwHeartbeat.status === 200 && gwHeartbeat.json.data?.online === true,
+'POST /iot-api/device/heartbeat 设备心跳', `200 | online=${gwHeartbeat.json.data?.online}`)
+forbidLocalAndTech('iot-api/device/heartbeat', gwHeartbeat.text)
+
+const gwReport = await api('/iot-api/device/report', {
+  method: 'POST',
+  body: JSON.stringify({ deviceId: 'BP-DEMO-002', elderUserId: 4, systolic: 152, diastolic: 96, heartRate: 88, protocol: 'MQTT', model: 'DEMO-BP-200' }),
+})
+assert(gwReport.status === 200 && gwReport.json.protocol === 'MQTT' &&
+  gwReport.json.mqttTopic === 'eldercare/device/BP-DEMO-002/blood-pressure',
+'POST /iot-api/device/report（MQTT，服务端发布主题）', `200 | topic=${gwReport.json.mqttTopic}`)
+assert(gwReport.json.latestBloodPressure?.systolic === 152 &&
+  gwReport.json.latestBloodPressure?.diastolic === 96 &&
+  gwReport.json.latestBloodPressure?.source === 'IOT:MQTT:BP-DEMO-002' &&
+  gwReport.json.alert?.alertType === 'BLOOD_PRESSURE_HIGH' &&
+  (gwReport.json.alert?.notificationIds?.length ?? 0) > 0,
+'服务端 MQTT 订阅入库并触发家属站内通知',
+`source=${gwReport.json.latestBloodPressure?.source} | alert=${gwReport.json.alert?.alertType} | 通知数=${gwReport.json.alert?.notificationIds?.length}`)
+forbidLocalAndTech('iot-api/device/report', gwReport.text)
+
+const mqttLatest = await api('/api/health/elder/4/latest-blood-pressure', { headers })
+assert(mqttLatest.status === 200 && mqttLatest.json.data?.systolic === 152 &&
+  mqttLatest.json.data?.diastolic === 96 && mqttLatest.json.data?.source === 'IOT:MQTT:BP-DEMO-002',
+'MQTT 上报成功回读：最新血压读到刚上报值', `${mqttLatest.json.data?.systolic}/${mqttLatest.json.data?.diastolic} | ${mqttLatest.json.data?.source}`)
+const mqttVoice = await api('/api/voice/query', {
+  method: 'POST', headers,
+  body: JSON.stringify({ text: '帮我查一下上次量的血压', elderUserId: 4, mode: 'rule' }),
+})
+assert(mqttVoice.status === 200 && mqttVoice.json.data?.answer?.includes('152 比 96'),
+'MQTT 上报成功回读：语音查询读到刚上报值', `answer=${mqttVoice.json.data?.answer}`)
+log('')
+
+// 6. HTTP 直连写链路联调：先心跳，再直连 /api/iot/readings，仅老人 #4 上报偏高 152/96/88
+const directHb = await api('/api/iot/heartbeat', {
+  method: 'POST', headers,
+  body: JSON.stringify({ deviceId: 'BP-DEMO-002', elderUserId: 4, deviceType: 'BLOOD_PRESSURE_MONITOR', model: 'DEMO-BP-200' }),
+})
+assert(directHb.status === 200 && directHb.json.data?.online === true,
+'POST /api/iot/heartbeat（HTTP 模式先心跳）', `200 | online=${directHb.json.data?.online}`)
 const report = await api('/api/iot/readings', {
   method: 'POST', headers,
   body: JSON.stringify({ deviceId: 'BP-DEMO-002', elderUserId: 4, systolic: 152, diastolic: 96, heartRate: 88, protocol: 'HTTP', model: 'DEMO-BP-200' }),
@@ -194,8 +256,8 @@ assert(bp1After.json.data?.systolic === 138 && bp1After.json.data?.diastolic ===
 '面试主链路 #1 最新血压未被改动', `${bp1After.json.data?.systolic}/${bp1After.json.data?.diastolic}`)
 log('')
 
-log(`结论: PASS — ${passed} 项功能硬验收全部通过；公网入口与写链路闭环正常，脱敏与 #1 基线保持。`)
-log('边界: 本脚本验证接口与源码契约；真机动画、TTS 与真机交互仍需小乐按报告 7 节实测。')
+log(`结论: PASS — ${passed} 项功能硬验收全部通过；MQTT 网关与 HTTP 直连双链路、回读一致性与 #1 基线保持。`)
+log('边界: 本脚本验证接口与源码契约；真机动画、TTS、失败重试与定时自动上报仍需小乐按报告 7 节实测。')
 
 const out = resolve(ROOT, 'docs/bp-simulator-acceptance-evidence.txt')
 writeFileSync(out, lines.join('\n') + '\n', 'utf8')

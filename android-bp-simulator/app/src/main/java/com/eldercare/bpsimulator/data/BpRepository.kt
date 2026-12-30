@@ -14,6 +14,13 @@ data class CatalogResult(
     val notice: String? = null,
 )
 
+data class ReadbackResult(
+    val latest: HealthRecordDto?,
+    val voiceAnswer: String?,
+    val consistent: Boolean,
+    val text: String,
+)
+
 /** 演示会话仅保存在内存中，不读取或写入任何本机凭证存储。 */
 class BpRepository(private val api: BpApiService) {
 
@@ -78,8 +85,72 @@ class BpRepository(private val api: BpApiService) {
         }
     }
 
+    /**
+     * 先心跳再上报：
+     * - MQTT：/iot-api/device/heartbeat → /iot-api/device/report，服务端发布到回环 MQTT 主题并由订阅端入库；
+     *   手机不直连 MQTT TCP，Broker 只绑回环。
+     * - HTTP：/api/iot/heartbeat → /api/iot/readings，直连后端 HTTP 接口入库。
+     * 两者最终写入同一演示库，仅投递路径不同。
+     */
     suspend fun reportReading(request: IotReadingRequest): IotReadingResult =
-        withSession { auth, tenant -> unwrap(api.reportReading(request, auth, tenant)) }
+        if (request.protocol == BpApiConstants.MODE_MQTT) reportViaGateway(request) else reportViaDirectHttp(request)
+
+    private suspend fun reportViaGateway(request: IotReadingRequest): IotReadingResult {
+        unwrap(
+            api.gatewayHeartbeat(
+                GatewayHeartbeatRequest(request.deviceId, request.elderUserId, request.model)
+            )
+        )
+        val response = unwrap(
+            api.gatewayReport(
+                GatewayReportRequest(
+                    deviceId = request.deviceId,
+                    elderUserId = request.elderUserId,
+                    systolic = request.systolic,
+                    diastolic = request.diastolic,
+                    heartRate = request.heartRate,
+                    protocol = BpApiConstants.MODE_MQTT,
+                    model = request.model,
+                )
+            )
+        )
+        val record = response.latestBloodPressure
+            ?: throw IllegalStateException("上报已提交，但暂时没有读到入库结果，请稍后重试。")
+        return IotReadingResult(
+            record = record,
+            device = null,
+            alert = response.alert,
+            deliveryPath = "公网网关 → 服务端 MQTT 主题 → 服务端入库",
+            mqttTopic = response.mqttTopic,
+        )
+    }
+
+    private suspend fun reportViaDirectHttp(request: IotReadingRequest): IotReadingResult =
+        withSession { auth, tenant ->
+            unwrap(
+                api.directHeartbeat(
+                    DirectHeartbeatRequest(request.deviceId, request.elderUserId, model = request.model),
+                    auth,
+                    tenant,
+                )
+            )
+            val result = unwrap(api.reportReading(request.copy(protocol = BpApiConstants.MODE_HTTP), auth, tenant))
+            result.copy(deliveryPath = "公网 HTTPS 直连 HTTP 接口 → 服务端入库")
+        }
+
+    /** 上报成功后回读最新血压与语音查询，验证读到刚上报的数值。 */
+    suspend fun verifyReadback(elderId: Long, systolic: Int, diastolic: Int): ReadbackResult {
+        val latest = runCatching { latestBloodPressure(elderId) }.getOrNull()
+        val voice = runCatching { queryVoice(elderId) }.getOrNull()
+        val latestOk = latest?.systolic == systolic && latest?.diastolic == diastolic
+        val voiceOk = voice?.answer?.contains("$systolic 比 $diastolic") == true
+        val text = when {
+            latestOk && voiceOk -> "回读一致：最新血压 ${latest!!.systolic}/${latest.diastolic}，语音查询读到「$systolic 比 $diastolic」"
+            latestOk -> "回读：最新血压已一致，语音查询暂未同步，可稍后再试"
+            else -> "上报已提交，但回读暂未一致，请稍后点「AI 语音查血压」确认"
+        }
+        return ReadbackResult(latest = latest, voiceAnswer = voice?.answer, consistent = latestOk && voiceOk, text = text)
+    }
 
     suspend fun latestBloodPressure(elderId: Long): HealthRecordDto =
         withSession { auth, tenant -> unwrap(api.latestBloodPressure(elderId, auth, tenant)) }

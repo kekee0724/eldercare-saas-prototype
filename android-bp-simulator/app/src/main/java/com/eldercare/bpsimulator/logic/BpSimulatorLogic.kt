@@ -33,6 +33,16 @@ object BpSimulatorLogic {
 
     val AUTO_REPORT_INTERVALS_MINUTES = listOf(1L, 5L, 15L)
     const val DEFAULT_AUTO_REPORT_INTERVAL_MINUTES = 5L
+    const val DEFAULT_REPORT_MODE = "MQTT"
+
+    /** 诚实说明两种上报模式的真实路径，不假装手机直连 MQTT TCP。 */
+    fun deliveryExplanation(mode: String): String = if (mode == "MQTT") {
+        "MQTT 模式：手机先发设备心跳，再由网关接口把读数交给服务端发布到 MQTT 主题并入库；" +
+            "公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP。"
+    } else {
+        "HTTP 模式：手机先发设备心跳，再直连后端 HTTP 上报接口入库；与 MQTT 模式最终写入同一演示库，" +
+            "区别仅在是否经服务端 MQTT 主题。"
+    }
 
     data class Elder(val id: Long, val name: String, val contactCode: String)
     data class Device(val id: String, val elderUserId: Long, val model: String)
@@ -141,6 +151,8 @@ object BpSimulatorLogic {
                 message.contains("EOFException", ignoreCase = true) ||
                 message.contains("SSL", ignoreCase = true) ->
                 "暂时连不上服务，请检查手机网络后稍后再试。"
+            message.contains("HTTP 50") || message.contains("服务暂时没有返回数据") || message.contains("上报已提交") ->
+                "演示服务暂时忙或没有回应，填写的数值已保留，请稍后点「重试上报」。"
             message.contains("空洞") || message.contains("收缩压") || message.contains("舒张压") || message.contains("心率") ->
                 message
             message.contains("服务异常") || message.contains("演示") ->

@@ -6,10 +6,12 @@ import retrofit2.http.Header
 import retrofit2.http.POST
 import retrofit2.http.Path
 
-/** 统一公网入口，所有接口使用相对路径，界面不展示任何地址、端口或技术栈。 */
+/** 统一公网入口，所有接口使用相对路径，界面不展示任何地址、端口或技术栈细节。 */
 object BpApiConstants {
     const val BASE_URL = "https://eldercare.0520888.xyz/"
     const val VOICE_QUERY_TEXT = "帮我查一下上次量的血压"
+    const val MODE_MQTT = "MQTT"
+    const val MODE_HTTP = "HTTP"
 }
 
 data class ApiEnvelope<T>(
@@ -38,6 +40,51 @@ data class IotReadingRequest(
     val heartRate: Int,
     val protocol: String,
     val model: String,
+)
+
+/** 网关心跳请求：/iot-api/device/heartbeat。 */
+data class GatewayHeartbeatRequest(
+    val deviceId: String,
+    val elderUserId: Long,
+    val model: String,
+)
+
+/** 后端直连心跳请求：/api/iot/heartbeat。 */
+data class DirectHeartbeatRequest(
+    val deviceId: String,
+    val elderUserId: Long,
+    val deviceType: String = "BLOOD_PRESSURE_MONITOR",
+    val model: String,
+)
+
+/** 网关上报请求：/iot-api/device/report（protocol=MQTT 时服务端发布到回环 MQTT 主题）。 */
+data class GatewayReportRequest(
+    val deviceId: String,
+    val elderUserId: Long,
+    val systolic: Int,
+    val diastolic: Int,
+    val heartRate: Int,
+    val protocol: String,
+    val model: String,
+)
+
+data class GatewayPublishedDto(
+    val deviceId: String? = null,
+    val elderUserId: Long? = null,
+    val systolic: Int? = null,
+    val diastolic: Int? = null,
+    val heartRate: Int? = null,
+    val measuredAt: String? = null,
+    val model: String? = null,
+)
+
+/** 网关 MQTT 上报响应：published 为服务端发布到 MQTT 主题的报文，latestBloodPressure 为服务端入库后回读值。 */
+data class GatewayReportResult(
+    val protocol: String? = null,
+    val mqttTopic: String? = null,
+    val published: GatewayPublishedDto? = null,
+    val alert: AlertDto? = null,
+    val latestBloodPressure: HealthRecordDto? = null,
 )
 
 data class HealthRecordDto(
@@ -72,6 +119,8 @@ data class IotReadingResult(
     val record: HealthRecordDto? = null,
     val device: IotDeviceDto? = null,
     val alert: AlertDto? = null,
+    val deliveryPath: String? = null,
+    val mqttTopic: String? = null,
 )
 
 data class VoiceQueryRequest(
@@ -102,6 +151,25 @@ interface BpApiService {
         @Header("Authorization") authorization: String,
         @Header("X-Tenant-Id") tenantId: String,
     ): ApiEnvelope<List<IotDeviceDto>>
+
+    // MQTT 模式：先心跳，再经网关接口由服务端发布到回环 MQTT 主题并入库
+    @POST("iot-api/device/heartbeat")
+    suspend fun gatewayHeartbeat(
+        @Body request: GatewayHeartbeatRequest,
+    ): ApiEnvelope<IotDeviceDto>
+
+    @POST("iot-api/device/report")
+    suspend fun gatewayReport(
+        @Body request: GatewayReportRequest,
+    ): ApiEnvelope<GatewayReportResult>
+
+    // HTTP 模式：先心跳，再直连后端 HTTP 上报接口
+    @POST("api/iot/heartbeat")
+    suspend fun directHeartbeat(
+        @Body request: DirectHeartbeatRequest,
+        @Header("Authorization") authorization: String,
+        @Header("X-Tenant-Id") tenantId: String,
+    ): ApiEnvelope<IotDeviceDto>
 
     @POST("api/iot/readings")
     suspend fun reportReading(

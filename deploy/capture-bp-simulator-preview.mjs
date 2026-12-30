@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
  * 按模拟血压计 Android Compose / Material3 视觉令牌渲染 2 张界面预览图并截图。
- * 数据来自公网真实接口（只读，不重复上报）；标注：按视觉令牌渲染（非模拟器实拍）。
+ * 数据来自公网真实接口；结果屏按真实 MQTT 网关心跳→上报→回读渲染
+ * （仅老人 #4 / BP-DEMO-002 / 152/96/88，不改动 #1 的 138/86 面试主链路）；
+ * 标注：按视觉令牌渲染（非模拟器实拍）。
  */
 import { spawn } from 'node:child_process'
 import { writeFileSync, mkdirSync, existsSync, cpSync, readFileSync } from 'node:fs'
@@ -30,6 +32,14 @@ const login = await api('/api/auth/demo-login', { method: 'POST', body: '{}' })
 const token = login.json.data.accessToken
 const tenant = login.json.data.tenantId
 const headers = { Authorization: 'Bearer ' + token, 'X-Tenant-Id': tenant }
+const gwHeartbeat = await api('/iot-api/device/heartbeat', {
+  method: 'POST',
+  body: JSON.stringify({ deviceId: 'BP-DEMO-002', elderUserId: 4, model: 'DEMO-BP-200' }),
+})
+const gwReport = await api('/iot-api/device/report', {
+  method: 'POST',
+  body: JSON.stringify({ deviceId: 'BP-DEMO-002', elderUserId: 4, systolic: 152, diastolic: 96, heartRate: 88, protocol: 'MQTT', model: 'DEMO-BP-200' }),
+})
 const latest = await api('/api/health/elder/4/latest-blood-pressure', { headers })
 const voice = await api('/api/voice/query', {
   method: 'POST', headers,
@@ -40,6 +50,13 @@ const devices = await api('/api/iot/devices', { headers })
 const bp = latest.json.data
 const answer = voice.json.data.answer
 const disclaimer = voice.json.data.disclaimer
+const mqttTopic = gwReport.json.mqttTopic
+const alertTitle = gwReport.json.alert?.title || '血压偏高阈值提醒（演示）'
+const alertCount = gwReport.json.alert?.notificationIds?.length || 0
+const readbackOk = bp.systolic === 152 && bp.diastolic === 96 && answer.includes('152 比 96')
+const readbackText = readbackOk
+  ? `回读一致：最新血压 ${bp.systolic}/${bp.diastolic}，语音查询读到「152 比 96」`
+  : `上报已提交，回读暂未一致（${bp.systolic}/${bp.diastolic}），请稍后确认`
 const remoteElders = (users.json.data || []).filter(u => u.role === 'ELDER')
 const remoteDevices = devices.json.data || []
 const catalogLive = remoteElders.length > 0 && remoteDevices.length > 0
@@ -131,8 +148,8 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
     <div class="row"><span class="catalog-source">${esc(sourceBadge)}</span><span class="refresh">刷新目录</span></div>
     <div class="lab">测量老人</div><div class="chips">${elderChips}</div>
     <div class="lab">演示血压计</div><div class="chips">${deviceChips}</div>
-    <div class="lab">上报通道（演示标记）</div><div class="chips"><div class="chip on">HTTP</div><div class="chip">模拟 MQTT</div></div>
-    <div class="note">通道仅影响演示记录标记，均经公网接口完成上报；本机不直连设备。</div>
+    <div class="lab">上报模式（先心跳，再上报）</div><div class="chips"><div class="chip on">MQTT（默认·网关）</div><div class="chip">HTTP（直连）</div></div>
+    <div class="note">MQTT 模式：手机先发设备心跳，再由网关接口把读数交给服务端发布到 MQTT 主题并入库；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP。</div>
   </div>
   <div class="card"><h3>测量数值（预设 / 滑块 / 步进 / 数字输入）</h3>
     <div class="chips"><div class="chip on">正常<br>128/82</div><div class="chip">偏高<br>152/96</div><div class="chip">危急<br>182/112</div><div class="chip">偏低<br>85/55</div></div>
@@ -142,7 +159,7 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
     <div class="note">范围：收缩压 60–260，舒张压 40–160，心率 40–180，且收缩压须大于舒张压；越界会提示且不能上报。</div>
   </div>
   ${autoCard}
-  <div class="boundary">演示边界：老人、设备与数值全虚构；充气加压与放气测量动画为手机端模拟，告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
+  <div class="boundary">演示边界：老人、设备与数值全虚构；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
   <div class="render-tag">按 Compose / Material3 视觉令牌渲染 · 非模拟器实拍 · 图标待确认</div>
 </section>
 <section class="screen" data-key="result">
@@ -157,9 +174,11 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
   </div>
   <div class="btn">一键测量并上报</div>
   <div class="card"><h3>本次上报结果</h3>
-    <div class="result"><div class="rt">⚠ 血压偏高阈值提醒（演示）</div>
+    <div class="result"><div class="rt">⚠ ${esc(alertTitle)}</div>
       <div class="rb">数据来源：血压计 · 上报数值 ${esc(bp.systolic)}/${esc(bp.diastolic)} 毫米汞柱，心率 ${esc(bp.heartRate)} 次/分</div>
-      <div class="rb" style="color:var(--muted);font-size:14px">家属站内通知记录 1 条（仅站内记录，非真实推送）</div></div>
+      <div class="rb" style="color:var(--muted);font-size:13px">投递路径：公网网关 → 服务端 MQTT 主题 → 服务端入库 · 记录标记 ${esc(bp.source)}<br>主题：${esc(mqttTopic)}</div>
+      <div class="rb" style="color:var(--warn);font-size:14px;font-weight:800">已通知家属（演示）：家属站内通知记录 ${alertCount} 条，仅站内记录，非真实推送</div></div>
+    <div style="margin-top:10px;background:var(--soft);border-radius:10px;padding:10px;font-size:14px;color:var(--brand-dark);line-height:1.45">${esc(readbackText)}</div>
   </div>
   ${autoCard}
   <div class="card"><h3>AI 语音查血压</h3>
@@ -167,7 +186,7 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
     <div class="btn outline" style="margin-top:10px">AI 语音查血压</div>
     <div class="ai"><div class="at">AI 回答</div><div class="ab">${esc(answer)}</div><div class="ad">${esc(disclaimer)}</div></div>
   </div>
-  <div class="boundary">演示边界：老人、设备与数值全虚构；充气加压与放气测量动画为手机端模拟，告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
+  <div class="boundary">演示边界：老人、设备与数值全虚构；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
   <div class="render-tag">按 Compose / Material3 视觉令牌渲染 · 非模拟器实拍 · 图标待确认</div>
 </section>
 </div><script>
@@ -176,7 +195,7 @@ document.querySelectorAll('.screen').forEach(el=>el.classList.toggle('active',el
 </script></body></html>`
 writeFileSync(HTML, html, 'utf8')
 console.log('预览稿已生成:', HTML)
-console.log('真实接口数据（脱敏）:', JSON.stringify({ systolic: bp.systolic, diastolic: bp.diastolic, heartRate: bp.heartRate, elders: remoteElders.length, devices: remoteDevices.length, answer }))
+console.log('真实接口数据（脱敏）:', JSON.stringify({ systolic: bp.systolic, diastolic: bp.diastolic, heartRate: bp.heartRate, source: bp.source, mqttTopic, alertTitle, alertCount, readbackOk, elders: remoteElders.length, devices: remoteDevices.length, answer }))
 
 for (const [file, key] of [['01-main-lcd', 'main'], ['02-result-ai', 'result']]) {
   const png = resolve(OUT, `${file}.png`)

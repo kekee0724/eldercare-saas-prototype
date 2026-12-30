@@ -112,6 +112,26 @@ class BpSimulatorLogicTest {
     }
 
     @Test
+    fun deliveryModesAreHonestAboutLoopbackMqttBroker() {
+        assertEquals("MQTT", BpSimulatorLogic.DEFAULT_REPORT_MODE)
+        val mqtt = BpSimulatorLogic.deliveryExplanation("MQTT")
+        val http = BpSimulatorLogic.deliveryExplanation("HTTP")
+        assertTrue(mqtt.contains("服务端发布到 MQTT 主题"))
+        assertTrue(mqtt.contains("公网 MQTT Broker 只绑回环"))
+        assertTrue(mqtt.contains("手机不直连 MQTT TCP"))
+        assertTrue(http.contains("直连后端 HTTP 上报接口"))
+        assertTrue(http.contains("同一演示库"))
+    }
+
+    @Test
+    fun friendlyErrorKeepsRetryGuidanceWithoutTechnicalDetails() {
+        val serverBusy = BpSimulatorLogic.friendlyError(IllegalStateException("HTTP 502 Bad Gateway"))
+        assertTrue(serverBusy.contains("重试上报"))
+        assertFalse(serverBusy.contains("502"))
+        assertFalse(serverBusy.contains("Gateway"))
+    }
+
+    @Test
     fun elderAndDeviceCatalogAreConsistent() {
         assertEquals(2, BpSimulatorLogic.elders.size)
         assertEquals(2, BpSimulatorLogic.devices.size)

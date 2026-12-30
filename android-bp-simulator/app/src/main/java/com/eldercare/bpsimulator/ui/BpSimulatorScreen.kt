@@ -105,7 +105,13 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
             ErrorCard(message = message, onDismiss = null)
         }
         state.error?.let { message ->
-            ErrorCard(message = message, onDismiss = { viewModel.dismissError() })
+            ErrorCard(
+                message = message,
+                onDismiss = { viewModel.dismissError() },
+                onRetry = if (state.validationError == null) {
+                    { viewModel.startMeasurement() }
+                } else null,
+            )
         }
         state.statusMessage?.let { message ->
             InfoCard(message = message)
@@ -170,26 +176,27 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Text("上报通道（演示标记）", fontSize = 15.sp, color = AnbanColors.Muted)
+            Text("上报模式（先心跳，再上报）", fontSize = 15.sp, color = AnbanColors.Muted)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 ChoiceButton(
-                    label = "HTTP",
-                    selected = state.protocol == "HTTP",
-                    modifier = Modifier.weight(1f),
-                    onClick = { viewModel.selectProtocol("HTTP") },
-                )
-                ChoiceButton(
-                    label = "模拟 MQTT",
+                    label = "MQTT（默认·网关）",
                     selected = state.protocol == "MQTT",
                     modifier = Modifier.weight(1f),
                     onClick = { viewModel.selectProtocol("MQTT") },
                 )
+                ChoiceButton(
+                    label = "HTTP（直连）",
+                    selected = state.protocol == "HTTP",
+                    modifier = Modifier.weight(1f),
+                    onClick = { viewModel.selectProtocol("HTTP") },
+                )
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "通道仅影响演示记录标记，均经公网接口完成上报；本机不直连设备。",
+                BpSimulatorLogic.deliveryExplanation(state.protocol),
                 fontSize = 13.sp,
                 color = AnbanColors.Muted,
+                lineHeight = 18.sp,
             )
         }
 
@@ -282,6 +289,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
         state.result?.let { result ->
             SectionCard(title = "本次上报结果") {
                 val alert = result.alert
+                val notified = !alert?.notificationIds.isNullOrEmpty()
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = if (alert == null) Icons.Rounded.CheckCircle else Icons.Rounded.WarningAmber,
@@ -304,13 +312,42 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
                     fontSize = 15.sp,
                     color = AnbanColors.Text,
                 )
-                alert?.let {
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = "家属站内通知记录 ${it.notificationIds?.size ?: 0} 条（仅站内记录，非真实推送）",
-                        fontSize = 14.sp,
-                        color = AnbanColors.Muted,
-                    )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = "投递路径：${result.deliveryPath ?: "公网接口"}" +
+                        (result.record?.source?.let { " · 记录标记 $it" } ?: ""),
+                    fontSize = 13.sp,
+                    color = AnbanColors.Muted,
+                    lineHeight = 18.sp,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = if (notified) {
+                        val levelTip = if (level == BpLevel.CRITICAL) "显著高于演示阈值 · " else ""
+                        "${levelTip}已通知家属（演示）：家属站内通知记录 ${alert!!.notificationIds!!.size} 条，仅站内记录，非真实推送"
+                    } else {
+                        "未触发家属通知（演示阈值：偏高 140/90、偏低 90/60，危急 180/110 仅本地提示）"
+                    },
+                    fontSize = 14.sp,
+                    color = if (notified) AnbanColors.High else AnbanColors.Muted,
+                    lineHeight = 19.sp,
+                )
+                state.readback?.let { readback ->
+                    Spacer(Modifier.height(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (readback.consistent) Color(0xFFE6F4F1) else Color(0xFFFFF7E6))
+                            .padding(10.dp),
+                    ) {
+                        Text(
+                            text = "回读验证：${readback.text}",
+                            fontSize = 14.sp,
+                            color = if (readback.consistent) AnbanColors.PrimaryDark else Color(0xFF8A5A00),
+                            lineHeight = 19.sp,
+                        )
+                    }
                 }
             }
         }
@@ -364,7 +401,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
             colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7E6)),
         ) {
             Text(
-                "演示边界：老人、设备与数值全虚构；充气加压与放气测量动画为手机端模拟，告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。",
+                "演示边界：老人、设备与数值全虚构；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。",
                 fontSize = 13.sp,
                 color = Color(0xFF8A5A00),
                 modifier = Modifier.padding(14.dp),
@@ -641,18 +678,33 @@ private fun levelColor(level: BpLevel): Color = when (level) {
 }
 
 @Composable
-private fun ErrorCard(message: String, onDismiss: (() -> Unit)?) {
+private fun ErrorCard(message: String, onDismiss: (() -> Unit)?, onRetry: (() -> Unit)? = null) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xFFFEF2F2)),
     ) {
-        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(message, fontSize = 15.sp, color = AnbanColors.Critical, modifier = Modifier.weight(1f))
-            if (onDismiss != null) {
-                Spacer(Modifier.width(8.dp))
-                OutlinedButton(onClick = onDismiss, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp)) {
-                    Text("知道了", fontSize = 13.sp)
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(message, fontSize = 15.sp, color = AnbanColors.Critical, lineHeight = 20.sp)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (onRetry != null) {
+                    OutlinedButton(
+                        onClick = onRetry,
+                        modifier = Modifier.height(40.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),
+                    ) {
+                        Text("重试上报", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+                if (onDismiss != null) {
+                    OutlinedButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.height(40.dp),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp),
+                    ) {
+                        Text("知道了", fontSize = 13.sp)
+                    }
                 }
             }
         }

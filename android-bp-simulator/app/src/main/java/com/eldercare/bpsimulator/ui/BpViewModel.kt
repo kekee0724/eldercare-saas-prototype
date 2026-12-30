@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.eldercare.bpsimulator.data.BpRepository
 import com.eldercare.bpsimulator.data.IotReadingRequest
 import com.eldercare.bpsimulator.data.IotReadingResult
+import com.eldercare.bpsimulator.data.ReadbackResult
 import com.eldercare.bpsimulator.logic.BpSimulatorLogic
 import com.eldercare.bpsimulator.logic.BpSimulatorLogic.CatalogSource
 import com.eldercare.bpsimulator.logic.BpSimulatorLogic.MeasurementPhase
@@ -26,7 +27,7 @@ data class BpUiState(
     val catalogLoading: Boolean = true,
     val elderId: Long = BpSimulatorLogic.elders.first().id,
     val deviceId: String = BpSimulatorLogic.devices.first().id,
-    val protocol: String = "HTTP",
+    val protocol: String = BpSimulatorLogic.DEFAULT_REPORT_MODE,
     val systolic: Int = BpSimulatorLogic.presets.first().systolic,
     val diastolic: Int = BpSimulatorLogic.presets.first().diastolic,
     val heartRate: Int = BpSimulatorLogic.presets.first().heartRate,
@@ -34,6 +35,7 @@ data class BpUiState(
     val progress: Float = 0f,
     val busy: Boolean = false,
     val result: IotReadingResult? = null,
+    val readback: ReadbackResult? = null,
     val voiceAnswer: String? = null,
     val voiceDisclaimer: String? = null,
     val error: String? = null,
@@ -292,12 +294,18 @@ class BpViewModel(
                     )
                 )
                 val level = BpSimulatorLogic.classify(snapshot.systolic, snapshot.diastolic)
+                val readback = repository.verifyReadback(snapshot.elderId, snapshot.systolic, snapshot.diastolic)
                 _state.update {
                     it.copy(
                         busy = false,
                         phase = MeasurementPhase.COMPLETE,
                         progress = 1f,
                         result = result,
+                        readback = readback,
+                        voiceAnswer = readback.voiceAnswer ?: it.voiceAnswer,
+                        voiceDisclaimer = readback.voiceAnswer?.let {
+                            "AI 生成说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据"
+                        } ?: it.voiceDisclaimer,
                         statusMessage = "模拟测量已上报，${level.label}",
                     )
                 }
@@ -310,6 +318,8 @@ class BpViewModel(
                         busy = false,
                         phase = MeasurementPhase.IDLE,
                         progress = 0f,
+                        result = null,
+                        readback = null,
                         error = BpSimulatorLogic.friendlyError(ex),
                     )
                 }

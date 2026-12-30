@@ -111,3 +111,25 @@
 - **界面预览更新**：可编辑稿 `docs/bp-simulator-preview.html` 与 `docs/screenshots/bp-simulator/01-main-lcd.png`、`02-result-ai.png` 已按新界面重渲染（真实公网目录与血压数据，标注「渲染 · 非模拟器实拍 · 图标待确认」），同步截图镜像目录。
 - **红线与积分**：保持 `Hy4.1 flash new 0.03x`，未切更高费率、未加码、未绑卡、未触发 429 频控；**本会话界面显示的已消耗积分工具侧无法读取，不作臆测，请小乐在界面核对**。未读取 Cookie、钥匙串、密码管理器或任何凭证存储；公网部署零改动。
 - **诚实边界**：真机测量动画、TTS 播报、手输越界交互与定时自动上报仍需小乐在真机实测；定时自动上报会持续写入演示库，演示结束后请及时关闭。
+
+## 11. 第 3) 条上报真实交互（2026-12-30 22:37）
+
+按第 3) 条把上报从单一 HTTP 直连升级为「先心跳、再上报」的双模式真实链路；默认公网 `https://eldercare.0520888.xyz`，默认模式为 MQTT（网关）。开始前 `git status` 核对基线 `500361a`，两个既有未跟踪 `.miora` 文件未提交、未删除、未修改。
+
+| 要求 | 实现与公网证据 | 状态 |
+|---|---|---|
+| 默认公网，先心跳再上报，走 `/iot-api/device/heartbeat` 与 `/iot-api/device/report`（服务端 MQTT 入库） | MQTT 模式先 `POST /iot-api/device/heartbeat`（`online=true`），再 `POST /iot-api/device/report`（`protocol=MQTT`）；服务端发布 `eldercare/device/BP-DEMO-002/blood-pressure`，订阅端入库 `source=IOT:MQTT:BP-DEMO-002` 并触发 `BLOOD_PRESSURE_HIGH` 站内通知 | 通过 |
+| MQTT / HTTP 模式选择与诚实说明，不假装手机直连 MQTT TCP | 界面提供 `MQTT（默认·网关）` / `HTTP（直连）`；说明公网 MQTT Broker 只绑回环、手机不直连 MQTT TCP、由服务端发布主题入库；后端已有直连 HTTP 接口 `/api/iot/heartbeat` + `/api/iot/readings`，HTTP 模式走之，两者最终写入同一演示库，差异仅在是否经服务端 MQTT 主题 | 通过 |
+| 上报成功回读：最新血压与语音查询读到刚上报值 | `BpRepository.verifyReadback` 在成功后回读 `/api/health/elder/{id}/latest-blood-pressure` 与 `/api/voice/query` 并比对数值；界面显示「回读一致：最新血压 152/96，语音查询读到『152 比 96』」；不一致时诚实提示稍后确认，不误报成功 | 通过 |
+| 界面显示上报结果、告警状态、医疗边界 | 结果卡展示上报数值、投递路径与记录标记；命中家属通知时显示「已通知家属（演示）：家属站内通知记录 N 条，仅站内记录，非真实推送」；未命中显示未触发说明；底部与 AI 回答均保留「演示数据全虚构，非医疗诊断依据」 | 通过 |
+| 失败保留填写、可重试、老人能懂不露技术细节 | 失败仅清进度与旧结果，保留老人/设备/模式/三项数值；错误卡提供「重试上报」按钮，重走心跳 + 上报；`friendlyError` 对超时、断网、5xx 与空响应统一映射为老人可读文案，不暴露地址、端口、状态码或堆栈 | 通过 |
+
+- **两条真实链路均在公网跑通**（老人 `#4` / `BP-DEMO-002` / `152/96/88`）：
+  - MQTT 网关：`/iot-api/device/heartbeat` 200 → `/iot-api/device/report` 200（`mqttTopic=eldercare/device/BP-DEMO-002/blood-pressure`、`source=IOT:MQTT:BP-DEMO-002`、`alert=BLOOD_PRESSURE_HIGH`、通知 1 条）→ 最新血压与语音查询均回读到 152/96。
+  - HTTP 直连：`/api/iot/heartbeat` 200 → `/api/iot/readings` 200（`source=IOT:HTTP:BP-DEMO-002`）→ 最新血压与语音查询均回读到 152/96。
+  - **面试主链路 `#1` 最新血压保持 `138/86`，未被改动**。
+- **本地测试与构建**：`./gradlew testDebugUnitTest assembleDebug` 通过，单元测试 **11/11**（新增默认模式、诚实路径说明、5xx 友好提示断言）；APK `17,399,836` 字节，SHA-256 `e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172`（覆盖第 10 节首轮哈希）。
+- **功能硬验收**：`deploy/verify-bp-simulator.mjs` 执行 **47/47 PASS**，脱敏证据 `docs/bp-simulator-acceptance-evidence.txt`（`2026-12-30T14:36:45.462Z`，不记录令牌）。
+- **界面预览更新**：`docs/screenshots/bp-simulator/01-main-lcd.png`、`02-result-ai.png` 与可编辑稿 `docs/bp-simulator-preview.html` 已按第 3) 条重渲染，结果屏数据来自真实 MQTT 网关上报与回读，标注「渲染 · 非模拟器实拍 · 图标待确认」。
+- **红线与积分**：保持 `Hy4.1 flash new 0.03x`，未切更高费率、未加码、未绑卡、未触发 429 频控；**本会话界面显示的已消耗积分工具侧无法读取，不作臆测，请小乐在界面核对**。未读取 Cookie、钥匙串、密码管理器或任何凭证存储；公网部署零改动。
+- **诚实边界**：手机仅通过公网 HTTPS 调用网关接口，从未建立 MQTT TCP 连接；真机失败重试、回读展示与双模式切换仍需小乐按第 7 节实测；图标仍待确认、未定版。
