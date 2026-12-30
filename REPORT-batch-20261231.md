@@ -234,3 +234,68 @@
 5. **边界与红线**
    - 已发布安伴 `2.0.4` APK 字节未改动，本次原生功能改动在源码且编译通过，待下次发版生效；公网官网、H5 与后端接口已生效。
    - 计费继续 Hy4.1 flash new 0.03x、未切更高、未绑卡；界面不可见具体积分余额如实说明；未读取 Cookie、钥匙串、密码管理器或凭证存储，未打印 key/token/验证码；2 个未跟踪 `.miora` 未动。
+
+## 19. 追加：官网截图旧图标清零与 Gemini 横排屋檐图标重截（单列）
+
+1. **问题定位与定版口径**
+   - 逐张核查全仓截图（官网、H5、下载页、README 引用与血压计系列），确认残存两类旧图标：Grok 竖排「安伴」+ 金色圆点（历史原图 `docs/design/anban-icon-gemini-selected.jpg`，SHA-256 `3f0a608de6e6f430aacc7979701ddd71a79db0c2133ae94a1f546f65284ff3b2`，已从仓库与部署目录移除）及更早十字圆旧 favicon。
+   - 现行定版为 Gemini 横排屋檐安伴图标：原图 `docs/design/anban-icon-gemini-horizontal-eave.jpg`（SHA-256 `79e39db50e277a5244b83e96a8d7c48a3abf27e3fafb3223df7dc79313ac7a40`），派生 `docs/design/anban-icon-192.png`、`deploy/www/site/favicon.png`、`deploy/download/anban-icon.png` 与 H5 `src/static/anban-icon.png` 均为 `1e35e2b4c5b8a225fa8fac15878855f6ab034eacbbd9c76f8a67f7509a86edae`。
+2. **旧图标文件与哈希引用清零**
+   - 旧图标文件（`anban-icon-gemini-selected.jpg`、心形微笑 `anban-icon.svg`、旧十字圆派生）在仓库、官网运行目录与下载页均为 0；现行官网/H5/下载页/脚本/README 中旧哈希 `3f0a608d...` 与旧原图路径引用为 0（历史报告的当时记录保持原文不改写）。
+   - 同步更新生成脚本与画面标注：`deploy/capture-bp-simulator-preview.mjs`、`capture-bp-countdown-preview.mjs`、`render-bp-simulator-icon-preview.mjs`、`capture-bp-download-card.mjs` 与 `docs/screenshots/bp-simulator-20261230/README.md`，统一「Gemini 定版横排屋檐安伴图标 · 渲染，非实拍」。
+3. **重截清单（32 张，逐张列名）**
+
+   **3.1 官网截图 `docs/screenshots/site/`（19 张，公网实拍）**
+
+   | # | 文件 | 尺寸 | 标注与数据来源 |
+   | --- | --- | --- | --- |
+   | 1 | `docs/screenshots/site/01-site-home-zh-desktop.png` | 1440×14254 | 公网实拍 · 真页面 |
+   | 2 | `docs/screenshots/site/02-highlights-zh.png` | 1440×900 | 公网实拍 · 真页面 |
+   | 3 | `docs/screenshots/site/03-features-zh.png` | 1440×900 | 公网实拍 · 真页面 |
+   | 4 | `docs/screenshots/site/04-gallery-zh.png` | 1440×900 | 公网实拍 · 真页面 |
+   | 5 | `docs/screenshots/site/05-requirements-zh.png` | 1440×900 | 公网实拍 · 真页面 |
+   | 6 | `docs/screenshots/site/06-demo-zh.png` | 1440×900 | 公网实拍 · 真页面 |
+   | 7 | `docs/screenshots/site/07-site-home-en-desktop.png` | 1440×15448 | 公网实拍 · 真页面 |
+   | 8 | `docs/screenshots/site/08-highlights-en.png` | 1440×900 | 公网实拍 · 真页面 |
+   | 9 | `docs/screenshots/site/09-features-en.png` | 1440×900 | 公网实拍 · 真页面 |
+   | 10 | `docs/screenshots/site/10-gallery-en.png` | 1440×900 | 公网实拍 · 真页面 |
+   | 11 | `docs/screenshots/site/11-requirements-en.png` | 1440×900 | 公网实拍 · 真页面 |
+   | 12 | `docs/screenshots/site/12-demo-en.png` | 1440×900 | 公网实拍 · 真页面 |
+   | 13 | `docs/screenshots/site/13-site-home-zh-mobile.png` | 395×22938 | 公网实拍 · 真页面 |
+   | 14 | `docs/screenshots/site/14-demo-links-zh.png` | 1440×900 | 公网实拍 · 真页面 |
+   | 15 | `docs/screenshots/site/14-site-home-en-mobile.png` | 395×26213 | 公网实拍 · 真页面 |
+   | 16 | `docs/screenshots/site/15-demo-links-en.png` | 1440×900 | 公网实拍 · 真页面 |
+   | 17 | `docs/screenshots/site/15-site-to-app-en.png` | 1440×900 | 公网实拍 · 真页面 |
+   | 18 | `docs/screenshots/site/16-lightbox-en.png` | 1440×900 | 公网实拍 · 真页面 |
+   | 19 | `docs/screenshots/site/17-lightbox-zh.png` | 1440×900 | 公网实拍 · 真页面 |
+
+   **3.2 安伴健康界面与图标对照（10 张，含归档副本与镜像同步）**
+
+   | # | 文件 | 尺寸 | 标注与数据来源 |
+   | --- | --- | --- | --- |
+   | 1 | `docs/screenshots/bp-simulator/01-main-lcd.png` | 500×1800 | 渲染 · 非实拍；公网真接口目录 |
+   | 2 | `docs/screenshots/bp-simulator/02-result-ai.png` | 500×1800 | 渲染 + 真接口联调；非实拍 |
+   | 3 | `docs/screenshots/bp-simulator/03-icon-preview.png` | 1180×760 | 渲染 · 非实拍；Gemini 定版图标对照 |
+   | 4 | `docs/screenshots/bp-simulator/05-site-demo-entry.png` | 1440×900 | 公网实拍 · 真页面 |
+   | 5 | `docs/screenshots/bp-simulator-20261230/01-main-sliders-presets.png` | 500×1800 | 渲染 · 非实拍；与 01 副本哈希一致 |
+   | 6 | `docs/screenshots/bp-simulator-20261230/02-inflating-countdown.png` | 500×1320 | 渲染 · 非实拍；只读公网目录 |
+   | 7 | `docs/screenshots/bp-simulator-20261230/03-deflating-countdown.png` | 500×1320 | 渲染 · 非实拍；只读公网目录 |
+   | 8 | `docs/screenshots/bp-simulator-20261230/04-report-success-result.png` | 500×1800 | 渲染 + 真接口联调；与 02 副本哈希一致 |
+   | 9 | `docs/screenshots/bp-simulator-20261230/06-site-demo-entry.png` | 1440×900 | 公网实拍 · 与 05 副本哈希一致 |
+   | 10 | `docs/screenshots/bp-simulator-20261230/07-icon-preview.png` | 1180×760 | 渲染 · 非实拍；与 03 副本哈希一致 |
+
+   **3.3 README 与全仓展示引用（3 张，公网实拍）**
+
+   | # | 文件 | 尺寸 | 标注与数据来源 |
+   | --- | --- | --- | --- |
+   | 1 | `docs/screenshots/09-deploy-download.png` | 390×1692 | 公网实拍 · 真页面 |
+   | 2 | `docs/screenshots/p0-20261230/01-site-hero.png` | 1440×900 | 公网实拍 · 真页面 |
+   | 3 | `docs/screenshots/p0-20261230/08-download-apk.png` | 390×844 | 公网实拍 · 真页面 |
+
+   `docs/screenshots/bp-simulator/04-download-bp-card.png` 与归档副本 `05-download-bp-card.png` 经核查不含旧图标，保留原阶段实拍；`~/workspace/eldercare/screenshots/bp-simulator*` 镜像同步。
+4. **公网复测与证据**
+   - 新增 `deploy/verify-icon-clean.py` → `docs/icon-clean-evidence-20261231.txt` **82 PASS / 0 FAIL**：旧图标文件与哈希清零、公网 `/favicon.png`、`/download/anban-icon.png`、`/app/static/anban-icon.png`、`/design/anban-icon-512.png` 与原图哈希与本地定版一致；公网 `/shots/` 28 张双语截图与仓内 32 张重截截图均无旧 Grok 竖排图标特征；主链路老人 #1 最新血压仍为 `138/86`。
+   - `node deploy/verify-bp-screenshots.mjs` **52/52 PASS**（更新 `docs/bp-screenshots-evidence.txt`）；`node deploy/verify-site-links.mjs` **PASS**（刷新 `docs/site-links-evidence.txt` 与两张演示入口双语截图）。
+5. **边界与红线**
+   - 本轮不改动四 App APK 字节与后端业务代码；官网截图画廊与 README 展示图按现行页面真接口重截，历史阶段报告原文保留；中英不混排，技术专有名词保留原文。
+   - 计费继续 Hy4.1 flash new 0.03x、未切更高、未绑卡；界面不可见具体积分余额如实说明；未读取 Cookie、钥匙串、密码管理器或凭证存储，未打印 key/token/验证码；2 个未跟踪 `.miora` 未动。

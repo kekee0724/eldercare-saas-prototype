@@ -1,4 +1,4 @@
-// 第 4) 条公网实拍：下载页新增模拟血压计独立卡 + 官网演示入口新链接
+// 公网实拍：官网演示入口「安伴健康 · 多指标模拟上报」区块（Gemini 定版横排屋檐图标）
 // 用法：node deploy/capture-bp-download-card.mjs
 import { spawn } from 'node:child_process'
 import fs from 'node:fs'
@@ -58,8 +58,7 @@ try {
   await send('Runtime.enable')
 
   const shots = [
-    { name: '04-download-bp-card.png', url: BASE + '/download/#bp-simulator', width: 430, height: 1200, mobile: true, selector: '#bp-simulator', waitText: '下载模拟血压计安装包' },
-    { name: '05-site-demo-entry.png', url: BASE + '/#demo', width: 1440, height: 900, mobile: false, selector: '.bp-demo-entry', waitText: '下载模拟血压计 APK' },
+    { name: '05-site-demo-entry.png', url: BASE + '/#demo', width: 1440, height: 900, mobile: false, selector: '.bp-demo-entry', waitText: '下载安伴健康 APK' },
   ]
 
   for (const s of shots) {

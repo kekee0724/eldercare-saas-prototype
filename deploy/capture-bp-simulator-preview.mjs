@@ -160,7 +160,7 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
   </div>
   ${autoCard}
   <div class="boundary">演示边界：老人、设备与数值均为演示数据；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
-  <div class="render-tag">按 Compose / Material3 视觉令牌渲染 · 非模拟器实拍 · 图标待确认</div>
+  <div class="render-tag">按 Compose / Material3 视觉令牌渲染 · 非模拟器实拍 · Gemini 定版横排屋檐安伴图标</div>
 </section>
 <section class="screen" data-key="result">
   <div class="row"><img class="brand" src="${iconUri}"><div><div class="brand-title">安伴 · 模拟血压计</div><div class="brand-sub">智慧养老服务 · 演示设备</div></div><span class="badge">演示模式</span></div>
@@ -187,7 +187,7 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
     <div class="ai"><div class="at">AI 回答</div><div class="ab">${esc(answer)}</div><div class="ad">${esc(disclaimer)}</div></div>
   </div>
   <div class="boundary">演示边界：老人、设备与数值均为演示数据；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
-  <div class="render-tag">按 Compose / Material3 视觉令牌渲染 · 非模拟器实拍 · 图标待确认</div>
+  <div class="render-tag">按 Compose / Material3 视觉令牌渲染 · 非模拟器实拍 · Gemini 定版横排屋檐安伴图标</div>
 </section>
 </div><script>
 const s=new URLSearchParams(location.search).get('screen')||'main';

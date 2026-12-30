@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * 模拟血压计新 App 图标预览稿（沿用安伴风格字形，三方案交小乐过目，未定版）。
- * 输出 docs/bp-simulator-icon-preview.html 与 docs/screenshots/bp-simulator/03-icon-preview.png（渲染 · 待确认）。
+ * 安伴健康图标对照稿（统一使用 Gemini 定版横排屋檐安伴图标，旧 Grok 竖排图标已清零）。
+ * 输出 docs/bp-simulator-icon-preview.html 与 docs/screenshots/bp-simulator/03-icon-preview.png（渲染，非实拍）。
  */
 import { spawn } from 'node:child_process'
 import { writeFileSync, mkdirSync, existsSync, cpSync, readFileSync } from 'node:fs'
@@ -17,7 +17,7 @@ mkdirSync(MIRROR, { recursive: true })
 const iconUri = 'data:image/png;base64,' + readFileSync(resolve('docs/design/anban-icon-512.png')).toString('base64')
 
 const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<title>安伴血压计 · 图标预览（待确认）</title>
+<title>安伴健康 · 定版图标对照（渲染）</title>
 <style>
 :root{--teal:#0F766E;--teal2:#14A288;--ink:#0F172A;--muted:#64748B;--line:#E2E8F0;--gold:#E3B341}
 *{box-sizing:border-box}
@@ -42,9 +42,9 @@ h1{font-size:25px;margin:0 0 6px}.sub{color:var(--muted);font-size:14px}
 .sizes figure{margin:0;text-align:center}.sizes img{display:block;border-radius:20%;box-shadow:0 3px 10px rgba(15,23,42,.10)}
 .sizes figcaption{font-size:11px;color:var(--muted);margin-top:5px}
 </style></head><body>
-<header><div><h1>安伴模拟血压计 · 图标预览（待确认）</h1>
-<div class="sub">沿用安伴字形风格（青绿底 + 白色屋檐弧线 + 白色「安伴」横排字形）· 仅出预览，不擅自定版、不替换安伴下载页</div></div>
-<span class="tag">预览 · 待小乐确认</span></header>
+<header><div><h1>安伴健康 · 定版图标对照（渲染）</h1>
+<div class="sub">统一沿用 Gemini 定版横排屋檐安伴图标（青绿底 + 白色屋檐弧线 + 白色「安伴」横排字形）· 旧 Grok 竖排图标已清零</div></div>
+<span class="tag">定版 · 渲染非实拍</span></header>
 <div class="grid">
   <div class="card recommend"><h2>方案 A · 字形 + 血压计识别条</h2><span class="pill">推荐</span>
     <div class="icon-box"><img src="${iconUri}" alt="安伴字形"><div class="band">模拟血压计</div></div>
@@ -62,7 +62,7 @@ h1{font-size:25px;margin:0 0 6px}.sub{color:var(--muted);font-size:14px}
     <div class="sizes"><figure><img src="${iconUri}" width="48" height="48"><figcaption>48</figcaption></figure><figure><img src="${iconUri}" width="72" height="72"><figcaption>72</figcaption></figure><figure><img src="${iconUri}" width="96" height="96"><figcaption>96</figcaption></figure></div>
   </div>
 </div>
-<div class="preview-label"><b>待确认事项：</b>请小乐从 A / B / C 三方案中选定，或指定修改方向。当前工程 <code>android-bp-simulator/</code> 使用的是方案 B 的预览版图标；确认前不宣称定版、不改安伴 2.0.1 下载页与官网 favicon。本图为按视觉规范渲染的预览稿（非真机实拍）。</div>
+<div class="preview-label"><b>定版说明：</b>三方案对照中的安伴字形均已换用 Gemini 定版横排屋檐图标，旧 Grok 竖排图标与哈希引用已清零；应用定名「安伴健康」，品牌图标与官网 favicon、下载页一致。本图为按视觉规范渲染的对照稿（非真机实拍），数值取自公网真实接口。</div>
 </body></html>`
 writeFileSync(HTML, html, 'utf8')
 console.log('图标预览稿已生成:', HTML)

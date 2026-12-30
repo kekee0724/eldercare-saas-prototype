@@ -2,7 +2,7 @@
 /**
  * 按模拟血压计 Android Compose / Material3 视觉令牌渲染「充气加压 / 放气测量」两段倒计时预览。
  * 只读公网目录与最新血压接口，不执行任何写操作、不写演示库；
- * 画面内显式标注「按 Compose 视觉令牌渲染 · 非模拟器实拍 · 图标待确认」。
+ * 画面内显式标注「按 Compose 视觉令牌渲染 · 非模拟器实拍 · Gemini 定版横排屋檐安伴图标」。
  */
 import { spawn } from 'node:child_process'
 import { writeFileSync, mkdirSync, existsSync, cpSync, readFileSync } from 'node:fs'
@@ -95,7 +95,7 @@ function screenHtml(key, cfg) {
     <div class="note">展示「偏高 152/96/88」预设进入两段动画的瞬间；数值为模拟演示输入，非真实袖带测量。</div>
   </div>
   <div class="boundary">演示边界：老人、设备与数值均为演示数据；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
-  <div class="render-tag">按 Compose / Material3 视觉令牌渲染 · 非模拟器实拍 · 图标待确认</div>
+  <div class="render-tag">按 Compose / Material3 视觉令牌渲染 · 非模拟器实拍 · Gemini 定版横排屋檐安伴图标</div>
 </section>`
 }
 
