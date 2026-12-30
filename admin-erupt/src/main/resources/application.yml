@@ -1,0 +1,44 @@
+server:
+  port: ${ADMIN_PORT:8083}
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: eldercare-admin-erupt
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${MYSQL_HOST:127.0.0.1}:${MYSQL_PORT:3306}/${MYSQL_DB:eldercare}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: ${MYSQL_USER:eldercare}
+    password: ${MYSQL_PASSWORD:demo_only_pass}
+    hikari:
+      maximum-pool-size: 8
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        globally_quoted_identifiers: true
+        type.enumeration.use_named: false
+  data:
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      timeout: 2000ms
+
+erupt:
+  basic:
+    app-name: 智慧养老管理后台
+  # 本地演示关闭外部遥测，避免向 erupt.erupt.xyz 发送任何数据
+  telemetry:
+    enabled: false
+
+# 仅本地演示：关闭密码传输加密以便 curl / 无头浏览器验收；验证码阈值保持 erupt 默认 2 次；
+# 生产环境必须恢复 pwd-transfer-encrypt=true 并修改默认管理员密码。
+erupt-app:
+  pwd-transfer-encrypt: false
+  verify-code-count: 2
