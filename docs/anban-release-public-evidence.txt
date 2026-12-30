@@ -1,0 +1,51 @@
+安伴定版发布（Gemini 安伴字形图标版）公网复测证据（脱敏，2026-12-30）
+Base: https://eldercare.0520888.xyz
+
+--- 0. 选定原图哈希核对 ---
+source: ~/anban-icon-gemini-selected.jpg
+sha256: 3f0a608de6e6f430aacc7979701ddd71a79db0c2133ae94a1f546f65284ff3b2
+size: 125704 bytes
+repo copy: docs/design/anban-icon-gemini-selected.jpg (sha256 identical)
+
+--- 1. 本地构建与测试 ---
+backend: mvn -B test -> Tests run: 28, Failures: 0, Errors: 0, Skipped: 0 (本轮后端未改，复跑确认)
+H5: npm run build:h5 -> DONE Build complete; title=安伴 · 智慧养老服务
+Android: :app:assembleDebug -> BUILD SUCCESSFUL in 25s
+aapt2: package=com.eldercare.robot versionCode=3 versionName=2.0.1, application-label='安伴', RECORD_AUDIO permission present
+local APK: android-robot/app/build/outputs/apk/debug/app-debug.apk
+  bytes: 18732654
+  sha256: cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923
+
+--- 2. 公网路径 200 ---
+/                                            200
+/app/                                        200
+/robot/                                      200
+/download/                                   200
+/iot/                                        200
+/admin/                                      200
+/api/system/health                           200
+/favicon.ico                                 200
+/favicon.png                                 200
+/app/static/anban-icon.png                   200
+/download/anban-icon.png                     200
+/download/favicon.ico                        200
+/download/anban-2.0.1.apk                    200
+/design/anban-icon-gemini-selected.jpg       200
+/design/anban-icon-512.png                   200
+/design/anban-icon-preview.html              200
+
+--- 3. APK 下载与本地哈希一致 ---
+GET /download/anban-2.0.1.apk -> HTTP 200
+content-length: 18732654
+content-disposition: attachment; filename="anban-2.0.1.apk"
+local sha256 : cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923
+remote sha256: cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923
+MATCH=OK
+
+--- 4. 品牌与文案一致性（served 内容） ---
+官网 / : title=安伴 · 智慧养老服务 · 产品官网；含「安伴」24 处、「智慧养老服务」7 处；顶部 brand 使用 /favicon.png
+H5 /app/ : title=安伴 · 智慧养老服务；/app/static/anban-icon.png 200
+下载页 /download/ : title=安伴 · 智慧养老服务 · 下载安装；含「安伴」17 处、「智慧养老服务」4 处；版本 2.0.1、17.87 MB、18,732,654 字节、SHA256 一致；图标 /download/anban-icon.png 200
+Nginx: 127.0.0.1:18088 单入口与 launchd 保活未破坏；nginx -t 通过并热重载；仅更新 APK 附件下载文件名
+
+说明：本文件不含令牌、Cookie 或任何真实个人信息。

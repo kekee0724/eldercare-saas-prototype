@@ -4,7 +4,7 @@
  * 数据来自公网真实接口；标注：按视觉令牌渲染（非模拟器实拍）。
  */
 import { spawn } from 'node:child_process'
-import { writeFileSync, mkdirSync, existsSync, cpSync } from 'node:fs'
+import { writeFileSync, mkdirSync, existsSync, cpSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 const BASE = 'https://eldercare.0520888.xyz'
@@ -78,8 +78,9 @@ const icon = (name, size = 28, color = 'currentColor') => {
   return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" aria-hidden="true">${paths[name] || ''}</svg>`
 }
 
-const anbanMark = (size = 30) =>
-  `<svg width="${size}" height="${size}" viewBox="0 0 512 512" aria-hidden="true"><path d="M256 386 C256 386 118 298 118 204 C118 154 157 116 205 116 C231 116 248 130 256 146 C264 130 281 116 307 116 C355 116 394 154 394 204 C394 298 256 386 256 386 Z" fill="#FFFFFF"/><circle cx="211" cy="213" r="14" fill="#0D9488"/><circle cx="301" cy="213" r="14" fill="#0D9488"/><path d="M194 256 Q256 320 318 256" fill="none" stroke="#0D9488" stroke-width="19" stroke-linecap="round"/></svg>`
+const ANBAN_ICON_DATA = 'data:image/png;base64,' + readFileSync(resolve('docs/design/anban-icon-192.png')).toString('base64')
+const anbanMark = (size = 48) =>
+  `<img src="${ANBAN_ICON_DATA}" width="${size}" height="${size}" style="border-radius:${Math.round(size * 0.22)}px;display:block" alt="安伴图标">`
 
 const typeIcon = (c) => c === 'COMMUNITY_STATION' ? 'apartment' : c === 'CARE_FACILITY' ? 'hospital' : 'home'
 const roleLabel = (r) => ({ STAFF: '服务站工作人员', TENANT_ADMIN: '机构管理员', VIEWER: '只读演示角色' }[r] || '演示角色')
@@ -221,7 +222,7 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 .muted{color:var(--muted)}.small{font-size:16px;line-height:1.45;text-align:center}
 .logout{text-align:center;font-size:19px;color:var(--muted);padding:8px}
 .hero{background:linear-gradient(135deg,#0F766E,#0D9488 60%,#14B8A6);color:#fff;padding:22px 20px}
-.hero-top{display:flex;align-items:center;gap:12px}.brand-mark{width:48px;height:48px;border-radius:999px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
+.hero-top{display:flex;align-items:center;gap:12px}.brand-mark{width:48px;height:48px;display:grid;place-items:center;flex:none}
 .hero h1{font-size:27px;line-height:1.2;margin:0;font-weight:800}.hero .sub{font-size:15px;opacity:.9;margin-top:2px}
 .large-row{margin-top:16px;background:rgba(255,255,255,.14);border-radius:999px;padding:8px 16px;display:flex;align-items:center;gap:8px;font-size:18px;font-weight:700}
 .large-row .sp{flex:1}.large-row small{font-size:15px;font-weight:500;opacity:.9}

@@ -79,7 +79,16 @@ try {
     }
     return false
   }
+  const waitImages = async (tries = 30) => {
+    for (let i = 0; i < tries; i++) {
+      const ok = await evalJs('Array.from(document.images).every(im => im.complete && im.naturalWidth > 0)')
+      if (ok) return true
+      await sleep(250)
+    }
+    return false
+  }
   const shot = async (name, dir = OUT) => {
+    await waitImages()
     const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
     fs.writeFileSync(path.join(dir, name), Buffer.from(data, 'base64'))
     console.log('captured', dir === I18N ? 'i18n/' : 'ai-label/', name)
@@ -138,6 +147,12 @@ try {
     const clickResult = await clickText(quick)
     console.log('  H5 quick login:', clickResult)
     await waitFor(locale === 'zh' ? '梁秀兰' : 'Liang Xiulan', 30)
+    // 等待「演示服务正常」卡片加载完成，避免截到「正在连接服务…」过渡态
+    for (let i = 0; i < 40; i++) {
+      const t = await bodyText()
+      if (!t.includes('正在连接服务') && !t.includes('Connecting to service')) break
+      await sleep(300)
+    }
     await sleep(600)
   }
   const askH5 = async (buttonText, answerNeedle) => {
@@ -154,6 +169,7 @@ try {
   }
 
   const ONLY_SITE = process.argv.includes('--site-only')
+  const H5_ONLY = process.argv.includes('--h5-only')
   if (!ONLY_SITE && !ROBOT_ONLY) {
   // ===== 1. 核心 01：H5 AI 语音助手入口（公网实拍）=====
   await enterH5('zh')
@@ -187,7 +203,7 @@ try {
   await shot('ai-health-summary-en.png', I18N)
 
   }
-  if (!ONLY_SITE) {
+  if (!ONLY_SITE && !H5_ONLY) {
   // ===== 5. 核心 03：机器人 AI 语音助手（公网实拍，入口 + 回答卡）=====
   await setLocale('zh')
   await shotPage('08-robot-home-zh.png', BASE + '/robot/', 390, 844, true, 'AI 语音助手', I18N)
@@ -227,7 +243,7 @@ try {
   await shot('10-robot-voice-en.png', I18N)
 
   }
-  if (!ONLY_SITE && !ROBOT_ONLY) {
+  if (!ONLY_SITE && !ROBOT_ONLY && !H5_ONLY) {
   // ===== 6. 核心 04：官网 AI 能力多场景区（公网实拍）=====
   await setLocale('zh')
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false })

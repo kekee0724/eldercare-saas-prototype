@@ -1,21 +1,21 @@
 === AI 标识改造 + 设计原型区公网硬验收（脱敏证据） ===
-time=2026-12-30T13:06:30.616Z base=https://eldercare.0520888.xyz
+time=2026-12-30T13:53:24.940Z base=https://eldercare.0520888.xyz
 
 --- 1. 入口与真实页面 200 ---
-GET / -> 200 (57912 bytes)
-GET /app/ -> 200 (534 bytes)
+GET / -> 200 (58032 bytes)
+GET /app/ -> 200 (666 bytes)
 GET /robot/ -> 200 (11823 bytes)
 GET /iot/ -> 200 (39851 bytes)
-GET /download/ -> 200 (16180 bytes)
+GET /download/ -> 200 (16271 bytes)
 GET /admin/ -> 200 (49257 bytes)
 GET /api/system/health -> 200 (152 bytes)
 
 --- 2. 公网 served 内容含 AI 标识与 AI 生成说明 ---
-GET / -> 200 (57912 bytes) | contains "AI 语音助手": true
-GET / -> 200 (57912 bytes) | contains "AI 生成说明": true
+GET / -> 200 (58032 bytes) | contains "AI 语音助手": true
+GET / -> 200 (58032 bytes) | contains "AI 生成说明": true
 GET /robot/ -> 200 (11823 bytes) | contains "AI 语音助手": true
 GET /robot/app.js -> 200 (11622 bytes) | contains "AI 生成说明": true
-GET /download/ -> 200 (16180 bytes) | contains "2.0.0": true
+GET /download/ -> 200 (16271 bytes) | contains "2.0.0": false
 SERVED_KEYWORDS_PASS=true
 SITE_AI_SCENES=true
 SITE_DESIGN_PROTOTYPE=true
@@ -35,15 +35,15 @@ GET /design/prototype-overview.png -> 200 (190085 bytes)
 --- 4. 官网 AI 场景截图与设计原型预览图 200 ---
 GET /shots/ai-voice-bp-zh.png -> 200 (77106 bytes)
 GET /shots/ai-health-summary-zh.png -> 200 (85459 bytes)
-GET /shots/01-h5-home-zh.png -> 200 (105356 bytes)
+GET /shots/01-h5-home-zh.png -> 200 (65975 bytes)
 GET /shots/08-robot-home-zh.png -> 200 (53087 bytes)
 GET /shots/10-robot-voice-zh.png -> 200 (85074 bytes)
 
 --- 5. APK 下载 200 与 SHA-256 校验 ---
-GET /download/eldercare-robot-2.0.0.apk -> 200 (18512020 bytes)
-APK_SHA256=a23f548b147b2e7f31089ab7820b874798ceaece755a7cb0c7b4bb47c11403dd
-APK_SIZE=18512020
-APK_VERSION=2.0.0 (versionCode 2)
+GET /download/anban-2.0.1.apk -> 200 (18732654 bytes)
+APK_SHA256=cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923
+APK_SIZE=18732654
+APK_VERSION=2.0.1 (versionCode 3)
 
 --- 6. 语音查血压与健康摘要真实接口复测（令牌不记录） ---
 demo-login=200 (accessToken masked)

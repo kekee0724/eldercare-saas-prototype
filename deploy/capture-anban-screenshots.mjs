@@ -4,9 +4,11 @@
  * - 09-anban-android-home.png  渲染图（按 Compose/Material3 视觉令牌渲染，源自真实接口数据）
  * - 10-anban-h5-brand.png      公网实拍（H5 品牌区）
  * - 11-anban-site-brand.png    公网实拍（官网品牌区与首屏）
- * 08-anban-icon-preview.png 由 deploy/render-anban-icon.mjs 渲染生成。
+ * - 16-anban-download-page.png 公网实拍（下载页：新图标、安伴·智慧养老服务、2.0.1、17.87 MB、SHA-256）
+ * - 17-anban-android-icon.png  渲染图（Android 桌面图标与首页品牌区对照）
+ * 08-anban-icon-preview.png / 15-anban-selected-icon.png 由 deploy/render-anban-icon.mjs 渲染生成。
  */
-import { spawn } from 'node:child_process'
+import { spawn, execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -23,6 +25,27 @@ fs.copyFileSync(
   path.join(OUT, '09-anban-android-home.png')
 )
 console.log('captured(render) 09-anban-android-home.png')
+
+// Android 桌面图标 + 首页品牌区对照（渲染图，非真机实拍）
+const py = `
+from PIL import Image, ImageDraw
+icon = Image.open(${JSON.stringify(path.join(REPO, 'docs/design/anban-icon-512.png'))}).convert('RGB')
+home = Image.open(${JSON.stringify(path.join(REPO, 'docs/screenshots/android-saas-preview/06-home-tenant.png'))}).convert('RGB')
+canvas = Image.new('RGB', (860, 460), '#f4f7f6')
+d = ImageDraw.Draw(canvas)
+d.text((40, 24), 'Android icon & home branding (rendered)', fill='#0f172a')
+ic = icon.resize((220, 220), Image.LANCZOS)
+canvas.paste(ic, (60, 90))
+d.text((60, 330), 'mipmap / adaptive icon', fill='#64748b')
+hero = home.crop((0, 0, 390, 170)).resize((440, 192), Image.LANCZOS)
+canvas.paste(hero, (360, 110))
+d.text((360, 330), 'HomeScreen brand row', fill='#64748b')
+d.text((40, 410), 'Rendered from selected Gemini icon & Compose visual tokens, not a device capture.', fill='#64748b')
+canvas.save(${JSON.stringify(path.join(OUT, '17-anban-android-icon.png'))})
+`
+fs.writeFileSync('/tmp/anban-android-icon-compare.py', py)
+execFileSync('python3', ['/tmp/anban-android-icon-compare.py'], { stdio: 'inherit' })
+console.log('captured(render) 17-anban-android-icon.png')
 
 const chrome = spawn(CHROME, [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
@@ -80,6 +103,14 @@ try {
     }
     return false
   }
+  const waitImages = async (tries = 40) => {
+    for (let i = 0; i < tries; i++) {
+      const ok = await evalJs('document.images.length > 0 && Array.from(document.images).every(i => i.complete && i.naturalWidth > 0)')
+      if (ok) return true
+      await sleep(250)
+    }
+    return false
+  }
   const shot = async (name) => {
     const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })
     fs.writeFileSync(path.join(OUT, name), Buffer.from(data, 'base64'))
@@ -101,7 +132,7 @@ try {
   // ===== 官网安伴品牌（公网实拍，1440×820 含顶部 brand 与 hero）=====
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 560, deviceScaleFactor: 1, mobile: false })
   await navigate(BASE + '/')
-  console.log('  site brand ready=' + await waitFor('安伴 · 智慧养老服务'))
+  console.log('  site brand ready=' + await waitFor('安伴 · 智慧养老服务'), 'images=' + await waitImages())
   await sleep(700)
   await shot('11-anban-site-brand.png')
 
@@ -116,9 +147,25 @@ try {
   console.log('  H5 quick login ready=' + await waitFor(quick, 30))
   console.log('  H5 quick login click=' + await clickText(quick))
   console.log('  H5 home ready=' + await waitFor('安伴', 30))
-  console.log('  H5 elder ready=' + await waitFor('梁秀兰', 30))
+  console.log('  H5 elder ready=' + await waitFor('梁秀兰', 30), 'images=' + await waitImages())
   await sleep(700)
   await shot('10-anban-h5-brand.png')
+
+  // ===== 下载页（公网实拍，390×844 含新图标、安伴·智慧养老服务、2.0.1、17.87 MB）=====
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
+  await navigate(BASE + '/download/')
+  console.log('  download ready=' + await waitFor('17.87 MB', 30), 'images=' + await waitImages())
+  await sleep(700)
+  await shot('16-anban-download-page.png')
+  // 同步官网画廊下载页双语截图
+  fs.writeFileSync(path.join(REPO, 'docs/screenshots/i18n/12-download-zh.png'),
+    Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data, 'base64'))
+  // 英文态
+  await evalJs(`window.ElderI18n && window.ElderI18n.setLocale && window.ElderI18n.setLocale('en')`)
+  await sleep(500)
+  fs.writeFileSync(path.join(REPO, 'docs/screenshots/i18n/12-download-en.png'),
+    Buffer.from((await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false })).data, 'base64'))
+  console.log('captured(live) 12-download-zh/en.png')
 
   ws.close()
 } finally {

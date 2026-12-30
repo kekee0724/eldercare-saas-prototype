@@ -575,3 +575,10 @@ docker compose up -d --build
 2. **改页面原型**：直接编辑 `docs/design/prototype-*.html` 的 HTML/CSS；保存后执行 `node deploy/render-design.mjs` 刷新 `docs/design/prototype-overview.png`。
 3. **同步公网**：执行 `bash deploy/sync-www.sh`，把 `docs/design/` 全量复制到 Nginx 站点 `www/site/design/`，再复测 `https://eldercare.0520888.xyz/design/architecture.png` 与 `.mmd`、`.svg` 等源文件返回 200。
 4. **标注约定**：官网截图画廊为「公网实拍」；`architecture.png` / `prototype-overview.png` 为「渲染图（按源文件渲染）」；`prototype-*.html` 为「可编辑原型稿」；Android 预览稿为「按 Compose/Material3 视觉令牌渲染（非模拟器实拍）」。四类不混淆。
+
+### 16.6 安伴定版图标与发布（替换心形微笑预览版）
+
+- **定版原图**：`docs/design/anban-icon-gemini-selected.jpg`（Gemini 安伴字形图标版：青绿底、白色「安伴」竖排字形、金色小圆点，SHA-256 `3f0a608de6e6f430aacc7979701ddd71a79db0c2133ae94a1f546f65284ff3b2`）。上一轮心形微笑预览图标 `anban-icon.svg` 已从仓库与部署目录移除。
+- **一键重生成**：`node deploy/render-anban-icon.mjs` 从原图等比缩放输出 `docs/design/anban-icon-512.png`、`anban-icon-192.png`、`anban-icon-favicon.ico`、Android 各密度 `mipmap-*dpi/ic_launcher.png` 与自适应图标前景、H5 `src/static/anban-icon.png`、官网 `favicon.png/.ico`、下载页 `anban-icon.png/.ico`，并渲染 `docs/design/anban-icon-preview.html` 与两张预览截图。
+- **预览与对照**：`docs/design/anban-icon-preview.html`；截图 `docs/screenshots/ai-label-20261230/15-anban-selected-icon.png`（渲染）、`16-anban-download-page.png`（公网实拍）、`17-anban-android-icon.png`（渲染）。
+- **定版发布**：安伴 `2.0.1`（versionCode 3，含语音修复）已上线 `https://eldercare.0520888.xyz/download/anban-2.0.1.apk`，18,732,654 字节，SHA-256 `cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923`；完整证据见 `REPORT-ai-label-20261230.md` 第十二节与 `docs/anban-release-public-evidence.txt`。

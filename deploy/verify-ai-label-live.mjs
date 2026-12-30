@@ -76,11 +76,11 @@ for (const p of ['/shots/ai-voice-bp-zh.png', '/shots/ai-health-summary-zh.png',
 }
 
 log('\n--- 5. APK 下载 200 与 SHA-256 校验 ---')
-const apk = await get('/download/eldercare-robot-2.0.0.apk')
+const apk = await get('/download/anban-2.0.1.apk')
 const sha = createHash('sha256').update(apk.buf).digest('hex')
 log('APK_SHA256=' + sha)
 log('APK_SIZE=' + apk.buf.length)
-log('APK_VERSION=2.0.0 (versionCode 2)')
+log('APK_VERSION=2.0.1 (versionCode 3)')
 
 log('\n--- 6. 语音查血压与健康摘要真实接口复测（令牌不记录） ---')
 const login = await postJson('/api/auth/demo-login', {})

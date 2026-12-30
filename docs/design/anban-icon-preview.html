@@ -2,99 +2,79 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>安伴 · 图标预览（待确认）</title>
+<title>安伴 · 定版图标预览（Gemini 字形图标版）</title>
 <style>
-  :root { --teal:#0f766e; --teal2:#14b8a6; --ink:#0f172a; --muted:#64748b; --line:#dce7e4; --bg:#f4f7f6; }
+  :root { --teal:#14a288; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0; }
   * { box-sizing:border-box; }
-  body { margin:0; padding:34px 40px 46px; background:var(--bg); color:var(--ink);
-         font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
-  .wrap { max-width:1160px; margin:0 auto; }
-  .head { display:flex; align-items:flex-start; justify-content:space-between; gap:20px; margin-bottom:26px; }
-  .head h1 { margin:0 0 6px; font-size:30px; letter-spacing:.5px; }
-  .head p { margin:0; color:var(--muted); font-size:14px; }
-  .status { background:#fffbeb; color:#b45309; border:1px solid #fde68a; border-radius:999px;
-            padding:8px 16px; font-size:13px; font-weight:700; white-space:nowrap; }
-  .grid { display:grid; grid-template-columns:1.05fr .95fr; gap:20px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:18px; padding:22px 24px; }
-  .card h2 { margin:0 0 16px; font-size:16px; color:var(--teal); }
-  .hero-icon { display:grid; place-items:center; min-height:300px; border-radius:14px;
-               background:linear-gradient(135deg,#ecfdf5,#ccfbf1); }
-  .hero-icon img { width:224px; height:224px; filter:drop-shadow(0 16px 28px rgba(15,118,110,.22)); }
-  .hero-caption { text-align:center; color:var(--muted); font-size:13px; margin-top:12px; }
-  .sizes { display:flex; align-items:flex-end; justify-content:space-around; gap:12px; padding:16px 0 6px; }
-  .sizes div { text-align:center; }
-  .sizes img { display:block; margin:0 auto 8px; }
-  .sizes small { color:var(--muted); font-size:12px; }
-  .shapes { display:flex; gap:26px; align-items:center; justify-content:center; padding:18px 0 4px; }
-  .shape { text-align:center; }
-  .shape .frame { width:96px; height:96px; overflow:hidden; display:grid; place-items:center; }
-  .shape .frame img { width:96px; height:96px; }
-  .shape.round .frame { border-radius:999px; }
-  .shape.squircle .frame { border-radius:22px; }
-  .shape.square .frame { border-radius:0; }
-  .shape small { display:block; margin-top:8px; color:var(--muted); font-size:12px; }
-  .contrast { display:flex; gap:14px; margin-top:16px; }
-  .contrast .box { flex:1; height:96px; border-radius:12px; display:flex; align-items:center; justify-content:center; gap:10px; }
-  .contrast .light { background:#f8fafc; border:1px solid var(--line); }
-  .contrast .dark { background:#0f172a; }
-  .contrast img { width:58px; height:58px; }
-  .contrast span { font-size:14px; font-weight:700; }
-  .contrast .light span { color:var(--teal); }
-  .contrast .dark span { color:#fff; }
-  .spec { margin-top:20px; display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
-  .spec div { background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px 16px; }
-  .spec b { display:block; font-size:12px; color:var(--muted); margin-bottom:5px; }
-  .spec span { font-size:14px; font-weight:700; }
-  .foot { margin-top:18px; color:var(--muted); font-size:12px; line-height:1.7; }
+  body { margin:0; padding:32px 40px; background:#f4f7f6; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif; }
+  header { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); padding-bottom:18px; margin-bottom:26px; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  .sub { color:var(--muted); font-size:14px; }
+  .tag { background:var(--teal); color:#fff; border-radius:999px; padding:6px 14px; font-size:13px; font-weight:700; }
+  .grid { display:grid; grid-template-columns:340px 1fr; gap:26px; }
+  .card { background:#fff; border-radius:16px; padding:20px; border:1px solid var(--line); }
+  .card h2 { font-size:16px; margin:0 0 14px; color:var(--teal); }
+  .hero-icon { width:260px; height:260px; display:block; margin:0 auto 14px; border-radius:56px; box-shadow:0 18px 40px rgba(20,162,136,.22); }
+  .note { font-size:12px; color:var(--muted); line-height:1.7; word-break:break-all; }
+  .sizes { display:flex; align-items:flex-end; gap:18px; margin-bottom:22px; }
+  .sizes figure { margin:0; text-align:center; }
+  .sizes img { display:block; border-radius:20%; box-shadow:0 4px 12px rgba(15,23,42,.08); }
+  .sizes figcaption { font-size:11px; color:var(--muted); margin-top:6px; }
+  .shapes { display:flex; gap:18px; flex-wrap:wrap; }
+  .shape { width:120px; text-align:center; }
+  .shape img { width:96px; height:96px; display:block; margin:0 auto 6px; }
+  .shape .round { border-radius:50%; }
+  .shape .squircle { border-radius:22px; }
+  .shape .square { border-radius:4px; }
+  .shape small { color:var(--muted); font-size:11px; }
+  .bg-row { display:flex; gap:14px; margin-top:18px; }
+  .bg { flex:1; border-radius:12px; padding:14px; text-align:center; font-size:12px; }
+  .bg img { width:64px; height:64px; border-radius:14px; display:block; margin:0 auto 8px; }
+  .bg.light { background:#ffffff; border:1px solid var(--line); color:var(--ink); }
+  .bg.dark { background:#0f172a; color:#e2e8f0; }
+  .bg.teal { background:#0f766e; color:#fff; }
+  .caption { margin-top:22px; font-size:12px; color:var(--muted); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="head">
-    <div>
-      <h1>安伴 · 智慧养老服务 — 应用图标预览</h1>
-      <p>青绿底白色心形微笑 · 源文件 docs/design/anban-icon.svg（矢量可编辑）· 预览图标注「渲染」</p>
-    </div>
-    <div class="status">待小乐确认 · 未发布下载页</div>
+<header>
+  <div>
+    <h1>安伴 · 定版 App 图标</h1>
+    <div class="sub">Gemini 安伴字形图标版 · 青绿底 + 白色「安伴」竖排字形 + 金色小圆点 · 已选定并发布</div>
   </div>
-
-  <div class="grid">
-    <div class="card">
-      <h2>主视觉（512 × 512 基准）</h2>
-      <div class="hero-icon"><img src="anban-icon.svg" alt="安伴图标"></div>
-      <div class="hero-caption">青绿渐变底 #0F766E → #14B8A6 · 白色心形 + 青绿镂空双眼与微笑弧</div>
-    </div>
-    <div class="card">
-      <h2>多尺寸与形状适配</h2>
-      <div class="sizes">
-        <div><img src="anban-icon.svg" width="96" height="96" alt="96"><small>96 px</small></div>
-        <div><img src="anban-icon.svg" width="64" height="64" alt="64"><small>64 px</small></div>
-        <div><img src="anban-icon.svg" width="48" height="48" alt="48"><small>48 px</small></div>
-        <div><img src="anban-icon.svg" width="32" height="32" alt="32"><small>32 px</small></div>
-      </div>
-      <h2 style="margin-top:22px;">桌面形状与对比场景</h2>
-      <div class="shapes">
-        <div class="shape squircle"><div class="frame"><img src="anban-icon.svg" alt="圆角方形"></div><small>圆角方形</small></div>
-        <div class="shape round"><div class="frame"><img src="anban-icon.svg" alt="圆形"></div><small>圆形</small></div>
-        <div class="shape square"><div class="frame"><img src="anban-icon.svg" alt="方形"></div><small>方形</small></div>
-      </div>
-      <div class="contrast">
-        <div class="box light"><img src="anban-icon.svg" alt="浅底"><span>安伴</span></div>
-        <div class="box dark"><img src="anban-icon.svg" alt="深底"><span>安伴 · 智慧养老服务</span></div>
-      </div>
+  <span class="tag">定版发布</span>
+</header>
+<div class="grid">
+  <div class="card">
+    <h2>主视觉（原图等比缩放）</h2>
+    <img class="hero-icon" src="anban-icon-512.png" alt="安伴定版图标">
+    <div class="note">
+      原图：<code>docs/design/anban-icon-gemini-selected.jpg</code>（1024×1024）<br>
+      SHA-256：<code>3f0a608de6e6f430aacc7979701ddd71a79db0c2133ae94a1f546f65284ff3b2</code><br>
+      主色：青绿 <code>#14A288</code>；白色字形；金色小圆点
     </div>
   </div>
-
-  <div class="spec">
-    <div><b>App 名称</b><span>安伴</span></div>
-    <div><b>副标题</b><span>智慧养老服务</span></div>
-    <div><b>主色</b><span>#0F766E → #14B8A6</span></div>
-    <div><b>图形语义</b><span>白色心形 + 微笑</span></div>
-  </div>
-  <div class="foot">
-    本页为图标预览稿，仅用于确认设计；下载页 APK 与图标在本轮保持现状不动。确认后再同步至 Android 启动图标、官网 brand-mark、H5 品牌标识与下载页。<br>
-    渲染说明：本页由 docs/design/anban-icon.svg 在浏览器渲染生成，非真机实拍。
+  <div class="card">
+    <h2>多尺寸与形态适配</h2>
+    <div class="sizes">
+      <figure><img src="anban-icon-192.png" width="96" height="96"><figcaption>96 px</figcaption></figure>
+      <figure><img src="anban-icon-192.png" width="64" height="64"><figcaption>64 px</figcaption></figure>
+      <figure><img src="anban-icon-192.png" width="48" height="48"><figcaption>48 px</figcaption></figure>
+      <figure><img src="anban-icon-192.png" width="32" height="32"><figcaption>32 px</figcaption></figure>
+      <figure><img src="anban-icon-192.png" width="16" height="16"><figcaption>16 px</figcaption></figure>
+    </div>
+    <h2>形状适配（Android 圆角 / iOS 圆角 / 圆形 / 方形）</h2>
+    <div class="shapes">
+      <div class="shape"><img class="squircle" src="anban-icon-512.png"><small>圆角方形（默认）</small></div>
+      <div class="shape"><img class="round" src="anban-icon-512.png"><small>圆形裁切</small></div>
+      <div class="shape"><img class="square" src="anban-icon-512.png"><small>方形裁切</small></div>
+    </div>
+    <div class="bg-row">
+      <div class="bg light"><img src="anban-icon-192.png">浅色底</div>
+      <div class="bg dark"><img src="anban-icon-192.png">深色底</div>
+      <div class="bg teal"><img src="anban-icon-192.png">品牌青绿底</div>
+    </div>
+    <div class="caption">说明：本页为矢量/位图缩放渲染预览，非真机实拍；Android 8+ 使用自适应图标（青绿背景 + 安全区内字形前景）。</div>
   </div>
 </div>
 </body>

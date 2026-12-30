@@ -20,7 +20,7 @@
     "usingComponents": true
   },
   "h5": {
-    "title": "智慧养老 · 家属与护理员端",
+    "title": "安伴 · 智慧养老服务",
     "router": {
       "mode": "hash",
       "base": "/app/"
