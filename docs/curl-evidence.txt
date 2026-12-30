@@ -27,3 +27,24 @@ HTTP 409
 ## 10) Redis cache key
 {"id":3,"elderUserId":1,"recordType":"BLOOD_PRESSURE","systolic":138,"diastolic":86,"heartRate":null,"glucoseValue":null,"measuredAt":"2026-12-30 08:30:00","source":"DEMO","createdAt":"2026-12-30 12:00:25"}
 
+## 11) Erupt 2.5.0 管理后台（独立模块 admin-erupt，端口 8083，坐标 xyz.erupt:erupt-spring-boot-starter:2.5.0）
+### 11.1) GET /erupt-api/erupt-app（版本与演示配置）
+{"waterMark":true,"waterMarkDate":false,"waterMarkContent":null,"verifyCodeCount":2,"pwdTransferEncrypt":false,"loginPagePath":null,"locales":["en-US","fr-FR","de-DE","zh-CN","zh-TW","ja-JP","ko-KR","ru-RU","es-ES","pt-PT","id-ID","ar-SA"],"properties":{},"mfa":{"enable":true,"issuer":"","window":1}
+### 11.2) POST /erupt-api/login（erupt 官方默认演示账号，仅本地）
+{"pass": true, "resetPwd": true, "useVerifyCode": false, "mfaRequired": false, "mfaTicket": null, "reason": null, "token": "<hidden>", "account": "erupt", "expire": "2026-12-30T14:09:30.269"}
+### 11.3) GET /erupt-api/menu（UPMS 权限菜单，含演示档案）
+['Open API', 'Role maintenance', 'Online user', 'Entry log', 'Operation log', 'User maintenance', '演示档案（老人/家属/护理员）']
+### 11.4) POST /erupt-api/data/table/ElderCareProfileErupt（Erupt CRUD 读同一张 sys_user）
+{"linkTreeVal":null,"condition":null,"vis":null,"pageIndex":1,"pageSize":2,"sort":null,"totalPage":3,"total":5,"list":[{"createdAt":"2026-12-30T12:00:25.000","address":"演示小区 1 号楼 101","role":"ELDER","contactCode":"DEMO-E-001","name":"演示老人甲","remark":"虚构演示数据","id":1},{"createdAt":"2026-12-30T12:00:25.000","address":"演示小区 1 号楼 101","role":"FAMILY","contactCode":"DEMO-F-001","name":"演示家属乙","rem
+### 11.5) Erupt 新增 → 后端 MyBatis GET /api/users 立即可见 → Erupt 删除（动态取新增 id）
+erupt add:
+{"data":null,"message":null,"success":true,"status":"SUCCESS","promptWay":"MESSAGE"}
+HTTP 200
+new id=11
+backend sees after erupt add:
+backend sees: ['演示老人甲', '演示老人丁', '演示档案临时校验']
+erupt delete:
+{"data":null,"message":null,"success":true,"status":"SUCCESS","promptWay":"MESSAGE"}
+HTTP 200
+cleanup backend users count:
+5
