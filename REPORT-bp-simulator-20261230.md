@@ -64,3 +64,16 @@
 
 - 小乐在真机安装 `app-debug.apk`，依次演示「正常 128/82/72」与「偏高 152/96/88」两组，核对上报结果、家属站内通知与语音播报。
 - 若确认现场需要独立下载入口，再批准打包正式签名版并更新下载页与 Nginx 配置。
+
+## 8. 补齐功能硬验收（2026-12-30 22:21）
+
+按追加排队要求，在定版发布之后执行补齐验收。开始前 `git status` 核对基线为 `61ed295`，工作区仅两个既有未跟踪 `.miora` 文件，全程未提交、未删除、未修改。
+
+- **可执行验收脚本**：`deploy/verify-bp-simulator.mjs`；**脱敏证据**：`docs/bp-simulator-acceptance-evidence.txt`（时间 `2026-12-30T14:21:16.586Z`，**30/30 PASS**，不记录令牌）。
+- **静态功能断言（8 项）**：4 组预设数值、阈值分级（140/90、180/110、90/60）、5 秒 50 步测量状态机与取消入口、公网统一入口与 `/api/iot/readings`、`/api/voice/query`、`/api/auth/demo-login` 契约、AI 回答与「AI 生成说明」显式标注、数据来源「血压计」与错误脱敏、权限最小化、演示会话仅存内存。
+- **公网入口与鉴权（9 项）**：`/`、`/app/`、`/robot/`、`/download/`、`/iot/`、`/api/system/health` 全 200；demo-login 200 且零地址/端口/令牌泄漏；无令牌访问健康接口 401；设备列表与 #1 基线 `138/86` 核对。
+- **负例与真实写链路闭环（13 项）**：收缩压 ≤ 舒张压被拒 400；仅对演示老人 `#4` / `BP-DEMO-002` 上报 `152/96/88`（`source=IOT:HTTP:BP-DEMO-002`）→ MySQL 写入与最新值缓存刷新 → `BLOOD_PRESSURE_HIGH` 告警与家属 #5 站内通知 1 条 → `/api/health/elder/4/latest-blood-pressure` 读到 152/96 → `/api/voice/query` 读到「152 比 96」且带「AI 生成说明」→ `/api/notifications?familyUserId=5` 命中告警 → `BP-DEMO-002` 心跳在线；**面试主链路 #1 最新血压仍为 138/86，未被改动**。
+- **界面预览渲染截图（标注「渲染」，非模拟器实拍）**：可编辑预览稿 `docs/bp-simulator-preview.html`（由 `deploy/capture-bp-simulator-preview.mjs` 按 Compose/Material3 视觉令牌生成，只读真实接口数据）；`docs/screenshots/bp-simulator/01-main-lcd.png`（主界面 LCD / 预设 / 老人设备选择）、`02-result-ai.png`（上报结果 / AI 回答与 AI 生成说明），同步镜像 `~/workspace/eldercare/screenshots/bp-simulator/`。
+- **本地复验**：`./gradlew testDebugUnitTest assembleDebug` 保持绿（7/7 单测，APK SHA-256 与第 4 节一致）。
+- **红线与积分**：保持 `Hy4.1 flash new 0.03x`，未切更高费率、未加码、未绑卡、未触发 429 频控；**本会话界面显示的已消耗积分工具侧无法读取，不作臆测，请小乐在界面核对**。未读取 Cookie、钥匙串、密码管理器或任何凭证存储。
+- **验收边界**：脚本覆盖源码契约、公网接口与真实写链路闭环；真机动画、TTS 播报与真机交互仍待小乐按第 7 节实测。

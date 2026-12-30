@@ -589,3 +589,4 @@ docker compose up -d --build
 - **功能**：适老 LCD 大数字读数、袖带充气/放气动画与 5 秒倒计时（可取消）、老人/设备联动选择（`#1`/`#4`、`BP-DEMO-001`/`BP-DEMO-002`）、4 组预设与自定义滑块、阈值分级、测量完成调用真实 `POST /api/iot/readings` 上报并展示家属站内通知结果、设备语音朗读、`AI 语音查血压`（`POST /api/voice/query` 含「AI 回答」与「AI 生成说明」）。
 - **验证**：`./gradlew testDebugUnitTest assembleDebug` 通过（7/7 单元测试，APK 17,356,732 字节，SHA-256 `8036c9824c04305ff7307b69b69a11dbfe1fd5c26a54dbd2b7c89f178041a915`）；详见 `REPORT-bp-simulator-20261230.md` 与 `android-bp-simulator/README.md`。
 - **边界**：老人/设备/数值全虚构；「模拟 MQTT」仅作记录标记，实际经公网 HTTP 上报；告警仅落站内通知记录，非真实推送，非医疗诊断依据；真机测量/上报/语音播报待小乐实测。
+- **补齐功能硬验收**：`deploy/verify-bp-simulator.mjs` 执行 30/30 PASS，脱敏证据 `docs/bp-simulator-acceptance-evidence.txt`；写链路仅使用演示老人 #4 / `BP-DEMO-002` 上报 `152/96/88`，保持 #1 的 `138/86` 面试主链路不变；界面渲染截图 `docs/screenshots/bp-simulator/01-main-lcd.png`、`02-result-ai.png`（标注「渲染」，可编辑预览稿 `docs/bp-simulator-preview.html`），详见 `REPORT-bp-simulator-20261230.md` 第 8 节。
