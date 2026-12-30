@@ -1,6 +1,13 @@
 # 智慧养老 SaaS JD 原型（eldercare-saas-prototype）
 
-面向面试展示的智慧养老 JD 技术栈原型：Java 17 + Spring Boot 3.5 + MyBatis（**业务后端零 JPA/Hibernate**）+ MySQL 8 + Redis；uni-app（Vue3 + Vite）一套代码覆盖微信小程序 / 支付宝小程序 / H5；Android 原生 Kotlin 助老机器人工程 + Web 机器人模拟器语音查血压；另以独立模块集成 Erupt 2.5.0 管理后台承担后台 CRUD 与权限。
+> **本仓库是为「智慧养老 SaaS」岗位 JD 逐条定制的面试展示原型**：JD 11 条要求逐条对应实现位置与演示方式（见第 2 节对照表），技术栈按 JD 版本一一对应（见第 3 节），非通用模板堆砌。
+
+- **公开演示链接（只读，直接发给面试官）**：https://eldercare-jd-demo.app.workbuddy.host/?sharecode=JLQMWU7AWT
+  - 纯静态只读快照，数据由真跑的 Spring Boot 3.5 + MySQL + Redis 导出，**不连接后端、不接受任何写操作**以防公开滥用；含四端只读交互、5 张真跑截图、JD 11 条对照与诚实边界。完整可写链路请按第 6 节本地启动。
+- **5 分钟演示脚本**：[docs/demo-script.md](docs/demo-script.md)（时间轴、逐条命令、预期输出、常见追问应答、故障兜底）
+- **源码双仓**：[GitHub kekee0724](https://github.com/kekee0724/eldercare-saas-prototype) · [Gitee kekeeTop](https://gitee.com/kekeeTop/eldercare-saas-prototype)
+
+技术栈：Java 17 + Spring Boot 3.5 + MyBatis（**业务后端零 JPA/Hibernate**）+ MySQL 8 + Redis；uni-app（Vue3 + Vite）一套代码覆盖微信小程序 / 支付宝小程序 / H5；Android 原生 Kotlin 助老机器人工程 + Web 机器人模拟器语音查血压；另以独立模块集成 Erupt 2.5.0 管理后台承担后台 CRUD 与权限。
 
 > **演示数据全部虚构**（如「演示老人甲」「演示小区 1 号楼 101」、血压 138/86 mmHg），不含任何真实个人信息、真实联系方式或凭证。语音意图为规则关键词解析原型，不是大模型；亲情通话仅为入口占位，未接真实通话。
 
@@ -206,6 +213,7 @@ node docs/capture-erupt.mjs
 - **DeepSeek 可选能力调通**：配置文件位置类型为尚安智能体代码库的应用 JSON 配置文件 `DeepSeek:ApiKey` 项，密钥仅注入本地环境变量 `DEEPSEEK_API_KEY`（不出现在聊天、报告、仓库、commit）。直连验证 HTTP 200（`deepseek-chat` 请求返回 `deepseek-flash`）；后端 `mode=auto`/`mode=deepseek` 返回 `engine=deepseek-intent-classifier`，`mode=rule` 返回 `engine=rule-keywords-prototype`，三组返回的血压均为 MySQL 真实记录 `138/86`（`docs/curl-evidence.txt` §12）。
 - **Erupt 模块**：`mvn package -DskipTests` 成功，`Spring Boot v3.5.0 Erupt Engine v2.5.0` 真跑，UPMS 建 `e_upms_*` 表，业务表结构零改动。
 - **Gradle Wrapper**：`./gradlew --version` 输出 Gradle 8.9 (Launcher JVM 17.0.14)，Wrapper 可执行。
+- **公开只读演示**：`demo-public/` 无头浏览器验证通过（快照加载、四视图切换、5 张截图），发布链接 `verified: true` 且 HTTP 200，可直接发给面试官；5 分钟演示脚本见 [docs/demo-script.md](docs/demo-script.md)。
 
 ---
 
@@ -218,7 +226,7 @@ node docs/capture-erupt.mjs
 5. **Android 编译**：本机（macOS）未安装 Android SDK（`ANDROID_HOME` 未设置、无 `~/Library/Android/sdk`），执行 `./gradlew :app:compileDebugKotlin` 报错 `SDK location not found`。工程源码、Manifest、布局、Gradle Wrapper 均完整，需在具备 Android SDK 35 的环境编译验证。
 6. **MySQL 版本说明**：`docker-compose.yml` 按 JD 使用 `mysql:8.0`；本机 Docker daemon 未运行，真跑验证使用的是 Homebrew 本机 MySQL `26.10.0`（兼容 MySQL 8 协议与 SQL）与本地 Redis `8.12.0`，端口 3307/6380 隔离，避免干扰其他任务。截图与测试证据均来自该真实实例。
 7. **小程序构建**：三端构建均通过，但微信小程序/支付宝小程序未在真机开发者工具中运行（需要各自 AppID 与开发者工具）；H5 为可运行演示端。
-8. **公开演示链接**：未部署公网只读演示，本地按第 6 节启动即可完整体验；避免公开写入接口被滥用。
+8. **公开演示链接与部署卡点**：应用发布沙箱仅提供单端口 HTTP 服务，**不支持 Java/Maven/Gradle 运行时，也不提供 MySQL/Redis**，因此无法把真实业务后端直接公开。已发布的公开链接为 `demo-public/` **只读静态快照演示**（由真跑后端导出虚构数据，不连库、不接受任何写操作，防止公开滥用），包含四端只读交互、5 张真跑截图、JD 11 条对照、5 亮点与本节边界；完整可写链路与实时联调请按第 6 节本地启动。
 9. **隐私与 Erupt 演示配置**：无真实姓名、电话、身份证、token、Cookie 或凭证采集；Erupt 管理后台仅本地演示关闭传输加密与遥测，生产须恢复安全配置。
 10. **DeepSeek 密钥边界**：密钥由尚安智能体代码库应用 JSON 配置文件的 `DeepSeek:ApiKey` 项定位，仅注入本地 shell 环境变量 `DEEPSEEK_API_KEY` 使用，代码只读 `System.getenv`；密钥值不进入聊天、报告、README、截图、curl 证据与任何 Git commit。若需公开部署，应改用服务端密钥管理与调用审计，不得在前端或客户端暴露。
 
@@ -234,7 +242,9 @@ eldercare-saas-prototype/
 ├── frontend-uniapp/                   # uni-app Vue3 + Vite 一套代码（mp-weixin / mp-alipay / h5）
 ├── android-robot/                     # Android 原生 Kotlin 助老机器人 Gradle 工程
 ├── robot-simulator/                   # Web 语音模拟器（Web Speech API + TTS + 文本兜底）
+├── demo-public/                       # 公开只读静态演示（快照 JSON + 截图 + 只读交互，不发写请求）
 ├── docs/
+│   ├── demo-script.md                 # 5 分钟面试演示脚本（时间轴 + 命令 + 追问应答）
 │   ├── screenshots/01~05.png          # 真跑环境无头浏览器截图
 │   ├── capture.mjs / capture-erupt.mjs# 截图复现脚本
 │   └── curl-evidence.txt              # 全接口真联调证据（12 组，含 DeepSeek 可选意图分类）
