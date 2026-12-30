@@ -23,6 +23,13 @@ data class DemoLoginData(
     val tenantId: String? = null,
 )
 
+data class UserDto(
+    val id: Long? = null,
+    val name: String? = null,
+    val role: String? = null,
+    val contactCode: String? = null,
+)
+
 data class IotReadingRequest(
     val deviceId: String,
     val elderUserId: Long,
@@ -47,6 +54,7 @@ data class HealthRecordDto(
 data class IotDeviceDto(
     val deviceId: String? = null,
     val elderUserId: Long? = null,
+    val deviceType: String? = null,
     val model: String? = null,
     val online: Boolean? = null,
 )
@@ -82,6 +90,18 @@ data class VoiceQueryData(
 interface BpApiService {
     @POST("api/auth/demo-login")
     suspend fun demoLogin(): ApiEnvelope<DemoLoginData>
+
+    @GET("api/users")
+    suspend fun users(
+        @Header("Authorization") authorization: String,
+        @Header("X-Tenant-Id") tenantId: String,
+    ): ApiEnvelope<List<UserDto>>
+
+    @GET("api/iot/devices")
+    suspend fun devices(
+        @Header("Authorization") authorization: String,
+        @Header("X-Tenant-Id") tenantId: String,
+    ): ApiEnvelope<List<IotDeviceDto>>
 
     @POST("api/iot/readings")
     suspend fun reportReading(

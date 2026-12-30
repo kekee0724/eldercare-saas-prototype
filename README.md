@@ -586,8 +586,8 @@ docker compose up -d --build
 ## 17. 模拟血压计安卓 App（独立工程，排在定版发布之后）
 
 - **工程**：`android-bp-simulator/`（包名 `com.eldercare.bpsimulator`，`1.0.0` / versionCode 1），独立 Gradle + Kotlin + Compose 工程，未改动 `android-robot/`、安伴 `2.0.1` 下载页与公网部署。
-- **功能**：适老 LCD 大数字读数、袖带充气/放气动画与 5 秒倒计时（可取消）、老人/设备联动选择（`#1`/`#4`、`BP-DEMO-001`/`BP-DEMO-002`）、4 组预设与自定义滑块、阈值分级、测量完成调用真实 `POST /api/iot/readings` 上报并展示家属站内通知结果、设备语音朗读、`AI 语音查血压`（`POST /api/voice/query` 含「AI 回答」与「AI 生成说明」）。
-- **验证**：`./gradlew testDebugUnitTest assembleDebug` 通过（7/7 单元测试，APK 17,356,732 字节，SHA-256 `8036c9824c04305ff7307b69b69a11dbfe1fd5c26a54dbd2b7c89f178041a915`）；详见 `REPORT-bp-simulator-20261230.md` 与 `android-bp-simulator/README.md`。
-- **边界**：老人/设备/数值全虚构；「模拟 MQTT」仅作记录标记，实际经公网 HTTP 上报；告警仅落站内通知记录，非真实推送，非医疗诊断依据；真机测量/上报/语音播报待小乐实测。
-- **补齐功能硬验收**：`deploy/verify-bp-simulator.mjs` 执行 30/30 PASS，脱敏证据 `docs/bp-simulator-acceptance-evidence.txt`；写链路仅使用演示老人 #4 / `BP-DEMO-002` 上报 `152/96/88`，保持 #1 的 `138/86` 面试主链路不变；界面渲染截图 `docs/screenshots/bp-simulator/01-main-lcd.png`、`02-result-ai.png`（标注「渲染」，可编辑预览稿 `docs/bp-simulator-preview.html`），详见 `REPORT-bp-simulator-20261230.md` 第 8 节。
+- **功能**：适老 LCD 大数字读数；滑块 + ±2 步进 + 数字输入（收缩压 60–260 / 舒张压 40–160 / 心率 40–180 且收缩>舒张，非法实时诚实提示）；正常/偏高/危急/偏低 4 组预设一键填；两段充气加压 3 秒 → 放气测量 2 秒动画与倒计时（可取消、防重复点击）；老人/设备从公网 `GET /api/users`（ELDER）与 `/api/iot/devices` 拉取，失败时内置目录兜底并显式标注；一键测量并上报（`POST /api/iot/readings`）；定时自动上报（默认关，1/5/15 分钟可选，明确开关）；设备语音朗读与 `AI 语音查血压`（含「AI 回答」与「AI 生成说明」）。
+- **验证**：`./gradlew testDebugUnitTest assembleDebug` 通过（9/9 单元测试，APK 17,381,745 字节，SHA-256 `eb42ec5bbe89a4012224916377bbbdf8673cd35b99316dac10ecbd5c2bccdcf2`）；详见 `REPORT-bp-simulator-20261230.md` 第 10 节与 `android-bp-simulator/README.md`。
+- **边界**：老人/设备/数值全虚构；「模拟 MQTT」仅作记录标记，实际经公网 HTTP 上报；告警仅落站内通知记录，非真实推送，非医疗诊断依据；真机测量/上报/语音播报/定时自动上报待小乐实测，定时开启后会持续写入演示库。
+- **补齐功能硬验收**：`deploy/verify-bp-simulator.mjs` 执行 36/36 PASS，脱敏证据 `docs/bp-simulator-acceptance-evidence.txt`；写链路仅使用演示老人 #4 / `BP-DEMO-002` 上报 `152/96/88`，保持 #1 的 `138/86` 面试主链路不变；界面渲染截图 `docs/screenshots/bp-simulator/01-main-lcd.png`、`02-result-ai.png`（标注「渲染 · 图标待确认」，可编辑预览稿 `docs/bp-simulator-preview.html`），详见 `REPORT-bp-simulator-20261230.md` 第 8、10 节。
 - **图标预览待确认（未定版）**：沿用安伴字形风格出 A/B/C 三方案预览稿 `docs/bp-simulator-icon-preview.html` 与渲染截图 `docs/screenshots/bp-simulator/03-icon-preview.png`（标注「渲染 · 待确认」），当前工程 mipmap 为方案 B 预览实现；确认前不宣称定版、不替换安伴 2.0.1 下载页与官网 favicon，详见 `REPORT-bp-simulator-20261230.md` 第 9 节。

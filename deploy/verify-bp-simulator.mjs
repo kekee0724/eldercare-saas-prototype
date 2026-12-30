@@ -66,10 +66,37 @@ assert(logic.includes('Preset("normal", "正常", 128, 82, 72)') &&
 assert(logic.includes('const val HIGH_SYSTOLIC = 140') && logic.includes('const val HIGH_DIASTOLIC = 90') &&
   logic.includes('const val LOW_SYSTOLIC = 90') && logic.includes('const val LOW_DIASTOLIC = 60'),
 '阈值分级与后端演示规则一致', '高 140/90、低 90/60')
-assert(logic.includes('MEASURE_DURATION_MS = 5_000L') && logic.includes('INFLATE_RATIO = 0.6f') &&
-  vm.includes('val steps = 50') && vm.includes('fun cancelMeasurement()') &&
-  screen.includes('viewModel.cancelMeasurement()'),
-'5 秒充气/放气测量状态机与取消入口齐备', '50 步 × 100 ms；INFLATING/DEFLATING/COMPLETE')
+assert(logic.includes('MEASURE_DURATION_MS = INFLATE_DURATION_MS + DEFLATE_DURATION_MS') &&
+  logic.includes('INFLATE_DURATION_MS = 3_000L') && logic.includes('DEFLATE_DURATION_MS = 2_000L') &&
+  logic.includes('INFLATE_RATIO = 0.6f') &&
+  vm.includes('val steps = BpSimulatorLogic.MEASURE_STEPS') && vm.includes('fun cancelMeasurement()') &&
+  screen.includes('viewModel.cancelMeasurement()') &&
+  screen.includes('第一段 · 充气加压 3 秒') && screen.includes('第二段 · 放气测量 2 秒'),
+'两段充气加压→放气测量动画、倒计时与取消入口齐备', '3 秒 + 2 秒；50 步 × 100 ms；可取消')
+assert(logic.includes('const val SYSTOLIC_MIN = 60') && logic.includes('const val SYSTOLIC_MAX = 260') &&
+  logic.includes('const val DIASTOLIC_MIN = 40') && logic.includes('const val DIASTOLIC_MAX = 160') &&
+  logic.includes('const val HEART_RATE_MIN = 40') && logic.includes('const val HEART_RATE_MAX = 180') &&
+  logic.includes('"收缩压请填 60 到 260 之间的数字"') &&
+  logic.includes('"舒张压请填 40 到 160 之间的数字"') &&
+  logic.includes('"心率请填 40 到 180 之间的数字"') &&
+  logic.includes('"收缩压要大于舒张压，请重新调整"'),
+'数值范围与非法诚实提示符合第 2) 条', '60–260 / 40–160 / 40–180 且收缩>舒张')
+assert(screen.includes('StepperSliderRow') && screen.includes('OutlinedTextField') &&
+  screen.includes('viewModel::stepSystolic') && screen.includes('viewModel::stepDiastolic') &&
+  screen.includes('viewModel::stepHeartRate') && screen.includes('state.validationError') &&
+  screen.includes('范围：收缩压 60–260，舒张压 40–160，心率 40–180'),
+'滑块 + 步进 + 数字显示 + 实时非法提示齐备', '±2 步进、数字手输与实时范围校验')
+assert(apiKt.includes('@GET("api/users")') && apiKt.includes('@GET("api/iot/devices")') &&
+  repo.includes('suspend fun loadCatalog()') && repo.includes('it.role == "ELDER"') &&
+  repo.includes('CatalogSource.FALLBACK') && vm.includes('fun refreshCatalog()') &&
+  screen.includes('state.catalogSource.label') && screen.includes('刷新目录') &&
+  screen.includes('state.catalogNotice') && logic.includes('内置演示目录兜底（未连上公网目录）'),
+'公网真实老人/设备目录拉取 + 内置兜底与标注齐备', 'GET /api/users（ELDER）+ /api/iot/devices；失败显式标注')
+assert(screen.includes('定时自动上报（可选）') && screen.includes('Switch(checked = state.autoReportEnabled') &&
+  screen.includes('BpSimulatorLogic.AUTO_REPORT_INTERVALS_MINUTES') &&
+  vm.includes('autoReportEnabled: Boolean = false') && vm.includes('fun restartAutoReportLoop()') &&
+  vm.includes('if (current.busy) return') && screen.includes('一键测量并上报'),
+'定时自动上报开关明确（默认关）、防重复点击与一键上报齐备', '1/5/15 分钟可选，忙碌跳过本轮')
 assert(apiKt.includes('const val BASE_URL = "https://eldercare.0520888.xyz/"') &&
   apiKt.includes('@POST("api/iot/readings")') && apiKt.includes('@POST("api/voice/query")') &&
   apiKt.includes('@POST("api/auth/demo-login")'),
@@ -105,6 +132,12 @@ assert(unauth.status === 401, '无令牌访问健康接口被拒绝', `HTTP ${un
 
 const devices = await api('/api/iot/devices', { headers })
 assert(devices.status === 200 && Array.isArray(devices.json.data), 'GET /api/iot/devices', `200 | 设备数=${devices.json.data.length}`)
+const users = await api('/api/users', { headers })
+const remoteElders = (users.json.data || []).filter(u => u.role === 'ELDER')
+assert(users.status === 200 && remoteElders.length >= 2 && remoteElders.every(u => u.id && u.name),
+'GET /api/users 返回公网真实演示老人目录（ELDER）', `ELDER 数=${remoteElders.length} | 姓名=${remoteElders.map(u => u.name).join('、')}`)
+assert(devices.json.data.some(d => d.deviceId === 'BP-DEMO-002'),
+'公网设备目录包含血压计 BP-DEMO-002', `deviceId=${devices.json.data.map(d => d.deviceId).join('、')}`)
 const bp1 = await api('/api/health/elder/1/latest-blood-pressure', { headers })
 assert(bp1.status === 200 && bp1.json.data?.systolic === 138 && bp1.json.data?.diastolic === 86,
 '写入前 #1 最新血压基线', `${bp1.json.data?.systolic}/${bp1.json.data?.diastolic}（${bp1.json.data?.measuredAt}）`)

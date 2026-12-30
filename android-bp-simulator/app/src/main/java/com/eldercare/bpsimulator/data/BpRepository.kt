@@ -1,9 +1,18 @@
 package com.eldercare.bpsimulator.data
 
+import com.eldercare.bpsimulator.logic.BpSimulatorLogic
+import com.eldercare.bpsimulator.logic.BpSimulatorLogic.CatalogSource
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import retrofit2.HttpException
 import java.util.concurrent.TimeUnit
+
+data class CatalogResult(
+    val elders: List<BpSimulatorLogic.Elder>,
+    val devices: List<BpSimulatorLogic.Device>,
+    val source: CatalogSource,
+    val notice: String? = null,
+)
 
 /** 演示会话仅保存在内存中，不读取或写入任何本机凭证存储。 */
 class BpRepository(private val api: BpApiService) {
@@ -43,6 +52,31 @@ class BpRepository(private val api: BpApiService) {
 
     private fun <T> unwrap(envelope: ApiEnvelope<T>): T =
         envelope.data ?: throw IllegalStateException(envelope.message ?: "服务暂时没有返回数据，请稍后再试。")
+
+    /** 从公网真实用户/设备目录拉取演示老人与血压计；失败或为空时内置目录兜底并标注。 */
+    suspend fun loadCatalog(): CatalogResult {
+        val fallbackNotice = "暂时连不上目录服务，已使用内置演示目录"
+        return try {
+            val remote = withSession { auth, tenant ->
+                val users = unwrap(api.users(auth, tenant))
+                    .filter { it.role == "ELDER" && it.id != null }
+                    .map { BpSimulatorLogic.Elder(it.id!!, it.name ?: "演示老人 ${it.id}", it.contactCode.orEmpty()) }
+                val devices = unwrap(api.devices(auth, tenant))
+                    .filter { !it.deviceId.isNullOrBlank() }
+                    .map { BpSimulatorLogic.Device(it.deviceId!!, it.elderUserId ?: 1L, it.model ?: "演示血压计") }
+                users to devices
+            }
+            val elders = remote.first
+            val devices = remote.second
+            if (elders.isEmpty() || devices.isEmpty()) {
+                CatalogResult(BpSimulatorLogic.elders, BpSimulatorLogic.devices, CatalogSource.FALLBACK, "公网目录暂未返回数据，已使用内置演示目录")
+            } else {
+                CatalogResult(elders, devices, CatalogSource.LIVE, null)
+            }
+        } catch (ex: Exception) {
+            CatalogResult(BpSimulatorLogic.elders, BpSimulatorLogic.devices, CatalogSource.FALLBACK, fallbackNotice)
+        }
+    }
 
     suspend fun reportReading(request: IotReadingRequest): IotReadingResult =
         withSession { auth, tenant -> unwrap(api.reportReading(request, auth, tenant)) }

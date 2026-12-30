@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -26,8 +27,10 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Switch
@@ -43,18 +46,23 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.eldercare.bpsimulator.R
 import com.eldercare.bpsimulator.logic.BpSimulatorLogic
 import com.eldercare.bpsimulator.logic.BpSimulatorLogic.BpLevel
+import com.eldercare.bpsimulator.logic.BpSimulatorLogic.CatalogSource
 import com.eldercare.bpsimulator.logic.BpSimulatorLogic.MeasurementPhase
 
 @Composable
 fun BpSimulatorScreen(viewModel: BpViewModel) {
     val state by viewModel.state.collectAsState()
-    val level = BpSimulatorLogic.classify(state.systolic, state.diastolic)
+    val level = BpSimulatorLogic.classify(
+        state.systolic.takeUnless { it == BpSimulatorLogic.INVALID_INPUT } ?: 0,
+        state.diastolic.takeUnless { it == BpSimulatorLogic.INVALID_INPUT } ?: 0,
+    )
 
     Column(
         modifier = Modifier
@@ -71,14 +79,14 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
             Button(
                 onClick = { viewModel.startMeasurement() },
-                enabled = !state.busy,
+                enabled = !state.busy && state.validationError == null,
                 modifier = Modifier
                     .weight(1f)
                     .height(60.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = AnbanColors.Primary),
             ) {
-                Text("开始测量并上报", fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                Text("一键测量并上报", fontSize = 19.sp, fontWeight = FontWeight.Bold)
             }
             if (state.busy && state.phase != MeasurementPhase.IDLE && state.phase != MeasurementPhase.COMPLETE) {
                 OutlinedButton(
@@ -93,6 +101,9 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
             }
         }
 
+        state.validationError?.let { message ->
+            ErrorCard(message = message, onDismiss = null)
+        }
         state.error?.let { message ->
             ErrorCard(message = message, onDismiss = { viewModel.dismissError() })
         }
@@ -101,9 +112,43 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
         }
 
         SectionCard(title = "演示对象与设备") {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(if (state.catalogSource == CatalogSource.LIVE) Color(0xFFE6F4F1) else Color(0xFFFFF7E6))
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        state.catalogSource.label,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = if (state.catalogSource == CatalogSource.LIVE) AnbanColors.PrimaryDark else Color(0xFF8A5A00),
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    if (state.catalogLoading) "正在读取目录…" else "来源：${state.catalogSource.label}",
+                    fontSize = 12.sp,
+                    color = AnbanColors.Muted,
+                    modifier = Modifier.weight(1f),
+                )
+                OutlinedButton(
+                    onClick = { viewModel.refreshCatalog() },
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+                    modifier = Modifier.height(34.dp),
+                ) {
+                    Text("刷新目录", fontSize = 12.sp)
+                }
+            }
+            if (state.catalogNotice != null && state.catalogSource == CatalogSource.FALLBACK) {
+                Spacer(Modifier.height(6.dp))
+                Text(state.catalogNotice!!, fontSize = 12.sp, color = Color(0xFF8A5A00))
+            }
+            Spacer(Modifier.height(10.dp))
             Text("测量老人", fontSize = 15.sp, color = AnbanColors.Muted)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                BpSimulatorLogic.elders.forEach { elder ->
+                state.elders.forEach { elder ->
                     ChoiceButton(
                         label = elder.name,
                         selected = state.elderId == elder.id,
@@ -115,9 +160,9 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
             Spacer(Modifier.height(10.dp))
             Text("演示血压计", fontSize = 15.sp, color = AnbanColors.Muted)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                BpSimulatorLogic.devices.forEach { device ->
+                state.devices.forEach { device ->
                     ChoiceButton(
-                        label = device.id,
+                        label = "${device.id}\n${device.model}",
                         selected = state.deviceId == device.id,
                         modifier = Modifier.weight(1f),
                         onClick = { viewModel.selectDevice(device.id) },
@@ -148,7 +193,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
             )
         }
 
-        SectionCard(title = "测量数值（可预设或自定义）") {
+        SectionCard(title = "测量数值（预设 / 滑块 / 步进 / 数字输入）") {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 BpSimulatorLogic.presets.forEach { preset ->
                     ChoiceButton(
@@ -160,27 +205,78 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
                 }
             }
             Spacer(Modifier.height(10.dp))
-            SliderRow(
+            StepperSliderRow(
                 label = "收缩压（高压）",
                 value = state.systolic,
-                range = 60..250,
+                range = BpSimulatorLogic.SYSTOLIC_RANGE,
                 unit = "毫米汞柱",
-                onChange = viewModel::setSystolic,
+                onTextChange = viewModel::setSystolicText,
+                onStep = viewModel::stepSystolic,
+                onSliderChange = { viewModel.setSystolic(BpSimulatorLogic.clamp("systolic", it)) },
             )
-            SliderRow(
+            Spacer(Modifier.height(8.dp))
+            StepperSliderRow(
                 label = "舒张压（低压）",
                 value = state.diastolic,
-                range = 40..180,
+                range = BpSimulatorLogic.DIASTOLIC_RANGE,
                 unit = "毫米汞柱",
-                onChange = viewModel::setDiastolic,
+                onTextChange = viewModel::setDiastolicText,
+                onStep = viewModel::stepDiastolic,
+                onSliderChange = { viewModel.setDiastolic(BpSimulatorLogic.clamp("diastolic", it)) },
             )
-            SliderRow(
+            Spacer(Modifier.height(8.dp))
+            StepperSliderRow(
                 label = "心率",
                 value = state.heartRate,
-                range = 30..220,
+                range = BpSimulatorLogic.HEART_RATE_RANGE,
                 unit = "次/分",
-                onChange = viewModel::setHeartRate,
+                onTextChange = viewModel::setHeartRateText,
+                onStep = viewModel::stepHeartRate,
+                onSliderChange = { viewModel.setHeartRate(BpSimulatorLogic.clamp("heartRate", it)) },
             )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                "范围：收缩压 60–260，舒张压 40–160，心率 40–180，且收缩压须大于舒张压；越界会提示且不能上报。",
+                fontSize = 12.sp,
+                color = AnbanColors.Muted,
+            )
+        }
+
+        SectionCard(title = "定时自动上报（可选）") {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text("定时自动上报", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = AnbanColors.Text)
+                    Text(
+                        if (state.autoReportEnabled) "已开启 · 每 ${state.autoReportIntervalMinutes} 分钟自动测量并上报一次"
+                        else "已关闭 · 仅手动点击时上报",
+                        fontSize = 13.sp,
+                        color = if (state.autoReportEnabled) AnbanColors.PrimaryDark else AnbanColors.Muted,
+                    )
+                }
+                Switch(checked = state.autoReportEnabled, onCheckedChange = viewModel::setAutoReportEnabled)
+            }
+            Spacer(Modifier.height(8.dp))
+            Text("自动上报间隔", fontSize = 14.sp, color = AnbanColors.Muted)
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                BpSimulatorLogic.AUTO_REPORT_INTERVALS_MINUTES.forEach { minutes ->
+                    ChoiceButton(
+                        label = "$minutes 分钟",
+                        selected = state.autoReportIntervalMinutes == minutes,
+                        modifier = Modifier.weight(1f),
+                        onClick = { viewModel.setAutoReportInterval(minutes) },
+                    )
+                }
+            }
+            if (state.autoReportEnabled) {
+                Spacer(Modifier.height(8.dp))
+                val remain = state.nextAutoReportSeconds ?: 0
+                Text(
+                    "下次自动测量约 ${remain / 60} 分 ${remain % 60} 秒后；已自动上报 ${state.autoReportCount} 次。测量进行中会跳过本轮，关闭开关立即停止。",
+                    fontSize = 13.sp,
+                    color = AnbanColors.PrimaryDark,
+                )
+            }
         }
 
         state.result?.let { result ->
@@ -268,7 +364,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel) {
             colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7E6)),
         ) {
             Text(
-                "演示边界：老人、设备与数值全虚构；充气动画为手机端模拟，告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。",
+                "演示边界：老人、设备与数值全虚构；充气加压与放气测量动画为手机端模拟，告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。",
                 fontSize = 13.sp,
                 color = Color(0xFF8A5A00),
                 modifier = Modifier.padding(14.dp),
@@ -333,7 +429,7 @@ private fun LcdCard(state: BpUiState, level: BpLevel) {
                 verticalAlignment = Alignment.Bottom,
             ) {
                 Text(
-                    "${state.systolic}",
+                    BpSimulatorLogic.displayOf(state.systolic).ifEmpty { "--" },
                     fontSize = 62.sp,
                     fontWeight = FontWeight.Bold,
                     color = AnbanColors.LcdText,
@@ -341,7 +437,7 @@ private fun LcdCard(state: BpUiState, level: BpLevel) {
                 )
                 Text("/", fontSize = 42.sp, color = AnbanColors.LcdText.copy(alpha = 0.65f), modifier = Modifier.padding(bottom = 8.dp))
                 Text(
-                    "${state.diastolic}",
+                    BpSimulatorLogic.displayOf(state.diastolic).ifEmpty { "--" },
                     fontSize = 62.sp,
                     fontWeight = FontWeight.Bold,
                     color = AnbanColors.LcdText,
@@ -355,19 +451,18 @@ private fun LcdCard(state: BpUiState, level: BpLevel) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("心率 ${state.heartRate} 次/分", fontSize = 16.sp, color = AnbanColors.LcdText)
+                Text("心率 ${BpSimulatorLogic.displayOf(state.heartRate).ifEmpty { "--" }} 次/分", fontSize = 16.sp, color = AnbanColors.LcdText)
                 Text(level.label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = levelColor(level))
             }
             Spacer(Modifier.height(12.dp))
             CuffVisual(progress = state.progress, phase = state.phase)
             Spacer(Modifier.height(8.dp))
             Text(
-                if (state.phase == MeasurementPhase.INFLATING || state.phase == MeasurementPhase.DEFLATING) {
-                    "模拟 ${(BpSimulatorLogic.MEASURE_DURATION_MS * (1f - state.progress) / 1000).toInt()} 秒后完成并上报"
-                } else if (state.phase == MeasurementPhase.COMPLETE) {
-                    "测量已完成并上报，可再次测量"
-                } else {
-                    "选择预设或滑块数值后，点下方按钮开始模拟测量"
+                when (state.phase) {
+                    MeasurementPhase.INFLATING -> "充气加压中，约 ${BpSimulatorLogic.remainingSeconds(state.progress)} 秒后完成并上报"
+                    MeasurementPhase.DEFLATING -> "放气测量中，约 ${BpSimulatorLogic.remainingSeconds(state.progress)} 秒后完成并上报"
+                    MeasurementPhase.COMPLETE -> "测量已完成并上报，可再次测量"
+                    MeasurementPhase.IDLE -> "选择预设或调整数值后，点「一键测量并上报」"
                 },
                 fontSize = 13.sp,
                 color = AnbanColors.LcdText.copy(alpha = 0.8f),
@@ -402,7 +497,6 @@ private fun CuffVisual(progress: Float, phase: MeasurementPhase) {
                 style = Stroke(width = stroke, cap = StrokeCap.Round),
             )
         }
-        // 袖带充气波纹：随进度向外扩展
         if (active) {
             val waveRadius = radius * (0.55f + 0.35f * ((fill * 4f) % 1f))
             drawCircle(
@@ -410,16 +504,25 @@ private fun CuffVisual(progress: Float, phase: MeasurementPhase) {
                 radius = waveRadius,
             )
         }
-        drawCircle(
-            color = ringColor,
-            radius = 10.dp.toPx(),
-        )
+        drawCircle(color = ringColor, radius = 10.dp.toPx())
     }
+    val phaseLabel = when (phase) {
+        MeasurementPhase.INFLATING -> "第一段 · 充气加压 3 秒"
+        MeasurementPhase.DEFLATING -> "第二段 · 放气测量 2 秒"
+        MeasurementPhase.COMPLETE -> "两段测量完成"
+        MeasurementPhase.IDLE -> "充气加压 3 秒 → 放气测量 2 秒"
+    }
+    LinearProgressIndicator(
+        progress = { fill },
+        modifier = Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(999.dp)),
+        color = ringColor,
+        trackColor = AnbanColors.LcdText.copy(alpha = 0.16f),
+    )
     Spacer(Modifier.height(4.dp))
     Text(
-        "袖带充气演示 · ${(fill * 100).toInt()}%",
+        "$phaseLabel · ${BpSimulatorLogic.phasePercent(progress)}%",
         fontSize = 12.sp,
-        color = AnbanColors.LcdText.copy(alpha = 0.7f),
+        color = AnbanColors.LcdText.copy(alpha = 0.75f),
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth(),
     )
@@ -467,21 +570,58 @@ private fun ChoiceButton(
 }
 
 @Composable
-private fun SliderRow(
+private fun StepperSliderRow(
     label: String,
     value: Int,
     range: IntRange,
     unit: String,
-    onChange: (Int) -> Unit,
+    onTextChange: (String) -> Unit,
+    onStep: (Int) -> Unit,
+    onSliderChange: (Int) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label, fontSize = 15.sp, color = AnbanColors.Text)
-            Text("$value $unit", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = AnbanColors.PrimaryDark)
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(label, fontSize = 15.sp, color = AnbanColors.Text)
+                Text("$unit · ${range.first}–${range.last}", fontSize = 12.sp, color = AnbanColors.Muted)
+            }
+            Spacer(Modifier.width(8.dp))
+            OutlinedButton(
+                onClick = { onStep(-BpSimulatorLogic.STEP) },
+                modifier = Modifier.size(48.dp),
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+            ) {
+                Text("−", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            }
+            Spacer(Modifier.width(4.dp))
+            OutlinedTextField(
+                value = BpSimulatorLogic.displayOf(value),
+                onValueChange = onTextChange,
+                modifier = Modifier.width(88.dp).height(48.dp),
+                singleLine = true,
+                textStyle = androidx.compose.ui.text.TextStyle(
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = AnbanColors.PrimaryDark,
+                    textAlign = TextAlign.Center,
+                ),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                shape = RoundedCornerShape(12.dp),
+            )
+            Spacer(Modifier.width(4.dp))
+            OutlinedButton(
+                onClick = { onStep(BpSimulatorLogic.STEP) },
+                modifier = Modifier.size(48.dp),
+                shape = RoundedCornerShape(12.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+            ) {
+                Text("+", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            }
         }
         Slider(
-            value = value.toFloat(),
-            onValueChange = { onChange(it.toInt()) },
+            value = BpSimulatorLogic.sliderValueOf(value, range),
+            onValueChange = { onSliderChange(it.toInt()) },
             valueRange = range.first.toFloat()..range.last.toFloat(),
             steps = (range.last - range.first) / 2 - 1,
             colors = SliderDefaults.colors(
@@ -501,7 +641,7 @@ private fun levelColor(level: BpLevel): Color = when (level) {
 }
 
 @Composable
-private fun ErrorCard(message: String, onDismiss: () -> Unit) {
+private fun ErrorCard(message: String, onDismiss: (() -> Unit)?) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(12.dp),
@@ -509,9 +649,11 @@ private fun ErrorCard(message: String, onDismiss: () -> Unit) {
     ) {
         Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(message, fontSize = 15.sp, color = AnbanColors.Critical, modifier = Modifier.weight(1f))
-            Spacer(Modifier.width(8.dp))
-            OutlinedButton(onClick = onDismiss, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp)) {
-                Text("知道了", fontSize = 13.sp)
+            if (onDismiss != null) {
+                Spacer(Modifier.width(8.dp))
+                OutlinedButton(onClick = onDismiss, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp)) {
+                    Text("知道了", fontSize = 13.sp)
+                }
             }
         }
     }

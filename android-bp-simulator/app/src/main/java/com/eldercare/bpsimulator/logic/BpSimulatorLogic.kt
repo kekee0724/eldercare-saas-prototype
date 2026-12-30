@@ -1,6 +1,6 @@
 package com.eldercare.bpsimulator.logic
 
-/** 纯 JVM 逻辑层：演示目录、预设、阈值分级、测量状态机与老人可读文案。 */
+/** 纯 JVM 逻辑层：演示目录、预设、阈值分级、范围校验、测量状态机与老人可读文案。 */
 object BpSimulatorLogic {
 
     const val HIGH_SYSTOLIC = 140
@@ -10,24 +10,51 @@ object BpSimulatorLogic {
     const val CRITICAL_SYSTOLIC = 180
     const val CRITICAL_DIASTOLIC = 110
 
-    const val MEASURE_DURATION_MS = 5_000L
+    const val SYSTOLIC_MIN = 60
+    const val SYSTOLIC_MAX = 260
+    const val DIASTOLIC_MIN = 40
+    const val DIASTOLIC_MAX = 160
+    const val HEART_RATE_MIN = 40
+    const val HEART_RATE_MAX = 180
+
+    val SYSTOLIC_RANGE = SYSTOLIC_MIN..SYSTOLIC_MAX
+    val DIASTOLIC_RANGE = DIASTOLIC_MIN..DIASTOLIC_MAX
+    val HEART_RATE_RANGE = HEART_RATE_MIN..HEART_RATE_MAX
+
+    /** 数字输入为空时使用的哨兵值；界面据此显示空白并给出诚实提示。 */
+    const val INVALID_INPUT = Int.MIN_VALUE
+    const val STEP = 2
+
+    const val INFLATE_DURATION_MS = 3_000L
+    const val DEFLATE_DURATION_MS = 2_000L
+    const val MEASURE_DURATION_MS = INFLATE_DURATION_MS + DEFLATE_DURATION_MS
     const val INFLATE_RATIO = 0.6f
+    const val MEASURE_STEPS = 50
+
+    val AUTO_REPORT_INTERVALS_MINUTES = listOf(1L, 5L, 15L)
+    const val DEFAULT_AUTO_REPORT_INTERVAL_MINUTES = 5L
 
     data class Elder(val id: Long, val name: String, val contactCode: String)
     data class Device(val id: String, val elderUserId: Long, val model: String)
     data class Preset(val key: String, val label: String, val systolic: Int, val diastolic: Int, val heartRate: Int)
+
+    enum class CatalogSource(val label: String) {
+        LIVE("公网目录"),
+        FALLBACK("内置演示目录兜底（未连上公网目录）"),
+    }
 
     enum class BpLevel(val label: String) {
         NORMAL("正常范围"), HIGH("高于演示阈值"), LOW("低于演示阈值"), CRITICAL("显著高于演示阈值")
     }
 
     enum class MeasurementPhase(val label: String) {
-        IDLE("待测量"), INFLATING("袖带充气中"), DEFLATING("放气测量中"), COMPLETE("测量完成")
+        IDLE("待测量"), INFLATING("充气加压中"), DEFLATING("放气测量中"), COMPLETE("测量完成")
     }
 
+    /** 公网目录不可用时的内置演示目录，与演示库角色/设备编号一致。 */
     val elders: List<Elder> = listOf(
-        Elder(1L, "演示老人甲", "DEMO-E-001"),
-        Elder(4L, "演示老人丁", "DEMO-E-002"),
+        Elder(1L, "梁秀兰", "DEMO-E-001"),
+        Elder(4L, "郑瑞昌", "DEMO-E-002"),
     )
 
     val devices: List<Device> = listOf(
@@ -42,8 +69,8 @@ object BpSimulatorLogic {
         Preset("low", "偏低", 85, 55, 60),
     )
 
-    fun deviceForElder(elderId: Long): Device =
-        devices.firstOrNull { it.elderUserId == elderId } ?: devices.first()
+    fun deviceForElder(elderId: Long, catalog: List<Device> = devices): Device =
+        catalog.firstOrNull { it.elderUserId == elderId } ?: catalog.firstOrNull() ?: devices.first()
 
     /** 与后端 IotService 的演示阈值保持一致；危急仅用于本地界面提示，不改变后端告警类型。 */
     fun classify(systolic: Int, diastolic: Int): BpLevel = when {
@@ -55,18 +82,47 @@ object BpSimulatorLogic {
 
     /** 返回老人可读的错误说明；返回 null 表示参数合法。 */
     fun validateReading(systolic: Int, diastolic: Int, heartRate: Int): String? = when {
-        systolic !in 60..250 -> "收缩压请填 60 到 250 之间的数字"
-        diastolic !in 40..180 -> "舒张压请填 40 到 180 之间的数字"
-        heartRate !in 30..220 -> "心率请填 30 到 220 之间的数字"
+        systolic !in SYSTOLIC_RANGE -> "收缩压请填 60 到 260 之间的数字"
+        diastolic !in DIASTOLIC_RANGE -> "舒张压请填 40 到 160 之间的数字"
+        heartRate !in HEART_RATE_RANGE -> "心率请填 40 到 180 之间的数字"
         systolic <= diastolic -> "收缩压要大于舒张压，请重新调整"
         else -> null
     }
+
+    /** 滑块/步进按钮把数值限制在合法区间；数字输入框允许越界以触发诚实提示。 */
+    fun clamp(field: String, value: Int): Int = when (field) {
+        "systolic" -> value.coerceIn(SYSTOLIC_RANGE)
+        "diastolic" -> value.coerceIn(DIASTOLIC_RANGE)
+        "heartRate" -> value.coerceIn(HEART_RATE_RANGE)
+        else -> value
+    }
+
+    fun displayOf(value: Int): String = if (value == INVALID_INPUT) "" else value.toString()
+
+    fun sliderValueOf(value: Int, range: IntRange): Float =
+        (if (value == INVALID_INPUT) range.first else value).toFloat().coerceIn(range.first.toFloat(), range.last.toFloat())
 
     fun phaseOf(progress: Float): MeasurementPhase = when {
         progress <= 0f -> MeasurementPhase.IDLE
         progress < INFLATE_RATIO -> MeasurementPhase.INFLATING
         progress < 1f -> MeasurementPhase.DEFLATING
         else -> MeasurementPhase.COMPLETE
+    }
+
+    /** 剩余总秒数，向上取整，避免未完成前显示 0 秒。 */
+    fun remainingSeconds(progress: Float): Int {
+        val clamped = progress.coerceIn(0f, 1f)
+        return kotlin.math.ceil(MEASURE_DURATION_MS * (1f - clamped) / 1000.0).toInt()
+    }
+
+    /** 当前阶段内的进度百分比（0..100）。 */
+    fun phasePercent(progress: Float): Int {
+        val p = progress.coerceIn(0f, 1f)
+        return when {
+            p < INFLATE_RATIO -> (p / INFLATE_RATIO * 100f).toInt()
+            p < 1f -> ((p - INFLATE_RATIO) / (1f - INFLATE_RATIO) * 100f).toInt()
+            else -> 100
+        }
     }
 
     fun speechText(systolic: Int, diastolic: Int, heartRate: Int, level: BpLevel): String =

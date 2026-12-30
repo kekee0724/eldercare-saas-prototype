@@ -2,6 +2,7 @@ package com.eldercare.bpsimulator
 
 import com.eldercare.bpsimulator.logic.BpSimulatorLogic
 import com.eldercare.bpsimulator.logic.BpSimulatorLogic.BpLevel
+import com.eldercare.bpsimulator.logic.BpSimulatorLogic.CatalogSource
 import com.eldercare.bpsimulator.logic.BpSimulatorLogic.MeasurementPhase
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,12 +15,16 @@ import java.net.SocketTimeoutException
 class BpSimulatorLogicTest {
 
     @Test
-    fun presetsMatchThresholds() {
+    fun presetsMatchThresholdsAndNewRanges() {
         val byKey = BpSimulatorLogic.presets.associateBy { it.key }
+        assertEquals(listOf("normal", "high", "critical", "low"), byKey.keys.toList())
         assertEquals(BpLevel.NORMAL, BpSimulatorLogic.classify(byKey["normal"]!!.systolic, byKey["normal"]!!.diastolic))
         assertEquals(BpLevel.HIGH, BpSimulatorLogic.classify(byKey["high"]!!.systolic, byKey["high"]!!.diastolic))
         assertEquals(BpLevel.CRITICAL, BpSimulatorLogic.classify(byKey["critical"]!!.systolic, byKey["critical"]!!.diastolic))
         assertEquals(BpLevel.LOW, BpSimulatorLogic.classify(byKey["low"]!!.systolic, byKey["low"]!!.diastolic))
+        byKey.values.forEach { preset ->
+            assertNull(BpSimulatorLogic.validateReading(preset.systolic, preset.diastolic, preset.heartRate))
+        }
     }
 
     @Test
@@ -32,22 +37,59 @@ class BpSimulatorLogicTest {
     }
 
     @Test
-    fun validateReadingRejectsOutOfRangeAndInvertedValues() {
+    fun validateReadingUsesExactContractRanges() {
+        assertNull(BpSimulatorLogic.validateReading(60, 40, 40))
+        assertNull(BpSimulatorLogic.validateReading(260, 160, 180))
         assertNull(BpSimulatorLogic.validateReading(152, 96, 88))
-        assertNull(BpSimulatorLogic.validateReading(60, 40, 30))
-        assertNull(BpSimulatorLogic.validateReading(250, 180, 220))
+        assertTrue(BpSimulatorLogic.validateReading(59, 40, 72)!!.contains("60 到 260"))
+        assertTrue(BpSimulatorLogic.validateReading(261, 100, 72)!!.contains("60 到 260"))
+        assertTrue(BpSimulatorLogic.validateReading(120, 39, 72)!!.contains("40 到 160"))
+        assertTrue(BpSimulatorLogic.validateReading(120, 161, 72)!!.contains("40 到 160"))
+        assertTrue(BpSimulatorLogic.validateReading(120, 80, 39)!!.contains("40 到 180"))
+        assertTrue(BpSimulatorLogic.validateReading(120, 80, 181)!!.contains("40 到 180"))
         assertTrue(BpSimulatorLogic.validateReading(85, 85, 72)!!.contains("收缩压要大于舒张压"))
-        assertTrue(BpSimulatorLogic.validateReading(59, 40, 72)!!.contains("60 到 250"))
-        assertTrue(BpSimulatorLogic.validateReading(120, 181, 72)!!.contains("40 到 180"))
-        assertTrue(BpSimulatorLogic.validateReading(120, 80, 221)!!.contains("30 到 220"))
+        assertTrue(BpSimulatorLogic.validateReading(BpSimulatorLogic.INVALID_INPUT, 82, 72)!!.contains("60 到 260"))
     }
 
     @Test
-    fun measurementPhasesFollowInflateAndDeflateTimeline() {
+    fun clampAndDisplayHandleStepperAndEmptyInput() {
+        assertEquals(60, BpSimulatorLogic.clamp("systolic", 12))
+        assertEquals(260, BpSimulatorLogic.clamp("systolic", 999))
+        assertEquals(160, BpSimulatorLogic.clamp("diastolic", 999))
+        assertEquals(180, BpSimulatorLogic.clamp("heartRate", 999))
+        assertEquals("", BpSimulatorLogic.displayOf(BpSimulatorLogic.INVALID_INPUT))
+        assertEquals("128", BpSimulatorLogic.displayOf(128))
+        assertEquals(60f, BpSimulatorLogic.sliderValueOf(BpSimulatorLogic.INVALID_INPUT, BpSimulatorLogic.SYSTOLIC_RANGE))
+        assertEquals(152f, BpSimulatorLogic.sliderValueOf(152, BpSimulatorLogic.SYSTOLIC_RANGE))
+        assertEquals(2, BpSimulatorLogic.STEP)
+    }
+
+    @Test
+    fun twoPhaseInflateDeflateTimelineAndCancelReadiness() {
+        assertEquals(3_000L, BpSimulatorLogic.INFLATE_DURATION_MS)
+        assertEquals(2_000L, BpSimulatorLogic.DEFLATE_DURATION_MS)
+        assertEquals(5_000L, BpSimulatorLogic.MEASURE_DURATION_MS)
+        assertEquals(50, BpSimulatorLogic.MEASURE_STEPS)
         assertEquals(MeasurementPhase.IDLE, BpSimulatorLogic.phaseOf(0f))
         assertEquals(MeasurementPhase.INFLATING, BpSimulatorLogic.phaseOf(0.3f))
+        assertEquals(MeasurementPhase.INFLATING, BpSimulatorLogic.phaseOf(0.599f))
+        assertEquals(MeasurementPhase.DEFLATING, BpSimulatorLogic.phaseOf(0.6f))
         assertEquals(MeasurementPhase.DEFLATING, BpSimulatorLogic.phaseOf(0.8f))
         assertEquals(MeasurementPhase.COMPLETE, BpSimulatorLogic.phaseOf(1f))
+        assertEquals(5, BpSimulatorLogic.remainingSeconds(0f))
+        assertEquals(2, BpSimulatorLogic.remainingSeconds(0.6f))
+        assertEquals(1, BpSimulatorLogic.remainingSeconds(0.9f))
+        assertEquals(0, BpSimulatorLogic.remainingSeconds(1f))
+        assertEquals(0, BpSimulatorLogic.phasePercent(0.6f))
+        assertEquals(50, BpSimulatorLogic.phasePercent(0.8f))
+    }
+
+    @Test
+    fun autoReportIntervalsAndCatalogSourceLabels() {
+        assertEquals(listOf(1L, 5L, 15L), BpSimulatorLogic.AUTO_REPORT_INTERVALS_MINUTES)
+        assertEquals(5L, BpSimulatorLogic.DEFAULT_AUTO_REPORT_INTERVAL_MINUTES)
+        assertEquals("公网目录", CatalogSource.LIVE.label)
+        assertTrue(CatalogSource.FALLBACK.label.contains("内置演示目录兜底"))
     }
 
     @Test

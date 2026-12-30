@@ -1,42 +1,48 @@
 === 模拟血压计安卓 App 补齐功能硬验收（脱敏证据） ===
-时间: 2026-12-30T14:21:16.586Z
+时间: 2026-12-30T14:30:22.451Z
 公网基址: https://eldercare.0520888.xyz（相对 /api 路径）
 写链路范围: 演示老人 #4 / BP-DEMO-002，不改动 #1 的 138/86 面试主链路
 
 [PASS 01] 4 组演示预设与数值一致 | 128/82/72、152/96/88、182/112/112、85/55/60
 [PASS 02] 阈值分级与后端演示规则一致 | 高 140/90、低 90/60
-[PASS 03] 5 秒充气/放气测量状态机与取消入口齐备 | 50 步 × 100 ms；INFLATING/DEFLATING/COMPLETE
-[PASS 04] 公网统一入口与核心接口契约正确
-[PASS 05] AI 回答与「AI 生成说明」显式标注
-[PASS 06] 数据来源显示为「血压计」且错误文案脱敏
-[PASS 07] 权限最小化 | 仅 INTERNET / ACCESS_NETWORK_STATE
-[PASS 08] 演示会话仅存内存，不读写入机凭证存储
+[PASS 03] 两段充气加压→放气测量动画、倒计时与取消入口齐备 | 3 秒 + 2 秒；50 步 × 100 ms；可取消
+[PASS 04] 数值范围与非法诚实提示符合第 2) 条 | 60–260 / 40–160 / 40–180 且收缩>舒张
+[PASS 05] 滑块 + 步进 + 数字显示 + 实时非法提示齐备 | ±2 步进、数字手输与实时范围校验
+[PASS 06] 公网真实老人/设备目录拉取 + 内置兜底与标注齐备 | GET /api/users（ELDER）+ /api/iot/devices；失败显式标注
+[PASS 07] 定时自动上报开关明确（默认关）、防重复点击与一键上报齐备 | 1/5/15 分钟可选，忙碌跳过本轮
+[PASS 08] 公网统一入口与核心接口契约正确
+[PASS 09] AI 回答与「AI 生成说明」显式标注
+[PASS 10] 数据来源显示为「血压计」且错误文案脱敏
+[PASS 11] 权限最小化 | 仅 INTERNET / ACCESS_NETWORK_STATE
+[PASS 12] 演示会话仅存内存，不读写入机凭证存储
 
-[PASS 09] 公网入口 / | HTTP 200
-[PASS 10] 公网入口 /app/ | HTTP 200
-[PASS 11] 公网入口 /robot/ | HTTP 200
-[PASS 12] 公网入口 /download/ | HTTP 200
-[PASS 13] 公网入口 /iot/ | HTTP 200
-[PASS 14] 公网入口 /api/system/health | HTTP 200
+[PASS 13] 公网入口 / | HTTP 200
+[PASS 14] 公网入口 /app/ | HTTP 200
+[PASS 15] 公网入口 /robot/ | HTTP 200
+[PASS 16] 公网入口 /download/ | HTTP 200
+[PASS 17] 公网入口 /iot/ | HTTP 200
+[PASS 18] 公网入口 /api/system/health | HTTP 200
 
-[PASS 15] POST /api/auth/demo-login | 200 | 租户=T-DEMO-001 | 令牌已签发（不记录）
-[PASS 16] demo-login 零地址/端口/令牌/技术栈泄漏 | PASS
-[PASS 17] 无令牌访问健康接口被拒绝 | HTTP 401
-[PASS 18] GET /api/iot/devices | 200 | 设备数=0
-[PASS 19] 写入前 #1 最新血压基线 | 138/86（2026-12-30 08:30:00）
+[PASS 19] POST /api/auth/demo-login | 200 | 租户=T-DEMO-001 | 令牌已签发（不记录）
+[PASS 20] demo-login 零地址/端口/令牌/技术栈泄漏 | PASS
+[PASS 21] 无令牌访问健康接口被拒绝 | HTTP 401
+[PASS 22] GET /api/iot/devices | 200 | 设备数=1
+[PASS 23] GET /api/users 返回公网真实演示老人目录（ELDER） | ELDER 数=3 | 姓名=梁秀兰、郑瑞昌、邱国安
+[PASS 24] 公网设备目录包含血压计 BP-DEMO-002 | deviceId=BP-DEMO-002
+[PASS 25] 写入前 #1 最新血压基线 | 138/86（2026-12-30 08:30:00）
 
-[PASS 20] 负例：收缩压不大于舒张压被拒绝 | HTTP 400 | 收缩压必须大于舒张压
+[PASS 26] 负例：收缩压不大于舒张压被拒绝 | HTTP 400 | 收缩压必须大于舒张压
 
-[PASS 21] POST /api/iot/readings 模拟测量上报 | 200 | 152/96 | source=IOT:HTTP:BP-DEMO-002 | alert=BLOOD_PRESSURE_HIGH
-[PASS 22] 健康记录写入 MySQL 并刷新最新值缓存 | 152/96/88，IOT:HTTP:BP-DEMO-002
-[PASS 23] 演示阈值触发家属站内通知记录 | title=血压偏高阈值提醒（演示） | 通知数=1
-[PASS 24] iot/readings 零地址/端口/令牌/技术栈泄漏 | PASS
-[PASS 25] GET /api/health/elder/4/latest-blood-pressure 读到新值 | 152/96
-[PASS 26] POST /api/voice/query 读到新血压且带 AI 生成说明 | answer=最近一次血压为 152 比 96 毫米汞柱，测量时间 2026年12月30日 22:21。 | disclaimer=AI 生成说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据
-[PASS 27] voice/query 零地址/端口/令牌/技术栈泄漏 | PASS
-[PASS 28] GET /api/notifications?familyUserId=5 存在对应告警记录 | 匹配数=1 | title=血压偏高阈值提醒（演示）
-[PASS 29] 设备心跳在线状态刷新 | BP-DEMO-002 online=true
-[PASS 30] 面试主链路 #1 最新血压未被改动 | 138/86
+[PASS 27] POST /api/iot/readings 模拟测量上报 | 200 | 152/96 | source=IOT:HTTP:BP-DEMO-002 | alert=BLOOD_PRESSURE_HIGH
+[PASS 28] 健康记录写入 MySQL 并刷新最新值缓存 | 152/96/88，IOT:HTTP:BP-DEMO-002
+[PASS 29] 演示阈值触发家属站内通知记录 | title=血压偏高阈值提醒（演示） | 通知数=1
+[PASS 30] iot/readings 零地址/端口/令牌/技术栈泄漏 | PASS
+[PASS 31] GET /api/health/elder/4/latest-blood-pressure 读到新值 | 152/96
+[PASS 32] POST /api/voice/query 读到新血压且带 AI 生成说明 | answer=最近一次血压为 152 比 96 毫米汞柱，测量时间 2026年12月30日 22:30。 | disclaimer=AI 生成说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据
+[PASS 33] voice/query 零地址/端口/令牌/技术栈泄漏 | PASS
+[PASS 34] GET /api/notifications?familyUserId=5 存在对应告警记录 | 匹配数=2 | title=血压偏高阈值提醒（演示）
+[PASS 35] 设备心跳在线状态刷新 | BP-DEMO-002 online=true
+[PASS 36] 面试主链路 #1 最新血压未被改动 | 138/86
 
-结论: PASS — 30 项功能硬验收全部通过；公网入口与写链路闭环正常，脱敏与 #1 基线保持。
+结论: PASS — 36 项功能硬验收全部通过；公网入口与写链路闭环正常，脱敏与 #1 基线保持。
 边界: 本脚本验证接口与源码契约；真机动画、TTS 与真机交互仍需小乐按报告 7 节实测。
