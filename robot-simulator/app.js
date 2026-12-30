@@ -7,10 +7,12 @@ let authPromise = null
 let lastHealth = null
 let lastVoice = null
 let lastBp = null
+let backendOk = false
+const medicalNote = () => (I18n.DICT[I18n.getLocale()] || I18n.DICT.zh).medicalDisclaimer
 
 const COPY = {
   zh: {
-    connecting: '正在连接服务…', connected: '服务已连接', unavailable: '服务暂不可用，请稍后重试。',
+    connecting: '正在连接服务…', connected: '演示服务正常', unavailable: '演示服务暂不可用，请稍后重试。',
     loadingHealth: '正在读取演示健康数据…', latestBp: '最近一次血压（语音查询目标）',
     measuredAt: '测量时间', source: '来源', unitBp: '毫米汞柱', unitBpm: '次/分', unitGlucose: '毫摩尔/升',
     healthFail: '健康数据读取失败，请稍后重试。', speakPrefix: '播报：',
@@ -23,7 +25,7 @@ const COPY = {
     callPlaceholder: '亲情通话为演示入口占位：未接通真实通话（防误触确认已生效）。'
   },
   en: {
-    connecting: 'Connecting to service…', connected: 'Service connected', unavailable: 'Service unavailable. Please try again later.',
+    connecting: 'Connecting to service…', connected: 'Demo service ready', unavailable: 'Demo service unavailable. Please try again later.',
     loadingHealth: 'Loading demo health records…', latestBp: 'Latest blood pressure (voice query target)',
     measuredAt: 'Measured at', source: 'Source', unitBp: 'mmHg', unitBpm: 'bpm', unitGlucose: 'mmol/L',
     healthFail: 'Failed to load health records. Please try again.', speakPrefix: 'Spoken reply: ',
@@ -81,9 +83,13 @@ async function api(path, options = {}) {
 async function checkBackend() {
   try {
     const data = await api('/system/ping')
-    setStatus(L('connected') + (I18n.isDebug() ? ` · ${data.mysql} · ${data.redis}` + (data.mysqlVersion ? ` (${data.mysqlVersion})` : '') : ''), 'ok')
-    return true
+    backendOk = data && data.mysql === 'UP' && data.redis === 'UP'
+    setStatus(backendOk
+      ? L('connected') + (I18n.isDebug() ? ` · ${data.mysql} · ${data.redis}` + (data.mysqlVersion ? ` (${data.mysqlVersion})` : '') : '')
+      : L('unavailable'), backendOk ? 'ok' : 'err')
+    return backendOk
   } catch (e) {
+    backendOk = false
     setStatus(L('unavailable') + (I18n.isDebug() ? ` · ${e.message}` : ''), 'err')
     return false
   }
@@ -106,13 +112,14 @@ function renderHealth() {
       <div class="hint">${L('latestBp')}</div>
       <div class="val">${bpText}</div>
       <div class="meta">${meta(bp)}</div>
+      <span class="medical-note">${medicalNote()}</span>
     </div>
     ${records.map(r => {
       const val = r.recordType === 'BLOOD_PRESSURE'
         ? `${r.systolic} / ${r.diastolic} ${unitBp}`
         : r.recordType === 'HEART_RATE' ? `${r.heartRate} ${L('unitBpm')}` : `${r.glucoseValue} ${L('unitGlucose')}`
       const type = I18n.loc('recordTypes', r.recordType)
-      return `<div class="record-item"><div style="font-size:22px;font-weight:800;">${type}：${val}</div><div class="meta">${meta(r)}</div></div>`
+      return `<div class="record-item"><div style="font-size:22px;font-weight:800;">${type}：${val}</div><div class="meta">${meta(r)}</div><span class="medical-note">${medicalNote()}</span></div>`
     }).join('')}`
 }
 
@@ -148,7 +155,7 @@ function renderVoice() {
   if (lastVoice) {
     result.style.display = 'block'
     const answer = I18n.locVoice(lastVoice.answer, lastBp)
-    result.textContent = L('speakPrefix') + answer + (I18n.isDebug() ? `\n[intent=${lastVoice.intent} · engine=${lastVoice.engine}]` : '')
+    result.innerHTML = `${L('speakPrefix')}${answer} <span class="medical-note">${medicalNote()}</span>` + (I18n.isDebug() ? `<br><small>[intent=${lastVoice.intent} · engine=${lastVoice.engine}]</small>` : '')
   } else if (result.style.display === 'block' && result.dataset.loading === '1') {
     result.textContent = L('asking')
   }
@@ -190,7 +197,9 @@ function applyLocale() {
   }
   if (lastHealth) renderHealth()
   renderVoice()
-  if (!$('statusLine').classList.contains('err')) setStatus(L('connected'), 'ok')
+  if (!$('statusLine').classList.contains('err')) {
+    setStatus(backendOk ? L('connected') : L('connecting'), backendOk ? 'ok' : '')
+  }
   updateClock()
 }
 $('voiceText').addEventListener('input', () => { $('voiceText').dataset.touched = '1' })

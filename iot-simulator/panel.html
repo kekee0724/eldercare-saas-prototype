@@ -83,6 +83,7 @@ button:disabled{opacity:.6;cursor:not-allowed}
 .auto-count{margin-left:auto;font-weight:700;color:#15479c;font-variant-numeric:tabular-nums}
 pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;margin:0;overflow:auto;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
 .muted{color:var(--muted);font-size:12px}
+.medical-note{display:inline-block;padding:3px 8px;border-radius:8px;background:#fff7e6;color:#9a5b00;font-size:12px;font-weight:600}
 .badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
 .badge.ok{background:#e6f7ef;color:#0b6d4b}.badge.warn{background:#fff3e0;color:#a35400}.badge.danger{background:#fee2e2;color:#b91c1c}
 .result-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:10px}
@@ -109,7 +110,7 @@ pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;margin:0;ov
       <div class="sub" data-i18n data-i18n-zh="选老人与设备 → 充气测量 → 上报 → 语音播报与家属通知（数据全虚构）" data-i18n-en="Select senior and device → Measure → Submit → Spoken reply and family alert (all fictional)">选老人与设备 → 充气测量 → 上报 → 语音播报与家属通知（数据全虚构）</div>
     </div>
     <div class="pills">
-      <span class="pill ok" id="pillBackend" data-i18n data-i18n-zh="服务已连接" data-i18n-en="Service connected">服务已连接</span>
+      <span class="pill ok" id="pillBackend">演示服务正常</span>
       <span class="pill gray" data-debug-only id="pillMqtt">MQTT</span>
       <span class="pill gray" data-debug-only data-i18n data-i18n-zh="纯标准库实现" data-i18n-en="Standard library only">纯标准库实现</span>
       <button class="lang-btn" data-lang-toggle data-i18n data-i18n-zh="切换英文" data-i18n-en="Switch to Chinese">切换英文</button>
@@ -189,6 +190,7 @@ pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;margin:0;ov
           <div class="line"><span data-i18n data-i18n-zh="阈值提醒" data-i18n-en="Threshold Alert">阈值提醒</span><strong id="resAlert">—</strong></div>
           <div class="line" data-debug-only><span>数据来源</span><strong id="resSource">—</strong></div>
           <div class="voice-line" id="resVoice" data-i18n data-i18n-zh="语音播报文本将在上报后自动刷新" data-i18n-en="Spoken reply will appear after submission">语音播报文本将在上报后自动刷新</div>
+          <div class="line"><span data-i18n data-i18n-zh="医疗边界" data-i18n-en="Medical boundary">医疗边界</span><span class="medical-note" data-i18n data-i18n-zh="模拟测量·演示数据·非医疗诊断" data-i18n-en="Simulated measurement · Demo data · Not medical diagnosis">模拟测量·演示数据·非医疗诊断</span></div>
         </div>
         <div class="muted" data-i18n data-i18n-zh="演示阈值：≥140/90 偏高，<90/60 偏低；提醒仅落家属站内通知，非真实推送。" data-i18n-en="Demo thresholds: ≥140/90 elevated, <90/60 low; alerts are saved as in-app family notifications only.">演示阈值：≥140/90 偏高，&lt;90/60 偏低；提醒仅落家属站内通知，非真实推送。</div>
       </div>
@@ -197,6 +199,7 @@ pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;margin:0;ov
         <h2><span data-i18n data-i18n-zh="设备在线状态与家属站内通知" data-i18n-en="Device Status & Family Notifications">设备在线状态与家属站内通知</span><small data-debug-only>心跳与站内通知</small></h2>
         <div class="status-list" id="deviceStatus"></div>
         <div style="font-weight:700;font-size:13px;margin:10px 0 6px" data-i18n data-i18n-zh="家属站内通知（最近 5 条）" data-i18n-en="Family In-App Notifications (Latest 5)">家属站内通知（最近 5 条）</div>
+        <span class="medical-note" data-i18n data-i18n-zh="模拟测量·演示数据·非医疗诊断" data-i18n-en="Simulated measurement · Demo data · Not medical diagnosis">模拟测量·演示数据·非医疗诊断</span>
         <pre id="notifications">加载中…</pre>
       </div>
 
@@ -222,7 +225,7 @@ const $ = id => document.getElementById(id);
 const I18n = window.ElderI18n;
 let PANEL = { elders: [], devices: [], presets: [], thresholds: {} };
 let measuring = false, autoTimer = null, autoLeft = 0;
-let lastSubmit = null, lastNotif = [], lastDevices = [], lastEvents = [];
+let lastSubmit = null, lastNotif = [], lastDevices = [], lastEvents = [], backendHealthy = null;
 
 const COPY = {
   zh: {
@@ -327,9 +330,9 @@ function notifContent(n){
   const dev = I18n.isDebug() ? n.content.match(/设备 ([^（]+)/)?.[1] : deviceLabel(n.content.match(/设备 ([^（]+)/)?.[1] || '');
   const when = String(m[5]).replace('T', ' ');
   if (I18n.getLocale() === 'zh') {
-    return `设备 ${dev} 上报血压 ${m[1]}/${m[2]} 毫米汞柱，${high ? '超过' : '低于'}演示阈值 ${m[3]}/${m[4]}；测量时间 ${when}。仅站内通知，非医疗诊断依据。`;
+    return `设备 ${dev} 上报血压 ${m[1]}/${m[2]} 毫米汞柱，${high ? '超过' : '低于'}演示阈值 ${m[3]}/${m[4]}；测量时间 ${when}。模拟测量·演示数据·非医疗诊断。`;
   }
-  return `Demo Monitor ${dev.replace(/\D/g, '') || '1'} reported ${m[1]}/${m[2]} mmHg, ${high ? 'above' : 'below'} the demo threshold ${m[3]}/${m[4]}. Measured at ${when}. In-app notification only, not a medical diagnosis.`;
+  return `Demo Monitor ${dev.replace(/\D/g, '') || '1'} reported ${m[1]}/${m[2]} mmHg, ${high ? 'above' : 'below'} the demo threshold ${m[3]}/${m[4]}. Measured at ${when}. Simulated measurement · Demo data · Not medical diagnosis.`;
 }
 
 function refresh(){
@@ -424,7 +427,7 @@ function measureCountdown(){
     }
   }, 100);
 }
-function selectedElder(){ return PANEL.elders.find(e => String(e.id) === String($('elderSelect').value)) || {name:'演示老人甲'}; }
+function selectedElder(){ return PANEL.elders.find(e => String(e.id) === String($('elderSelect').value)) || {name:'梁秀兰'}; }
 function selectedDevice(){ return PANEL.devices.find(d => d.deviceId === $('deviceSelect').value) || {deviceId:$('deviceSelect').value, model:'DEMO-BP-100'}; }
 
 function populate(){
@@ -483,6 +486,13 @@ $('normalReport').onclick = async() => { $('sysNum').value=128; $('diaNum').valu
 
 function applyLocale(){
   const c = L();
+  if (backendHealthy !== null) {
+    $('pillBackend').textContent = I18n.isDebug()
+      ? ('后端 8081 · ' + (backendHealthy ? 'UP' : 'DOWN'))
+      : (backendHealthy ? (I18n.getLocale()==='zh' ? '演示服务正常' : 'Demo service ready')
+                        : (I18n.getLocale()==='zh' ? '演示服务暂不可用' : 'Demo service unavailable'));
+    $('pillBackend').className = 'pill ' + (backendHealthy ? 'ok' : 'warn');
+  }
   $('unitBpLcd').textContent = c.bp; $('unitBpLcd2').textContent = c.bp;
   $('unitBpmLcd').textContent = c.bpm; $('unitCtrlBp').textContent = c.bp;
   $('unitCtrlBp2').textContent = c.bp; $('unitCtrlBpm').textContent = c.bpm;
@@ -513,10 +523,13 @@ function applyLocale(){
     await authHeaders();
     PANEL = await (await fetch('/iot-api/panel/config')).json();
     const health = await (await fetch('/iot-api/health')).json();
-    $('pillBackend').textContent = I18n.isDebug() ? ('后端 8081 · ' + (health.backend||'UP')) : (I18n.getLocale()==='zh' ? '服务已连接' : 'Service connected');
+    backendHealthy = !!(health && health.backend === 'UP');
     $('pillMqtt').textContent = 'MQTT ' + health.mqttPort;
     populate();
-  }catch(e){ $('resVoice').textContent = L().errorInit(e.message); }
+  }catch(e){
+    backendHealthy = false;
+    $('resVoice').textContent = L().errorInit(e.message);
+  }
   applyLocale(); await poll(); setInterval(poll, 8000);
 })();
 I18n.init();

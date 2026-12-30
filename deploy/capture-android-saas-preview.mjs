@@ -101,26 +101,26 @@ const screens = {
   org: screen('org', topbar('选择具体机构') + body(
     steps(2) +
     `<div class="h-title">选择社区养老站</div><div class="h-sub">下面是该类型的演示机构，请选择您所属机构或社区。</div>` +
-    infoCard('机构状态、租户标识与演示标记均来自公开只读接口；停用机构暂不能登录。') +
-    orgItems.map(o => `<div class="card org-item ${o.status !== 'ACTIVE' ? 'disabled' : ''}"><div class="row"><div class="t">${esc(o.displayName)}</div><div class="badge ${o.status !== 'ACTIVE' ? 'off' : ''}">${o.status === 'ACTIVE' ? '可登录' : '已停用'}</div></div><div class="d">所属社区/院区：${esc(o.communityLabel)}</div><div class="d muted">租户标识：${esc(o.tenantId)}</div><div class="d">${o.isDemo ? '演示机构 · 演示数据全部虚构' : '正式机构'}</div></div>`).join('') +
+    infoCard('机构状态与演示标记均来自真实接口；停用机构暂不能登录。') +
+    orgItems.map(o => `<div class="card org-item ${o.status !== 'ACTIVE' ? 'disabled' : ''}"><div class="row"><div class="t">${esc(o.displayName)}</div><div class="badge ${o.status !== 'ACTIVE' ? 'off' : ''}">${o.status === 'ACTIVE' ? '可登录' : '已停用'}</div></div><div class="d">所属社区/院区：${esc(o.communityLabel)}</div><div class="d">${o.isDemo ? '演示机构 · 演示数据全部虚构' : '正式机构'}</div></div>`).join('') +
     foot('切换机构会清除本机缓存并要求重新登录。')
   )),
   phone: screen('phone', topbar('手机号登录') + body(
     steps(3) +
     `<div class="h-title">输入手机号</div><div class="h-sub">选择${esc(login1.tenantName)}后，用演示手机号获取验证码登录。</div>` +
     infoCard(`登录会绑定您所选的机构。演示验证码固定为 ${esc(sms1.demoCode)}，由发码接口返回，仅演示机构可用。`) +
-    infoCard('生产环境需接入短信服务商下发真实验证码；当前未接通真实短信通道。', true) +
+    infoCard('生产环境需接入短信服务商下发真实验证码；当前仅演示机构可用固定演示码 ' + esc(sms1.demoCode) + '。', true) +
     `<div class="field"><div class="label">演示手机号</div><div class="value">${esc(sms1.maskedPhone?.replace('****', '0000') || '13800000001')}</div></div>` +
     bigBtn('获取验证码') +
     `<div class="btn out wechat">${icon('chat', 24, '#0B5A54')}<span>微信登录（演示绑定流程）</span></div>` +
-    `<div class="muted small">微信登录尚未接通，需要微信开放平台资质与 AppID 审核；入口仅演示绑定流程。</div>` +
+    `<div class="muted small">微信登录尚未接通，入口仅演示绑定流程，不会冒充已登录。</div>` +
     foot('演示手机号与验证码均为虚构，仅用于功能展示。')
   )),
   code: screen('code', topbar('输入验证码') + body(
     steps(3) +
     `<div class="h-title">输入 6 位验证码</div><div class="h-sub">请输入发码接口返回的演示验证码，完成机构绑定登录。</div>` +
-    infoCard(`机构：${esc(login1.tenantName)}（${esc(login1.tenantTypeName)}）· 租户标识：${esc(login1.tenantId)}`) +
-    infoCard(`演示验证码：${esc(sms1.demoCode)}（由发码接口返回；存 Redis 带过期与次数限制，错码或超次会真实拒绝）`, true) +
+    infoCard(`机构：${esc(login1.tenantName)}（${esc(login1.tenantTypeName)}）· 所属片区：${esc(login1.communityLabel)}`) +
+    infoCard(`演示验证码：${esc(sms1.demoCode)}（由发码接口返回；仅演示机构可用，生产短信服务商未接入，错码或超次会真实拒绝）`, true) +
     `<div class="field code-field"><div class="label">请输入验证码</div><div class="value code-value">${esc(DEMO_CODE)}</div></div>` +
     bigBtn(`登录并进入${esc(login1.tenantName)}`) +
     outBtn('重新获取验证码') +
@@ -128,38 +128,37 @@ const screens = {
     foot('演示验证码仅用于本演示环境，生产需接入短信服务商。')
   )),
   wechat: screen('wechat', topbar('微信登录 · 演示绑定流程') + body(
-    infoCard('微信登录尚未接通：真实 OAuth 需要微信开放平台资质、创建应用并通过 AppID 审核。这里仅演示绑定流程，不冒充已接通微信登录。', true) +
+    infoCard('微信登录尚未接通：这里仅演示绑定流程，不冒充已接通微信登录；需机构完成微信开放平台资质与审核后开放。', true) +
     `<div class="h-title">演示绑定流程</div>` +
-    infoCard(`第一步：已选择机构 ${esc(wechatPreview.displayName)}（${esc(wechatPreview.tenantId)}）`) +
-    infoCard('第二步：用演示手机号与验证码确认本机构身份') +
-    infoCard('第三步：预览预留的微信绑定字段，不签发真实登录令牌、不获取真实微信身份') +
-    infoCard(`绑定预览：${esc(wechatPreview.wechatOpenid)} / ${esc(wechatPreview.wechatUnionid)}`) +
-    infoCard('已确认：未接通微信登录，未签发登录令牌，未获取真实微信身份。', true) +
+    infoCard(`第一步：已选择机构 ${esc(login1.tenantName)}（${esc(login1.communityLabel)}）`) +
+    infoCard(`第二步：用演示手机号与验证码确认本机构身份（演示码 ${esc(DEMO_CODE)}，仅演示机构可用）`) +
+    infoCard('第三步：预览预留的微信绑定信息，不签发真实登录令牌、不获取真实微信身份') +
+    infoCard('已确认：演示绑定未接通，不签发登录令牌，无真实微信授权。', true) +
     outBtn('返回手机号登录') +
-    foot('未调用微信开放平台，未读取任何微信账号信息。')
+    foot('未调用微信开放平台，未读取任何微信账号信息；与网页端、助老机器人共用同一机构与流程口径。')
   )),
   home: screen('home', `<div class="hero"><div class="hero-top"><div class="brand-mark">${icon('health', 30, '#fff')}</div><div><h1>智慧养老助老机器人</h1><div class="sub">大字适老 · 一键查健康 · 防误触</div></div></div><div class="large-row"><span>大字模式</span><span class="sp"></span><small>已开启</small><span class="switch"><i></i></span></div></div>` + body(
-    `<div class="card status-card">${icon('check', 28, '#0F766E')}<span>服务已连接，可以正常使用</span></div>` +
-    `<div class="card identity"><div class="lab">所属机构与身份</div><div class="org-name">${esc(login1.tenantName)}</div><div class="d">所属社区/院区：${esc(login1.communityLabel)}</div><div class="d">租户类型：${esc(login1.tenantTypeName)}</div><div class="d">当前角色：${roleLabel(login1.role)}</div><div class="d muted">租户标识：${esc(login1.tenantId)}</div><div class="from">以上信息来自真实登录返回</div></div>` +
+    `<div class="card status-card">${icon('check', 28, '#0F766E')}<span>演示服务正常，可以正常使用</span></div>` +
+    `<div class="card identity"><div class="lab">所属机构与身份</div><div class="org-name">${esc(login1.tenantName)}</div><div class="d">所属社区/院区：${esc(login1.communityLabel)}</div><div class="d">机构类型：${esc(login1.tenantTypeName)}</div><div class="d">当前角色：${roleLabel(login1.role)}</div><div class="from">以上信息来自真实登录返回 · 演示数据</div></div>` +
     `<div class="section-label">常用功能</div>` +
     `<div class="card entry"><div class="ic amber">${icon('call', 32, '#B45309')}</div><div class="txt"><div class="t">亲情通话</div><div class="d">点击后需再确认一次，防止误触</div></div>${icon('chevron', 28, '#64748B')}</div>` +
     `<div class="card entry"><div class="ic teal">${icon('heart', 32, '#0F766E')}</div><div class="txt"><div class="t">健康记录</div><div class="d">查看最近血压与健康记录</div></div>${icon('chevron', 28, '#64748B')}</div>` +
     `<div class="card entry"><div class="ic teal">${icon('mic', 32, '#0F766E')}</div><div class="txt"><div class="t">语音助手</div><div class="d">说出来或打字，查最近血压</div></div>${icon('chevron', 28, '#64748B')}</div>` +
     outBtn('切换机构（清缓存重登）') +
     `<div class="logout">退出登录</div>` +
-    foot('演示数据全虚构 · 关键操作防误触')
+    foot('模拟测量·演示数据·非医疗诊断 · 关键操作防误触')
   )),
   switch: screen('switch', topbar('切换租户 · 真实数据对比') + body(
     `<div class="h-title">切换后数据随之变化</div><div class="h-sub">切换机构会清空本机缓存并重新登录；下列数字来自两个演示机构的真实返回。</div>` +
-    `<div class="card org-item"><div class="row"><div class="t">切换前：${esc(login1.tenantName)}</div><div class="badge">可登录</div></div><div class="d">租户标识：${esc(login1.tenantId)} · ${esc(login1.tenantTypeName)}</div><div class="d">老人：${esc(users1.slice(0, 2).map(u => u.name).join('、'))} 等 ${users1.length} 人</div><div class="d">最近血压：${bp1.systolic} / ${bp1.diastolic} mmHg</div><div class="d">订单：${esc(orders1.slice(0, 2).map(o => o.orderNo).join('、'))} 等 ${orders1.length} 笔</div></div>` +
+    `<div class="card org-item"><div class="row"><div class="t">切换前：${esc(login1.tenantName)}</div><div class="badge">可登录</div></div><div class="d">机构类型：${esc(login1.tenantTypeName)}</div><div class="d">老人：${esc(users1.slice(0, 2).map(u => u.name).join('、'))} 等 ${users1.length} 人</div><div class="d">最近血压：${bp1.systolic} / ${bp1.diastolic} mmHg（模拟测量·演示数据·非医疗诊断）</div><div class="d">订单：${esc(orders1.slice(0, 2).map(o => o.orderNo).join('、'))} 等 ${orders1.length} 笔</div></div>` +
     `<div class="switch-mid">↓ 清缓存 · 重新选机构登录 ↓</div>` +
-    `<div class="card org-item"><div class="row"><div class="t">切换后：${esc(login2.tenantName)}</div><div class="badge">可登录</div></div><div class="d">租户标识：${esc(login2.tenantId)} · ${esc(login2.tenantTypeName)}</div><div class="d">老人：${esc(users2.slice(0, 2).map(u => u.name).join('、'))} 等 ${users2.length} 人</div><div class="d">最近血压：${bp2.systolic} / ${bp2.diastolic} mmHg</div><div class="d">订单：${esc(orders2.slice(0, 2).map(o => o.orderNo).join('、'))} 等 ${orders2.length} 笔</div></div>` +
+    `<div class="card org-item"><div class="row"><div class="t">切换后：${esc(login2.tenantName)}</div><div class="badge">可登录</div></div><div class="d">机构类型：${esc(login2.tenantTypeName)}</div><div class="d">老人：${esc(users2.slice(0, 2).map(u => u.name).join('、'))} 等 ${users2.length} 人</div><div class="d">最近血压：${bp2.systolic} / ${bp2.diastolic} mmHg（模拟测量·演示数据·非医疗诊断）</div><div class="d">订单：${esc(orders2.slice(0, 2).map(o => o.orderNo).join('、'))} 等 ${orders2.length} 笔</div></div>` +
     infoCard(`不同机构的老人名单、血压和订单互不相通；第三演示机构 ${esc(sms3.displayName)} 暂无健康记录时会显示空状态，不会显示其他机构的数据。`) +
     `<div class="muted small">此提示来自真实服务校验；不编造隔离数据。</div>` +
     foot()
   )),
   disabled: screen('disabled', topbar('服务站暂停服务') + body(
-    `<div class="card warn-big"><div class="warn-ico">${icon('info', 56, '#B45309')}</div><div class="warn-title">${esc(disabled.json.message)}</div><div class="d">机构：旧演示社区养老站</div><div class="muted">已停止的机构不能查看记录。您可以重新选择其他正在服务的机构。</div></div>` +
+    `<div class="card warn-big"><div class="warn-ico">${icon('info', 56, '#B45309')}</div><div class="warn-title">${esc(disabled.json.message)}</div><div class="d">机构：和顺社区照护站</div><div class="muted">已停止的机构不能查看记录。您可以重新选择其他正在服务的机构。</div></div>` +
     infoCard('此提示来自真实服务校验，未显示任何技术细节。') +
     bigBtn('重新选择机构') +
     foot('提示文案面向老人展示，不含地址、端口或技术栈信息。')

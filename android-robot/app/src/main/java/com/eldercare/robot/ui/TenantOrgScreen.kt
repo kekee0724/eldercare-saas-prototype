@@ -59,7 +59,7 @@ fun TenantOrgScreen(
             verticalArrangement = Arrangement.spacedBy(tokens.SectionGap),
         ) {
             StepHeader(2, "选择$typeName", "下面是该类型的演示机构，请选择您所属机构或社区。")
-            InfoCard("机构状态、租户标识与演示标记均来自公开只读接口；停用机构暂不能登录。")
+            InfoCard("机构状态与演示标记均来自真实接口；停用机构暂不能登录。")
 
             if (state.errorMessage != null) {
                 ErrorCard(state.errorMessage!!)
@@ -96,8 +96,6 @@ fun TenantOrgScreen(
                         }
                         Spacer(Modifier.height(8.dp))
                         Text("所属社区/院区：${org.communityLabel}", style = MaterialTheme.typography.bodyMedium, color = tokens.Ink)
-                        Spacer(Modifier.height(4.dp))
-                        Text("租户标识：${org.tenantId}", style = MaterialTheme.typography.labelMedium, color = tokens.Muted)
                         Spacer(Modifier.height(4.dp))
                         Text(
                             if (org.isDemo) "演示机构 · 演示数据全部虚构" else "正式机构",

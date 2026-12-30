@@ -234,6 +234,8 @@ fun VoiceScreen(
                         color = tokens.Ink,
                         fontWeight = FontWeight.SemiBold,
                     )
+                    Spacer(Modifier.height(6.dp))
+                    Text("模拟测量·演示数据·非医疗诊断", style = MaterialTheme.typography.labelMedium, color = tokens.Warn)
                 }
             }
         }

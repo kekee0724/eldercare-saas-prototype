@@ -125,7 +125,7 @@ class SaasTenantSmsTest {
         mockMvc.perform(get("/api/auth/me").header("Authorization", "Bearer " + token2))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.tenantId").value("T-DEMO-002"))
-                .andExpect(jsonPath("$.data.tenantName").value("康宁养老机构"))
+                .andExpect(jsonPath("$.data.tenantName").value("松和长者颐养中心"))
                 .andExpect(jsonPath("$.data.tenantTypeName").value("养老机构"))
                 .andExpect(jsonPath("$.data.role").value("STAFF"));
 
@@ -135,8 +135,8 @@ class SaasTenantSmsTest {
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         String users3 = mockMvc.perform(get("/api/users").header("Authorization", "Bearer " + token3))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
-        assertThat(users1).contains("\"name\":\"演示老人甲\"", "DEMO-E-001").doesNotContain("DEMO2-E-001");
-        assertThat(users2).contains("\"name\":\"康宁演示老人甲\"", "DEMO2-E-001").doesNotContain("DEMO-E-001");
+        assertThat(users1).contains("\"name\":\"梁秀兰\"", "DEMO-E-001").doesNotContain("DEMO2-E-001");
+        assertThat(users2).contains("\"name\":\"顾秋兰\"", "DEMO2-E-001").doesNotContain("DEMO-E-001");
         assertThat(mapper.readTree(users3).path("data")).isEmpty();
 
         String bp1 = mockMvc.perform(get("/api/health/elder/1/latest-blood-pressure")

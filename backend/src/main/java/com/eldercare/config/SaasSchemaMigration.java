@@ -10,7 +10,8 @@ import java.util.Map;
 
 /**
  * 幂等多租户 SaaS 迁移：补齐微信绑定预留字段、公开演示目录表与双演示租户独立业务数据。
- * 只新增/补齐演示内容，不修改真实租户信息，也不覆盖平台管理员对租户状态的变更。
+ * P0 更名：榕安邻里照护站 / 松和长者颐养中心 / 邻悦居家照护服务社 / 和顺社区照护站；
+ * 幂等将既有演示库中的旧机构名与旧老人名更新为新名，不触碰 status / is_demo / 真实租户。
  */
 @Component
 public class SaasSchemaMigration implements ApplicationRunner {
@@ -57,6 +58,7 @@ public class SaasSchemaMigration implements ApplicationRunner {
         seedTenants();
         seedDirectory();
         seedAccounts();
+        renameExistingDemoRows();
         seedDemoTenantTwoData();
     }
 
@@ -75,34 +77,37 @@ public class SaasSchemaMigration implements ApplicationRunner {
                   (tenant_id, name, status, is_demo, contact_name, tenant_type, display_name,
                    demo_phone, demo_code, demo_role, demo_username, public_listed)
                 VALUES
-                  ('T-DEMO-002', '康宁养老机构演示租户', 'ACTIVE', 1, '演示 Coordinator',
-                   'CARE_FACILITY', '康宁养老机构', '13800000002', '246810', 'STAFF', 'demo2', 1),
-                  ('T-DEMO-003', '安悦居家服务商演示租户', 'ACTIVE', 1, '演示 Coordinator',
-                   'HOME_SERVICE', '安悦居家服务商', '13800000003', '246810', 'STAFF', 'demo3', 1),
-                  ('T-DEMO-DISABLED', '旧演示社区养老站（已停用）', 'DISABLED', 1, '演示 Coordinator',
-                   'COMMUNITY_STATION', '旧演示社区养老站', '13800000009', '246810', 'STAFF', 'demo_disabled', 1)
+                  ('T-DEMO-002', '松和长者颐养中心演示租户', 'ACTIVE', 1, '演示 Coordinator',
+                   'CARE_FACILITY', '松和长者颐养中心', '13800000002', '246810', 'STAFF', 'demo2', 1),
+                  ('T-DEMO-003', '邻悦居家照护服务社演示租户', 'ACTIVE', 1, '演示 Coordinator',
+                   'HOME_SERVICE', '邻悦居家照护服务社', '13800000003', '246810', 'STAFF', 'demo3', 1),
+                  ('T-DEMO-DISABLED', '和顺社区照护站（已停用）', 'DISABLED', 1, '演示 Coordinator',
+                   'COMMUNITY_STATION', '和顺社区照护站', '13800000009', '246810', 'STAFF', 'demo_disabled', 1)
                 """);
-        // 仅补齐既有演示租户的公开展示字段，不触碰 status / is_demo / name
+        // 幂等更名：只改演示租户的公开名称与演示联系字段，不触碰 status / is_demo
         jdbc.update("""
-                UPDATE sys_tenant SET tenant_type='COMMUNITY_STATION',
-                  display_name='青松社区养老站', demo_phone='13800000001', demo_code='246810',
+                UPDATE sys_tenant SET name='榕安邻里照护站演示租户', tenant_type='COMMUNITY_STATION',
+                  display_name='榕安邻里照护站', demo_phone='13800000001', demo_code='246810',
                   demo_role='STAFF', demo_username='demo', public_listed=1
                 WHERE tenant_id='T-DEMO-001'
                 """);
         jdbc.update("""
-                UPDATE sys_tenant SET tenant_type='CARE_FACILITY', display_name='康宁养老机构',
-                  demo_phone='13800000002', demo_code='246810', demo_role='STAFF', demo_username='demo2',
-                  public_listed=1 WHERE tenant_id='T-DEMO-002' AND public_listed=0
+                UPDATE sys_tenant SET name='松和长者颐养中心演示租户', tenant_type='CARE_FACILITY',
+                  display_name='松和长者颐养中心', demo_phone='13800000002', demo_code='246810',
+                  demo_role='STAFF', demo_username='demo2', public_listed=1
+                WHERE tenant_id='T-DEMO-002'
                 """);
         jdbc.update("""
-                UPDATE sys_tenant SET tenant_type='HOME_SERVICE', display_name='安悦居家服务商',
-                  demo_phone='13800000003', demo_code='246810', demo_role='STAFF', demo_username='demo3',
-                  public_listed=1 WHERE tenant_id='T-DEMO-003' AND public_listed=0
+                UPDATE sys_tenant SET name='邻悦居家照护服务社演示租户', tenant_type='HOME_SERVICE',
+                  display_name='邻悦居家照护服务社', demo_phone='13800000003', demo_code='246810',
+                  demo_role='STAFF', demo_username='demo3', public_listed=1
+                WHERE tenant_id='T-DEMO-003'
                 """);
         jdbc.update("""
-                UPDATE sys_tenant SET tenant_type='COMMUNITY_STATION', display_name='旧演示社区养老站',
-                  demo_phone='13800000009', demo_code='246810', demo_role='STAFF', demo_username='demo_disabled',
-                  public_listed=1 WHERE tenant_id='T-DEMO-DISABLED' AND public_listed=0
+                UPDATE sys_tenant SET name='和顺社区照护站（已停用）', tenant_type='COMMUNITY_STATION',
+                  display_name='和顺社区照护站', demo_phone='13800000009', demo_code='246810',
+                  demo_role='STAFF', demo_username='demo_disabled', public_listed=1
+                WHERE tenant_id='T-DEMO-DISABLED'
                 """);
     }
 
@@ -112,14 +117,30 @@ public class SaasSchemaMigration implements ApplicationRunner {
                   (tenant_id, tenant_type, type_name, display_name, community_label,
                    demo_phone, demo_code, demo_role, demo_username, public_listed, sort_order)
                 VALUES
-                  ('T-DEMO-001', 'COMMUNITY_STATION', '社区养老站', '青松社区养老站', '青松社区',
+                  ('T-DEMO-001', 'COMMUNITY_STATION', '社区养老站', '榕安邻里照护站', '榕安社区',
                    '13800000001', '246810', 'STAFF', 'demo', 1, 1),
-                  ('T-DEMO-002', 'CARE_FACILITY', '养老机构', '康宁养老机构', '康宁院区',
+                  ('T-DEMO-002', 'CARE_FACILITY', '养老机构', '松和长者颐养中心', '松和院区',
                    '13800000002', '246810', 'STAFF', 'demo2', 1, 2),
-                  ('T-DEMO-003', 'HOME_SERVICE', '居家服务商', '安悦居家服务商', '安悦服务片区',
+                  ('T-DEMO-003', 'HOME_SERVICE', '居家服务商', '邻悦居家照护服务社', '邻悦服务片区',
                    '13800000003', '246810', 'STAFF', 'demo3', 1, 3),
-                  ('T-DEMO-DISABLED', 'COMMUNITY_STATION', '社区养老站', '旧演示社区养老站', '旧演示社区',
+                  ('T-DEMO-DISABLED', 'COMMUNITY_STATION', '社区养老站', '和顺社区照护站', '和顺社区',
                    '13800000009', '246810', 'STAFF', 'demo_disabled', 1, 4)
+                """);
+        jdbc.update("""
+                UPDATE sys_tenant_directory SET type_name='社区养老站', display_name='榕安邻里照护站',
+                  community_label='榕安社区' WHERE tenant_id='T-DEMO-001'
+                """);
+        jdbc.update("""
+                UPDATE sys_tenant_directory SET type_name='养老机构', display_name='松和长者颐养中心',
+                  community_label='松和院区' WHERE tenant_id='T-DEMO-002'
+                """);
+        jdbc.update("""
+                UPDATE sys_tenant_directory SET type_name='居家服务商', display_name='邻悦居家照护服务社',
+                  community_label='邻悦服务片区' WHERE tenant_id='T-DEMO-003'
+                """);
+        jdbc.update("""
+                UPDATE sys_tenant_directory SET type_name='社区养老站', display_name='和顺社区照护站',
+                  community_label='和顺社区' WHERE tenant_id='T-DEMO-DISABLED'
                 """);
     }
 
@@ -128,10 +149,41 @@ public class SaasSchemaMigration implements ApplicationRunner {
         jdbc.update("""
                 INSERT IGNORE INTO sys_account (tenant_id, username, password_hash, role, status, display_name, phone)
                 VALUES
-                  ('T-DEMO-002', 'demo2', ?, 'STAFF', 'ACTIVE', '康宁演示业务账号', '13800000002'),
-                  ('T-DEMO-003', 'demo3', ?, 'STAFF', 'ACTIVE', '安悦演示业务账号', '13800000003'),
-                  ('T-DEMO-DISABLED', 'demo_disabled', ?, 'STAFF', 'DISABLED', '停用演示业务账号', '13800000009')
+                  ('T-DEMO-002', 'demo2', ?, 'STAFF', 'ACTIVE', '松和演示业务账号', '13800000002'),
+                  ('T-DEMO-003', 'demo3', ?, 'STAFF', 'ACTIVE', '邻悦演示业务账号', '13800000003'),
+                  ('T-DEMO-DISABLED', 'demo_disabled', ?, 'STAFF', 'DISABLED', '和顺演示业务账号', '13800000009')
                 """, DEMO_PASSWORD_HASH, DEMO_PASSWORD_HASH, DEMO_PASSWORD_HASH);
+        jdbc.update("UPDATE sys_account SET display_name='松和演示业务账号' WHERE tenant_id='T-DEMO-002' AND username='demo2'");
+        jdbc.update("UPDATE sys_account SET display_name='邻悦演示业务账号' WHERE tenant_id='T-DEMO-003' AND username='demo3'");
+        jdbc.update("UPDATE sys_account SET display_name='和顺演示业务账号' WHERE tenant_id='T-DEMO-DISABLED' AND username='demo_disabled'");
+    }
+
+    /** 幂等迁移线上既有演示库：旧机构名/旧老人名一次性换成新名，真实租户绝不被触碰。 */
+    private void renameExistingDemoRows() {
+        Map<String, String> oneNames = Map.of(
+                "演示老人甲", "梁秀兰", "演示家属乙", "梁志远", "演示护理员丙", "陈素琴",
+                "演示老人丁", "郑瑞昌", "演示家属戊", "郑海燕");
+        oneNames.forEach((oldName, newName) ->
+                jdbc.update("UPDATE sys_user SET name=? WHERE tenant_id='T-DEMO-001' AND name=?", newName, oldName));
+        jdbc.update("UPDATE sys_user SET name='邱国安', address='榕安社区 3 号楼 301' WHERE tenant_id='T-DEMO-001' AND id=6");
+        jdbc.update("UPDATE sys_user SET name='邱文静', address='榕安社区 3 号楼 301' WHERE tenant_id='T-DEMO-001' AND id=7");
+
+        Map<String, String> twoNames = Map.of(
+                "康宁演示老人甲", "顾秋兰", "康宁演示家属乙", "顾明轩",
+                "康宁演示护理员丙", "林晓燕", "康宁演示老人丁", "许玉琴");
+        twoNames.forEach((oldName, newName) ->
+                jdbc.update("UPDATE sys_user SET name=? WHERE tenant_id='T-DEMO-002' AND name=?", newName, oldName));
+        jdbc.update("UPDATE sys_user SET name='许建平', address='松和院区 2 号楼 202' WHERE tenant_id='T-DEMO-002' AND id=105");
+
+        for (String table : List.of("sys_user", "service_order", "appointment")) {
+            jdbc.update("UPDATE " + table + " SET address=REPLACE(REPLACE(address, "
+                    + "'演示小区 1 号楼 101', '榕安社区 1 号楼 101'), "
+                    + "'演示小区 2 号楼 202', '榕安社区 2 号楼 202') WHERE tenant_id='T-DEMO-001'");
+            jdbc.update("UPDATE " + table + " SET address=REPLACE(address, "
+                    + "'演示服务站 A', '榕安邻里照护站') WHERE tenant_id='T-DEMO-001'");
+            jdbc.update("UPDATE " + table + " SET address=REPLACE(address, "
+                    + "'康宁院区 1 号楼 101', '松和院区 1 号楼 101') WHERE tenant_id='T-DEMO-002'");
+        }
     }
 
     /** 第二个演示租户的独立虚构业务数据；ID 从 101 起，与 T-DEMO-001 完全隔离。 */
@@ -141,10 +193,11 @@ public class SaasSchemaMigration implements ApplicationRunner {
 
         jdbc.update("""
                 INSERT IGNORE INTO sys_user (id, name, role, contact_code, address, remark, tenant_id) VALUES
-                (101, '康宁演示老人甲', 'ELDER', 'DEMO2-E-001', '康宁院区 1 号楼 101', '虚构演示数据', 'T-DEMO-002'),
-                (102, '康宁演示家属乙', 'FAMILY', 'DEMO2-F-001', '康宁院区 1 号楼 101', '虚构演示数据', 'T-DEMO-002'),
-                (103, '康宁演示护理员丙', 'CAREGIVER', 'DEMO2-C-001', '康宁养老机构', '虚构演示数据', 'T-DEMO-002'),
-                (104, '康宁演示老人丁', 'ELDER', 'DEMO2-E-002', '康宁院区 2 号楼 202', '虚构演示数据', 'T-DEMO-002')
+                (101, '顾秋兰', 'ELDER', 'DEMO2-E-001', '松和院区 1 号楼 101', '虚构演示数据', 'T-DEMO-002'),
+                (102, '顾明轩', 'FAMILY', 'DEMO2-F-001', '松和院区 1 号楼 101', '虚构演示数据', 'T-DEMO-002'),
+                (103, '林晓燕', 'CAREGIVER', 'DEMO2-C-001', '松和长者颐养中心', '虚构演示数据', 'T-DEMO-002'),
+                (104, '许玉琴', 'ELDER', 'DEMO2-E-002', '松和院区 2 号楼 202', '虚构演示数据', 'T-DEMO-002'),
+                (105, '许建平', 'FAMILY', 'DEMO2-F-002', '松和院区 2 号楼 202', '虚构演示数据', 'T-DEMO-002')
                 """);
         jdbc.update("""
                 INSERT IGNORE INTO health_record
@@ -158,13 +211,13 @@ public class SaasSchemaMigration implements ApplicationRunner {
         jdbc.update("""
                 INSERT IGNORE INTO service_order
                   (id, order_no, family_user_id, elder_user_id, caregiver_user_id, service_type, time_slot, address, status, remark, tenant_id) VALUES
-                (101, 'EC2-20261230-0001', 102, 101, 103, '康复理疗', '2026-12-30 15:00-16:00', '康宁院区 1 号楼 101', 'IN_SERVICE', '虚构演示订单', 'T-DEMO-002'),
-                (102, 'EC2-20261231-0002', 102, 101, NULL, '血压巡检', '2026-12-31 09:00-10:00', '康宁院区 1 号楼 101', 'PENDING', '虚构演示订单', 'T-DEMO-002')
+                (101, 'EC2-20261230-0001', 102, 101, 103, '康复理疗', '2026-12-30 15:00-16:00', '松和院区 1 号楼 101', 'IN_SERVICE', '虚构演示订单', 'T-DEMO-002'),
+                (102, 'EC2-20261231-0002', 102, 101, NULL, '血压巡检', '2026-12-31 09:00-10:00', '松和院区 1 号楼 101', 'PENDING', '虚构演示订单', 'T-DEMO-002')
                 """);
         jdbc.update("""
                 INSERT IGNORE INTO appointment
                   (id, request_key, elder_user_id, family_user_id, service_type, service_date, time_slot, address, remark, status, tenant_id) VALUES
-                (101, 'demo2-key-001', 101, 102, '康复理疗', '2026-12-31', '10:00-11:00', '康宁院区 1 号楼 101', '虚构演示预约', 'BOOKED', 'T-DEMO-002')
+                (101, 'demo2-key-001', 101, 102, '康复理疗', '2026-12-31', '10:00-11:00', '松和院区 1 号楼 101', '虚构演示预约', 'BOOKED', 'T-DEMO-002')
                 """);
         jdbc.update("""
                 INSERT IGNORE INTO care_task

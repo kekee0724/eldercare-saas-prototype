@@ -14,11 +14,11 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms))
 
 const PAGES = [
   { id: '00-site-home', path: '/', mobile: false, ready: '让科技守护每一位长辈的日常照护', readyEn: 'Technology that cares for every senior' },
-  { id: '01-h5-home', path: '/app/#/pages/index/index', mobile: true, ready: '演示老人甲', readyEn: 'Demo Senior A' },
+  { id: '01-h5-home', path: '/app/#/pages/index/index', mobile: true, ready: '梁秀兰', readyEn: 'Liang Xiulan' },
   { id: '02-h5-appointment', path: '/app/#/pages/family/appointment', mobile: true, ready: '家属上门服务预约', readyEn: 'Book a Home Visit' },
   { id: '03-h5-orders', path: '/app/#/pages/family/orders', mobile: true, ready: '服务订单列表', readyEn: 'Service Orders' },
   { id: '04-h5-order-detail', path: '/app/#/pages/family/order-detail', mobile: true, ready: '订单详情', readyEn: 'Order Details' },
-  { id: '05-h5-health', path: '/app/#/pages/family/health', mobile: true, ready: '演示老人甲', readyEn: 'Demo Senior A' },
+  { id: '05-h5-health', path: '/app/#/pages/family/health', mobile: true, ready: '梁秀兰', readyEn: 'Liang Xiulan' },
   { id: '06-h5-tasks', path: '/app/#/pages/caregiver/tasks', mobile: true, ready: '护理员工作台', readyEn: 'Caregiver Workspace' },
   { id: '07-h5-task-record', path: '/app/#/pages/caregiver/task-record', mobile: true, ready: '提交服务记录', readyEn: 'Submit Care Record' },
   { id: '08-robot-home', path: '/robot/', mobile: false, click: null, ready: '亲情通话', readyEn: 'Family Call' },

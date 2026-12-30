@@ -49,17 +49,16 @@ fun WechatDemoScreen(
                 .padding(horizontal = tokens.ScreenPadding, vertical = tokens.ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(tokens.SectionGap),
         ) {
-            InfoCard("微信登录尚未接通：真实 OAuth 需要微信开放平台资质、创建应用并通过 AppID 审核。这里仅演示绑定流程，不冒充已接通微信登录。", warn = true)
+            InfoCard("微信登录尚未接通：这里仅演示绑定流程，不冒充已接通微信登录；需机构完成微信开放平台资质与审核后开放。", warn = true)
             Text("演示绑定流程", style = MaterialTheme.typography.titleLarge, color = tokens.Ink)
-            InfoCard("第一步：已选择机构 ${tenant.displayName}（${tenant.tenantId}）")
-            InfoCard("第二步：用演示手机号与验证码确认本机构身份")
-            InfoCard("第三步：预览预留的微信绑定字段，不签发真实登录令牌、不获取真实微信身份")
+            InfoCard("第一步：已选择机构 ${tenant.displayName}（${tenant.communityLabel}）")
+            InfoCard("第二步：用演示手机号与验证码确认本机构身份（演示码 ${tenant.demoCode ?: "246810"}，仅演示机构可用）")
+            InfoCard("第三步：预览预留的微信绑定信息，不签发真实登录令牌、不获取真实微信身份")
             if (state.errorMessage != null) ErrorCard(state.errorMessage!!, state.errorSource)
 
             if (preview != null) {
                 InfoCard("绑定预览（仅演示）：${preview.notice}")
-                InfoCard("预留字段：wechat_openid = ${preview.wechatOpenid}\nwechat_unionid = ${preview.wechatUnionid}")
-                InfoCard("已确认：connected = false，demoOnly = true，无真实微信授权。", warn = true)
+                InfoCard("已确认：演示绑定未接通，不签发登录令牌，无真实微信授权。", warn = true)
             } else {
                 PrimaryButton("用演示验证码预览绑定", enabled = !state.loading) {
                     login.wechatDemoBind(tenant)
@@ -67,7 +66,7 @@ fun WechatDemoScreen(
             }
             SecondaryButton("返回手机号登录") { onGoPhoneLogin() }
             Text(
-                UserFacingError.SOURCE_PREVIEW + "；后端已预留 wechat_openid、wechat_unionid 字段与绑定接口骨架。",
+                UserFacingError.SOURCE_PREVIEW + "；与网页端、助老机器人共用同一机构与流程口径。",
                 style = MaterialTheme.typography.labelMedium,
                 color = tokens.Muted,
             )

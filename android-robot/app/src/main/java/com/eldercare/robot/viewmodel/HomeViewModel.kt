@@ -61,7 +61,7 @@ class HomeViewModel @Inject constructor(
                             role = me?.role ?: session.role,
                         ),
                         connected = ok,
-                        message = if (ok) "服务已连接，可以正常使用" else UserFacingError.GENERIC_MESSAGE,
+                        message = if (ok) "演示服务正常，可以正常使用" else UserFacingError.GENERIC_MESSAGE,
                     )
                 }
             } catch (error: Exception) {

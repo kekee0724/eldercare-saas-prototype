@@ -61,9 +61,9 @@ fun SmsCodeScreen(
             verticalArrangement = Arrangement.spacedBy(tokens.SectionGap),
         ) {
             StepHeader(3, "输入 6 位验证码", "请输入发码接口返回的演示验证码，完成机构绑定登录。")
-            InfoCard("机构：${tenant.displayName}（${tenant.tenantTypeName}）· 租户标识：${tenant.tenantId}")
+            InfoCard("机构：${tenant.displayName}（${tenant.tenantTypeName}）· 所属片区：${tenant.communityLabel}")
             InfoCard(
-                "演示验证码：${state.demoCodeHint ?: "246810"}（由发码接口返回；存 Redis 带过期与次数限制，错码或超次会真实拒绝）",
+                "演示验证码：${state.demoCodeHint ?: "246810"}（由发码接口返回；仅演示机构可用，生产短信服务商未接入，错码或超次会真实拒绝）",
                 warn = true,
             )
             OutlinedTextField(

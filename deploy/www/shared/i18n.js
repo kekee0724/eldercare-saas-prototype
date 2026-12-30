@@ -60,10 +60,18 @@
       recordTypes: { BLOOD_PRESSURE: '血压', HEART_RATE: '心率', BLOOD_GLUCOSE: '血糖' },
       sources: { 'H5_DEMO': '手机上报', 'DEMO': '演示数据', 'IOT:MQTT:BP-DEMO-001': '血压计上报', 'IOT:MQTT:BP-DEMO-002': '血压计上报', 'IOT:HTTP:BP-DEMO-001': '血压计上报', 'IOT:HTTP:BP-DEMO-002': '血压计上报' },
       names: {
-        '演示老人甲': '演示老人甲', '演示老人乙': '演示老人乙', '演示老人丁': '演示老人丁',
-        '演示家属乙': '演示家属乙', '演示家属戊': '演示家属戊', '演示护理员丙': '演示护理员丙'
+        '梁秀兰': '梁秀兰', '梁志远': '梁志远', '陈素琴': '陈素琴',
+        '郑瑞昌': '郑瑞昌', '郑海燕': '郑海燕', '邱国安': '邱国安', '邱文静': '邱文静',
+        '顾秋兰': '顾秋兰', '顾明轩': '顾明轩', '林晓燕': '林晓燕',
+        '许玉琴': '许玉琴', '许建平': '许建平'
       },
-      addresses: { '演示小区 1 号楼 101': '演示小区 1 号楼 101', '演示小区 2 号楼 202': '演示小区 2 号楼 202', '演示服务站 A': '演示服务站 A', '演示地址': '演示地址' },
+      addresses: {
+        '榕安社区 1 号楼 101': '榕安社区 1 号楼 101', '榕安社区 2 号楼 202': '榕安社区 2 号楼 202',
+        '榕安社区 3 号楼 301': '榕安社区 3 号楼 301', '榕安邻里照护站': '榕安邻里照护站',
+        '松和院区 1 号楼 101': '松和院区 1 号楼 101', '松和院区 2 号楼 202': '松和院区 2 号楼 202',
+        '松和长者颐养中心': '松和长者颐养中心'
+      },
+      medicalDisclaimer: '模拟测量·演示数据·非医疗诊断',
       notes: {
         '虚构演示数据': '虚构演示数据', '虚构演示订单': '虚构演示订单', '虚构演示预约': '虚构演示预约',
         '已完成上门护理，测量生命体征并叮嘱按时用药': '已完成上门护理，测量生命体征并叮嘱按时用药',
@@ -86,10 +94,21 @@
       recordTypes: { BLOOD_PRESSURE: 'Blood Pressure', HEART_RATE: 'Heart Rate', BLOOD_GLUCOSE: 'Blood Glucose' },
       sources: { 'H5_DEMO': 'App Submission', 'DEMO': 'Demo Record', 'IOT:MQTT:BP-DEMO-001': 'Monitor Reading', 'IOT:MQTT:BP-DEMO-002': 'Monitor Reading', 'IOT:HTTP:BP-DEMO-001': 'Monitor Reading', 'IOT:HTTP:BP-DEMO-002': 'Monitor Reading' },
       names: {
-        '演示老人甲': 'Demo Senior A', '演示老人乙': 'Demo Senior B', '演示老人丁': 'Demo Senior D',
-        '演示家属乙': 'Demo Family B', '演示家属戊': 'Demo Family E', '演示护理员丙': 'Demo Caregiver C'
+        '梁秀兰': 'Liang Xiulan', '梁志远': 'Liang Zhiyuan', '陈素琴': 'Chen Suqin',
+        '郑瑞昌': 'Zheng Ruichang', '郑海燕': 'Zheng Haiyan', '邱国安': 'Qiu Guoan', '邱文静': 'Qiu Wenjing',
+        '顾秋兰': 'Gu Qiulan', '顾明轩': 'Gu Mingxuan', '林晓燕': 'Lin Xiaoyan',
+        '许玉琴': 'Xu Yuqin', '许建平': 'Xu Jianping'
       },
-      addresses: { '演示小区 1 号楼 101': 'Demo Community, Bldg 1, Unit 101', '演示小区 2 号楼 202': 'Demo Community, Bldg 2, Unit 202', '演示服务站 A': 'Demo Service Station A', '演示地址': 'Demo Address' },
+      addresses: {
+        '榕安社区 1 号楼 101': 'Rong’an Community, Bldg 1, Unit 101',
+        '榕安社区 2 号楼 202': 'Rong’an Community, Bldg 2, Unit 202',
+        '榕安社区 3 号楼 301': 'Rong’an Community, Bldg 3, Unit 301',
+        '榕安邻里照护站': 'Rong’an Neighbourhood Care Station',
+        '松和院区 1 号楼 101': 'Songhe Campus, Bldg 1, Unit 101',
+        '松和院区 2 号楼 202': 'Songhe Campus, Bldg 2, Unit 202',
+        '松和长者颐养中心': 'Songhe Senior Care Centre'
+      },
+      medicalDisclaimer: 'Simulated measurement · Demo data · Not medical diagnosis',
       notes: {
         '虚构演示数据': 'Fictional demo data', '虚构演示订单': 'Fictional demo order', '虚构演示预约': 'Fictional demo booking',
         '已完成上门护理，测量生命体征并叮嘱按时用药': 'Home care completed; vital signs checked and medication reminders given',

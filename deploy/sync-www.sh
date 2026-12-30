@@ -18,5 +18,7 @@ for ID in 01-h5-home 02-h5-appointment 03-h5-orders 06-h5-tasks 10-robot-voice 1
   cp "$REPO/docs/screenshots/i18n/$ID-zh.png" "$WWW/site/shots/"
   cp "$REPO/docs/screenshots/i18n/$ID-en.png" "$WWW/site/shots/"
 done
+cp "$REPO/android-robot/app/build/outputs/apk/debug/app-debug.apk" "$WWW/download/eldercare-robot-2.0.0.apk"
 cp "$REPO/android-robot/app/build/outputs/apk/debug/app-debug.apk" "$WWW/download/eldercare-robot-1.0.0.apk"
 echo "www synced: site / h5 / robot / iot / download / shared ($(ls "$WWW/site/shots" | wc -l | tr -d ' ') bilingual shots)"
+echo "apk sha256: $(shasum -a 256 "$WWW/download/eldercare-robot-2.0.0.apk" | awk '{print $1}')"

@@ -62,7 +62,7 @@ fun PhoneLoginScreen(
         ) {
             StepHeader(3, "输入手机号", "选择${tenant.displayName}后，用演示手机号获取验证码登录。")
             InfoCard("登录会绑定您所选的机构。演示验证码固定为 ${tenant.demoCode ?: "246810"}，由发码接口返回，仅演示机构可用。")
-            InfoCard("生产环境需接入短信服务商下发真实验证码；当前未接通真实短信通道。", warn = true)
+            InfoCard("生产环境需接入短信服务商下发真实验证码；当前仅演示机构可用固定演示码 ${tenant.demoCode ?: "246810"}。", warn = true)
 
             OutlinedTextField(
                 value = state.phone,
@@ -89,7 +89,7 @@ fun PhoneLoginScreen(
                 Text("微信登录（演示绑定流程）", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = tokens.BrandDark)
             }
             Text(
-                "微信登录尚未接通，需要微信开放平台资质与 AppID 审核；入口仅演示绑定流程。",
+                "微信登录尚未接通，入口仅演示绑定流程，不会冒充已登录。",
                 style = MaterialTheme.typography.labelMedium,
                 color = tokens.Muted,
             )

@@ -50,8 +50,8 @@ echo
 
 section "4. APK 下载页与 SHA256 校验"
 echo "GET /download/ -> $(status "$BASE/download/")"
-curl -sS "$BASE/download/eldercare-robot-1.0.0.apk" -o "$DEMO/downloaded.apk"
-echo "GET /download/eldercare-robot-1.0.0.apk -> $(shasum -a 256 "$DEMO/downloaded.apk" | awk '{print $1}')"
+curl -sS "$BASE/download/eldercare-robot-2.0.0.apk" -o "$DEMO/downloaded.apk"
+echo "GET /download/eldercare-robot-2.0.0.apk -> $(shasum -a 256 "$DEMO/downloaded.apk" | awk '{print $1}')"
 echo "source APK SHA256            -> $(shasum -a 256 "$REPO/android-robot/app/build/outputs/apk/debug/app-debug.apk" | awk '{print $1}')"
 echo "GET /download/qr.svg -> $(status "$BASE/download/qr.svg")"
 

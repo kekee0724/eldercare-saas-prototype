@@ -2,18 +2,25 @@
 import { ref, onMounted } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { api, HealthRecord } from '../../api/endpoints'
+import { requireSession, getTenantUsers } from '../../api/session'
 import { elderMode } from '../../api/elder-mode'
-import { t, isDebug, mapValue, setNavTitle } from '../../i18n'
+import { t, locale, isDebug, mapValue, setNavTitle } from '../../i18n'
 import ElderToggle from '../../components/ElderToggle.vue'
 import LangToggle from '../../components/LangToggle.vue'
+import IdentityBar from '../../components/IdentityBar.vue'
+import DemoName from '../../components/DemoName.vue'
+import MedicalNote from '../../components/MedicalNote.vue'
 
 const records = ref<HealthRecord[]>([])
 const loading = ref(true)
 const error = ref('')
 const message = ref('')
+const readback = ref('')
 const sys = ref('')
 const dia = ref('')
+const submitting = ref(false)
 const debug = isDebug()
+const users = ref(getTenantUsers())
 
 function display(r: HealthRecord) {
   if (r.recordType === 'BLOOD_PRESSURE') return `${r.systolic} / ${r.diastolic} ${t('health.unitBp')}`
@@ -22,35 +29,47 @@ function display(r: HealthRecord) {
 }
 
 async function load() {
+  if (!requireSession()) return
   loading.value = true
   error.value = ''
   try {
-    records.value = await api.healthRecords(1)
+    users.value = getTenantUsers()
+    records.value = users.value.empty ? [] : await api.healthRecords(users.value.elderId)
   } catch (e: any) {
-    error.value = t('health.loadFail')
+    error.value = t('health.loadFail') + (debug ? ': ' + (e?.message || '') : '')
   } finally {
     loading.value = false
   }
 }
 
 async function report() {
+  if (submitting.value || users.value.empty) return
   message.value = ''
+  readback.value = ''
   error.value = ''
   if (!sys.value || !dia.value) {
     error.value = t('health.validation')
     return
   }
+  submitting.value = true
+  const sentSys = sys.value
+  const sentDia = dia.value
   try {
-    await api.reportHealth({
-      elderUserId: 1, recordType: 'BLOOD_PRESSURE',
-      systolic: Number(sys.value), diastolic: Number(dia.value), source: 'H5_DEMO'
+    const created = await api.reportHealth({
+      elderUserId: users.value.elderId, recordType: 'BLOOD_PRESSURE',
+      systolic: Number(sentSys), diastolic: Number(sentDia), source: 'H5_DEMO'
     })
+    await load()
+    const confirmed = records.value.find(r => r.id === created.id)
+    readback.value = `${t('health.unitBp')} ${confirmed?.systolic ?? created.systolic} / ${confirmed?.diastolic ?? created.diastolic} · ${confirmed?.measuredAt || created.measuredAt}`
     message.value = t('health.success')
     sys.value = ''
     dia.value = ''
-    await load()
   } catch (e: any) {
-    error.value = t('health.fail')
+    // 失败保留已填写内容
+    error.value = t('health.fail') + (debug ? ': ' + (e?.message || '') : '')
+  } finally {
+    submitting.value = false
   }
 }
 
@@ -61,10 +80,15 @@ onMounted(load)
 <template>
   <view :class="['page-wrap', { 'elder-mode': elderMode.enabled }]">
     <LangToggle />
+    <IdentityBar />
     <ElderToggle />
     <view class="card">
-      <text class="title">{{ t('health.title') }}</text>
+      <view class="row">
+        <text class="title" style="margin:0">{{ t('health.title') }}</text>
+        <DemoName :name="users.elderName || ''" />
+      </view>
       <text class="subtitle">{{ t('health.subtitle') }}</text>
+      <MedicalNote />
     </view>
 
     <view v-if="loading" class="card loading-box">{{ t('common.loading') }}</view>
@@ -73,14 +97,14 @@ onMounted(load)
     <view v-for="r in records" :key="r.id" class="card">
       <view class="row">
         <text class="rec-type">{{ mapValue('recordTypes', r.recordType) }}</text>
-        <text v-if="debug" class="badge">{{ r.source }}</text>
-        <text v-else class="subtitle">{{ mapValue('sources', r.source) }}</text>
+        <text class="subtitle">{{ mapValue('sources', r.source) }}</text>
       </view>
       <text class="big-value">{{ display(r) }}</text>
       <text class="subtitle">{{ t('health.recordTime', { time: r.measuredAt }) }}</text>
+      <MedicalNote />
     </view>
 
-    <view class="card">
+    <view v-if="!users.empty" class="card">
       <text class="title">{{ t('health.quickReport') }}</text>
       <view class="row">
         <view class="field" style="flex:1;">
@@ -92,8 +116,12 @@ onMounted(load)
           <input class="input" v-model="dia" type="number" :placeholder="t('health.diastolicPlaceholder')" />
         </view>
       </view>
-      <view class="btn" @click="report">{{ t('health.submitBp') }}</view>
-      <view v-if="message" class="voice-result">{{ message }}</view>
+      <view class="btn" :class="{ disabled: submitting }" @click="report">
+        {{ submitting ? t('common.submitting') : t('health.submitBp') }}
+      </view>
+      <view v-if="readback" class="voice-result">{{ locale === 'zh' ? '已回读记录：' : 'Read back: ' }}{{ readback }}</view>
+      <view v-if="message" class="voice-result">{{ message }}<MedicalNote /></view>
+      <MedicalNote />
     </view>
   </view>
 </template>
@@ -101,4 +129,5 @@ onMounted(load)
 <style scoped>
 .rec-type { font-size: var(--fs-title); font-weight: 700; }
 .voice-result { margin-top: 12px; background: #EAF6F3; padding: 12px; border-radius: 10px; }
+.btn.disabled { opacity: .6; }
 </style>

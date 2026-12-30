@@ -322,7 +322,7 @@ class ElderCareIntegrationTest {
     @Test
     void mybatisPlusBaseMapperAndXmlComplexSqlCoexist() {
         // BaseMapper 通用查询（MyBatis-Plus）
-        assertThat(userMapper.selectById(1L).getName()).isEqualTo("演示老人甲");
+        assertThat(userMapper.selectById(1L).getName()).isEqualTo("梁秀兰");
         assertThat(userMapper.selectById(1L).getTenantId()).isEqualTo("T-DEMO-001");
         // 手写 XML 复杂 SQL（动态 WHERE + 子查询）
         assertThat(userMapper.list("ELDER", null)).hasSize(2);

@@ -60,6 +60,7 @@
     .record-item .val { font-size: 30px; font-weight: 800; color: var(--brand); }
     .record-item .meta { font-size: 16px; color: var(--sub); margin-top: 4px; }
     .voice-result { background: #E7F5EE; border-left: 8px solid var(--brand); border-radius: 12px; padding: 16px; font-size: 22px; line-height: 1.5; font-weight: 700; }
+    .medical-note { display: inline-block; margin-top: 8px; padding: 4px 10px; border-radius: 8px; background: #FFF7E6; color: #9A5B00; font-size: 14px; font-weight: 600; }
     .voice-input { width: 100%; min-height: 60px; border: 3px solid var(--border); border-radius: 12px; padding: 10px 14px; font-size: 20px; }
     .hint { font-size: 15px; color: var(--sub); line-height: 1.5; }
     .back-btn { background: none; border: none; color: var(--brand); font-size: 18px; font-weight: 700; cursor: pointer; text-align: left; padding: 0; }
@@ -108,6 +109,7 @@
       <div class="panel" id="panel-health">
         <button class="back-btn" data-back="true" data-i18n data-i18n-zh="← 返回首页" data-i18n-en="← Back to Home">← 返回首页</button>
         <div style="font-size:26px;font-weight:800;" data-i18n data-i18n-zh="健康记录（大字版）" data-i18n-en="Health Records (Large Print)">健康记录（大字版）</div>
+        <span class="medical-note" data-i18n data-i18n-zh="模拟测量·演示数据·非医疗诊断" data-i18n-en="Simulated measurement · Demo data · Not medical diagnosis">模拟测量·演示数据·非医疗诊断</span>
         <div id="healthList"></div>
         <button class="big-btn secondary" id="btn-health-refresh" data-i18n data-i18n-zh="刷新健康数据" data-i18n-en="Refresh Health Records">刷新健康数据</button>
       </div>

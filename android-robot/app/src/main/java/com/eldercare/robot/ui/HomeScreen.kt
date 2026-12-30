@@ -225,10 +225,8 @@ fun HomeScreen(
                             Text("租户类型：${activeSession.tenantTypeName}", style = MaterialTheme.typography.bodyMedium, color = tokens.Ink)
                             Spacer(Modifier.height(4.dp))
                             Text("当前角色：${roleLabel(activeSession.role)}", style = MaterialTheme.typography.bodyMedium, color = tokens.Ink)
-                            Spacer(Modifier.height(4.dp))
-                            Text("租户标识：${activeSession.tenantId}", style = MaterialTheme.typography.labelMedium, color = tokens.Muted)
                             Spacer(Modifier.height(6.dp))
-                            Text("以上信息来自真实登录返回", style = MaterialTheme.typography.labelMedium, color = tokens.Brand)
+                            Text("以上信息来自真实登录返回 · 演示数据", style = MaterialTheme.typography.labelMedium, color = tokens.Brand)
                         }
                     }
                 }
@@ -296,7 +294,7 @@ fun HomeScreen(
                     Text("退出登录", fontSize = 19.sp, color = tokens.Muted)
                 }
                 Text(
-                    "演示数据全虚构 · 关键操作防误触",
+                    "模拟测量·演示数据·非医疗诊断 · 关键操作防误触",
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp),
                     textAlign = TextAlign.Center,
                     color = tokens.Muted,

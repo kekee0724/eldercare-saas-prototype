@@ -1,0 +1,184 @@
+import { rawRequest } from './http'
+
+export interface TenantDirectoryItem {
+  tenantId: string
+  tenantType: string
+  tenantTypeName: string
+  displayName: string
+  communityLabel: string
+  status: string
+  isDemo: boolean
+  demoPhone?: string
+  demoCode?: string
+  demoRole?: string
+  demoUsername?: string
+}
+
+export interface TenantTypeItem {
+  tenantType: string
+  name: string
+}
+
+export interface AuthTokens {
+  accessToken: string
+  refreshToken: string
+  tenantId: string
+  role: string
+  tenantName?: string
+  tenantTypeName?: string
+  communityLabel?: string
+}
+
+export interface SessionState extends AuthTokens {
+  displayName: string
+  tenantTypeNameLabel: string
+  communityLabelText: string
+  roleLabel: string
+  loginMode: 'SMS' | 'DEMO_QUICK'
+  demoCode?: string
+}
+
+export interface TenantUsers {
+  elderId: number
+  familyId: number
+  caregiverId: number
+  elderName: string
+  familyName: string
+  caregiverName: string
+  empty: boolean
+}
+
+const SESSION_KEY = 'eldercare_session'
+const USERS_KEY = 'eldercare_tenant_users'
+
+export function getSession(): SessionState | null {
+  try {
+    const raw = uni.getStorageSync(SESSION_KEY)
+    if (!raw) return null
+    const s = typeof raw === 'string' ? JSON.parse(raw) : raw
+    return s?.accessToken ? s : null
+  } catch (e) { return null }
+}
+
+export function getTenantUsers(): TenantUsers {
+  try {
+    const raw = uni.getStorageSync(USERS_KEY)
+    if (raw) {
+      const u = typeof raw === 'string' ? JSON.parse(raw) : raw
+      if (u && typeof u.elderId === 'number') return u
+    }
+  } catch (e) {}
+  return { elderId: 0, familyId: 0, caregiverId: 0, elderName: '', familyName: '', caregiverName: '', empty: true }
+}
+
+/** 切换机构时清除令牌、租户身份与页面缓存；语言与大字偏好保留。 */
+export function clearSession() {
+  try {
+    uni.removeStorageSync(SESSION_KEY)
+    uni.removeStorageSync(USERS_KEY)
+    const info = uni.getStorageInfoSync()
+    for (const key of (info.keys || [])) {
+      if (key.startsWith('eldercare_cache_') || key.startsWith('eldercare_page_')) {
+        uni.removeStorageSync(key)
+      }
+    }
+  } catch (e) {}
+}
+
+export function saveSession(auth: AuthTokens, directory: TenantDirectoryItem | undefined, loginMode: 'SMS' | 'DEMO_QUICK') {
+  const session: SessionState = {
+    ...auth,
+    displayName: directory?.displayName || auth.tenantName || '',
+    tenantTypeNameLabel: directory?.tenantTypeName || auth.tenantTypeName || '',
+    communityLabelText: directory?.communityLabel || auth.communityLabel || '',
+    roleLabel: roleToLabel(auth.role),
+    loginMode,
+    demoCode: directory?.demoCode
+  }
+  uni.setStorageSync(SESSION_KEY, JSON.stringify(session))
+  return session
+}
+
+export function roleToLabel(role: string): string {
+  const map: Record<string, string> = {
+    STAFF: '工作人员', ADMIN: '管理员', FAMILY: '家属', CAREGIVER: '护理员', ELDER: '长辈'
+  }
+  return map[role] || '演示访客'
+}
+
+export async function publicTenantTypes(): Promise<{ items: TenantTypeItem[] }> {
+  const res = await rawRequest<{ items: TenantTypeItem[]; publicReadOnly: boolean }>('/public/tenant-types')
+  if (res.statusCode !== 200 || res.body.code !== 0) throw new Error('机构类型加载失败')
+  return res.body.data
+}
+
+export async function publicTenants(type?: string): Promise<{ items: TenantDirectoryItem[] }> {
+  const res = await rawRequest<{ items: TenantDirectoryItem[]; publicFieldsOnly: boolean }>(
+    `/public/tenants${type ? `?type=${encodeURIComponent(type)}` : ''}`)
+  if (res.statusCode !== 200 || res.body.code !== 0) throw new Error('机构列表加载失败')
+  return res.body.data
+}
+
+export async function sendSmsCode(tenantId: string, phone: string): Promise<{ demoCode?: string; smsProvider?: string }> {
+  const res = await rawRequest<{ demoCode?: string; smsProvider?: string }>('/auth/sms-code', 'POST', { tenantId, phone })
+  if (res.statusCode !== 200 || res.body.code !== 0) throw new Error(res.body?.message || '验证码发送失败')
+  return res.body.data
+}
+
+export async function phoneLogin(tenantId: string, phone: string, code: string): Promise<SessionState> {
+  const res = await rawRequest<AuthTokens>('/auth/phone-login', 'POST', { tenantId, phone, code })
+  if (res.statusCode !== 200 || res.body.code !== 0 || !res.body.data?.accessToken) {
+    throw new Error(res.body?.message || '登录失败，请核对验证码')
+  }
+  const directory = await findDirectoryItem(tenantId)
+  const session = saveSession(res.body.data, directory, 'SMS')
+  await refreshTenantUsers()
+  return session
+}
+
+/** 演示快捷登录：明确标记为快捷入口，与选机构验证码登录区分。 */
+export async function demoQuickLogin(): Promise<SessionState> {
+  const res = await rawRequest<AuthTokens>('/auth/demo-login', 'POST')
+  if (res.statusCode !== 200 || res.body.code !== 0 || !res.body.data?.accessToken) {
+    throw new Error('演示快捷登录失败')
+  }
+  const directory = await findDirectoryItem(res.body.data.tenantId)
+  const session = saveSession(res.body.data, directory, 'DEMO_QUICK')
+  await refreshTenantUsers()
+  return session
+}
+
+async function findDirectoryItem(tenantId: string): Promise<TenantDirectoryItem | undefined> {
+  try {
+    const { items } = await publicTenants()
+    return items.find(i => i.tenantId === tenantId)
+  } catch (e) { return undefined }
+}
+
+export async function refreshTenantUsers(): Promise<TenantUsers> {
+  const { request } = await import('./request')
+  const users = await request<Array<{ id: number; name: string; role: string }>>('/users')
+  const elder = users.find(u => u.role === 'ELDER')
+  const family = users.find(u => u.role === 'FAMILY')
+  const caregiver = users.find(u => u.role === 'CAREGIVER')
+  const result: TenantUsers = {
+    elderId: elder?.id || 0,
+    familyId: family?.id || 0,
+    caregiverId: caregiver?.id || 0,
+    elderName: elder?.name || '',
+    familyName: family?.name || '',
+    caregiverName: caregiver?.name || '',
+    empty: !elder
+  }
+  uni.setStorageSync(USERS_KEY, JSON.stringify(result))
+  return result
+}
+
+export function requireSession(): SessionState | null {
+  const s = getSession()
+  if (!s) {
+    uni.reLaunch({ url: '/pages/tenant/type' })
+    return null
+  }
+  return s
+}

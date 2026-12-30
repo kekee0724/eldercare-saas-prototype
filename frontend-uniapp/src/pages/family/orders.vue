@@ -2,10 +2,12 @@
 import { ref, onMounted } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { api, ServiceOrder } from '../../api/endpoints'
+import { requireSession, getTenantUsers } from '../../api/session'
 import { elderMode } from '../../api/elder-mode'
 import { t, isDebug, mapValue, setNavTitle } from '../../i18n'
 import ElderToggle from '../../components/ElderToggle.vue'
 import LangToggle from '../../components/LangToggle.vue'
+import IdentityBar from '../../components/IdentityBar.vue'
 
 const orders = ref<ServiceOrder[]>([])
 const loading = ref(true)
@@ -15,12 +17,14 @@ const statuses = ['ALL', 'PENDING', 'ACCEPTED', 'IN_SERVICE', 'COMPLETED']
 const debug = isDebug()
 
 async function load() {
+  if (!requireSession()) return
   loading.value = true
   error.value = ''
   try {
-    orders.value = await api.orders(1)
+    const u = getTenantUsers()
+    orders.value = u.empty ? [] : await api.orders(u.elderId)
   } catch (e: any) {
-    error.value = t('orders.loadFail')
+    error.value = t('orders.loadFail') + (debug ? ': ' + (e?.message || '') : '')
   } finally {
     loading.value = false
   }
@@ -37,6 +41,7 @@ onMounted(load)
 <template>
   <view :class="['page-wrap', { 'elder-mode': elderMode.enabled }]">
     <LangToggle />
+    <IdentityBar />
     <ElderToggle />
     <view class="card">
       <text class="title">{{ t('orders.title') }}</text>
@@ -58,9 +63,9 @@ onMounted(load)
         <text class="order-type">{{ mapValue('services', o.serviceType) }}</text>
         <text :class="['badge', o.status]">{{ mapValue('statuses', o.status) }}</text>
       </view>
+      <text class="subtitle">{{ t('orders.orderNo', { no: o.orderNo }) }}</text>
       <text class="subtitle">{{ t('orders.timeSlot', { slot: o.timeSlot }) }}</text>
       <text class="subtitle">{{ t('orders.address', { addr: mapValue('addresses', o.address) }) }}</text>
-      <text v-if="debug" class="subtitle">{{ t('orders.orderNo', { no: o.orderNo }) }} · {{ o.status }} · {{ o.id }}</text>
       <text class="subtitle">{{ t('orders.viewDetail') }} →</text>
     </view>
     <view v-if="!loading && !error && !orders.length" class="card empty-box">{{ t('orders.empty') }}</view>

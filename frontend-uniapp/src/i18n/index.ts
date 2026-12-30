@@ -21,7 +21,14 @@ const messages: Record<Locale, Record<string, any>> = {
       none: '无',
       empty: '暂无记录',
       demoNotice: '全部演示数据均为虚构',
-      retryFailed: '加载失败，请稍后重试'
+      retryFailed: '加载失败，请稍后重试',
+      medicalDisclaimer: '模拟测量·演示数据·非医疗诊断',
+      confirmCancel: '确认取消',
+      keepIt: '先不取消',
+      cancelConfirmTitle: '确认取消',
+      cancelConfirmContent: '确定要取消这条记录吗？取消后不可恢复。',
+      orderCreated: '下单成功：订单号 {no}，当前状态：{status}',
+      bookingCreated: '预约成功：预约编号 {no}，当前状态：{status}'
     },
     nav: {
       home: '智慧养老 · 家属与护理端',
@@ -30,14 +37,17 @@ const messages: Record<Locale, Record<string, any>> = {
       orderDetail: '订单详情',
       health: '老人健康数据',
       tasks: '护理任务',
-      taskRecord: '提交服务记录'
+      taskRecord: '提交服务记录',
+      tenantType: '选择机构类型',
+      tenantOrg: '选择具体机构',
+      tenantPhone: '手机号验证码登录'
     },
     home: {
       heroTitle: '智慧养老 · 家属与护理端',
       heroSub: '全部演示数据均为虚构',
       serviceStatus: '服务状态',
-      connected: '已连接',
-      latestBp: '演示老人甲 · 最近一次血压',
+      connected: '演示服务正常',
+      latestBp: '梁秀兰 · 最近一次血压',
       measuredAt: '测量时间：',
       source: '来源：',
       askVoice: '模拟语音查血压',
@@ -72,7 +82,7 @@ const messages: Record<Locale, Record<string, any>> = {
       submitFail: '预约提交失败',
       loadFail: '预约列表加载失败',
       cancelFail: '取消预约失败',
-      existing: '已有预约（演示老人甲）',
+      existing: '已有预约（梁秀兰）',
       cancelBooking: '取消预约',
       empty: '暂无预约',
       datePlaceholder: '请选择日期'
@@ -104,7 +114,7 @@ const messages: Record<Locale, Record<string, any>> = {
       noRemark: '无'
     },
     health: {
-      title: '演示老人甲 · 健康数据',
+      title: '梁秀兰 · 健康数据',
       subtitle: '血压、心率、血糖，按测量时间倒序',
       recordTime: '测量时间：{time}',
       sourceApp: '手机上报',
@@ -126,7 +136,7 @@ const messages: Record<Locale, Record<string, any>> = {
     },
     tasks: {
       heroTitle: '护理员工作台',
-      heroSub: '演示护理员丙 · 任务接单与服务记录',
+      heroSub: '陈素琴 · 任务接单与服务记录',
       taskNo: '任务 {n}',
       elderLabel: '老人：{name}',
       orderLabel: '关联订单：{no}',
@@ -178,13 +188,19 @@ const messages: Record<Locale, Record<string, any>> = {
         'IOT:HTTP:BP-DEMO-001': '血压计上报', 'IOT:HTTP:BP-DEMO-002': '血压计上报'
       },
       names: {
-        '演示老人甲': '演示老人甲', '演示老人乙': '演示老人乙', '演示老人丁': '演示老人丁',
-        '演示家属乙': '演示家属乙', '演示家属戊': '演示家属戊', '演示护理员丙': '演示护理员丙'
+        '梁秀兰': '梁秀兰', '梁志远': '梁志远', '陈素琴': '陈素琴',
+        '郑瑞昌': '郑瑞昌', '郑海燕': '郑海燕', '邱国安': '邱国安', '邱文静': '邱文静',
+        '顾秋兰': '顾秋兰', '顾明轩': '顾明轩', '林晓燕': '林晓燕',
+        '许玉琴': '许玉琴', '许建平': '许建平'
       },
       addresses: {
-        '演示小区 1 号楼 101': '演示小区 1 号楼 101',
-        '演示小区 2 号楼 202': '演示小区 2 号楼 202',
-        '演示服务站 A': '演示服务站 A'
+        '榕安社区 1 号楼 101': '榕安社区 1 号楼 101',
+        '榕安社区 2 号楼 202': '榕安社区 2 号楼 202',
+        '榕安社区 3 号楼 301': '榕安社区 3 号楼 301',
+        '榕安邻里照护站': '榕安邻里照护站',
+        '松和院区 1 号楼 101': '松和院区 1 号楼 101',
+        '松和院区 2 号楼 202': '松和院区 2 号楼 202',
+        '松和长者颐养中心': '松和长者颐养中心'
       },
       notes: {
         '虚构演示数据': '虚构演示数据', '虚构演示订单': '虚构演示订单', '虚构演示预约': '虚构演示预约',
@@ -208,7 +224,14 @@ const messages: Record<Locale, Record<string, any>> = {
       none: 'None',
       empty: 'No records yet',
       demoNotice: 'All demo data is fictional',
-      retryFailed: 'Failed to load. Please try again.'
+      retryFailed: 'Failed to load. Please try again.',
+      medicalDisclaimer: 'Simulated measurement · Demo data · Not medical diagnosis',
+      confirmCancel: 'Confirm cancel',
+      keepIt: 'Keep it',
+      cancelConfirmTitle: 'Confirm cancellation',
+      cancelConfirmContent: 'Cancel this record? This cannot be undone.',
+      orderCreated: 'Order placed: {no}, status: {status}',
+      bookingCreated: 'Booking confirmed: {no}, status: {status}'
     },
     nav: {
       home: 'Elder Care · Family & Staff',
@@ -217,14 +240,17 @@ const messages: Record<Locale, Record<string, any>> = {
       orderDetail: 'Order Details',
       health: 'Health Records',
       tasks: 'Care Tasks',
-      taskRecord: 'Submit Care Record'
+      taskRecord: 'Submit Care Record',
+      tenantType: 'Choose Organisation Type',
+      tenantOrg: 'Choose Organisation',
+      tenantPhone: 'Phone Code Sign-in'
     },
     home: {
       heroTitle: 'Elder Care · Family & Staff',
       heroSub: 'All demo data is fictional',
       serviceStatus: 'Service Status',
-      connected: 'Connected',
-      latestBp: 'Demo Senior A · Latest Blood Pressure',
+      connected: 'Demo service ready',
+      latestBp: 'Liang Xiulan · Latest Blood Pressure',
       measuredAt: 'Measured at: ',
       source: 'Source: ',
       askVoice: 'Ask Voice Assistant for Blood Pressure',
@@ -259,7 +285,7 @@ const messages: Record<Locale, Record<string, any>> = {
       submitFail: 'Failed to submit booking',
       loadFail: 'Failed to load bookings',
       cancelFail: 'Failed to cancel booking',
-      existing: 'Existing Bookings (Demo Senior A)',
+      existing: 'Existing Bookings (Liang Xiulan)',
       cancelBooking: 'Cancel Booking',
       empty: 'No bookings yet',
       datePlaceholder: 'Select a date'
@@ -291,7 +317,7 @@ const messages: Record<Locale, Record<string, any>> = {
       noRemark: 'None'
     },
     health: {
-      title: 'Demo Senior A · Health Records',
+      title: 'Liang Xiulan · Health Records',
       subtitle: 'Blood pressure, heart rate and glucose, newest first',
       recordTime: 'Measured at: {time}',
       sourceApp: 'App Submission',
@@ -313,7 +339,7 @@ const messages: Record<Locale, Record<string, any>> = {
     },
     tasks: {
       heroTitle: 'Caregiver Workspace',
-      heroSub: 'Demo Caregiver C · Accept tasks and submit care records',
+      heroSub: 'Chen Suqin · Accept tasks and submit care records',
       taskNo: 'Task {n}',
       elderLabel: 'Senior: {name}',
       orderLabel: 'Linked order: {no}',
@@ -367,14 +393,19 @@ const messages: Record<Locale, Record<string, any>> = {
         'IOT:HTTP:BP-DEMO-001': 'Monitor Reading', 'IOT:HTTP:BP-DEMO-002': 'Monitor Reading'
       },
       names: {
-        '演示老人甲': 'Demo Senior A', '演示老人乙': 'Demo Senior B', '演示老人丁': 'Demo Senior D',
-        '演示家属乙': 'Demo Family B', '演示家属戊': 'Demo Family E', '演示护理员丙': 'Demo Caregiver C'
+        '梁秀兰': 'Liang Xiulan', '梁志远': 'Liang Zhiyuan', '陈素琴': 'Chen Suqin',
+        '郑瑞昌': 'Zheng Ruichang', '郑海燕': 'Zheng Haiyan', '邱国安': 'Qiu Guoan', '邱文静': 'Qiu Wenjing',
+        '顾秋兰': 'Gu Qiulan', '顾明轩': 'Gu Mingxuan', '林晓燕': 'Lin Xiaoyan',
+        '许玉琴': 'Xu Yuqin', '许建平': 'Xu Jianping'
       },
       addresses: {
-        '演示小区 1 号楼 101': 'Demo Community, Bldg 1, Unit 101',
-        '演示小区 2 号楼 202': 'Demo Community, Bldg 2, Unit 202',
-        '演示服务站 A': 'Demo Service Station A',
-        '演示地址': 'Demo Address'
+        '榕安社区 1 号楼 101': 'Rong’an Community, Bldg 1, Unit 101',
+        '榕安社区 2 号楼 202': 'Rong’an Community, Bldg 2, Unit 202',
+        '榕安社区 3 号楼 301': 'Rong’an Community, Bldg 3, Unit 301',
+        '榕安邻里照护站': 'Rong’an Neighbourhood Care Station',
+        '松和院区 1 号楼 101': 'Songhe Campus, Bldg 1, Unit 101',
+        '松和院区 2 号楼 202': 'Songhe Campus, Bldg 2, Unit 202',
+        '松和长者颐养中心': 'Songhe Senior Care Centre'
       },
       notes: {
         '虚构演示数据': 'Fictional demo data', '虚构演示订单': 'Fictional demo order', '虚构演示预约': 'Fictional demo booking',

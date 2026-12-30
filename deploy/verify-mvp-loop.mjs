@@ -70,7 +70,7 @@ const token2 = rotated.data?.data?.accessToken || token
 const viewer = step('只读账号登录（VIEWER）', 'POST', '/api/auth/login', { username: 'viewer', password: 'ElderView@2026' }, null, {}, 200,
   d => d.data?.role === 'VIEWER')
 step('VIEWER 写订单越权拒绝', 'POST', '/api/orders',
-  { familyUserId: 2, elderUserId: 1, serviceType: '上门测血压', timeSlot: '10:00-11:00', address: '演示小区 1 号楼 101' },
+  { familyUserId: 2, elderUserId: 1, serviceType: '上门测血压', timeSlot: '10:00-11:00', address: '榕安社区 1 号楼 101' },
   viewer.data?.data?.accessToken, {}, 403)
 step('伪造 X-Tenant-Id 拒绝', 'GET', '/api/orders', null, token2, { 'X-Tenant-Id': 'T-OTHER' }, 403)
 
@@ -81,7 +81,7 @@ const requestKey = 'MVP-' + Date.now()
 const apptBody = {
   requestKey, elderUserId: 1, familyUserId: 2, serviceType: '上门测血压',
   serviceDate: '2026-12-31', timeSlot: '10:00-11:00',
-  address: '演示小区 1 号楼 101', remark: '闭环验收'
+  address: '榕安社区 1 号楼 101', remark: '闭环验收'
 }
 const appt = step('首次预约写库', 'POST', '/api/appointments', apptBody, token2, {}, 200, d => !!d.data?.id)
 await sleep(750)
@@ -95,7 +95,7 @@ lines.push(`  Redis 锁键 eldercare:appointment:lock:${requestKey} EXISTS=${loc
 lines.push('', '## 4. 订单创建与接单状态流转（写库回读）', '')
 await sleep(750)
 const order = step('创建服务订单', 'POST', '/api/orders',
-  { familyUserId: 2, elderUserId: 1, serviceType: '上门测血压', timeSlot: '10:00-11:00', address: '演示小区 1 号楼 101', remark: '闭环验收' },
+  { familyUserId: 2, elderUserId: 1, serviceType: '上门测血压', timeSlot: '10:00-11:00', address: '榕安社区 1 号楼 101', remark: '闭环验收' },
   token2, {}, 200, d => !!d.data?.id)
 const orderId = order.data?.data?.id
 await sleep(750)

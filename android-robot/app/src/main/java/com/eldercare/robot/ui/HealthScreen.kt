@@ -130,6 +130,8 @@ fun HealthScreen(
                         Spacer(Modifier.height(10.dp))
                         Text("测量时间：${UserFacingError.friendlyTime(latest.measuredAt)}", style = MaterialTheme.typography.bodyMedium, color = tokens.Ink)
                         Text("来源：${UserFacingError.friendlySource(latest.source)}", style = MaterialTheme.typography.labelMedium, color = tokens.Muted)
+                        Spacer(Modifier.height(6.dp))
+                        Text("模拟测量·演示数据·非医疗诊断", style = MaterialTheme.typography.labelMedium, color = tokens.Warn)
                     }
                 }
             }
@@ -210,5 +212,11 @@ private fun RecordCard(record: HealthRecordDto) {
                 fontWeight = FontWeight.Bold,
             )
         }
+        Text(
+            "模拟测量·演示数据·非医疗诊断",
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+            style = MaterialTheme.typography.labelMedium,
+            color = tokens.Warn,
+        )
     }
 }
