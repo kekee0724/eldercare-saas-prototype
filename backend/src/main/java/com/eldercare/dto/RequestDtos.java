@@ -58,5 +58,6 @@ public final class RequestDtos {
 
     public record VoiceQuery(
             @NotBlank(message = "语音识别文本不能为空") @Size(max = 500) String text,
-            @Positive Long elderUserId) {}
+            @Positive Long elderUserId,
+            @Pattern(regexp = "auto|rule|deepseek", message = "mode 必须是 auto/rule/deepseek") String mode) {}
 }

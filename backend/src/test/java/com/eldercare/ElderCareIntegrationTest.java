@@ -195,11 +195,25 @@ class ElderCareIntegrationTest {
         mockMvc.perform(post("/api/voice/query")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"text":"帮我查一下上次量的血压","elderUserId":1}
+                                {"text":"帮我查一下上次量的血压","elderUserId":1,"mode":"rule"}
                                 """))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.intent").value("LATEST_BLOOD_PRESSURE"))
                 .andExpect(jsonPath("$.data.answer").value(org.hamcrest.Matchers.containsString("138 比 86")))
                 .andExpect(jsonPath("$.data.engine").value("rule-keywords-prototype"));
+    }
+
+    @Test
+    void deepseekModeIsHonestWhenEnvKeyAbsent() throws Exception {
+        if (System.getenv("DEEPSEEK_API_KEY") != null) {
+            return; // 有环境变量时由 curl 真联调验证，此处仅验证未配置时的诚实降级
+        }
+        mockMvc.perform(post("/api/voice/query")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"text":"帮我查一下上次量的血压","elderUserId":1,"mode":"deepseek"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.engine").value("deepseek-intent-unavailable"));
     }
 }

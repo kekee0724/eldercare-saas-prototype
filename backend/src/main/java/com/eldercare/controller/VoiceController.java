@@ -18,6 +18,6 @@ public class VoiceController {
     @PostMapping("/query")
     public ApiResponse<VoiceIntentService.VoiceQueryResponse> query(
             @Valid @RequestBody RequestDtos.VoiceQuery req) {
-        return ApiResponse.ok(voiceIntentService.query(req.text(), req.elderUserId()));
+        return ApiResponse.ok(voiceIntentService.query(req.text(), req.elderUserId(), req.mode()));
     }
 }
