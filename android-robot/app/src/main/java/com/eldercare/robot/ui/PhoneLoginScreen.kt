@@ -1,5 +1,11 @@
 package com.eldercare.robot.ui
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.LocationManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,8 +25,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -28,13 +37,47 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.eldercare.robot.data.UserFacingError
 import com.eldercare.robot.ui.theme.ElderCareTokens
 
-/** 安伴终端：仅手机号登录，机构和长辈由后台预绑定带入；无机构选择与微信入口。 */
+private fun lastKnownLocation(context: Context): Pair<Double, Double>? {
+    val manager = context.getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return null
+    val providers = listOf(LocationManager.NETWORK_PROVIDER, LocationManager.GPS_PROVIDER)
+    for (provider in providers) {
+        try {
+            val loc = manager.getLastKnownLocation(provider) ?: continue
+            return loc.latitude to loc.longitude
+        } catch (_: SecurityException) {
+            continue
+        }
+    }
+    return null
+}
+
+/** 安伴终端：仅手机号登录，默认最近机构（最近使用优先、距离兜底），可切换机构并查看距离。 */
 @Composable
 fun PhoneLoginScreen(onBack: () -> Unit = {}) {
     val login = sharedLoginViewModel()
     val state by login.ui.collectAsStateWithLifecycle()
     val tokens = ElderCareTokens
     val bound = state.binding?.bound == true
+    val context = LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            val loc = lastKnownLocation(context)
+            if (loc != null) login.setDeviceLocation(loc.first, loc.second) else login.useDemoLocation()
+        } else {
+            login.useDemoLocation()
+        }
+    }
+    LaunchedEffect(Unit) {
+        if (context.checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+            == PackageManager.PERMISSION_GRANTED) {
+            val loc = lastKnownLocation(context)
+            if (loc != null) login.setDeviceLocation(loc.first, loc.second) else login.useDemoLocation()
+        } else {
+            permissionLauncher.launch(Manifest.permission.ACCESS_COARSE_LOCATION)
+        }
+    }
 
     Scaffold(
         containerColor = tokens.Bg,
@@ -58,16 +101,18 @@ fun PhoneLoginScreen(onBack: () -> Unit = {}) {
                 shape = RoundedCornerShape(tokens.CardRadius),
                 singleLine = true,
             )
+            InfoCard("${state.locationNote} · 机构距离按参考位置计算")
             if (bound) {
                 val b = state.binding!!
                 val selectedTenant = state.selectedTenantId ?: b.tenantId
+                val defaultName = b.tenants.firstOrNull { it.tenantId == selectedTenant }?.tenantName ?: b.tenantName.orEmpty()
                 InfoCard("已绑定长辈：${b.elderName} · 演示")
-                Text("已绑定 ${b.tenants.size} 家机构 · 点选本次登录机构", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text("已绑定 ${b.tenants.size} 家机构 · 默认 $defaultName", fontWeight = FontWeight.Bold, fontSize = 18.sp)
                 b.tenants.forEach { item ->
                     val active = item.tenantId == selectedTenant
                     OutlinedButton(
                         onClick = { login.selectTenant(item.tenantId) },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp),
                         border = BorderStroke(if (active) 2.dp else 1.dp, if (active) tokens.Brand else tokens.Line),
                         colors = ButtonDefaults.outlinedButtonColors(
                             containerColor = if (active) tokens.Soft else tokens.Card,
@@ -76,11 +121,20 @@ fun PhoneLoginScreen(onBack: () -> Unit = {}) {
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "${item.tenantName}${if (item.lastUsed) " · 上次机构" else ""}",
+                                "${item.tenantName}${if (item.lastUsed) " · 上次机构" else ""}"
+                                    + "${if (item.nearestTenant) " · 距离最近" else ""}",
                                 fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Bold,
                                 fontSize = 18.sp,
                             )
                             Text("${item.communityLabel} · ${item.tenantTypeName}", fontSize = 14.sp, color = tokens.Muted)
+                            Text(
+                                item.selectionHint
+                                    ?: item.distanceKm?.let { "距您 $it km" }
+                                    ?: "距离待补充",
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = tokens.Brand,
+                            )
                         }
                     }
                 }

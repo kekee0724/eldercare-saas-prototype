@@ -84,8 +84,10 @@ public class AuthController {
     /** 安伴终端老人本人身份登录：与工作人员端分离，返回真实绑定的老人与家属档案。 */
     @PostMapping("/elder-login")
     public ApiResponse<Map<String, Object>> elderLogin(@jakarta.validation.Valid @RequestBody ElderLoginRequest req,
+                                                       @RequestParam(required = false) Double lat,
+                                                       @RequestParam(required = false) Double lng,
                                                        HttpServletRequest request) {
-        Map<String, Object> tokens = authService.elderLogin(req.tenantId(), req.phone(), req.code());
+        Map<String, Object> tokens = authService.elderLogin(req.tenantId(), req.phone(), req.code(), lat, lng);
         auditService.record((String) tokens.get("tenantId"), (String) tokens.get("username"),
                 (String) tokens.get("role"), "POST", "/api/auth/elder-login", 200, "SUCCESS",
                 "elder self identity login", AuthFilter.clientIp(request));
@@ -95,8 +97,11 @@ public class AuthController {
     /** 安伴老人本人身份切换已绑定机构：重新签发新租户令牌，身份/健康/通话随机构隔离。 */
     @PostMapping("/elder-switch-tenant")
     public ApiResponse<Map<String, Object>> elderSwitchTenant(
-            @jakarta.validation.Valid @RequestBody ElderSwitchTenantRequest req, HttpServletRequest request) {
-        Map<String, Object> tokens = authService.switchElderTenant(req.tenantId(), req.refreshToken());
+            @jakarta.validation.Valid @RequestBody ElderSwitchTenantRequest req,
+            @RequestParam(required = false) Double lat,
+            @RequestParam(required = false) Double lng,
+            HttpServletRequest request) {
+        Map<String, Object> tokens = authService.switchElderTenant(req.tenantId(), req.refreshToken(), lat, lng);
         auditService.record((String) tokens.get("tenantId"), (String) tokens.get("username"), "ELDER",
                 "POST", "/api/auth/elder-switch-tenant", 200, "SUCCESS",
                 "elder tenant switch from " + tokens.get("switchedFrom"), AuthFilter.clientIp(request));
@@ -119,7 +124,8 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public ApiResponse<Map<String, Object>> me() {
+    public ApiResponse<Map<String, Object>> me(@RequestParam(required = false) Double lat,
+                                               @RequestParam(required = false) Double lng) {
         Principal p = SecurityContext.get();
         Map<String, Object> info = authService.tenantDisplay(p.tenantId());
         info.put("username", p.username());
@@ -128,7 +134,14 @@ public class AuthController {
         info.putAll(authService.elderProfileFor(p.tenantId()));
         if ("ELDER".equals(p.role()) && info.get("elderUserId") instanceof Number n) {
             List<String> phones = authService.phonesForElder(p.tenantId(), n.longValue());
-            if (!phones.isEmpty()) info.put("boundTenants", authService.phoneBinding(phones.get(0)).get("tenants"));
+            if (!phones.isEmpty()) {
+                Map<String, Object> binding = authService.phoneBinding(phones.get(0), lat, lng);
+                info.put("boundTenants", binding.get("tenants"));
+                info.put("defaultTenantId", binding.get("defaultTenantId"));
+                info.put("nearestTenantId", binding.get("nearestTenantId"));
+                info.putAll(com.eldercare.service.TenantDistanceService.locationInfo(
+                        com.eldercare.service.TenantDistanceService.resolve(lat, lng)));
+            }
         }
         return ApiResponse.ok(info);
     }

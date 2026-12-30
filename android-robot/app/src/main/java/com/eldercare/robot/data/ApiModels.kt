@@ -116,6 +116,12 @@ data class BoundTenantDto(
     val familyUserId: Long? = null,
     val familyName: String? = null,
     val lastUsed: Boolean = false,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val distanceKm: Double? = null,
+    val defaultTenant: Boolean = false,
+    val nearestTenant: Boolean = false,
+    val selectionHint: String? = null,
 )
 
 data class ElderSwitchTenantRequest(
@@ -135,6 +141,11 @@ data class PhoneBindingData(
     val familyUserId: Long? = null,
     val familyName: String? = null,
     val tenants: List<BoundTenantDto> = emptyList(),
+    val defaultTenantId: String? = null,
+    val nearestTenantId: String? = null,
+    val locationSource: String? = null,
+    val locationNote: String? = null,
+    val distanceKm: Double? = null,
     val message: String? = null,
 )
 
@@ -187,6 +198,10 @@ data class MeData(
     val familyUserId: Long? = null,
     val familyName: String? = null,
     val boundTenants: List<BoundTenantDto> = emptyList(),
+    val defaultTenantId: String? = null,
+    val nearestTenantId: String? = null,
+    val locationSource: String? = null,
+    val locationNote: String? = null,
 )
 
 data class WechatStatusData(

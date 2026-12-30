@@ -12,6 +12,73 @@ export interface TenantDirectoryItem {
   demoCode?: string
   demoRole?: string
   demoUsername?: string
+  latitude?: number | null
+  longitude?: number | null
+  distanceKm?: number | null
+  defaultTenant?: boolean
+  nearestTenant?: boolean
+  selectionHint?: string
+}
+
+export interface LocationState {
+  lat: number
+  lng: number
+  source: 'DEVICE' | 'DEMO'
+  note: string
+}
+
+export const DEMO_LOCATION: LocationState = {
+  lat: 30.2741,
+  lng: 120.1551,
+  source: 'DEMO',
+  note: '演示位置 · 定位权限未授予'
+}
+
+let cachedLocation: LocationState | null = null
+
+/** 定位权限被拒绝或不可用时回退演示位置并显式标注，不伪造设备定位。 */
+export function resolveLocation(): Promise<LocationState> {
+  if (cachedLocation) return Promise.resolve(cachedLocation)
+  return new Promise((resolve) => {
+    let done = false
+    const finish = (loc: LocationState) => {
+      if (done) return
+      done = true
+      cachedLocation = loc
+      resolve(loc)
+    }
+    const timer = setTimeout(() => finish(DEMO_LOCATION), 3000)
+    try {
+      uni.getLocation({
+        type: 'wgs84',
+        isHighAccuracy: false,
+        success: (res) => {
+          clearTimeout(timer)
+          if (typeof res.latitude === 'number' && typeof res.longitude === 'number') {
+            finish({ lat: res.latitude, lng: res.longitude, source: 'DEVICE', note: '设备定位' })
+          } else {
+            finish(DEMO_LOCATION)
+          }
+        },
+        fail: () => { clearTimeout(timer); finish(DEMO_LOCATION) }
+      })
+    } catch (e) {
+      clearTimeout(timer)
+      finish(DEMO_LOCATION)
+    }
+  })
+}
+
+export function getLocationState(): LocationState {
+  return cachedLocation || DEMO_LOCATION
+}
+
+export function locationQuery(loc?: LocationState): string {
+  return loc && loc.source === 'DEVICE' ? `&lat=${loc.lat}&lng=${loc.lng}` : ''
+}
+
+export function formatDistanceKm(km?: number | null): string {
+  return typeof km === 'number' ? `${km} km` : ''
 }
 
 export interface TenantTypeItem {
@@ -30,6 +97,12 @@ export interface BoundTenantItem {
   familyUserId?: number
   familyName?: string
   lastUsed: boolean
+  latitude?: number | null
+  longitude?: number | null
+  distanceKm?: number | null
+  defaultTenant?: boolean
+  nearestTenant?: boolean
+  selectionHint?: string
 }
 
 export interface AuthTokens {
@@ -146,16 +219,37 @@ export async function publicTenantTypes(): Promise<{ items: TenantTypeItem[] }> 
   return res.body.data
 }
 
-export async function publicTenants(type?: string): Promise<{ items: TenantDirectoryItem[] }> {
-  const res = await rawRequest<{ items: TenantDirectoryItem[]; publicFieldsOnly: boolean }>(
-    `/public/tenants${type ? `?type=${encodeURIComponent(type)}` : ''}`)
+export async function publicTenants(type?: string, loc?: LocationState): Promise<{
+  items: TenantDirectoryItem[]
+  locationSource?: string
+  locationNote?: string
+}> {
+  const sep = type ? '?' : (loc ? '?' : '')
+  const parts: string[] = []
+  if (type) parts.push(`type=${encodeURIComponent(type)}`)
+  if (loc && loc.source === 'DEVICE') parts.push(`lat=${loc.lat}&lng=${loc.lng}`)
+  const res = await rawRequest<{ items: TenantDirectoryItem[]; publicFieldsOnly: boolean; locationSource?: string; locationNote?: string }>(
+    `/public/tenants${sep}${parts.join('&')}`)
   if (res.statusCode !== 200 || res.body.code !== 0) throw new Error('机构列表加载失败')
   return res.body.data
 }
 
-export async function publicPhoneBinding(phone: string): Promise<{ bound: boolean; tenants: BoundTenantItem[] }> {
-  const res = await rawRequest<{ bound: boolean; tenants: BoundTenantItem[] }>(
-    `/public/phone-binding?phone=${encodeURIComponent(phone)}`)
+export async function publicPhoneBinding(phone: string, loc?: LocationState): Promise<{
+  bound: boolean
+  tenants: BoundTenantItem[]
+  defaultTenantId?: string
+  nearestTenantId?: string
+  locationSource?: string
+  locationNote?: string
+}> {
+  const res = await rawRequest<{
+    bound: boolean
+    tenants: BoundTenantItem[]
+    defaultTenantId?: string
+    nearestTenantId?: string
+    locationSource?: string
+    locationNote?: string
+  }>(`/public/phone-binding?phone=${encodeURIComponent(phone)}${locationQuery(loc)}`)
   if (res.statusCode !== 200 || res.body.code !== 0) throw new Error('绑定机构列表加载失败')
   return res.body.data
 }

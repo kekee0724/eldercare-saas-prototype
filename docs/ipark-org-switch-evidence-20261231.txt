@@ -1,0 +1,47 @@
+# 参考 iPark 交互：登录后默认机构 + 切换列表距离 · 公网真接口脱敏证据
+Base: https://eldercare.0520888.xyz
+时间: 2026-12-30T22:22:15.268Z
+安全：仅记录机构、距离与状态码，不含令牌、验证码、手机号或 Cookie。
+参考边界：仅借鉴 iPark React 登录→取可用单位→默认单位→我的页切换入口→按当前单位过滤数据的流程；未复制 iPark 代码、组件或素材。
+
+--- 1. 定位权限拒绝：演示位置标注与默认机构 ---
+[PASS] GET /api/public/phone-binding → 200 且已绑定长辈
+[PASS] 定位权限拒绝时回退演示位置并显式标注 | DEMO | 演示位置 · 定位权限未授予
+[PASS] 默认机构与距离最近机构均为 T-DEMO-001 | default=T-DEMO-001, nearest=T-DEMO-001
+[PASS] 切换列表首项为最近使用默认机构 | first=T-DEMO-001
+[PASS] 两家机构距离由演示坐标按球面公式计算 | 0.2 km / 2.3 km
+[PASS] 默认机构提示同时给出最近使用与距离最近
+[PASS] 第二家机构提示给出距离
+
+--- 2. 设备定位：距离重算、最近机构变化、默认上次机构不变 ---
+[PASS] 上报设备坐标时标注设备定位 | DEVICE
+[PASS] 最近机构随设备位置变为 T-DEMO-002，默认仍保持上次机构 | default=T-DEMO-001, nearest=T-DEMO-002
+[PASS] 设备坐标下距离重新计算 | 2.1 km / 0.0 km
+[PASS] 切换列表标出实际距离最近机构
+
+--- 3. 公开机构目录距离与排序 ---
+[PASS] GET /api/public/tenants 带位置元信息与机构列表
+[PASS] 机构目录按设备距离升序且附距离 | first=T-DEMO-002, km=0
+[PASS] 公开目录仅返回演示机构公开坐标
+
+--- 4. 登录与切换接口返回带距离绑定列表 ---
+[PASS] POST /api/auth/sms-code → 200（验证码不打印）
+[PASS] POST /api/auth/elder-login 签发老人本人身份令牌（令牌不打印）
+[PASS] 登录响应 boundTenants 带距离与位置来源
+[PASS] GET /api/auth/me 返回带距离的绑定机构列表
+[PASS] POST /api/auth/elder-switch-tenant 切换机构成功
+[PASS] 切换响应保留带距离的机构列表且最近机构随设备位置变化
+[PASS] 演练后切回 T-DEMO-001，保持主链路基线 138/86 不污染
+
+--- 5. 版本清单、H5 产物与截图资产 ---
+[PASS] 下载页包含本轮最新版本 | anban=2.0.6, service=1.0.4
+[PASS] 新版 APK 直链可下载 | anban-2.0.6.apk
+[PASS] 新版 APK 直链可下载 | anban-service-1.0.4.apk
+[PASS] H5 构建产物包含定位权限拒绝标注
+[PASS] H5 构建产物包含默认最近机构文案
+[PASS] H5 构建产物包含机构距离与提示字段
+[PASS] H5 入口 HTML 不露个人数据
+[PASS] 默认机构与切换列表截图 7 张齐备 | 7 张
+[PASS] 截图覆盖登录后默认机构、切换列表带距离与设备定位示例
+
+汇总: 30 PASS / 0 FAIL

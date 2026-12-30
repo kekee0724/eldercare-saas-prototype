@@ -6,6 +6,7 @@
  */
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { CURRENT_APPS } from '../scripts/node/lib/check-core.mjs'
 
 const BASE = 'https://eldercare.0520888.xyz'
 const PHONE = '13800000001'
@@ -100,7 +101,7 @@ if (token) {
 }
 
 LINES.push('', '--- 4. 四 App 版本清单与下载页同步 ---', '')
-const CURRENT = { anban: '2.0.5', health: '1.1.1', service: '1.0.3', admin: '1.0.1' }
+const CURRENT = CURRENT_APPS
 const dl = await req('/download/')
 for (const [appKey, version] of Object.entries(CURRENT)) {
   const r = await req(`/api/app-versions/${appKey}/latest`)

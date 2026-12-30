@@ -511,6 +511,7 @@ fun HomeScreen(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text("切换后身份、健康记录与亲情通话按所选机构隔离展示。", fontSize = 16.sp, color = tokens.Muted)
+                    Text("${state.locationNote} · 机构距离按参考位置计算", fontSize = 15.sp, color = tokens.BrandDark)
                     state.boundTenants.forEach { item ->
                         val active = item.tenantId == activeSession?.tenantId
                         OutlinedButton(
@@ -518,16 +519,25 @@ fun HomeScreen(
                                 showTenantList = false
                                 if (!active) viewModel.switchTenant(item.tenantId)
                             },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 74.dp),
                             border = BorderStroke(if (active) 2.dp else 1.dp, if (active) tokens.Brand else tokens.Line),
                         ) {
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    "${item.tenantName}${if (active) " · 当前" else ""}",
+                                    "${item.tenantName}${if (active) " · 当前" else ""}"
+                                        + "${if (item.nearestTenant) " · 距离最近" else ""}",
                                     fontSize = 18.sp,
                                     fontWeight = if (active) FontWeight.ExtraBold else FontWeight.Bold,
                                 )
                                 Text("${item.communityLabel} · 长辈 ${item.elderName}", fontSize = 14.sp, color = tokens.Muted)
+                                Text(
+                                    item.selectionHint
+                                        ?: item.distanceKm?.let { "距您 $it km" }
+                                        ?: "距离待补充",
+                                    fontSize = 15.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = tokens.Brand,
+                                )
                             }
                         }
                     }

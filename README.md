@@ -686,3 +686,20 @@ docker compose up -d --build
 - **截图与证据**：`docs/screenshots/browse-login-20261231/` 20 张中英渲染示意（四 App + H5 × 未登录主页/登录提示，标注「渲染示意 · 非真机实拍 · 数据走公网真接口」，Gemini 定版图标）+ 1 张公网 H5 未登录主页实拍（含启动版本更新弹窗）；`deploy/verify-browse-login.mjs` → `docs/browse-login-evidence-20261231.txt` **36 PASS / 0 FAIL**。
 - **历史包处置（诚实说明）**：本轮修复 `deploy/build-uniapp-apk.sh` 输出文件名，避免再次覆盖历史版本包；此前构建脚本曾将 `1.0.3` 产物写入 `anban-service-1.0.2.apk`，原 `1.0.2` 字节（`997b53cb...`）未能保留，已从版本清单、下载页与 Nginx 直链移除该历史条目，统一由 `1.0.3` 提供，不再展示哈希不符的历史包。详见 `REPORT-batch-20261231.md` 第 22 节。
 - **门禁汇总**：`deploy/verify-final-release.mjs` → `docs/final-release-public-evidence.txt` **223 PASS / 0 FAIL**；`deploy/verify-copy-clean.py` **72 PASS / 0 FAIL**；`deploy/verify-icon-clean.py` **82 PASS / 0 FAIL**；`deploy/verify-bp-screenshots.mjs` **52 PASS / 0 FAIL**。`SaasSchemaMigration.seedAppVersions()` 同步清理 `app_version` 中不在 `app-versions.json` 的失效历史行，避免数据库残留导致发布总闸失败。
+
+### 23. 参考 iPark 登录/园区切换交互：默认最近机构与切换列表距离（2026-12-31）
+
+- **参考范围与合规声明**：仅只读查阅本机 iPark+ React 源码目录 `~/bipark-oa-restore-20261229/bipark-oa/frontend`（`RECO10.Park.Mobile`）中的交互流程，**未复制、未改写、未打包、未开源其任何代码、组件、样式或素材**；该目录不进入本仓与公网发布物。
+- **借鉴的 iPark 交互（流程层）**：
+  1. `src/apps/authoa/login/login.tsx` `getUnits()` 与 `src/apps/service/home/dinglogin.tsx` `loginsuccess()`：登录动作完成后先取当前用户可用单位列表 `user.units`，默认选中一项并持久化 `unitId`/`unitName`，再进入服务主页；
+  2. `src/apps/authoa/models/login.model.ts` `getUserUnits` 与 `src/apps/service/models/service.home.model.ts`：以当前 `unitId` 作为业务模块与接口的上下文过滤；
+  3. `src/apps/myoa/my/my.tsx`：我的页展示当前单位名并提供「切换」入口（列表页 `MyCompany` 来自外部依赖包，本机源码不含其实现）。
+- **安伴自研部分（iPark 源码无对应实现）**：演示机构公开坐标、Haversine 距离计算、定位权限拒绝回退「演示位置 · 定位权限未授予」并标注、默认机构「最近使用优先、无使用记录时按距离最近」、切换列表与家属多机构下单的距离展示；老人多机构绑定与租户隔离口径不变。
+- **落地工程**：后端 `TenantDistanceService.java`、`SaasSchemaMigration.java`（坐标列与幂等回填）、`AuthService.java`、`AuthController.java`、`PublicTenantController.java`；安伴 `2.0.6`（code 8，`DeviceLocationState.kt` + 定位权限请求 + 默认机构与切换弹窗带距离）；安伴服务 `1.0.4`（code 5，含 H5 `phone.vue` / `org.vue` / `appointment.vue` 与 `session.ts` 定位回退）。
+- **本轮版本与 SHA**：
+  | 应用 | 版本 | 大小 | SHA-256 |
+  | --- | --- | --- | --- |
+  | 安伴 | `2.0.6` (code 8) | 18,804,294 字节 | `d05b5808bbf7263894bf7eb258e628fa33e3106f42d0444c754775b4214ec236` |
+  | 安伴服务 | `1.0.4` (code 5) | 1,170,593 字节 | `4112f6e6c46df179930cb52dfaa3940c1cd72b5591beb470e37e079d98113966` |
+- **截图与证据**：`docs/screenshots/ipark-org-switch-20261231/` 7 张中英渲染示意（登录后默认机构、切换列表带距离、设备定位示例、家属多机构下单，标注「渲染示意 · 非真机实拍 · 数据走公网真接口」）；`deploy/verify-ipark-org-switch.mjs` → `docs/ipark-org-switch-evidence-20261231.txt` **30 PASS / 0 FAIL**。
+- **全量门禁**：后端 `mvn -B package` **43/43 PASS**；`verify-final-release.mjs` **231 PASS**、`verify-multi-tenant-binding.mjs` **32 PASS**、`verify-browse-login.mjs` **36 PASS**、`verify-ipark-org-switch.mjs` **30 PASS**、`verify-copy-clean.py` **72 PASS**、`verify-icon-clean.py` **82 PASS**、`verify-bp-screenshots.mjs` **52 PASS**；Nginx 重载与后端重启后公网健康 `UP`。

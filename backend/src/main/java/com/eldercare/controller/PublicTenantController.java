@@ -3,6 +3,7 @@ package com.eldercare.controller;
 import com.eldercare.common.ApiResponse;
 import com.eldercare.common.BusinessException;
 import com.eldercare.security.AuthService;
+import com.eldercare.service.TenantDistanceService;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -29,8 +30,10 @@ public class PublicTenantController {
     }
 
     @GetMapping("/phone-binding")
-    public ApiResponse<Map<String, Object>> phoneBinding(@RequestParam String phone) {
-        return ApiResponse.ok(authService.phoneBinding(phone));
+    public ApiResponse<Map<String, Object>> phoneBinding(@RequestParam String phone,
+                                                         @RequestParam(required = false) Double lat,
+                                                         @RequestParam(required = false) Double lng) {
+        return ApiResponse.ok(authService.phoneBinding(phone, lat, lng));
     }
 
     @GetMapping("/tenant-types")
@@ -47,12 +50,16 @@ public class PublicTenantController {
     }
 
     @GetMapping("/tenants")
-    public ApiResponse<Map<String, Object>> tenants(@RequestParam(required = false) String type) {
+    public ApiResponse<Map<String, Object>> tenants(@RequestParam(required = false) String type,
+                                                    @RequestParam(required = false) Double lat,
+                                                    @RequestParam(required = false) Double lng,
+                                                    @RequestParam(required = false, defaultValue = "false") boolean sortByDistance) {
         if (type != null && !type.isBlank() && !TYPES.contains(type)) {
             throw BusinessException.badRequest("无效的租户类型");
         }
         String sql = """
                 SELECT d.tenant_id, d.tenant_type, d.type_name, d.display_name, d.community_label,
+                       d.latitude, d.longitude,
                        d.demo_phone, d.demo_code, d.demo_role, d.demo_username,
                        t.status, t.is_demo, d.public_listed
                 FROM sys_tenant_directory d
@@ -62,14 +69,19 @@ public class PublicTenantController {
         List<Map<String, Object>> rows = (type == null || type.isBlank())
                 ? jdbc.queryForList(sql + " ORDER BY d.sort_order, d.tenant_id")
                 : jdbc.queryForList(sql + " AND d.tenant_type = ? ORDER BY d.sort_order, d.tenant_id", type);
+        TenantDistanceService.Location loc = TenantDistanceService.resolve(lat, lng);
 
-        List<Map<String, Object>> publicItems = rows.stream().map(row -> {
+        List<Map<String, Object>> publicItems = new java.util.ArrayList<>();
+        for (Map<String, Object> row : rows) {
             Map<String, Object> item = new LinkedHashMap<>();
             item.put("tenantId", row.get("tenant_id"));
             item.put("tenantType", row.get("tenant_type"));
             item.put("tenantTypeName", row.get("type_name"));
             item.put("displayName", row.get("display_name"));
             item.put("communityLabel", row.get("community_label"));
+            item.put("latitude", row.get("latitude"));
+            item.put("longitude", row.get("longitude"));
+            TenantDistanceService.attachDistance(item, loc);
             item.put("status", row.get("status"));
             item.put("isDemo", ((Number) row.get("is_demo")).intValue() == 1);
             item.put("demoPhone", row.get("demo_phone"));
@@ -77,12 +89,23 @@ public class PublicTenantController {
             item.put("demoRole", row.get("demo_role"));
             item.put("demoUsername", row.get("demo_username"));
             item.put("publicListed", ((Number) row.get("public_listed")).intValue() == 1);
-            return item;
-        }).toList();
+            publicItems.add(item);
+        }
+        if (sortByDistance || (lat != null && lng != null)) {
+            publicItems.sort((a, b) -> {
+                Double da = (Double) a.get("distanceKm");
+                Double db = (Double) b.get("distanceKm");
+                if (da == null && db == null) return 0;
+                if (da == null) return 1;
+                if (db == null) return -1;
+                return Double.compare(da, db);
+            });
+        }
 
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("publicReadOnly", true);
         data.put("publicFieldsOnly", true);
+        data.putAll(TenantDistanceService.locationInfo(loc));
         data.put("privacyNote", "仅返回演示/公开字段；不返回真实租户联系人、账号哈希、令牌或内部地址");
         data.put("items", publicItems);
         return ApiResponse.ok(data);

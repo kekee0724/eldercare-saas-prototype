@@ -3,6 +3,7 @@ package com.eldercare.robot.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eldercare.robot.data.ApiService
+import com.eldercare.robot.data.DeviceLocationState
 import com.eldercare.robot.data.ElderLoginRequest
 import com.eldercare.robot.data.PhoneBindingData
 import com.eldercare.robot.data.SessionManager
@@ -32,6 +33,7 @@ class LoginViewModel @Inject constructor(
         val code: String = "",
         val binding: PhoneBindingData? = null,
         val selectedTenantId: String? = null,
+        val locationNote: String = DeviceLocationState.DEMO.note,
         val bindingChecked: Boolean = false,
         val smsSent: Boolean = false,
         val demoCodeHint: String? = null,
@@ -67,6 +69,19 @@ class LoginViewModel @Inject constructor(
     fun setCode(value: String) = _ui.update { it.copy(code = value.filter { it.isDigit() }.take(6)) }
     fun clearError() = _ui.update { it.copy(errorMessage = null, errorSource = null) }
 
+    /** 定位成功时按设备坐标重算机构距离；拒绝时显式回退演示位置并标注。 */
+    fun setDeviceLocation(lat: Double, lng: Double) {
+        DeviceLocationState.useDevice(lat, lng)
+        _ui.update { it.copy(locationNote = DeviceLocationState.current.note) }
+        if (_ui.value.phone.length == 11) checkBinding(_ui.value.phone)
+    }
+
+    fun useDemoLocation() {
+        DeviceLocationState.useDemo()
+        _ui.update { it.copy(locationNote = DeviceLocationState.current.note) }
+        if (_ui.value.phone.length == 11) checkBinding(_ui.value.phone)
+    }
+
     /** 登录前从已绑定机构列表中选择初始机构；验证码与登录均按所选机构校验。 */
     fun selectTenant(tenantId: String) = _ui.update {
         it.copy(
@@ -86,14 +101,19 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             _ui.update { it.copy(loading = true, errorMessage = null, errorSource = null) }
             try {
-                val envelope = api.phoneBinding(phone)
+                val (lat, lng) = DeviceLocationState.query()
+                val envelope = api.phoneBinding(phone, lat, lng)
                 UserFacingError.requireSuccess(envelope.code)
                 val data = envelope.data ?: PhoneBindingData(bound = false)
                 _ui.update {
                     it.copy(
                         loading = false,
                         binding = data,
-                        selectedTenantId = data.tenants.firstOrNull()?.tenantId ?: data.tenantId,
+                        selectedTenantId = data.defaultTenantId
+                            ?: data.tenants.firstOrNull { it.defaultTenant }?.tenantId
+                            ?: data.tenants.firstOrNull()?.tenantId
+                            ?: data.tenantId,
+                        locationNote = data.locationNote ?: DeviceLocationState.current.note,
                         bindingChecked = true,
                         errorMessage = if (data.bound) null else data.message,
                         errorSource = if (data.bound) null else UserFacingError.SOURCE_REAL,
@@ -170,8 +190,9 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             _ui.update { it.copy(loading = true, errorMessage = null, errorSource = null) }
             try {
+                val (lat, lng) = DeviceLocationState.query()
                 val envelope = api.elderLogin(
-                    ElderLoginRequest(tenantId, current.phone.trim(), current.code.trim()))
+                    ElderLoginRequest(tenantId, current.phone.trim(), current.code.trim()), lat, lng)
                 UserFacingError.requireSuccess(envelope.code)
                 val data = envelope.data ?: throw IllegalStateException("服务返回异常")
                 val access = data.accessToken.orEmpty()

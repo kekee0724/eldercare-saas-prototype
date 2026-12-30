@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eldercare.robot.data.ApiService
 import com.eldercare.robot.data.BoundTenantDto
+import com.eldercare.robot.data.DeviceLocationState
 import com.eldercare.robot.data.ElderSwitchTenantRequest
 import com.eldercare.robot.data.FamilyCallRecordDto
 import com.eldercare.robot.data.FamilyCallRequest
@@ -36,6 +37,7 @@ class HomeViewModel @Inject constructor(
         val familyNotice: String? = null,
         val callFeedback: String? = null,
         val boundTenants: List<BoundTenantDto> = emptyList(),
+        val locationNote: String = DeviceLocationState.DEMO.note,
         val switching: Boolean = false,
         val switchFeedback: String? = null,
     )
@@ -61,7 +63,8 @@ class HomeViewModel @Inject constructor(
                     return@launch
                 }
                 // 以真实登录态回读 /api/auth/me，确认首页展示来自真实登录返回
-                val me = api.me().also { UserFacingError.requireSuccess(it.code) }.data
+                val (lat, lng) = DeviceLocationState.query()
+                val me = api.me(lat, lng).also { UserFacingError.requireSuccess(it.code) }.data
                 val ok = me?.tenantId == session.tenantId && api.serviceHealth().data?.status == "UP"
                 _ui.update {
                     it.copy(
@@ -77,6 +80,7 @@ class HomeViewModel @Inject constructor(
                             familyName = me?.familyName ?: session.familyName,
                         ),
                         boundTenants = me?.boundTenants.orEmpty(),
+                        locationNote = me?.locationNote ?: DeviceLocationState.current.note,
                         connected = ok,
                         message = if (ok) "演示服务正常，可以正常使用" else UserFacingError.GENERIC_MESSAGE,
                     )
@@ -124,8 +128,9 @@ class HomeViewModel @Inject constructor(
             }
             _ui.update { it.copy(switching = true, switchFeedback = null) }
             try {
+                val (lat, lng) = DeviceLocationState.query()
                 val envelope = api.elderSwitchTenant(
-                    ElderSwitchTenantRequest(tenantId, session.refreshToken))
+                    ElderSwitchTenantRequest(tenantId, session.refreshToken), lat, lng)
                     .also { UserFacingError.requireSuccess(it.code) }
                 val data = envelope.data ?: throw IllegalStateException("服务返回异常")
                 val access = data.accessToken.orEmpty()

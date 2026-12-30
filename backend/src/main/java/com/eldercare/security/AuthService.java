@@ -2,6 +2,7 @@ package com.eldercare.security;
 
 import com.eldercare.common.BusinessException;
 import com.eldercare.service.SmsCodeService;
+import com.eldercare.service.TenantDistanceService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -89,9 +90,20 @@ public class AuthService {
 
     /** 公开只读：按手机号查询后台预绑定老人与全部绑定机构，默认上次机构优先，不返回任何凭证。 */
     public Map<String, Object> phoneBinding(String phone) {
+        return phoneBinding(phone, null, null);
+    }
+
+    /**
+     * 公开只读：按手机号查询绑定机构并计算至参考位置的距离。
+     * 默认机构 = 最近使用机构（无使用记录时取距离最近）；切换列表首项为默认机构，其余按距离升序。
+     * 设备坐标缺失或定位权限被拒绝时回退演示位置并显式标注，不伪造真实定位。
+     */
+    public Map<String, Object> phoneBinding(String phone, Double lat, Double lng) {
         Map<String, Object> info = new LinkedHashMap<>();
         info.put("bound", false);
         info.put("publicReadOnly", true);
+        TenantDistanceService.Location loc = TenantDistanceService.resolve(lat, lng);
+        info.putAll(TenantDistanceService.locationInfo(loc));
         if (phone == null || !phone.matches("1[3-9]\\d{9}")) {
             info.put("message", "请输入正确的 11 位手机号码");
             return info;
@@ -99,30 +111,47 @@ public class AuthService {
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT b.tenant_id, b.elder_user_id, b.family_user_id, u.name AS elder_name, "
                         + "d.display_name, d.tenant_type, d.type_name, d.community_label, "
+                        + "d.latitude, d.longitude, "
                         + "t.status AS tenant_status, b.last_used_at, b.sort_order "
                         + "FROM elder_tenant_binding b "
                         + "JOIN sys_user u ON u.id = b.elder_user_id AND u.tenant_id = b.tenant_id "
                         + "JOIN sys_tenant_directory d ON d.tenant_id = b.tenant_id "
                         + "JOIN sys_tenant t ON t.tenant_id = b.tenant_id "
                         + "WHERE b.phone = ? AND t.status = 'ACTIVE' "
-                        + "ORDER BY (b.last_used_at IS NOT NULL) DESC, b.last_used_at DESC, b.sort_order ASC, b.tenant_id ASC",
+                        + "ORDER BY b.sort_order ASC, b.tenant_id ASC",
                 phone);
         if (rows.isEmpty()) {
             info.put("message", "这个手机号还没有绑定长辈，请联系社区工作人员登记后再登录");
             return info;
         }
+        String lastUsedTenantId = null;
+        for (Map<String, Object> row : rows) {
+            if (row.get("last_used_at") != null) {
+                lastUsedTenantId = String.valueOf(row.get("tenant_id"));
+                break;
+            }
+        }
         List<Map<String, Object>> tenants = new java.util.ArrayList<>();
-        for (int i = 0; i < rows.size(); i++) {
-            Map<String, Object> row = rows.get(i);
+        String nearestTenantId = null;
+        Double nearestDistance = null;
+        for (Map<String, Object> row : rows) {
             Map<String, Object> item = new LinkedHashMap<>();
-            item.put("tenantId", row.get("tenant_id"));
+            String tenantId = String.valueOf(row.get("tenant_id"));
+            item.put("tenantId", tenantId);
             item.put("tenantName", row.get("display_name"));
             item.put("tenantType", row.get("tenant_type"));
             item.put("tenantTypeName", row.get("type_name"));
             item.put("communityLabel", row.get("community_label"));
+            item.put("latitude", row.get("latitude"));
+            item.put("longitude", row.get("longitude"));
+            Double distanceKm = TenantDistanceService.attachDistance(item, loc);
+            if (distanceKm != null && (nearestDistance == null || distanceKm < nearestDistance)) {
+                nearestDistance = distanceKm;
+                nearestTenantId = tenantId;
+            }
             item.put("elderUserId", row.get("elder_user_id"));
             item.put("elderName", row.get("elder_name"));
-            item.put("lastUsed", i == 0);
+            item.put("lastUsed", tenantId.equals(lastUsedTenantId));
             if (row.get("family_user_id") != null) {
                 List<String> familyNames = jdbc.queryForList(
                         "SELECT name FROM sys_user WHERE id = ? AND tenant_id = ?", String.class,
@@ -134,28 +163,60 @@ public class AuthService {
             }
             tenants.add(item);
         }
-        Map<String, Object> row = rows.get(0);
+        String defaultTenantId = lastUsedTenantId != null ? lastUsedTenantId : nearestTenantId;
+        tenants.sort((a, b) -> {
+            boolean ad = defaultTenantId != null && defaultTenantId.equals(a.get("tenantId"));
+            boolean bd = defaultTenantId != null && defaultTenantId.equals(b.get("tenantId"));
+            if (ad != bd) return ad ? -1 : 1;
+            Double da = (Double) a.get("distanceKm");
+            Double db = (Double) b.get("distanceKm");
+            if (da == null && db == null) return 0;
+            if (da == null) return 1;
+            if (db == null) return -1;
+            return Double.compare(da, db);
+        });
+        for (Map<String, Object> item : tenants) {
+            String tid = String.valueOf(item.get("tenantId"));
+            boolean isDefault = tid.equals(defaultTenantId);
+            boolean isNearest = tid.equals(nearestTenantId);
+            item.put("defaultTenant", isDefault);
+            item.put("nearestTenant", isNearest);
+            Object km = item.get("distanceKm");
+            String distancePart = km instanceof Number n ? "距您 " + n + " km" : "距离待补充";
+            item.put("selectionHint", (isDefault ? "默认机构 · " : "")
+                    + (Boolean.TRUE.equals(item.get("lastUsed")) ? "最近使用 · " : "")
+                    + (isNearest ? "距离最近 · " : "") + distancePart);
+        }
+        Map<String, Object> defaultRow = rows.stream()
+                .filter(r -> String.valueOf(r.get("tenant_id")).equals(defaultTenantId)).findFirst().orElse(rows.get(0));
         info.put("bound", true);
         info.put("phone", phone);
-        info.put("tenantId", row.get("tenant_id"));
-        info.put("tenantName", row.get("display_name"));
-        info.put("tenantType", row.get("tenant_type"));
-        info.put("tenantTypeName", row.get("type_name"));
-        info.put("communityLabel", row.get("community_label"));
-        info.put("elderUserId", row.get("elder_user_id"));
-        info.put("elderName", row.get("elder_name"));
-        if (row.get("family_user_id") != null) {
+        info.put("defaultTenantId", defaultTenantId);
+        info.put("nearestTenantId", nearestTenantId);
+        info.put("tenantId", defaultTenantId);
+        info.put("tenantName", defaultRow.get("display_name"));
+        info.put("tenantType", defaultRow.get("tenant_type"));
+        info.put("tenantTypeName", defaultRow.get("type_name"));
+        info.put("communityLabel", defaultRow.get("community_label"));
+        info.put("latitude", defaultRow.get("latitude"));
+        info.put("longitude", defaultRow.get("longitude"));
+        Object defaultKm = tenants.get(0).get("distanceKm");
+        if (defaultKm instanceof Number n) info.put("distanceKm", n);
+        info.put("elderUserId", defaultRow.get("elder_user_id"));
+        info.put("elderName", defaultRow.get("elder_name"));
+        if (defaultRow.get("family_user_id") != null) {
             List<String> familyNames = jdbc.queryForList(
                     "SELECT name FROM sys_user WHERE id = ? AND tenant_id = ?", String.class,
-                    row.get("family_user_id"), row.get("tenant_id"));
+                    defaultRow.get("family_user_id"), defaultRow.get("tenant_id"));
             if (!familyNames.isEmpty()) {
-                info.put("familyUserId", row.get("family_user_id"));
+                info.put("familyUserId", defaultRow.get("family_user_id"));
                 info.put("familyName", familyNames.get(0));
             }
         }
         info.put("tenants", tenants);
-        info.put("message", "已绑定长辈 " + row.get("elder_name") + "，默认机构 " + row.get("display_name")
-                + "，共 " + tenants.size() + " 家机构可切换");
+        info.put("message", "已绑定长辈 " + defaultRow.get("elder_name") + "，默认机构 " + defaultRow.get("display_name")
+                + (defaultKm instanceof Number n ? "（距您 " + n + " km）" : "")
+                + "，共 " + tenants.size() + " 家机构可切换；" + loc.note());
         return info;
     }
 
@@ -180,12 +241,16 @@ public class AuthService {
         return rows.isEmpty() ? null : rows.get(0);
     }
 
-    /** 安伴老人终端本人身份登录：按手机号多机构绑定带入默认上次机构，也允许显式选择已绑定机构。 */
+    /** 安伴老人终端本人身份登录：按手机号多机构绑定带入默认最近机构，也允许显式选择已绑定机构。 */
     public Map<String, Object> elderLogin(String tenantId, String phone, String code) {
+        return elderLogin(tenantId, phone, code, null, null);
+    }
+
+    public Map<String, Object> elderLogin(String tenantId, String phone, String code, Double lat, Double lng) {
         if (phone == null || !phone.matches("1[3-9]\\d{9}")) {
             throw BusinessException.badRequest("请输入正确的 11 位手机号码");
         }
-        Map<String, Object> binding = phoneBinding(phone);
+        Map<String, Object> binding = phoneBinding(phone, lat, lng);
         Map<String, Object> explicitBinding = null;
         if (Boolean.TRUE.equals(binding.get("bound"))) {
             if (tenantId != null && !tenantId.isBlank()) {
@@ -235,12 +300,19 @@ public class AuthService {
         tokens.put("communityLabel", dir.get("community_label"));
         tokens.put("identity", "ELDER_SELF");
         tokens.put("boundTenants", binding.get("tenants"));
+        tokens.putAll(TenantDistanceService.locationInfo(TenantDistanceService.resolve(lat, lng)));
+        tokens.put("defaultTenantId", binding.get("defaultTenantId"));
+        tokens.put("nearestTenantId", binding.get("nearestTenantId"));
         tokens.put("demo", true);
         return tokens;
     }
 
     /** 老人本人切换已绑定机构：签发新租户 ELDER 令牌并记住上次机构，旧租户刷新令牌作废。 */
     public Map<String, Object> switchElderTenant(String targetTenantId, String refreshToken) {
+        return switchElderTenant(targetTenantId, refreshToken, null, null);
+    }
+
+    public Map<String, Object> switchElderTenant(String targetTenantId, String refreshToken, Double lat, Double lng) {
         Principal principal = SecurityContext.get();
         if (principal == null || !"ELDER".equals(principal.role())) {
             throw new AuthRejected(403, "越权拒绝：仅老人本人身份可切换已绑定机构");
@@ -285,7 +357,11 @@ public class AuthService {
         tokens.put("communityLabel", dir.get("community_label"));
         tokens.put("identity", "ELDER_SELF");
         tokens.put("switchedFrom", currentTenant);
-        tokens.put("boundTenants", phoneBinding(phone).get("tenants"));
+        Map<String, Object> binding = phoneBinding(phone, lat, lng);
+        tokens.put("boundTenants", binding.get("tenants"));
+        tokens.putAll(TenantDistanceService.locationInfo(TenantDistanceService.resolve(lat, lng)));
+        tokens.put("defaultTenantId", binding.get("defaultTenantId"));
+        tokens.put("nearestTenantId", binding.get("nearestTenantId"));
         tokens.put("demo", true);
         return tokens;
     }

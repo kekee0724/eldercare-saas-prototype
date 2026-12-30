@@ -18,7 +18,11 @@ interface ApiService {
     suspend fun tenants(@Query("type") type: String? = null): ApiEnvelope<TenantDirectoryData>
 
     @GET("api/public/phone-binding")
-    suspend fun phoneBinding(@Query("phone") phone: String): ApiEnvelope<PhoneBindingData>
+    suspend fun phoneBinding(
+        @Query("phone") phone: String,
+        @Query("lat") lat: Double? = null,
+        @Query("lng") lng: Double? = null,
+    ): ApiEnvelope<PhoneBindingData>
 
     @GET("api/app-versions/{appKey}/latest")
     suspend fun latestVersion(@Path("appKey") appKey: String,
@@ -34,13 +38,24 @@ interface ApiService {
     suspend fun phoneLogin(@Body request: PhoneLoginRequest): ApiEnvelope<PhoneLoginData>
 
     @POST("api/auth/elder-login")
-    suspend fun elderLogin(@Body request: ElderLoginRequest): ApiEnvelope<PhoneLoginData>
+    suspend fun elderLogin(
+        @Body request: ElderLoginRequest,
+        @Query("lat") lat: Double? = null,
+        @Query("lng") lng: Double? = null,
+    ): ApiEnvelope<PhoneLoginData>
 
     @POST("api/auth/elder-switch-tenant")
-    suspend fun elderSwitchTenant(@Body request: ElderSwitchTenantRequest): ApiEnvelope<PhoneLoginData>
+    suspend fun elderSwitchTenant(
+        @Body request: ElderSwitchTenantRequest,
+        @Query("lat") lat: Double? = null,
+        @Query("lng") lng: Double? = null,
+    ): ApiEnvelope<PhoneLoginData>
 
     @GET("api/auth/me")
-    suspend fun me(): ApiEnvelope<MeData>
+    suspend fun me(
+        @Query("lat") lat: Double? = null,
+        @Query("lng") lng: Double? = null,
+    ): ApiEnvelope<MeData>
 
     @GET("api/auth/wechat/status")
     suspend fun wechatStatus(): ApiEnvelope<WechatStatusData>

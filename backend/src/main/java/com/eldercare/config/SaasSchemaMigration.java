@@ -95,6 +95,8 @@ public class SaasSchemaMigration implements ApplicationRunner {
                 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
                 """);
 
+        ensureColumn("sys_tenant_directory", "latitude", "DOUBLE DEFAULT NULL COMMENT '演示机构公开纬度'");
+        ensureColumn("sys_tenant_directory", "longitude", "DOUBLE DEFAULT NULL COMMENT '演示机构公开经度'");
         seedTenants();
         seedDirectory();
         seedAccounts();
@@ -353,6 +355,11 @@ public class SaasSchemaMigration implements ApplicationRunner {
                 UPDATE sys_tenant_directory SET type_name='社区养老站', display_name='和顺社区照护站',
                   community_label='和顺社区' WHERE tenant_id='T-DEMO-DISABLED'
                 """);
+        // 演示机构公开坐标，仅用于距离排序展示；非真实机构地址
+        jdbc.update("UPDATE sys_tenant_directory SET latitude=30.2755, longitude=120.1570 WHERE tenant_id='T-DEMO-001'");
+        jdbc.update("UPDATE sys_tenant_directory SET latitude=30.2890, longitude=120.1720 WHERE tenant_id='T-DEMO-002'");
+        jdbc.update("UPDATE sys_tenant_directory SET latitude=30.2600, longitude=120.1480 WHERE tenant_id='T-DEMO-003'");
+        jdbc.update("UPDATE sys_tenant_directory SET latitude=30.2810, longitude=120.1600 WHERE tenant_id='T-DEMO-DISABLED'");
     }
 
     private void seedAccounts() {

@@ -2,7 +2,10 @@
 import { ref, onMounted, computed } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { api, Appointment } from '../../api/endpoints'
-import { requireSession, getTenantUsers, publicPhoneBinding, BoundTenantItem } from '../../api/session'
+import {
+  requireSession, getTenantUsers, publicPhoneBinding, resolveLocation,
+  formatDistanceKm, BoundTenantItem, LocationState, DEMO_LOCATION
+} from '../../api/session'
 import { elderMode } from '../../api/elder-mode'
 import { t, locale, isDebug, mapValue, setNavTitle } from '../../i18n'
 import ElderToggle from '../../components/ElderToggle.vue'
@@ -17,7 +20,13 @@ const slots = ['09:00-10:00', '10:00-11:00', '14:00-15:00', '15:00-16:00']
 const mode = ref<'BOOKING' | 'ORDER'>('BOOKING')
 const orderTenants = ref<BoundTenantItem[]>([])
 const orderTenantIndex = ref(0)
-const orderTenantNames = computed(() => orderTenants.value.map(x => x.tenantName))
+const loc = ref<LocationState>(DEMO_LOCATION)
+const orderTenantNames = computed(() => orderTenants.value.map(x => {
+  const dist = formatDistanceKm(x.distanceKm)
+  const flag = x.defaultTenant ? (locale.value === 'zh' ? ' · 默认' : ' · Default')
+    : (x.nearestTenant ? (locale.value === 'zh' ? ' · 距离最近' : ' · Nearest') : '')
+  return `${x.tenantName}${dist ? ` · ${dist}` : ''}${flag}`
+}))
 const selectedOrderTenant = computed(() => orderTenants.value[orderTenantIndex.value])
 const serviceIndex = ref(0)
 const slotIndex = ref(2)
@@ -52,7 +61,8 @@ async function load() {
   error.value = ''
   try {
     users.value = getTenantUsers()
-    const binding = await publicPhoneBinding('13800000001')
+    loc.value = await resolveLocation()
+    const binding = await publicPhoneBinding('13800000001', loc.value)
     orderTenants.value = binding.bound ? binding.tenants.filter(x => x.familyUserId) : []
     if (orderTenantIndex.value >= orderTenants.value.length) orderTenantIndex.value = 0
     appointments.value = users.value.empty ? [] : await api.appointments(users.value.elderId)
@@ -192,6 +202,10 @@ onMounted(() => {
           <picker :range="orderTenantNames" :value="orderTenantIndex" @change="onOrderTenantChange">
             <view class="picker-box">{{ orderTenantNames[orderTenantIndex] }}</view>
           </picker>
+          <text v-if="selectedOrderTenant?.selectionHint" class="distance-line">{{ selectedOrderTenant.selectionHint }}</text>
+          <text class="subtitle">{{ loc.source === 'DEMO'
+            ? (locale === 'zh' ? '演示位置 · 定位权限未授予，机构距离按演示坐标计算' : 'Demo location · permission denied, distances use demo coordinates')
+            : (locale === 'zh' ? '设备定位已启用，机构距离按当前位置计算' : 'Device location enabled, distances use current position') }}</text>
           <text class="subtitle">{{ t('appointment.orderTenantHint') }}</text>
         </view>
 
@@ -267,4 +281,5 @@ onMounted(() => {
 .mode-chip { padding: 8px 14px; border: 2px solid var(--border); border-radius: 999px; font-size: var(--fs-small); }
 .mode-chip.active { background: var(--brand); color: #fff; border-color: var(--brand); }
 .btn.disabled { opacity: .6; }
+.distance-line { display: block; margin-top: 6px; color: #0F4C46; font-size: var(--fs-small); font-weight: 700; }
 </style>
