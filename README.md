@@ -337,6 +337,8 @@ eldercare-saas-prototype/
 | 通知与 MQTT 告警 | BiPark `notice` 通知应用 + TongJin `AlarmNotice` / `MQTTNotice` 的订阅→告警链路 | IoT 服务端模拟 `notification` 站内记录 + MQTT 主题广播（诚实标注未接真实推送）；阈值仅演示规则 |
 | 多租户隔离叙事 | AcCloud 多 schema 与网关鉴权取舍经验 | 采用共享库 + `tenant_id` 逻辑隔离演示（补充 14⑥），不上多 schema；生产网关与鉴权列为边界 |
 
+**许可证与署名规则见第 13 节（补充五）**：MIT/Apache 片段可保留署名复用，GPL 只借思路不抄码；完整第三方许可清单见 `docs/third-party-licenses.md`。
+
 ---
 
 ## 12. 生产级补齐与真实部署（单入口网关 + 回环隔离）
@@ -433,5 +435,35 @@ docker compose up -d --build
 - **隔离模型差异**：NAS UGOS 登录失效、无部署写权限，故未在 NAS Docker 部署；Mac 上以「本机进程 + 全服务只绑 127.0.0.1 + 单入口 Nginx」达到等效隔离，`docker-compose.yml` 全栈入仓保证可迁移。
 - **端口说明**：8090 与 1883 已被既有回环 Python 进程占用，未杀旧进程；IoT 模拟器改用回环 `18090 / 18830`，公网无直达。
 - **DeepSeek key**：未配置到运行时环境，语音走规则关键词模式（诚实标注）；设置 `DEEPSEEK_API_KEY` 环境变量即可启用意图分类。
-- **APK 下载页**：只读参考 `/Volumes/software/workspace/WebProjects_/app-down`（移动端下载首页 + APK 直链 + 分步安装图文结构），页面、SVG 插画与二维码均为本项目原创实现，未复制任何公司代码或素材。
+- **APK 下载页**：只读参考 `/Volumes/software/workspace/WebProjects_/app-down`（移动端下载首页 + APK 直链 + 分步安装图文结构），页面、SVG 插画与二维码均为本项目原创实现，未复制任何公司代码或素材（详见第 13 节）。
 - **完整验收证据**：`REPORT-deploy.md`、`docs/deploy-curl-evidence.txt`。
+
+---
+
+## 13. 许可证与来源声明（补充五）
+
+**本项目自身代码、配置、文档与原创插画采用 MIT License**（见根目录 `LICENSE`，Copyright © 2026 eldercare-saas-prototype contributors）。本项目**未 clone、未复制任何外部源码或修改版文件**；经小乐授权，后续若需复用片段，按下列规则执行并在本文件登记来源。
+
+### 13.1 复用与署名规则
+
+| 许可类型 | 允许范围 | 强制义务 |
+| --- | --- | --- |
+| MIT / Apache-2.0 / BSD / ISC | 可 clone 所需代码片段并按需适配 | 保留原版权头、许可全文与署名；在 `docs/third-party-licenses.md` 登记来源、版本、原许可与修改点；Apache-2.0 另需保留 NOTICE 与变更说明 |
+| GPL / LGPL / AGPL（含双许可的 GPL 分支） | **只借思路，不抄码**：仅借鉴架构、状态机、信息架构与交互逻辑，独立重写 | 不得复制源码、函数、常量或素材；以未修改独立二进制包引入时遵守其许可与例外条款 |
+| 公司专有代码 | 仅只读核查与经验借鉴（瑞谷拜特 reco 系、BiPark OA、Coach、SMIS、AcCloud 等） | 不复制代码、图片、APK、业务数据；不开源公司资产 |
+
+### 13.2 来源清单（诚实标注）
+
+| 来源 | 许可属性 | 借鉴内容 / 使用方式 | 署名与边界 |
+| --- | --- | --- | --- |
+| `app-down`（瑞谷拜特 reco 系，`src/apps/home/index.tsx`、`src/assets/ipark.apk`、`exchange/step1-6`） | 公司专有，**非开源** | 仅只读借鉴「移动端下载首页 + APK 直链 + 分步安装图文」结构 | `deploy/download/index.html`、内联 SVG 插画、`deploy/download/qr.svg` 全部原创；未复制任何公司代码或素材 |
+| Spring Boot 3.5 / Spring Framework 6.2 / Spring AI 1.1.2 | Apache-2.0 | Maven 依赖（Web、Validation、Redis、OpenAI 兼容协议） | Broadcom Inc. and contributors；保留上游许可 |
+| MyBatis-Plus 3.5.19 | Apache-2.0 | Maven 依赖（含 `TenantLineInnerInterceptor` 行级租户过滤） | baomidou.com and contributors |
+| Erupt 2.5.0（`erupt-spring-boot-starter` / `erupt-upms` / `erupt-web` 等） | Apache-2.0 | Maven 依赖（`/admin/` 强鉴权只读演示后台） | Erupt contributors（https://www.erupt.xyz），保留上游许可 |
+| Vue 3.4.21 / Vite 5.2.8 / `@dcloudio/uni-*` | MIT（Vue/Vite）/ Apache-2.0（uni-app） | npm 依赖（uni-app 一套代码三端） | Evan You、Vue/Vite contributors；DCloud |
+| AndroidX core-ktx / appcompat / Material | Apache-2.0 | Gradle 依赖（Android 机器人 APK） | AOSP / Google LLC |
+| `qrcode`（Python，仅生成部署页二维码 SVG 的构建工具） | BSD-3-Clause | 命令行生成本项目原创二维码图片 | Kazuhiko Arase and contributors；不随应用运行 |
+| **MySQL Connector/J 9.2.0** | **GPL-2.0 with Universal FOSS Exception v1.0** | 仅以未修改的官方 JDBC 驱动二进制依赖引入，**未复制或改写源码** | Oracle and/or its affiliates；按 FOSS Exception 链接，分发时随附其 LICENSE |
+| Logback 1.5.18 / jsqlparser 5.4 / Jakarta Annotation & Transaction API | LGPL-2.1-only / LGPL-2.1 OR Apache-2.0 / EPL-2.0 OR GPL-2.0+CPE | 独立传递依赖，未复制源码；双许可组件按 Apache-2.0 / EPL-2.0 分支使用 | QOS.ch、JSqlParser、Eclipse Foundation 等 |
+
+**核验结果**：实际运行时 Maven 依赖 197 个唯一工件（主要 Apache-2.0），前端 402 个 MIT / 24 个 Apache-2.0 / 若干 BSD、ISC、CC0、CC-BY-4.0；无任何 GPL 项目源码被 clone 或拷入本仓库。逐项版本、版权署名与许可原文链接见 **`docs/third-party-licenses.md`**。

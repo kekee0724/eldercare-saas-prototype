@@ -110,7 +110,8 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 1. `327eb74` feat(prod): tenant lifecycle, JWT+Refresh, RBAC, tenant_id guard, audit and rate limit
 2. `70ff62e` feat(deploy): single-entry loopback gateway, keepalive, APK download page and compose stack
 3. `4e1aaf0` docs: production checklist, public entry, screenshots and backup/restore guide
-4. `(本报告提交)` docs: add deployment acceptance report
+4. `257fddb` docs: add deployment acceptance report
+5. `(许可证合规提交，hash 见最终回复)` docs: MIT license, third-party notices and source attribution
 
 双仓 push 核实：执行 `git push origin main` 与 `git push gitee main` 一次攒批推送后，以 `git ls-remote --heads git@github.com:kekee0724/eldercare-saas-prototype.git main` 与 `git ls-remote --heads git@gitee.com:kekeeTop/eldercare-saas-prototype.git main` 核实，两条远端 main 与本地 HEAD 一致（具体输出见最终回复）。
 
@@ -131,3 +132,12 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 4. **DeepSeek key 未配置**：语音走规则关键词模式；设置 `DEEPSEEK_API_KEY` 即可启用意图分类。
 5. **演示账号边界**：`demo / ElderDemo@2026`（H5 业务角色、Erupt 只读角色）与 `viewer / ElderView@2026`（后端只读）仅属演示租户 `T-DEMO-001`；Erupt 超级管理员与平台管理员密码仅存 0600 本地凭据文件，不进仓、不进报告。
 6. **未实现生产项**：多区域容灾、SSO/二次验证、短信与真实 APP 推送、生产级 MQTT Broker、分布式限流。
+
+---
+
+## 12. 许可证合规核查（补充五）
+
+- **授权边界**：经小乐授权必要时 clone 片段；MIT/Apache 可用并保留署名，GPL 只借思路不抄码，README 注明来源。
+- **核查结论**：本仓库**未 clone、未复制、未改写任何外部源码**；`deploy/download/index.html`、SVG 插画与 `deploy/download/qr.svg` 均为原创实现，仅只读参考公司专有项目 `app-down` 的下载首页结构，未复制代码、APK 或安装步骤图。
+- **本项目许可**：新增根目录 `LICENSE`（MIT）；新增 `docs/third-party-licenses.md` 登记 197 个运行时 Maven 工件与前端依赖的许可及署名；`README.md` 第 13 节列出来源与复用规则。
+- **GPL 家族边界**：唯一强 copyleft 运行时依赖为 `com.mysql:mysql-connector-j:9.2.0`（GPL-2.0 with Universal FOSS Exception v1.0），以未修改的独立 JDBC 驱动二进制包引入，未复制源码；另有 Logback（LGPL-2.1-only）、jsqlparser（LGPL-2.1 OR Apache-2.0，按 Apache-2.0）、Jakarta Annotation/Transaction API（EPL-2.0 OR GPL-2.0+CPE，按 EPL-2.0）均为包管理器独立依赖。核心框架 Spring Boot / Spring AI / MyBatis-Plus / Erupt 为 Apache-2.0，Vue / Vite 为 MIT，uni-app 为 Apache-2.0，二维码构建工具 `qrcode` 为 BSD-3-Clause。
