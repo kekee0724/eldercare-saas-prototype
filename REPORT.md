@@ -41,6 +41,8 @@
 | `67cbb20` | feat(backend): add IoT heartbeat, MQTT/HTTP readings and family in-app alert APIs |
 | `d554812` | feat(iot): add zero-dependency MQTT+HTTP server simulator with one-click demo |
 | `0ca3a4c` | docs: update JD IoT mapping, 5-minute demo script and add IoT evidence |
+| `3f8b26b` | docs: finalize delivery report with IoT verification and commit hashes |
+| `ca1f323` | feat(iot): add blood-pressure monitor control panel with animation, presets and auto-report |
 
 ## 3. 测试与真联调证据
 
