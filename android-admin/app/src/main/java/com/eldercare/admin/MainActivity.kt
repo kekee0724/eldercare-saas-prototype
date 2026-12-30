@@ -232,8 +232,7 @@ class MainActivity : ComponentActivity() {
     private fun prefs() = getSharedPreferences("anban_admin_update", Context.MODE_PRIVATE)
 
     private fun checkUpdateOnStartup() {
-        val last = prefs().getLong("later_dismiss_ms", 0L)
-        if (System.currentTimeMillis() - last < 24L * 60 * 60 * 1000) return
+        // 始终读取版本公告再决定是否提示：强制更新（低于最低支持版）不受 24h「稍后再说」抑制
         Thread { fetchLatest(manual = false) }.start()
     }
 
@@ -243,7 +242,7 @@ class MainActivity : ComponentActivity() {
 
     private fun fetchLatest(manual: Boolean) {
         val req = Request.Builder()
-            .url("$ORIGIN/api/app-versions/admin/latest?currentVersion=$currentVersion")
+            .url("$ORIGIN/api/app-versions/admin/latest?currentVersion=$currentVersion&currentVersionCode=$currentVersionCode")
             .get().build()
         val json = runCatching {
             http.newCall(req).execute().use { resp ->
@@ -261,8 +260,10 @@ class MainActivity : ComponentActivity() {
             val version = json.optString("latestVersion")
             val changelog = json.optString("changelog")
             val url = json.optString("downloadUrl")
-            if (!hasUpdate) {
-                if (manual) friendlyDialog(getString(R.string.no_update), getString(R.string.no_update_body))
+            val last = prefs().getLong("later_dismiss_ms", 0L)
+            val within24h = System.currentTimeMillis() - last < 24L * 60 * 60 * 1000
+            if (!hasUpdate || (!manual && !force && within24h)) {
+                if (manual && !hasUpdate) friendlyDialog(getString(R.string.no_update), getString(R.string.no_update_body))
                 return@runOnUiThread
             }
             val builder = AlertDialog.Builder(this)
@@ -319,8 +320,15 @@ class MainActivity : ComponentActivity() {
     }
 
     private val currentVersion: String
-        get() = runCatching { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.0" }
-            .getOrDefault("1.0.0")
+        get() = runCatching { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.2" }
+            .getOrDefault("1.0.2")
+
+    private val currentVersionCode: Long
+        get() = runCatching {
+            val info = packageManager.getPackageInfo(packageName, 0)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) info.longVersionCode
+            else info.versionCode.toLong()
+        }.getOrDefault(3L)
 
     companion object {
         private const val HOST = "eldercare.0520888.xyz"

@@ -703,3 +703,19 @@ docker compose up -d --build
   | 安伴服务 | `1.0.4` (code 5) | 1,170,593 字节 | `4112f6e6c46df179930cb52dfaa3940c1cd72b5591beb470e37e079d98113966` |
 - **截图与证据**：`docs/screenshots/ipark-org-switch-20261231/` 7 张中英渲染示意（登录后默认机构、切换列表带距离、设备定位示例、家属多机构下单，标注「渲染示意 · 非真机实拍 · 数据走公网真接口」）；`deploy/verify-ipark-org-switch.mjs` → `docs/ipark-org-switch-evidence-20261231.txt` **30 PASS / 0 FAIL**。
 - **全量门禁**：后端 `mvn -B package` **43/43 PASS**；`verify-final-release.mjs` **231 PASS**、`verify-multi-tenant-binding.mjs` **32 PASS**、`verify-browse-login.mjs` **36 PASS**、`verify-ipark-org-switch.mjs` **30 PASS**、`verify-copy-clean.py` **72 PASS**、`verify-icon-clean.py` **82 PASS**、`verify-bp-screenshots.mjs` **52 PASS**；Nginx 重载与后端重启后公网健康 `UP`。
+
+### 24. 全站截图重截对齐、版本比较修复与安伴服务图标加深对比（2026-12-31）
+
+- **全站截图核对与重截**：逐处核对官网 10 组画廊 + 2 组 AI 场景截图与相邻标题/说明，发现 7 组旧「选择机构类型」重复图（`01-h5-home`～`07-h5-task-record` 中英各 7 张 SHA 完全相同，且含旧「演示快捷登录」口径）、`ai-voice-bp` 图注错位（实为 AI 健康摘要且含 `当前版本 1.0.2`）、`12-download` 旧版本长图；按公网真实页面与四 App 当前版本重截 20 组 × 中英 = **40 张**（`deploy/recapture-site-shots-20261231.mjs`），新增 H5 公开浏览主页与管理后台留档帧，官网画廊图注逐项标注「公网实拍」或「渲染示意」。
+- **重复哈希查重与对照清单**：`docs/site-screenshot-audit-20261231.txt` 列出逐张 ID / 语言 / 类型 / SHA / 图注对应，**0 组重复哈希**；`deploy/verify-site-shots-20261231.mjs` → `docs/site-shots-evidence-20261231.txt` **50 PASS / 0 FAIL**（公网与本地一致、图注如实标注、无旧版本口径、新图标同步）。管理后台 `/admin/` 为第三方 Erupt Engine 控制台，界面语言由后台自身控制，中英态一致，公网实拍留档于 `13-admin-login-{zh,en}.png`，不进入官网双语画廊以避免英文态混排。
+- **版本比较修复**：根因为安伴服务/H5 `app-version.ts` 写死 `CURRENT_APP_VERSION = '1.0.2'`，后端仅按 `versionName` 比较且 `forceUpdate` 受 `latest.forceUpdate` 标志直接影响，四 App 未传 `versionCode`，24h「稍后再说」在启动检查前直接 return 会绕过强制更新。修复：后端 `AppVersionService` 与 `app_version` 表新增 `minSupportedVersionCode` 与 `currentVersionCode` 参数，四 App 统一以 **versionCode 数值比较**为准，当前码等于/高于最新版 `hasUpdate=false` 不弹窗，仅低于最低支持版触发 `forceUpdate`；24h 抑制仅对非强制更新生效。单元测试 `Batch20261231Test.versionCodeComparisonAndForceUpdateThreshold` 覆盖等于/低于/高于/跨大版本（`2.0.10` vs `2.0.9`）与强制阈值，后端 **44/44 PASS**；公网真接口 `deploy/verify-version-compare.mjs` → `docs/version-compare-evidence-20261231.txt` **36 PASS / 0 FAIL**。
+- **安伴服务图标加深对比**：`deploy/render-service-icon-contrast.py` 保留 Gemini 定版屋檐与双人家庭构图及字形，主色由 `#1CA88B` 加深为 `#0B6E60`（白色字形对比 **2.99:1 → 6.15:1**），笔画加粗 +20px@1024、暗青描边与浅色圆角描边（对深色桌面 **11.86:1**）；同步 launcher 各密度、自适应前景、启动图背景、App 内/H5 品牌图、下载页与官网截图。新旧对照图：`docs/screenshots/service-icon-contrast-20261231/new-vs-old-icon.png`。
+- **本轮四 App 版本与 SHA（下载页 / 版本接口 / Nginx / 校验内核同源）**：
+  | 应用 | 版本 | 大小 | SHA-256 |
+  | --- | --- | --- | --- |
+  | 安伴 | `2.0.7` (code 9) | 18,804,294 字节 | `9046c7898d5c4a427b6d61b0f1364de4c51387e7c8c63d647e85ccce1cf59742` |
+  | 安伴健康 | `1.1.2` (code 4) | 17,332,896 字节 | `d5c64082e8240f150f4d1d73b7388c855b9287e86ee210d5022c78c1d6cecb08` |
+  | 安伴服务 | `1.0.5` (code 6) | 1,179,067 字节 | `f3b228c957bb82f57e51dc85f41a9a62336fe1cb41aacdae7b89f27551e89864` |
+  | 安伴管家 | `1.0.2` (code 3) | 2,834,799 字节 | `e86a833ad048cbb2acb726f4537f16200b820c5044a0a227b346e5462c0de20b` |
+- **历史包处置（诚实说明）**：`deploy/build-uniapp-apk.sh` 输出名曾停留在 `anban-service-1.0.4.apk`，本轮构建覆盖了该历史文件字节；已修正输出名为 `anban-service-1.0.5.apk`，并从版本清单、下载页、Nginx 直链、同步脚本与 `APK_FILES` 移除不可校验的 `1.0.4` 条目及公网旧文件，不再提供哈希不符的历史包。
+- **全量门禁**：后端 44/44 PASS；`verify-final-release.mjs` **243 PASS**、`verify-site-shots-20261231.mjs` **50 PASS**、`verify-version-compare.mjs` **36 PASS**、`verify-multi-tenant-binding.mjs` **32 PASS**、`verify-browse-login.mjs` **36 PASS**、`verify-ipark-org-switch.mjs` **30 PASS**、`verify-copy-clean.py` **72 PASS**、`verify-icon-clean.py` **98 PASS**、`verify-bp-screenshots.mjs` **52 PASS**、`scripts/node/check-release.mjs` **16 PASS**；公网健康 `UP`。

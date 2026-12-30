@@ -2,8 +2,8 @@
   "name": "安伴服务",
   "appid": "__UNI__ELDERCARE",
   "description": "安伴服务（Anban Service）：智慧养老 JD 原型，uni-app 一套代码覆盖微信小程序、支付宝小程序与 H5；Android 应用名「安伴服务」，英文名 Anban Service，图标为青绿底白色屋檐与双人家庭字形（Gemini 定版）",
-  "versionName": "1.0.4",
-  "versionCode": "104",
+  "versionName": "1.0.5",
+  "versionCode": "105",
   "transformPx": false,
   "vueVersion": "3",
   "mp-weixin": {

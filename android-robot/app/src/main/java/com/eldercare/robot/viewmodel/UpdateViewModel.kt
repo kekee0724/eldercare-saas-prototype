@@ -27,7 +27,7 @@ class UpdateViewModel @Inject constructor(
     val ui: StateFlow<UiState> = _ui.asStateFlow()
 
     fun startupCheck() {
-        if (!manager.shouldPromptOnStartup()) return
+        // 先读取版本公告再决定是否提示：强制更新（低于最低支持版）不受 24h「稍后再说」抑制
         check(manual = false)
     }
 
@@ -38,7 +38,7 @@ class UpdateViewModel @Inject constructor(
                 if (manual) _ui.value = UiState(message = "暂时连不上服务，请检查网络后稍后再试。")
                 return@launch
             }
-            if (info.hasUpdate) {
+            if (info.hasUpdate && (info.forceUpdate || manager.shouldPromptOnStartup())) {
                 _ui.value = UiState(update = info)
             } else if (manual) {
                 _ui.value = UiState(message = "当前已是最新版本（${manager.currentVersion()}），无需更新。")

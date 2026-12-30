@@ -6,22 +6,22 @@ Base: https://eldercare.0520888.xyz
 [PASS 01] GET /api/system/health → UP | mysql=UP redis=UP
 
 --- 2. 四 App 版本接口 latest / history ---
-[PASS 02] anban latest 2.0.4 与 app-versions.json 一致 | sha256=4b8b3b5a6c0596bd7a26628f18447a0ff0fec9b9b6febcde3d977c7ec35e0289
-[PASS 03] anban history 真实可读 | 4 条
-[PASS 04] health latest 1.1.0 与 app-versions.json 一致 | sha256=bbd6c5137fa07906c8f6804bdb058f3cf2a55e2ce14f13b4f6c678385684271a
-[PASS 05] health history 真实可读 | 2 条
-[PASS 06] service latest 1.0.2 与 app-versions.json 一致 | sha256=997b53cb50db514bf8a75620c32c27a8456137e8734324ffa5ea8ebde724e688
-[PASS 07] service history 真实可读 | 3 条
-[PASS 08] admin latest 1.0.0 与 app-versions.json 一致 | sha256=bf3af8608dc6184b12bc359420b6b60384c67a55d50ca6ca366a81075c8cc627
-[PASS 09] admin history 真实可读 | 1 条
+[PASS 02] anban latest 2.0.7 与 app-versions.json 一致 | sha256=9046c7898d5c4a427b6d61b0f1364de4c51387e7c8c63d647e85ccce1cf59742
+[PASS 03] anban history 真实可读 | 7 条
+[PASS 04] health latest 1.1.2 与 app-versions.json 一致 | sha256=d5c64082e8240f150f4d1d73b7388c855b9287e86ee210d5022c78c1d6cecb08
+[PASS 05] health history 真实可读 | 4 条
+[PASS 06] service latest 1.0.5 与 app-versions.json 一致 | sha256=f3b228c957bb82f57e51dc85f41a9a62336fe1cb41aacdae7b89f27551e89864
+[PASS 07] service history 真实可读 | 4 条
+[PASS 08] admin latest 1.0.2 与 app-versions.json 一致 | sha256=e86a833ad048cbb2acb726f4537f16200b820c5044a0a227b346e5462c0de20b
+[PASS 09] admin history 真实可读 | 3 条
 [PASS 10] 分段数值比较：1.0.2 不误判为高于 1.9.0
 [PASS 11] 未知 appKey → 404
 [PASS 12] 非法版本号 → 400
 
 --- 3. 当前四 APK 直链字节数与 SHA-256 ---
-[PASS 13] anban-2.0.4.apk 远端 / 本地 / 下载页三方一致 | 18738722 bytes sha256=4b8b3b5a6c0596bd7a26628f18447a0ff0fec9b9b6febcde3d977c7ec35e0289
-[PASS 14] anban-health-1.1.0.apk 远端 / 本地 / 下载页三方一致 | 17312755 bytes sha256=bbd6c5137fa07906c8f6804bdb058f3cf2a55e2ce14f13b4f6c678385684271a
-[PASS 15] anban-service-1.0.2.apk 远端 / 本地 / 下载页三方一致 | 1160725 bytes sha256=997b53cb50db514bf8a75620c32c27a8456137e8734324ffa5ea8ebde724e688
-[PASS 16] anban-guanjia-1.0.0.apk 远端 / 本地 / 下载页三方一致 | 2832803 bytes sha256=bf3af8608dc6184b12bc359420b6b60384c67a55d50ca6ca366a81075c8cc627
+[PASS 13] anban-2.0.7.apk 远端 / 本地 / 下载页三方一致 | 18804294 bytes sha256=9046c7898d5c4a427b6d61b0f1364de4c51387e7c8c63d647e85ccce1cf59742
+[PASS 14] anban-health-1.1.2.apk 远端 / 本地 / 下载页三方一致 | 17332896 bytes sha256=d5c64082e8240f150f4d1d73b7388c855b9287e86ee210d5022c78c1d6cecb08
+[PASS 15] anban-service-1.0.5.apk 远端 / 本地 / 下载页三方一致 | 1179067 bytes sha256=f3b228c957bb82f57e51dc85f41a9a62336fe1cb41aacdae7b89f27551e89864
+[PASS 16] anban-guanjia-1.0.2.apk 远端 / 本地 / 下载页三方一致 | 2834799 bytes sha256=e86a833ad048cbb2acb726f4537f16200b820c5044a0a227b346e5462c0de20b
 
 结论: PASS — 16 项精简校验全部通过（不含令牌/验证码/Cookie）。

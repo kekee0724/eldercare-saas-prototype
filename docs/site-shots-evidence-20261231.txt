@@ -1,0 +1,55 @@
+全站截图对齐、哈希查重与新图标同步专项证据（脱敏，2026-12-31）
+Base: https://eldercare.0520888.xyz
+
+[PASS 1] 官网画廊 10 组 + AI 场景 2 组截图引用齐全 | total=12 gallery=12 ai=2
+[PASS 2] 公网与本地一致 /shots/ai-voice-bp-zh.png | d88542e931e6
+[PASS 3] 公网与本地一致 /shots/ai-voice-bp-en.png | 3603d991e15b
+[PASS 4] 公网与本地一致 /shots/ai-health-summary-zh.png | 15fc68e47126
+[PASS 5] 公网与本地一致 /shots/ai-health-summary-en.png | 54e77f3167ed
+[PASS 6] 公网与本地一致 /shots/14-h5-browse-home-zh.png | f8df69b6c9c6
+[PASS 7] 公网与本地一致 /shots/14-h5-browse-home-en.png | 6b938194f0f8
+[PASS 8] 公网与本地一致 /shots/01-h5-home-zh.png | 1d39e3cee16f
+[PASS 9] 公网与本地一致 /shots/01-h5-home-en.png | a7e3b46c9c26
+[PASS 10] 公网与本地一致 /shots/02-h5-appointment-zh.png | cd4fe5ccf578
+[PASS 11] 公网与本地一致 /shots/02-h5-appointment-en.png | 3d08d7d0d8bd
+[PASS 12] 公网与本地一致 /shots/03-h5-orders-zh.png | 3c52d91e53f1
+[PASS 13] 公网与本地一致 /shots/03-h5-orders-en.png | cc1876632636
+[PASS 14] 公网与本地一致 /shots/06-h5-tasks-zh.png | 3c4c05ff4c1a
+[PASS 15] 公网与本地一致 /shots/06-h5-tasks-en.png | 80a7af07e577
+[PASS 16] 公网与本地一致 /shots/10-robot-voice-zh.png | f9a519b8a9e1
+[PASS 17] 公网与本地一致 /shots/10-robot-voice-en.png | 223c8bada4d8
+[PASS 18] 公网与本地一致 /shots/11-iot-panel-zh.png | 9c1614aa1c91
+[PASS 19] 公网与本地一致 /shots/11-iot-panel-en.png | 4ede9d73a972
+[PASS 20] 公网与本地一致 /shots/08-robot-home-zh.png | ad6eb442cee8
+[PASS 21] 公网与本地一致 /shots/08-robot-home-en.png | 8642429cf7f8
+[PASS 22] 公网与本地一致 /shots/family-call-list-zh.png | 628cf384da4e
+[PASS 23] 公网与本地一致 /shots/family-call-list-en.png | e06338be318e
+[PASS 24] 公网与本地一致 /shots/12-download-zh.png | bdaf19226341
+[PASS 25] 公网与本地一致 /shots/12-download-en.png | 588b84aa6644
+[PASS 26] 官网所引中英截图 SHA-256 全部唯一（无重复图） | dup=0
+[PASS 27] docs/screenshots/i18n 全目录 40 张图哈希查重无重复 | dup=0
+[PASS 28] 官网图注如实标注 ai-voice-bp | AI 语音助手回答卡 · 公网实拍
+[PASS 29] 官网图注如实标注 ai-health-summary | AI 健康摘要与生成说明 · 公网实拍
+[PASS 30] 官网图注如实标注 14-h5-browse-home | H5 公开浏览主页 · 先浏览后登录 · 公网实拍
+[PASS 31] 官网图注如实标注 01-h5-home | 首页 · 梁秀兰的最近血压与 AI 语音助手 · 公网实拍
+[PASS 32] 官网图注如实标注 02-h5-appointment | 家属端预约 · 真实写入并防重复提交 · 公网实拍
+[PASS 33] 官网图注如实标注 03-h5-orders | 服务订单 · 状态筛选与详情入口 · 公网实拍
+[PASS 34] 官网图注如实标注 06-h5-tasks | 护理员工作台 · 接单与服务记录 · 公网实拍
+[PASS 35] 官网图注如实标注 10-robot-voice | AI 语音助手 · 查梁秀兰的血压并生成 AI 回答 · 渲染示意
+[PASS 36] 官网图注如实标注 11-iot-panel | 血压计操作台 · 测量上报与告警通知 · 公网实拍
+[PASS 37] 官网图注如实标注 08-robot-home | 助老机器人首页 · 老人本人梁秀兰、多位家属列表、查梁秀兰数据 · 渲染示意
+[PASS 38] 官网图注如实标注 family-call-list | 亲情通话列表 · 3 位家属点选与防误触确认 · 渲染示意
+[PASS 39] 官网图注如实标注 12-download | 安装包装载页 · 直链与分步指引 · 公网实拍
+[PASS 40] 下载页当前版本 anban=2.0.7
+[PASS 41] 下载页当前版本 health=1.1.2
+[PASS 42] 下载页当前版本 service=1.0.5
+[PASS 43] 下载页当前版本 admin=1.0.2
+[PASS 44] 官网与下载页无旧「当前版本 1.0.2」口径
+[PASS 45] 安伴服务图标已更新为加深对比版（与旧版哈希不同） | d67e5c9fc7ce
+[PASS 46] 公网下载页安伴服务图标与本地一致
+[PASS 47] 公网 H5/App 内加深对安伴服务图标与本地一致
+[PASS 48] 新旧图标对照图存在 | docs/screenshots/service-icon-contrast-20261231/new-vs-old-icon.png
+[PASS 49] 版本比较真接口证据存在 | docs/version-compare-evidence-20261231.txt
+[PASS 50] 截图重截对照清单证据存在 | docs/site-screenshot-audit-20261231.txt
+
+结论：50 PASS / 0 FAIL

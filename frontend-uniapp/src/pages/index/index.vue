@@ -181,7 +181,7 @@ onMounted(load)
     <BrowseHome v-if="!signedIn" @request="requestFeature" />
     <view v-if="signedIn" class="hero">
       <view class="brand-row">
-        <image class="brand-icon" src="/static/anban-icon.png" mode="aspectFit" />
+        <image class="brand-icon" src="/static/anban-service-icon.png" mode="aspectFit" />
         <view class="brand-text">
           <text class="hero-title">{{ t('home.heroTitle') }}</text>
           <text class="hero-sub">{{ t('home.heroSub') }}</text>

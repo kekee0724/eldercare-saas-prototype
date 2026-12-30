@@ -57,21 +57,43 @@ public class AppVersionService {
         return 0;
     }
 
+    /**
+     * 版本判定统一以 versionCode 数值为准（兼容仅传 versionName 的旧调用方，按分段数值比较）：
+     * 当前码 >= 最新码 → hasUpdate=false；低于最新码 → hasUpdate=true；
+     * 强制更新仅在低于最低支持版本码（minSupportedVersionCode）时触发，不受 latest.forceUpdate 标志直接影响。
+     */
     public Map<String, Object> latest(String appKey, String currentVersion) {
+        return latest(appKey, currentVersion, null);
+    }
+
+    public Map<String, Object> latest(String appKey, String currentVersion, Integer currentVersionCode) {
         String key = canonicalKey(appKey);
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT * FROM app_version WHERE app_key = ? ORDER BY version_code DESC, id DESC", key);
         if (rows.isEmpty()) throw BusinessException.notFound("找不到这个应用版本信息");
+        if (currentVersionCode != null && currentVersionCode < 1) {
+            throw BusinessException.badRequest("currentVersionCode 必须为正整数");
+        }
         if (currentVersion != null && !currentVersion.isBlank() && parseVersion(currentVersion) == null) {
             throw BusinessException.badRequest("版本号格式不正确，应为 x.y.z");
         }
         Map<String, Object> latest = row(rows.get(0));
         String latestVersion = (String) latest.get("latestVersion");
-        boolean hasUpdate = currentVersion == null || currentVersion.isBlank()
-                || compare(latestVersion, currentVersion) > 0;
-        boolean forceUpdate = Boolean.TRUE.equals(latest.get("forceUpdate"))
-                || (currentVersion != null && !currentVersion.isBlank()
-                    && compare((String) latest.get("minSupportedVersion"), currentVersion) > 0);
+        int latestCode = ((Number) latest.get("versionCode")).intValue();
+        int minCode = latest.get("minSupportedVersionCode") instanceof Number n
+                ? n.intValue() : Math.max(1, latestCode);
+        boolean hasUpdate;
+        boolean forceUpdate;
+        if (currentVersionCode != null) {
+            hasUpdate = currentVersionCode < latestCode;
+            forceUpdate = currentVersionCode < minCode;
+        } else if (currentVersion != null && !currentVersion.isBlank()) {
+            hasUpdate = compare(latestVersion, currentVersion) > 0;
+            forceUpdate = compare((String) latest.get("minSupportedVersion"), currentVersion) > 0;
+        } else {
+            hasUpdate = false;
+            forceUpdate = false;
+        }
         latest.put("hasUpdate", hasUpdate);
         latest.put("forceUpdate", forceUpdate);
         latest.put("history", history(key));
@@ -92,6 +114,7 @@ public class AppVersionService {
         out.put("appKey", r.get("app_key"));
         out.put("latestVersion", r.get("version_name"));
         out.put("versionCode", r.get("version_code"));
+        out.put("minSupportedVersionCode", r.get("min_supported_version_code"));
         out.put("releaseDate", r.get("release_date"));
         out.put("forceUpdate", ((Number) r.get("force_update")).intValue() == 1);
         out.put("minSupportedVersion", r.get("min_supported_version"));

@@ -16,7 +16,7 @@ function pick(action: Exclude<PendingAction, null>, labelKey: string) {
   <view :class="{ 'elder-mode': elderMode.enabled }">
     <view class="hero browse-hero">
       <view class="brand-row">
-        <image class="brand-icon" src="/static/anban-icon.png" mode="aspectFit" />
+        <image class="brand-icon" src="/static/anban-service-icon.png" mode="aspectFit" />
         <view class="brand-text">
           <text class="hero-title">{{ t('browse.heroTitle') }}</text>
           <text class="hero-sub">{{ t('browse.heroSub') }}</text>

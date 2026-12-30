@@ -14,7 +14,7 @@ const OUT = resolve('docs/screenshots/ipark-org-switch-20261231')
 const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const TMP = resolve(tmpdir(), 'eldercare-ipark-org-' + Date.now())
 const ICON_ANBAN = 'data:image/png;base64,' + readFileSync(resolve('docs/design/anban-icon-192.png')).toString('base64')
-const ICON_SERVICE = 'data:image/png;base64,' + readFileSync(resolve('docs/design/anban-family-icon-192.png')).toString('base64')
+const ICON_SERVICE = 'data:image/png;base64,' + readFileSync(resolve('docs/design/anban-service-icon-contrast-192.png')).toString('base64')
 mkdirSync(OUT, { recursive: true })
 mkdirSync(TMP, { recursive: true })
 

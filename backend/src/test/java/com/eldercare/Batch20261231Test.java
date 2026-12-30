@@ -197,4 +197,69 @@ class Batch20261231Test {
         mockMvc.perform(get("/api/app-versions/service/history"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.data[0].appKey").value("service"));
     }
+
+    @Test
+    void versionCodeNumericComparisonAndForceUpdateThreshold() throws Exception {
+        // 跨大版本/次版本数值比较：2.0.10 必须高于 2.0.9，不能按字符串字典序比较
+        assertThat(AppVersionService.compare("2.0.10", "2.0.9")).isPositive();
+        assertThat(AppVersionService.compare("2.0.9", "2.0.10")).isNegative();
+        assertThat(AppVersionService.compare("2.0.10", "2.0.10")).isZero();
+
+        for (String appKey : new String[]{"anban", "health", "service", "admin"}) {
+            JsonNode latest = mapper.readTree(mockMvc.perform(get("/api/app-versions/" + appKey + "/latest"))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+            int latestCode = latest.path("versionCode").asInt();
+            int minCode = latest.path("minSupportedVersionCode").asInt();
+            String latestVersion = latest.path("latestVersion").asText();
+            assertThat(minCode).isPositive().isLessThanOrEqualTo(latestCode);
+
+            // 等于最新版（versionCode 与 versionName 两种传参）→ hasUpdate=false，不弹窗
+            JsonNode equalCode = mapper.readTree(mockMvc.perform(get("/api/app-versions/" + appKey + "/latest")
+                            .param("currentVersionCode", String.valueOf(latestCode)))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+            assertThat(equalCode.path("hasUpdate").asBoolean()).isFalse();
+            assertThat(equalCode.path("forceUpdate").asBoolean()).isFalse();
+            JsonNode equalName = mapper.readTree(mockMvc.perform(get("/api/app-versions/" + appKey + "/latest")
+                            .param("currentVersion", latestVersion))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+            assertThat(equalName.path("hasUpdate").asBoolean()).isFalse();
+
+            // 低于最新版但高于最低支持版 → 提示更新但不强制
+            int lower = Math.max(minCode, latestCode - 1);
+            JsonNode lowerCode = mapper.readTree(mockMvc.perform(get("/api/app-versions/" + appKey + "/latest")
+                            .param("currentVersionCode", String.valueOf(lower)))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+            assertThat(lowerCode.path("hasUpdate").asBoolean()).isEqualTo(lower < latestCode);
+            assertThat(lowerCode.path("forceUpdate").asBoolean()).isFalse();
+
+            // 高于最新版（含跨大版本）→ hasUpdate=false
+            JsonNode higherCode = mapper.readTree(mockMvc.perform(get("/api/app-versions/" + appKey + "/latest")
+                            .param("currentVersionCode", String.valueOf(latestCode + 10)))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+            assertThat(higherCode.path("hasUpdate").asBoolean()).isFalse();
+            assertThat(higherCode.path("forceUpdate").asBoolean()).isFalse();
+            JsonNode higherName = mapper.readTree(mockMvc.perform(get("/api/app-versions/" + appKey + "/latest")
+                            .param("currentVersion", "99.0.0"))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+            assertThat(higherName.path("hasUpdate").asBoolean()).isFalse();
+
+            // 低于最低支持版 → 仅此时触发强制更新
+            if (minCode > 1) {
+                JsonNode belowMin = mapper.readTree(mockMvc.perform(get("/api/app-versions/" + appKey + "/latest")
+                                .param("currentVersionCode", String.valueOf(minCode - 1)))
+                        .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+                assertThat(belowMin.path("hasUpdate").asBoolean()).isTrue();
+                assertThat(belowMin.path("forceUpdate").asBoolean()).isTrue();
+            }
+        }
+        // 跨大版本 versionName 比较：2.0.10 > 2.0.9（高于当前 2.0.7），均不应误报更新
+        for (String v : new String[]{"2.0.9", "2.0.10"}) {
+            JsonNode r = mapper.readTree(mockMvc.perform(get("/api/app-versions/anban/latest")
+                            .param("currentVersion", v))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+            assertThat(r.path("hasUpdate").asBoolean()).isFalse();
+        }
+        mockMvc.perform(get("/api/app-versions/anban/latest").param("currentVersionCode", "0"))
+                .andExpect(status().isBadRequest());
+    }
 }

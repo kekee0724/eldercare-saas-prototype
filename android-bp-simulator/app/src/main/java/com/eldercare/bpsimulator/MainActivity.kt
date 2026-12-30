@@ -83,9 +83,8 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
-        if (updateManager.shouldPromptOnStartup()) {
-            checkUpdate(manual = false)
-        }
+        // 始终读取版本公告再决定是否提示：强制更新（低于最低支持版）不受 24h「稍后再说」抑制
+        checkUpdate(manual = false)
     }
 
     /** 启动检查离线静默；手动检查在离线时给出人话提示。 */
@@ -103,7 +102,7 @@ class MainActivity : ComponentActivity() {
                     }
                     return@runOnUiThread
                 }
-                if (info.hasUpdate) {
+                if (info.hasUpdate && (info.forceUpdate || manual || updateManager.shouldPromptOnStartup())) {
                     val msg = buildString {
                         append("当前版本 ").append(updateManager.currentVersion())
                         append("，最新版本 ").append(info.latestVersion).append('\n')

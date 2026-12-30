@@ -23,8 +23,9 @@ public class AppVersionController {
 
     @GetMapping("/{appKey}/latest")
     public ApiResponse<Map<String, Object>> latest(@PathVariable String appKey,
-                                                   @RequestParam(required = false) String currentVersion) {
-        return ApiResponse.ok(service.latest(appKey, currentVersion));
+                                                   @RequestParam(required = false) String currentVersion,
+                                                   @RequestParam(required = false) Integer currentVersionCode) {
+        return ApiResponse.ok(service.latest(appKey, currentVersion, currentVersionCode));
     }
 
     @GetMapping("/{appKey}/history")

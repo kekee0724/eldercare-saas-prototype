@@ -1,6 +1,7 @@
 package com.eldercare.robot.data
 
 import android.content.Context
+import android.os.Build
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -23,11 +24,17 @@ class AppUpdateManager @Inject constructor(@dagger.hilt.android.qualifiers.Appli
     }
 
     fun currentVersion(): String = runCatching {
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.0.4"
-    }.getOrDefault("2.0.4")
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.0.7"
+    }.getOrDefault("2.0.7")
+
+    fun currentVersionCode(): Long = runCatching {
+        val info = context.packageManager.getPackageInfo(context.packageName, 0)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode else info.versionCode.toLong()
+    }.getOrDefault(9L)
 
     fun fetchLatest(appKey: String = "anban"): AppVersionData? {
-        val url = "${ApiConstants.BASE_URL}api/app-versions/$appKey/latest?currentVersion=${currentVersion()}"
+        val url = "${ApiConstants.BASE_URL}api/app-versions/$appKey/latest"
+            .plus("?currentVersion=${currentVersion()}&currentVersionCode=${currentVersionCode()}")
         return runCatching {
             val req = Request.Builder().url(url).get().build()
             http.newCall(req).execute().use { resp ->
@@ -58,6 +65,7 @@ class AppUpdateManager @Inject constructor(@dagger.hilt.android.qualifiers.Appli
         appKey = o.optString("appKey"),
         latestVersion = o.optString("latestVersion"),
         versionCode = o.optInt("versionCode"),
+        minSupportedVersionCode = o.optInt("minSupportedVersionCode", 1),
         releaseDate = o.optString("releaseDate"),
         forceUpdate = o.optBoolean("forceUpdate"),
         minSupportedVersion = o.optString("minSupportedVersion"),

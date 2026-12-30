@@ -1,0 +1,57 @@
+官网与全站截图重截对齐 · 哈希查重与对照清单证据（2026-12-31）
+Base: https://eldercare.0520888.xyz
+截图文件总数: 40 | 重复哈希组数: 0
+标注口径：公网实拍 = Chrome 无头访问真实公网页面；渲染示意 = HTML 模板 + 公网真接口数据，非真机实拍
+
+--- 1. 逐张对照清单（ID / 语言 / 类型 / SHA-256 前 16 位 / 对应官网图注或页面） ---
+01-h5-home-zh.png | zh | 公网实拍 | 1d39e3cee16fc5dd | 01-h5-home
+02-h5-appointment-zh.png | zh | 公网实拍 | cd4fe5ccf5786b3b | 02-h5-appointment
+03-h5-orders-zh.png | zh | 公网实拍 | 3c52d91e53f1f4cd | 03-h5-orders
+04-h5-order-detail-zh.png | zh | 公网实拍 | 3ebc1b0243f4beb4 | 04-h5-order-detail
+05-h5-health-zh.png | zh | 公网实拍 | 2b3dbbfe17e28535 | 05-h5-health
+06-h5-tasks-zh.png | zh | 公网实拍 | 3c4c05ff4c1adcc6 | 06-h5-tasks
+07-h5-task-record-zh.png | zh | 公网实拍 | 5403262e86d42cff | 07-h5-task-record
+ai-voice-bp-zh.png | zh | 公网实拍 | d88542e931e6821b | ai-voice-bp
+ai-health-summary-zh.png | zh | 公网实拍 | 15fc68e4712681f7 | ai-health-summary
+14-h5-browse-home-zh.png | zh | 公网实拍 | f8df69b6c9c68906 | 14-h5-browse-home
+01-h5-home-en.png | en | 公网实拍 | a7e3b46c9c26622d | 01-h5-home
+02-h5-appointment-en.png | en | 公网实拍 | 3d08d7d0d8bdb19c | 02-h5-appointment
+03-h5-orders-en.png | en | 公网实拍 | cc187663263687b2 | 03-h5-orders
+04-h5-order-detail-en.png | en | 公网实拍 | f8056650711f0b8b | 04-h5-order-detail
+05-h5-health-en.png | en | 公网实拍 | 766bf23b2dd595f1 | 05-h5-health
+06-h5-tasks-en.png | en | 公网实拍 | 80a7af07e577cda0 | 06-h5-tasks
+07-h5-task-record-en.png | en | 公网实拍 | e283ac4976b292da | 07-h5-task-record
+ai-voice-bp-en.png | en | 公网实拍 | 3603d991e15bc860 | ai-voice-bp
+ai-health-summary-en.png | en | 公网实拍 | 54e77f3167edc696 | ai-health-summary
+14-h5-browse-home-en.png | en | 公网实拍 | 6b938194f0f86591 | 14-h5-browse-home
+00-site-home-zh.png | zh | 公网实拍 | 36a664b22ef794f7 | 00-site-home
+11-iot-panel-zh.png | zh | 公网实拍 | 9c1614aa1c9121ee | 11-iot-panel
+12-download-zh.png | zh | 公网实拍 | bdaf1922634133f2 | 12-download
+13-download-debug-zh.png | zh | 公网实拍 | 5b67ae81c83875a6 | 13-download-debug
+13-admin-login-zh.png | zh | 公网实拍 | a319163067e636a5 | 13-admin-login
+00-site-home-en.png | en | 公网实拍 | a27fdd86829265fa | 00-site-home
+11-iot-panel-en.png | en | 公网实拍 | 4ede9d73a9720216 | 11-iot-panel
+12-download-en.png | en | 公网实拍 | 588b84aa664420af | 12-download
+13-download-debug-en.png | en | 公网实拍 | ced6e43829ffbd2b | 13-download-debug
+13-admin-login-en.png | en | 公网实拍 | 2c9d3aa708cce510 | 13-admin-login
+08-robot-home-zh.png | zh | 渲染示意 | ad6eb442cee87658 | 08-robot-home
+09-robot-health-zh.png | zh | 渲染示意 | 42a16944e9dbde25 | 09-robot-health
+10-robot-voice-zh.png | zh | 渲染示意 | f9a519b8a9e19c02 | 10-robot-voice
+family-call-list-zh.png | zh | 渲染示意 | 628cf384da4ef905 | family-call-list
+family-call-confirm-zh.png | zh | 渲染示意 | 65f756f5b4e20883 | family-call-confirm
+08-robot-home-en.png | en | 渲染示意 | 8642429cf7f8ef75 | 08-robot-home
+09-robot-health-en.png | en | 渲染示意 | 6e5ed0f7a643bab3 | 09-robot-health
+10-robot-voice-en.png | en | 渲染示意 | 223c8bada4d84217 | 10-robot-voice
+family-call-list-en.png | en | 渲染示意 | e06338be318e88bd | family-call-list
+family-call-confirm-en.png | en | 渲染示意 | c59d80a52ef7f2d0 | family-call-confirm
+
+--- 2. 重复图片哈希查重 ---
+PASS：无任何两张截图 SHA-256 相同
+
+--- 3. 中英不混排核对与官网图注对应 ---
+英文态使用 lang=en 模板与 ElderI18n.setLocale(en) / eldercare_locale=en；中文态使用 lang=zh-CN 模板与对应中文开关。
+官网引用截图 ID 共 12 组：ai-voice-bp, ai-health-summary, 14-h5-browse-home, 01-h5-home, 02-h5-appointment, 03-h5-orders, 06-h5-tasks, 10-robot-voice, 11-iot-panel, 08-robot-home, family-call-list, 12-download
+PASS：官网全部 data-shot 与 AI 场景图均有对应中英重截文件
+管理后台 /admin/ 为第三方 Erupt Engine 控制台，界面语言由后台自身控制，中英态保持一致；其公网实拍留档于 13-admin-login-{zh,en}.png，不放入官网双语画廊，避免英文态混排。
+
+结论：PASS 重复哈希查重与图注对应；40 张重截完成

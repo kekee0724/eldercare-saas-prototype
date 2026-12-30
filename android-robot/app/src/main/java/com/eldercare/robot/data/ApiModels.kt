@@ -153,6 +153,7 @@ data class AppVersionData(
     val appKey: String? = null,
     val latestVersion: String? = null,
     val versionCode: Int = 0,
+    val minSupportedVersionCode: Int = 1,
     val releaseDate: String? = null,
     val forceUpdate: Boolean = false,
     val minSupportedVersion: String? = null,

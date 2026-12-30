@@ -1,6 +1,7 @@
 package com.eldercare.bpsimulator
 
 import android.content.Context
+import android.os.Build
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -33,11 +34,17 @@ class AppUpdateManager(private val context: Context) {
     }
 
     fun currentVersion(): String = runCatching {
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.1.0"
-    }.getOrDefault("1.1.0")
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.1.2"
+    }.getOrDefault("1.1.2")
+
+    fun currentVersionCode(): Long = runCatching {
+        val info = context.packageManager.getPackageInfo(context.packageName, 0)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode else info.versionCode.toLong()
+    }.getOrDefault(4L)
 
     fun fetchLatest(): VersionInfo? = runCatching {
-        val url = "${BASE_URL}api/app-versions/health/latest?currentVersion=${currentVersion()}"
+        val url = "${BASE_URL}api/app-versions/health/latest"
+            .plus("?currentVersion=${currentVersion()}&currentVersionCode=${currentVersionCode()}")
         http.newCall(Request.Builder().url(url).get().build()).execute().use { resp ->
             if (!resp.isSuccessful) return@use null
             val data = JSONObject(resp.body?.string().orEmpty()).optJSONObject("data") ?: return@use null

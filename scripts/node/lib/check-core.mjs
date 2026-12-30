@@ -12,11 +12,14 @@ import { resolve } from 'node:path'
 
 export const BASE = process.env.ELDERCARE_BASE || 'https://eldercare.0520888.xyz'
 export const REPO = process.cwd()
-export const CURRENT_APPS = { anban: '2.0.6', health: '1.1.1', service: '1.0.4', admin: '1.0.1' }
+export const CURRENT_APPS = { anban: '2.0.7', health: '1.1.2', service: '1.0.5', admin: '1.0.2' }
 export const APK_FILES = [
+  ['/download/anban-2.0.7.apk', '.runtime/apks/anban-2.0.7.apk', 'anban-2.0.7.apk'],
+  ['/download/anban-health-1.1.2.apk', '.runtime/apks/anban-health-1.1.2.apk', 'anban-health-1.1.2.apk'],
+  ['/download/anban-service-1.0.5.apk', '.runtime/apks/anban-service-1.0.5.apk', 'anban-service-1.0.5.apk'],
+  ['/download/anban-guanjia-1.0.2.apk', '.runtime/apks/anban-guanjia-1.0.2.apk', 'anban-guanjia-1.0.2.apk'],
   ['/download/anban-2.0.6.apk', '.runtime/apks/anban-2.0.6.apk', 'anban-2.0.6.apk'],
   ['/download/anban-health-1.1.1.apk', '.runtime/apks/anban-health-1.1.1.apk', 'anban-health-1.1.1.apk'],
-  ['/download/anban-service-1.0.4.apk', '.runtime/apks/anban-service-1.0.4.apk', 'anban-service-1.0.4.apk'],
   ['/download/anban-guanjia-1.0.1.apk', '.runtime/apks/anban-guanjia-1.0.1.apk', 'anban-guanjia-1.0.1.apk'],
   ['/download/anban-2.0.5.apk', '.runtime/apks/anban-2.0.5.apk', 'anban-2.0.5.apk'],
   ['/download/anban-service-1.0.3.apk', '.runtime/apks/anban-service-1.0.3.apk', 'anban-service-1.0.3.apk'],

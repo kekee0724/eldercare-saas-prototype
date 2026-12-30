@@ -97,6 +97,8 @@ public class SaasSchemaMigration implements ApplicationRunner {
 
         ensureColumn("sys_tenant_directory", "latitude", "DOUBLE DEFAULT NULL COMMENT '演示机构公开纬度'");
         ensureColumn("sys_tenant_directory", "longitude", "DOUBLE DEFAULT NULL COMMENT '演示机构公开经度'");
+        ensureColumn("app_version", "min_supported_version_code",
+                "INT NOT NULL DEFAULT 1 COMMENT '最低支持版本码，强制更新唯一依据'");
         seedTenants();
         seedDirectory();
         seedAccounts();
@@ -247,18 +249,22 @@ public class SaasSchemaMigration implements ApplicationRunner {
                 jdbc.update("""
                         INSERT INTO app_version
                           (app_key, version_name, version_code, release_date, force_update, min_supported_version,
-                           download_url, sha256, file_size, changelog)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                           min_supported_version_code, download_url, sha256, file_size, changelog)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON DUPLICATE KEY UPDATE
                           version_code = VALUES(version_code), release_date = VALUES(release_date),
                           force_update = VALUES(force_update), min_supported_version = VALUES(min_supported_version),
+                          min_supported_version_code = VALUES(min_supported_version_code),
                           download_url = VALUES(download_url), sha256 = VALUES(sha256),
                           file_size = VALUES(file_size), changelog = VALUES(changelog)
                         """,
                         n.path("appKey").asText(), n.path("versionName").asText(), n.path("versionCode").asInt(),
                         n.path("releaseDate").asText(), n.path("forceUpdate").asBoolean() ? 1 : 0,
-                        n.path("minSupportedVersion").asText(), n.path("downloadUrl").asText(),
-                        n.path("sha256").asText(), n.path("fileSize").asLong(), n.path("changelog").asText());
+                        n.path("minSupportedVersion").asText(),
+                        n.has("minSupportedVersionCode") ? n.path("minSupportedVersionCode").asInt()
+                                : Math.max(1, n.path("versionCode").asInt()),
+                        n.path("downloadUrl").asText(), n.path("sha256").asText(),
+                        n.path("fileSize").asLong(), n.path("changelog").asText());
                 keep.computeIfAbsent(n.path("appKey").asText(), k -> new ArrayList<>())
                         .add(n.path("versionName").asText());
             }
