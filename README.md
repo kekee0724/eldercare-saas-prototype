@@ -590,3 +590,4 @@ docker compose up -d --build
 - **验证**：`./gradlew testDebugUnitTest assembleDebug` 通过（7/7 单元测试，APK 17,356,732 字节，SHA-256 `8036c9824c04305ff7307b69b69a11dbfe1fd5c26a54dbd2b7c89f178041a915`）；详见 `REPORT-bp-simulator-20261230.md` 与 `android-bp-simulator/README.md`。
 - **边界**：老人/设备/数值全虚构；「模拟 MQTT」仅作记录标记，实际经公网 HTTP 上报；告警仅落站内通知记录，非真实推送，非医疗诊断依据；真机测量/上报/语音播报待小乐实测。
 - **补齐功能硬验收**：`deploy/verify-bp-simulator.mjs` 执行 30/30 PASS，脱敏证据 `docs/bp-simulator-acceptance-evidence.txt`；写链路仅使用演示老人 #4 / `BP-DEMO-002` 上报 `152/96/88`，保持 #1 的 `138/86` 面试主链路不变；界面渲染截图 `docs/screenshots/bp-simulator/01-main-lcd.png`、`02-result-ai.png`（标注「渲染」，可编辑预览稿 `docs/bp-simulator-preview.html`），详见 `REPORT-bp-simulator-20261230.md` 第 8 节。
+- **图标预览待确认（未定版）**：沿用安伴字形风格出 A/B/C 三方案预览稿 `docs/bp-simulator-icon-preview.html` 与渲染截图 `docs/screenshots/bp-simulator/03-icon-preview.png`（标注「渲染 · 待确认」），当前工程 mipmap 为方案 B 预览实现；确认前不宣称定版、不替换安伴 2.0.1 下载页与官网 favicon，详见 `REPORT-bp-simulator-20261230.md` 第 9 节。

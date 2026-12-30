@@ -26,7 +26,7 @@
 | `.../data/BpApi.kt`、`.../data/BpRepository.kt` | Retrofit/OkHttp 接口与内存会话；`POST /api/auth/demo-login`、`POST /api/iot/readings`、`POST /api/voice/query`、`GET /api/health/elder/{id}/latest-blood-pressure`；401 自动刷新会话一次；超时 10/15 秒 |
 | `.../ui/BpViewModel.kt` | 测量进度（50 步 × 100 ms）、取消、预设与滑块、上报、语音查询；异常统一映射为老人可读文案 |
 | `.../ui/BpSimulatorScreen.kt`、`.../ui/Theme.kt`、`.../MainActivity.kt` | 适老大字 LCD、袖带充气/放气圆环动画、倒计时、结果卡、AI 回答卡（含「AI 生成说明」）、语音合成开关与医疗边界声明 |
-| `.../res/mipmap-*/ic_launcher.png`、`drawable-nodpi/anban_brand_mark.png` | 复用定版安伴图标 `docs/design/anban-icon-512.png` 生成各密度图标 |
+| `.../res/mipmap-*/ic_launcher.png`、`drawable-nodpi/anban_brand_mark.png` | **预览版图标（待确认，未定版）**：沿用安伴字形风格 `docs/design/anban-icon-512.png` 生成各密度图标，当前工程为方案 B 预览实现 |
 | `android-bp-simulator/README.md` | 构建、测试与演示边界说明 |
 
 界面数据来源 `IOT:HTTP:...` / `IOT:MQTT:...` 在 UI 统一显示为「血压计」，不暴露 IP、端口、状态码、异常堆栈或技术栈。
@@ -58,7 +58,8 @@
 2. **「模拟 MQTT」非真实 MQTT 连接**：仅为后端 `source` 标记（`IOT:MQTT:...`），实际均经公网 HTTP 接口完成；界面已明示。
 3. **医疗边界**：老人、设备与数值全虚构；充气动画为手机端模拟；异常仅落家属站内通知记录，非真实推送，非医疗诊断依据。
 4. **未纳入下载页**：为避免覆盖定版安伴 `2.0.1` APK 与下载页，本 App 仅提供本地 Debug APK；如需上线下载页或改成正式签名包，请小乐明确批准后再执行。
-5. **回滚**：本项零部署改动；回滚只需删除 `android-bp-simulator/`、本报告与 README 第 17 节并提交 revert，现有公网服务不中断。
+5. **新 App 图标待确认（未定版）**：当前工程仅使用沿用安伴字形风格的预览版图标；已出 A/B/C 三方案预览交小乐过目，确认前不宣称定版、不替换安伴 2.0.1 下载页图标与官网 favicon，详见第 9 节。
+6. **回滚**：本项零部署改动；回滚只需删除 `android-bp-simulator/`、本报告与 README 第 17 节并提交 revert，现有公网服务不中断。
 
 ## 7. 下一步建议
 
@@ -77,3 +78,17 @@
 - **本地复验**：`./gradlew testDebugUnitTest assembleDebug` 保持绿（7/7 单测，APK SHA-256 与第 4 节一致）。
 - **红线与积分**：保持 `Hy4.1 flash new 0.03x`，未切更高费率、未加码、未绑卡、未触发 429 频控；**本会话界面显示的已消耗积分工具侧无法读取，不作臆测，请小乐在界面核对**。未读取 Cookie、钥匙串、密码管理器或任何凭证存储。
 - **验收边界**：脚本覆盖源码契约、公网接口与真实写链路闭环；真机动画、TTS 播报与真机交互仍待小乐按第 7 节实测。
+
+## 9. 新 App 图标预览（待小乐确认，未定版）
+
+按第 1) 条要求，图标沿用安伴字形风格（青绿底 + 白色「安伴」竖排字形 + 金色小圆点）先出预览图交小乐过目，**不擅自定版**。
+
+| 方案 | 说明 | 状态 |
+|---|---|---|
+| A · 字形 + 血压计识别条（推荐） | 安伴字形原标，底部加深青识别条「模拟血压计」，与安伴机器人 App 同族但一眼区分用途 | 待确认 |
+| B · 安伴字形原标 | 直接沿用安伴字形图标，仅靠应用名「安伴模拟血压计」区分；当前工程 mipmap 采用此预览实现 | 待确认（当前预览实现） |
+| C · 字形 + 血压徽章 | 安伴字形 + 右下角血压波形金色徽章，强调监测属性，小尺寸细节略密集 | 待确认 |
+
+- **可编辑预览稿**：`docs/bp-simulator-icon-preview.html`；**渲染截图**：`docs/screenshots/bp-simulator/03-icon-preview.png`（标注「渲染 · 预览待确认」，非真机实拍）；生成脚本 `deploy/render-bp-simulator-icon-preview.mjs`；已同步镜像 `~/workspace/eldercare/screenshots/bp-simulator/`。
+- **第 1) 条逐项核对**：独立工程 `android-bp-simulator/`（最稳妥，不触碰 `android-robot/`）；包名 `com.eldercare.bpsimulator` 与安伴机器人 App `com.eldercare.robot` 区分；应用名「安伴模拟血压计」体现模拟血压计；Kotlin + Jetpack Compose + Material3，与现有安卓一致；适老大字（LCD 62sp、主按钮 19sp、正文 15–17sp）；图标沿用安伴风格字形，预览待确认。
+- **确认前边界**：不宣称定版、不改安伴 2.0.1 下载页图标与官网 favicon；待小乐选定方案或给出修改方向后再重生成 mipmap 并复验构建。
