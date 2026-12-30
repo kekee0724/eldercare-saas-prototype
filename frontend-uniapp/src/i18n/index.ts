@@ -78,7 +78,8 @@ const messages: Record<Locale, Record<string, any>> = {
       unitBp: '毫米汞柱',
       sourceApp: '手机上报',
       sourceDemo: '演示数据',
-      sourceMonitor: '血压计上报'
+      sourceMonitor: '血压计上报',
+      familyCallNote: '安伴亲情通话：从梁秀兰的 3 位演示家属（儿子、女儿、孙女）中列表点选，确认后再拨打（演示入口占位，RTC 未接通，通话记录落库可查）'
     },
     appointment: {
       title: '家属上门服务预约',
@@ -294,7 +295,8 @@ const messages: Record<Locale, Record<string, any>> = {
       unitBp: 'mmHg',
       sourceApp: 'App Submission',
       sourceDemo: 'Demo Record',
-      sourceMonitor: 'Monitor Reading'
+      sourceMonitor: 'Monitor Reading',
+      familyCallNote: 'Anban family calls: choose from Liang Xiulan’s 3 demo family members (Son, Daughter, Granddaughter), then confirm to call (demo entry placeholder, RTC not connected, call records persisted and queryable)'
     },
     appointment: {
       title: 'Book a Home Visit',

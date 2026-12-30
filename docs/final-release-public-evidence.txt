@@ -2,11 +2,11 @@
 Base: https://eldercare.0520888.xyz
 
 --- 1. 页面、静态资源与公开版本接口 200 ---
-[PASS 01] GET / → 200 | 89067 bytes
+[PASS 01] GET / → 200 | 90026 bytes
 [PASS 02] GET /app/ → 200 | 666 bytes
 [PASS 03] GET /admin/ → 200 | 49257 bytes
 [PASS 04] GET /iot/ → 200 | 39819 bytes
-[PASS 05] GET /robot/ → 200 | 11818 bytes
+[PASS 05] GET /robot/ → 200 | 11943 bytes
 [PASS 06] GET /download/ → 200 | 40680 bytes
 [PASS 07] GET /api/system/health → 200 | 152 bytes
 [PASS 08] GET /favicon.ico → 200 | 781 bytes

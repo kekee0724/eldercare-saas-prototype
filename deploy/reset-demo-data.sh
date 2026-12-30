@@ -15,7 +15,7 @@ REDIS_PORT="${REDIS_PORT:-6380}"
 MYSQL="mysql -h 127.0.0.1 -P $MYSQL_PORT -u $MYSQL_USER -p$MYSQL_PASSWORD $MYSQL_DB"
 
 # 仅删除演示租户行，真实租户隔离校验
-for TABLE in appointment care_task service_order health_record notification iot_device sys_user; do
+for TABLE in appointment care_task service_order health_record notification iot_device family_call_record family_contact sys_user; do
   $MYSQL -e "DELETE FROM $TABLE WHERE tenant_id = 'T-DEMO-001';"
 done
 # 重灌演示 seed（去掉 USE eldercare 行）：已包含榕安邻里照护站的新姓名与新地址

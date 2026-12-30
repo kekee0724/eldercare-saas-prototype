@@ -97,7 +97,54 @@ public class SaasSchemaMigration implements ApplicationRunner {
         seedAccounts();
         renameExistingDemoRows();
         seedDemoTenantTwoData();
+        seedFamilyContacts();
         seedAppVersions();
+    }
+
+    /** 安伴亲情通话：幂等补齐梁秀兰的 3 位演示家属档案与联系人关系（仅演示字段）。 */
+    private void seedFamilyContacts() {
+        jdbc.execute("""
+                CREATE TABLE IF NOT EXISTS family_contact (
+                  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                  elder_user_id BIGINT NOT NULL,
+                  family_user_id BIGINT NOT NULL,
+                  relation VARCHAR(32) NOT NULL COMMENT '演示关系称谓',
+                  contact_code VARCHAR(32) DEFAULT NULL COMMENT '演示编号，非真实联系方式',
+                  demo_tag VARCHAR(16) NOT NULL DEFAULT '演示' COMMENT '前端展示的演示胶囊文案',
+                  sort_order INT NOT NULL DEFAULT 0,
+                  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  UNIQUE KEY uk_family_contact_pair (elder_user_id, family_user_id),
+                  INDEX idx_family_contact_elder (tenant_id, elder_user_id, sort_order),
+                  tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001' COMMENT '租户隔离字段'
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """);
+        jdbc.execute("""
+                CREATE TABLE IF NOT EXISTS family_call_record (
+                  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                  elder_user_id BIGINT NOT NULL,
+                  family_contact_id BIGINT NOT NULL,
+                  family_user_id BIGINT NOT NULL,
+                  family_name VARCHAR(64) NOT NULL,
+                  relation VARCHAR(32) NOT NULL,
+                  status VARCHAR(32) NOT NULL DEFAULT 'DEMO_PLACEHOLDER' COMMENT 'DEMO_PLACEHOLDER=演示入口占位，未接通真实通话',
+                  notice VARCHAR(255) NOT NULL,
+                  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  INDEX idx_family_call_elder (tenant_id, elder_user_id, created_at DESC),
+                  tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001' COMMENT '租户隔离字段'
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """);
+        jdbc.update("""
+                INSERT IGNORE INTO sys_user (id, name, role, contact_code, address, remark, tenant_id) VALUES
+                  (8, '梁秀英', 'FAMILY', 'DEMO-F-004', '榕安社区 1 号楼 101', '演示数据', 'T-DEMO-001'),
+                  (9, '梁晓梅', 'FAMILY', 'DEMO-F-005', '榕安社区 5 号楼 502', '演示数据', 'T-DEMO-001')
+                """);
+        jdbc.update("""
+                INSERT IGNORE INTO family_contact
+                  (id, elder_user_id, family_user_id, relation, contact_code, demo_tag, sort_order, tenant_id) VALUES
+                  (1, 1, 2, '儿子', 'DEMO-F-001', '演示', 1, 'T-DEMO-001'),
+                  (2, 1, 8, '女儿', 'DEMO-F-004', '演示', 2, 'T-DEMO-001'),
+                  (3, 1, 9, '孙女', 'DEMO-F-005', '演示', 3, 'T-DEMO-001')
+                """);
     }
 
     /** 四个 App 的真实发布版本与 APK 指纹（与下载页同数据源，历史版本不编造）。 */

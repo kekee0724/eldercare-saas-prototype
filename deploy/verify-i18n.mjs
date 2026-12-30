@@ -29,7 +29,7 @@ const PAGES = [
 ]
 
 // 补充十一：技术专有名词保留原文，只译普通文案；中文态仍禁止普通拉丁字母与技术名意译
-const PROPER_NOUNS = ['Spring Boot', 'MyBatis', 'MySQL', 'Redis', 'Android', 'uni-app', 'Hibernate', 'BaseMapper', 'Java', 'API', 'IoT', 'JPA', 'MQTT', 'APK', 'TTL', 'SETNX', 'XML', 'SQL', 'MB', 'H5']
+const PROPER_NOUNS = ['Spring Boot', 'MyBatis', 'MySQL', 'Redis', 'Android', 'uni-app', 'Hibernate', 'BaseMapper', 'Java', 'API', 'IoT', 'JPA', 'MQTT', 'APK', 'TTL', 'SETNX', 'XML', 'SQL', 'MB', 'H5', 'RTC']
 const TRANSLATED_TECH = ['爪哇', '启动框架', '持久层映射', '对象关系映射', '安卓', '兆字节', '无线消息代理', '一套跨端框架', '关系数据库与缓存', '三点五', '十七版', '八版', '六小时', '四步', '三端构建', '三类角色', '四态', '三入口', '一套代码', '二次提交']
 const TECH = ['/api/', 'HTTP ', 'SHA256', 'requestKey', 'T-DEMO', 'com.eldercare', 'versionCode', 'Web Speech', 'intent=', 'engine=', 'debug 演示', 'IOT:MQTT', 'IOT:HTTP']
 

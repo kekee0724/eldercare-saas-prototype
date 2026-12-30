@@ -14,7 +14,7 @@ cp -R "$REPO/deploy/download/." "$WWW/download/"
 cp -R "$REPO/deploy/www/shared/." "$WWW/shared/"
 cp -R "$REPO/deploy/www/site/." "$WWW/site/"
 mkdir -p "$WWW/site/shots" "$WWW/site/design"
-for ID in 01-h5-home 02-h5-appointment 03-h5-orders 06-h5-tasks 10-robot-voice 11-iot-panel 08-robot-home 12-download ai-voice-bp ai-health-summary; do
+for ID in 01-h5-home 02-h5-appointment 03-h5-orders 06-h5-tasks 10-robot-voice 11-iot-panel 08-robot-home 12-download ai-voice-bp ai-health-summary family-call-list family-call-confirm; do
   cp "$REPO/docs/screenshots/i18n/$ID-zh.png" "$WWW/site/shots/"
   cp "$REPO/docs/screenshots/i18n/$ID-en.png" "$WWW/site/shots/"
 done

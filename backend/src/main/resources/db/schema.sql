@@ -118,4 +118,34 @@ CREATE TABLE IF NOT EXISTS notification (
   INDEX idx_notification_family (family_user_id, created_at DESC), INDEX idx_notification_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 补充 16：安伴亲情通话演示家属联系人名单（仅姓名/关系/演示胶囊，不含真实联系方式）
+CREATE TABLE IF NOT EXISTS family_contact (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  elder_user_id BIGINT NOT NULL,
+  family_user_id BIGINT NOT NULL,
+  relation VARCHAR(32) NOT NULL COMMENT '演示关系称谓',
+  contact_code VARCHAR(32) DEFAULT NULL COMMENT '演示编号，非真实联系方式',
+  demo_tag VARCHAR(16) NOT NULL DEFAULT '演示' COMMENT '前端展示的演示胶囊文案',
+  sort_order INT NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_family_contact_pair (elder_user_id, family_user_id),
+  INDEX idx_family_contact_elder (tenant_id, elder_user_id, sort_order),
+  tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001' COMMENT '租户隔离字段'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 补充 16：亲情通话防误触确认后的演示通话记录（RTC 未接通，仅落库演示记录）
+CREATE TABLE IF NOT EXISTS family_call_record (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  elder_user_id BIGINT NOT NULL,
+  family_contact_id BIGINT NOT NULL,
+  family_user_id BIGINT NOT NULL,
+  family_name VARCHAR(64) NOT NULL,
+  relation VARCHAR(32) NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'DEMO_PLACEHOLDER' COMMENT 'DEMO_PLACEHOLDER=演示入口占位，未接通真实通话',
+  notice VARCHAR(255) NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_family_call_elder (tenant_id, elder_user_id, created_at DESC),
+  tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001' COMMENT '租户隔离字段'
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- 生产级 SaaS 表（租户/账号 RBAC/审计日志）见同目录 production.sql，初始化时一并执行

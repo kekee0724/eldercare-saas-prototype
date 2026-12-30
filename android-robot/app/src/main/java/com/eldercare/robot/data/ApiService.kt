@@ -48,6 +48,25 @@ interface ApiService {
     @GET("api/system/health")
     suspend fun serviceHealth(): ApiEnvelope<HealthStatusData>
 
+    @GET("api/family/contacts")
+    suspend fun familyContacts(
+        @Query("elderUserId") elderUserId: Long,
+        @Header("X-Tenant-Id") tenantId: String? = null,
+    ): ApiEnvelope<FamilyContactsData>
+
+    @GET("api/family/calls")
+    suspend fun familyCalls(
+        @Query("elderUserId") elderUserId: Long,
+        @Query("limit") limit: Int = 10,
+        @Header("X-Tenant-Id") tenantId: String? = null,
+    ): ApiEnvelope<FamilyCallRecordsData>
+
+    @POST("api/family/calls")
+    suspend fun placeFamilyCall(
+        @Body request: FamilyCallRequest,
+        @Header("X-Tenant-Id") tenantId: String? = null,
+    ): ApiEnvelope<FamilyCallCreateData>
+
     @GET("api/health/elder/{elderId}/latest-blood-pressure")
     suspend fun latestBloodPressure(
         @Path("elderId") elderId: Long,

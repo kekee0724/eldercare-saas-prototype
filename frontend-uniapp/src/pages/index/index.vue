@@ -177,6 +177,10 @@ onMounted(load)
         </view>
       </view>
 
+      <view class="card family-call-note">
+        <text>{{ t('home.familyCallNote') }}</text>
+      </view>
+
       <view v-if="users.empty" class="card empty-box">
         {{ locale === 'zh' ? '当前机构暂无演示长辈档案，可切换机构继续体验。' : 'No demo senior profiles in this organisation. Switch organisations to continue.' }}
       </view>
@@ -268,6 +272,7 @@ onMounted(load)
   display: block; margin-top: 10px; padding: 8px 10px; border-radius: 6px;
   background: #EFF6FF; color: #1E40AF; font-size: var(--fs-small); line-height: 1.5;
 }
+.family-call-note { background: #FFF6E8; border-color: #F2D5AA; color: #92400E; font-size: var(--fs-small); line-height: 1.5; }
 .order-mini { padding: 10px 0; border-top: 1px solid var(--border); }
 .order-mini:first-of-type { border-top: none; }
 </style>

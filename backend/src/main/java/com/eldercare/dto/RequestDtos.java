@@ -64,6 +64,10 @@ public final class RequestDtos {
             @Positive Long elderUserId,
             @Pattern(regexp = "auto|rule|deepseek", message = "mode 必须是 auto/rule/deepseek") String mode) {}
 
+    public record FamilyCallCreate(
+            @NotNull @Positive Long elderUserId,
+            @NotNull @Positive Long contactId) {}
+
     public record IotHeartbeat(
             @NotBlank @Size(max = 64) String deviceId,
             @NotNull @Positive Long elderUserId,

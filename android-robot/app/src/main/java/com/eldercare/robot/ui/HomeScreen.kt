@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.eldercare.robot.data.FamilyContactDto
 import com.eldercare.robot.data.UserFacingError
 import com.eldercare.robot.data.UserSession
 import com.eldercare.robot.ui.theme.ElderCareTokens
@@ -83,9 +84,8 @@ fun HomeScreen(
     val state by viewModel.ui.collectAsStateWithLifecycle()
     val activeSession = session ?: state.session
     val elderName = activeSession?.elderName.orEmpty().ifBlank { "演示长辈" }
-    val familyName = activeSession?.familyName.orEmpty().ifBlank { "家属" }
-    var showCallDialog by remember { mutableStateOf(false) }
-    var callFeedback by remember { mutableStateOf<String?>(null) }
+    var showCallList by remember { mutableStateOf(false) }
+    var selectedContact by remember { mutableStateOf<FamilyContactDto?>(null) }
     val tokens = ElderCareTokens
 
     Scaffold(containerColor = tokens.Bg) { padding ->
@@ -254,11 +254,11 @@ fun HomeScreen(
 
                 EntryCard(
                     icon = Icons.Filled.Call,
-                    title = "打给家属$familyName",
-                    subtitle = "亲情通话 · 点击后需再确认一次，防止误触",
+                    title = "亲情通话 · 选家属",
+                    subtitle = "${elderName}的${state.familyContacts.size}位演示家属 · 点选后确认拨打，防止误触",
                     iconTint = tokens.Warn,
                     iconBackground = tokens.WarnSoft,
-                ) { showCallDialog = true }
+                ) { showCallList = true }
 
                 EntryCard(
                     icon = Icons.Default.FavoriteBorder,
@@ -278,18 +278,45 @@ fun HomeScreen(
                     onClick = onOpenVoice,
                 )
 
-                if (callFeedback != null) {
+                if (state.callFeedback != null) {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(tokens.CardRadius),
                         colors = CardDefaults.cardColors(containerColor = tokens.Soft),
                     ) {
                         Text(
-                            callFeedback!!,
+                            state.callFeedback!!,
                             modifier = Modifier.padding(16.dp),
                             style = MaterialTheme.typography.bodyMedium,
                             color = tokens.BrandDark,
                         )
+                    }
+                }
+
+                if (state.callHistory.isNotEmpty()) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(tokens.CardRadius),
+                        border = BorderStroke(1.dp, tokens.Line),
+                        colors = CardDefaults.cardColors(containerColor = tokens.Card),
+                    ) {
+                        Column(Modifier.padding(tokens.CardPadding)) {
+                            Text("最近亲情通话记录（演示）", style = MaterialTheme.typography.titleMedium, color = tokens.BrandDark)
+                            Spacer(Modifier.height(8.dp))
+                            state.callHistory.take(3).forEach { record ->
+                                Text(
+                                    "${record.familyName}（${record.relation}）· ${UserFacingError.friendlyTime(record.createdAt)} · 演示入口占位",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = tokens.Ink,
+                                )
+                                Spacer(Modifier.height(4.dp))
+                            }
+                            Text(
+                                "通话记录已落库可查 · RTC 未接通，未拨通真实电话",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = tokens.Muted,
+                            )
+                        }
                     }
                 }
 
@@ -324,27 +351,128 @@ fun HomeScreen(
         }
     }
 
-    if (showCallDialog) {
+    if (showCallList) {
         AlertDialog(
-            onDismissRequest = { showCallDialog = false },
-            title = { Text("要打给家属${familyName}吗？", style = MaterialTheme.typography.titleLarge) },
+            onDismissRequest = { showCallList = false },
+            title = {
+                Text(
+                    "${elderName}的家属列表（${state.familyContacts.size}位）",
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            },
+            text = {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        "点选一位家属，再确认一次拨打，防止误触。",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = tokens.Muted,
+                    )
+                    if (state.familyContacts.isEmpty()) {
+                        Text(
+                            "暂时没有可选择的演示家属，请稍后再试。",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = tokens.Warn,
+                        )
+                    } else {
+                        state.familyContacts.forEach { contact ->
+                            Card(
+                                onClick = {
+                                    showCallList = false
+                                    selectedContact = contact
+                                },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 78.dp),
+                                shape = RoundedCornerShape(14.dp),
+                                border = BorderStroke(1.dp, tokens.Line),
+                                colors = CardDefaults.cardColors(containerColor = tokens.Card),
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Text(
+                                                contact.name,
+                                                style = MaterialTheme.typography.titleLarge,
+                                                color = tokens.Ink,
+                                            )
+                                            Spacer(Modifier.width(8.dp))
+                                            Box(
+                                                modifier = Modifier
+                                                    .background(tokens.Brand, RoundedCornerShape(999.dp))
+                                                    .padding(horizontal = 10.dp, vertical = 3.dp),
+                                            ) {
+                                                Text(
+                                                    contact.demoTag.ifBlank { "演示" },
+                                                    color = Color.White,
+                                                    fontSize = 14.sp,
+                                                    fontWeight = FontWeight.Bold,
+                                                )
+                                            }
+                                        }
+                                        Spacer(Modifier.height(4.dp))
+                                        Text(
+                                            "${contact.relation} · 点选拨打",
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = tokens.Muted,
+                                        )
+                                    }
+                                    Icon(
+                                        Icons.Filled.ChevronRight,
+                                        contentDescription = null,
+                                        tint = tokens.Brand,
+                                        modifier = Modifier.size(26.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    Text(
+                        "亲情通话为演示入口占位，RTC 未接通，不会真的拨通电话；确认后仅写入演示通话记录。",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = tokens.Warn,
+                    )
+                }
+            },
+            confirmButton = {
+                OutlinedButton(onClick = { showCallList = false }) {
+                    Text("返回", fontSize = 20.sp, color = tokens.BrandDark)
+                }
+            },
+            dismissButton = null,
+        )
+    }
+
+    val activeContact = selectedContact
+    if (activeContact != null) {
+        AlertDialog(
+            onDismissRequest = { selectedContact = null },
+            title = {
+                Text(
+                    "要打给${activeContact.name}（${activeContact.relation}）吗？",
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            },
             text = {
                 Text(
-                    "这是打给家属${familyName}的演示入口，不会真的拨通电话。确认后仅展示防误触提示。",
+                    "这是打给${activeContact.name}的演示入口占位，RTC 未接通，不会真的拨通电话。确认后写入演示通话记录，可在首页查询。",
                     style = MaterialTheme.typography.bodyLarge,
                 )
             },
             confirmButton = {
                 Button(
                     onClick = {
-                        showCallDialog = false
-                        callFeedback = "已确认：打给家属${familyName}的亲情通话为演示入口，未接通真实通话。"
+                        viewModel.confirmFamilyCall(activeContact)
+                        selectedContact = null
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = tokens.Warn),
                 ) { Text("确认拨打", fontSize = 20.sp) }
             },
             dismissButton = {
-                OutlinedButton(onClick = { showCallDialog = false }) {
+                OutlinedButton(onClick = { selectedContact = null }) {
                     Text("先不打了", fontSize = 20.sp)
                 }
             },

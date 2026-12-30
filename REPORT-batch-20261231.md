@@ -213,3 +213,24 @@
    - 后端 `mvn -B package` **37/37 PASS**；H5 `npm run build:h5` 成功；安伴与安伴健康 `:app:compileDebugKotlin` 均成功；`bash deploy/sync-www.sh` 同步静态产物，四 App APK SHA 不变。
    - 公网 `deploy/verify-final-release.mjs` **210/210 PASS**、`deploy/verify-deepseek-live.mjs` **39/39 PASS**；公网 `/`、`/download/`、`/iot/`、`/robot/`、`/app/`、`/shared/i18n.js` 旧措辞 0 命中，官网 233 组中英 `data-i18n-zh / data-i18n-en` 一一对应、英文段 0 中文字符。
    - 计费继续 Hy4.1 flash new 0.03x、未切更高、未绑卡；界面不可见具体积分余额如实说明；未读取 Cookie、钥匙串、密码管理器或凭证存储，未打印 key/token/验证码；2 个未跟踪 `.miora` 未动。
+
+## 18. 追加：安伴亲情通话多位家属列表与通话记录落库（单列）
+
+1. **真演示数据补齐**
+   - 后端新增 `family_contact`（仅姓名关联、关系、演示编号、演示胶囊、排序、租户隔离）与 `family_call_record`（演示通话记录，`DEMO_PLACEHOLDER`），`backend/src/main/resources/db/schema.sql` 与 `SaasSchemaMigration.seedFamilyContacts()` 幂等建表并补齐线上既有演示库；`data.sql` 与 `deploy/reset-demo-data.sh` 同步，每 6 小时重置后口径一致。
+   - 梁秀兰（`id=1`）的真实演示家属档案补齐至 3 位并全部落 `sys_user`：`梁志远（儿子，DEMO-F-001）`、`梁秀英（女儿，DEMO-F-004）`、`梁晓梅（孙女，DEMO-F-005）`，均标注「演示」，不包含真实手机号或联系方式。
+2. **后端接口与隔离**
+   - `GET /api/family/contacts?elderUserId=1`：返回 `elderUserId / elderName / demo / rtcConnected=false / publicFieldsOnly=true / notice / items[{id, familyUserId, name, relation, demoTag, contactCode, sortOrder}]`。
+   - `POST /api/family/calls`（`{elderUserId, contactId}`）：防误触确认后写入 `family_call_record`，返回 `connected=false / rtcConnected=false / record{status=DEMO_PLACEHOLDER, notice}`，明示「RTC 未接通，不会真的拨通电话」。
+   - `GET /api/family/calls?elderUserId=1&limit=10`：按租户与老人查询已落库演示通话记录。
+   - 归属与鉴权：`AuthFilter` 仅对 `ELDER` 额外放行 `POST /api/family/calls`；`FamilyCallService.resolveElderId()` 强制长辈本人身份解析为绑定老人（忽略客户端其他老人编号）；跨老人联系人 404、跨租户 `X-Tenant-Id` 403、未认证 401、非法编号 400。
+3. **安伴与多端同步**
+   - `android-robot`：`ApiService` / `ApiModels` / `HomeViewModel` 接入三家接口；首页入口改为「亲情通话 · 选家属」，老人大字列表按姓名 + 关系 + 演示胶囊展示 3 位家属，点选一位后弹出防误触确认，确认后写入演示通话记录并在首页「最近亲情通话记录（演示）」展示；列表与确认弹窗均标注「演示入口占位，RTC 未接通」。`:app:compileDebugKotlin` 与 `:app:testDebugUnitTest` 通过。
+   - 官网 `deploy/www/site/index.html`（`#features`、身份归属段、功能清单、截图画廊新增 `data-shot="family-call-list"`）、H5 `frontend-uniapp/src/i18n/index.ts` `home.familyCallNote` 与 `pages/index/index.vue`、`robot-simulator/index.html`、`README.md` 同步「多位演示家属列表点选 + 防误触确认 + 演示入口占位/RTC 未接通 + 通话记录落库可查」；中英不混排，`AI / DeepSeek / RTC / Arthas` 等技术专有名词保留原文。
+4. **截图与证据**
+   - 截图脚本 `deploy/capture-family-call-screenshots.mjs` 走老人本人真接口登录、读联系人、确认拨打并回读已落库记录，输出 `docs/screenshots/i18n/family-call-{list,confirm}-{zh,en}.png`（渲染示意、非真机实拍、数据走真接口），同步至公网 `/shots/`。
+   - 公网脱敏验证 `node deploy/verify-family-call.mjs` → `docs/family-call-evidence-20261231.txt`：**21 PASS / 0 FAIL**（3 位家属姓名+关系+演示胶囊、无 11 位号码、强制绑定梁秀兰、演示通话落库与查询、404/403/401/400 异常分支、4 张截图存在）；不打印令牌、验证码、Cookie 或手机号。
+   - 后端 `FamilyCallTest` 新增 2 项，`mvn -B package` **39/39 PASS**；`deploy/verify-final-release.mjs` **210/210 PASS**，`deploy/verify-deepseek-live.mjs` **39/39 PASS**。
+5. **边界与红线**
+   - 已发布安伴 `2.0.4` APK 字节未改动，本次原生功能改动在源码且编译通过，待下次发版生效；公网官网、H5 与后端接口已生效。
+   - 计费继续 Hy4.1 flash new 0.03x、未切更高、未绑卡；界面不可见具体积分余额如实说明；未读取 Cookie、钥匙串、密码管理器或凭证存储，未打印 key/token/验证码；2 个未跟踪 `.miora` 未动。

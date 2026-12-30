@@ -131,9 +131,12 @@ public class AuthFilter extends OncePerRequestFilter {
             return;
         }
         if (p.hasRole("ELDER")) {
-            // 老人本人身份：允许只读查询与语音助手查询，禁止执行业务写操作
-            if ("GET".equalsIgnoreCase(method) || "/api/voice/query".equals(path) || "/api/voice/asr".equals(path)) return;
-            throw new AuthService.AuthRejected(403, "越权拒绝：长辈本人身份仅可查询本人健康与语音助手");
+            // 老人本人身份：允许只读查询、语音助手与亲情通话演示记录确认，禁止执行业务写操作
+            if ("GET".equalsIgnoreCase(method)
+                    || "/api/voice/query".equals(path)
+                    || "/api/voice/asr".equals(path)
+                    || "/api/family/calls".equals(path)) return;
+            throw new AuthService.AuthRejected(403, "越权拒绝：长辈本人身份仅可查询本人健康、语音助手与亲情通话演示");
         }
         if (!"GET".equalsIgnoreCase(method) && !p.hasRole("STAFF", "TENANT_ADMIN", "PLATFORM_ADMIN")) {
             throw new AuthService.AuthRejected(403, "越权拒绝：只读角色不能执行写操作");

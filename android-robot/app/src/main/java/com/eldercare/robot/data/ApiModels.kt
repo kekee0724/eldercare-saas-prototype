@@ -193,3 +193,55 @@ data class WechatDemoBindData(
     val wechatUnionid: String? = null,
     val notice: String? = null,
 )
+
+data class FamilyContactDto(
+    val id: Long = 0,
+    val familyUserId: Long = 0,
+    val name: String = "",
+    val relation: String = "",
+    val demoTag: String = "演示",
+    val contactCode: String? = null,
+    val sortOrder: Int = 0,
+)
+
+data class FamilyContactsData(
+    val elderUserId: Long = 0,
+    val elderName: String? = null,
+    val demo: Boolean = false,
+    val rtcConnected: Boolean = false,
+    val publicFieldsOnly: Boolean = false,
+    val notice: String? = null,
+    val items: List<FamilyContactDto> = emptyList(),
+)
+
+data class FamilyCallRecordDto(
+    val id: Long = 0,
+    val elderUserId: Long = 0,
+    val familyContactId: Long = 0,
+    val familyUserId: Long = 0,
+    val familyName: String = "",
+    val relation: String = "",
+    val status: String = "",
+    val notice: String? = null,
+    val createdAt: String? = null,
+)
+
+data class FamilyCallRecordsData(
+    val elderUserId: Long = 0,
+    val rtcConnected: Boolean = false,
+    val notice: String? = null,
+    val total: Int = 0,
+    val items: List<FamilyCallRecordDto> = emptyList(),
+)
+
+data class FamilyCallRequest(
+    val elderUserId: Long,
+    val contactId: Long,
+)
+
+data class FamilyCallCreateData(
+    val connected: Boolean = false,
+    val rtcConnected: Boolean = false,
+    val notice: String? = null,
+    val record: FamilyCallRecordDto? = null,
+)

@@ -10,7 +10,15 @@ INSERT INTO sys_user (id, name, role, contact_code, address, remark, tenant_id) 
 (4, '郑瑞昌', 'ELDER', 'DEMO-E-002', '榕安社区 2 号楼 202', '演示数据', 'T-DEMO-001'),
 (5, '郑海燕', 'FAMILY', 'DEMO-F-002', '榕安社区 2 号楼 202', '演示数据', 'T-DEMO-001'),
 (6, '邱国安', 'ELDER', 'DEMO-E-003', '榕安社区 3 号楼 301', '演示数据', 'T-DEMO-001'),
-(7, '邱文静', 'FAMILY', 'DEMO-F-003', '榕安社区 3 号楼 301', '演示数据', 'T-DEMO-001');
+(7, '邱文静', 'FAMILY', 'DEMO-F-003', '榕安社区 3 号楼 301', '演示数据', 'T-DEMO-001'),
+(8, '梁秀英', 'FAMILY', 'DEMO-F-004', '榕安社区 1 号楼 101', '演示数据', 'T-DEMO-001'),
+(9, '梁晓梅', 'FAMILY', 'DEMO-F-005', '榕安社区 5 号楼 502', '演示数据', 'T-DEMO-001');
+
+-- 安伴亲情通话：梁秀兰的 3 位演示家属（姓名 + 关系 + 演示胶囊，不含真实联系方式）
+INSERT INTO family_contact (id, elder_user_id, family_user_id, relation, contact_code, demo_tag, sort_order, tenant_id) VALUES
+(1, 1, 2, '儿子', 'DEMO-F-001', '演示', 1, 'T-DEMO-001'),
+(2, 1, 8, '女儿', 'DEMO-F-004', '演示', 2, 'T-DEMO-001'),
+(3, 1, 9, '孙女', 'DEMO-F-005', '演示', 3, 'T-DEMO-001');
 
 INSERT INTO health_record (id, elder_user_id, record_type, systolic, diastolic, heart_rate, glucose_value, measured_at, source, tenant_id) VALUES
 (1, 1, 'BLOOD_PRESSURE', 132, 82, NULL, NULL, '2026-12-28 08:30:00', 'DEMO', 'T-DEMO-001'),

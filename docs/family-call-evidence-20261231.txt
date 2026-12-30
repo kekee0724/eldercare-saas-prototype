@@ -1,0 +1,33 @@
+# 安伴亲情通话多位家属 · 公网真接口脱敏证据
+Base: https://eldercare.0520888.xyz
+时间: 2026-12-30T20:01:42.788Z
+安全：仅记录姓名、关系、演示胶囊与记录状态，不含令牌、验证码、手机号或 Cookie。
+
+[PASS] POST /api/auth/sms-code → 200（演示验证码不打印）
+[PASS] POST /api/auth/elder-login → 老人本人身份绑定梁秀兰 | role=ELDER elderName=梁秀兰
+
+[PASS] GET /api/family/contacts 强制绑定梁秀兰（忽略客户端 elderUserId=999） | elderUserId=1
+[PASS] 家属联系人不少于 3 位 | count=3
+[PASS] 联系人 梁志远 · 姓名+关系+演示胶囊 | relation=儿子 demoTag=演示
+[PASS] 联系人 梁秀英 · 姓名+关系+演示胶囊 | relation=女儿 demoTag=演示
+[PASS] 联系人 梁晓梅 · 姓名+关系+演示胶囊 | relation=孙女 demoTag=演示
+[PASS] 联系人接口不含真实手机号与 11 位号码
+[PASS] 诚实标注演示入口占位、RTC 未接通、仅公开字段
+
+[PASS] POST /api/family/calls 防误触确认后不拨通真实电话 | connected=false rtcConnected=false
+[PASS] 演示通话记录落库（DEMO_PLACEHOLDER） | recordId=6
+[PASS] GET /api/family/calls 可查询已落库通话记录 | total=5 latestId=6
+
+[PASS] POST /api/auth/demo-login → 200（用于跨老人归属校验）
+[PASS] 跨老人联系人拒绝 404（elderUserId=4 使用梁秀兰联系人） | status=404
+[PASS] 跨租户越权拒绝 403 | status=403
+[PASS] 未认证拒绝 401 | status=401
+[PASS] 非法联系人编号拒绝 400 | status=400
+
+[PASS] 截图存在 family-call-list-zh.png
+[PASS] 截图存在 family-call-list-en.png
+[PASS] 截图存在 family-call-confirm-zh.png
+[PASS] 截图存在 family-call-confirm-en.png
+
+总计：21 PASS / 0 FAIL
+诚实边界：亲情通话为演示入口占位，RTC 未接通；通话记录仅用于演示落库与查询，不是真实通话详单。
