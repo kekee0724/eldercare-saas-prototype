@@ -1,0 +1,62 @@
+package com.eldercare.dto;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import jakarta.validation.constraints.*;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+public final class RequestDtos {
+    private RequestDtos() {}
+
+    public record UserUpsert(
+            @NotBlank(message = "姓名不能为空") @Size(max = 64) String name,
+            @NotBlank(message = "角色不能为空") @Pattern(regexp = "ELDER|FAMILY|CAREGIVER", message = "角色必须是 ELDER/FAMILY/CAREGIVER") String role,
+            @Size(max = 32) String contactCode,
+            @Size(max = 255) String address,
+            @Size(max = 255) String remark) {}
+
+    public record OrderCreate(
+            @NotNull @Positive Long familyUserId,
+            @NotNull @Positive Long elderUserId,
+            @NotBlank @Size(max = 64) String serviceType,
+            @NotBlank @Size(max = 64) String timeSlot,
+            @NotBlank @Size(max = 255) String address,
+            @Size(max = 255) String remark) {}
+
+    public record OrderStatusUpdate(
+            @NotBlank @Pattern(regexp = "ACCEPTED|IN_SERVICE|COMPLETED") String status,
+            @Positive Long caregiverUserId) {}
+
+    public record HealthRecordCreate(
+            @NotNull @Positive Long elderUserId,
+            @NotBlank @Pattern(regexp = "BLOOD_PRESSURE|HEART_RATE|BLOOD_GLUCOSE") String recordType,
+            @Min(60) @Max(250) Integer systolic,
+            @Min(40) @Max(180) Integer diastolic,
+            @Min(30) @Max(220) Integer heartRate,
+            @DecimalMin("1.0") @DecimalMax("30.0") BigDecimal glucoseValue,
+            @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime measuredAt,
+            @Size(max = 32) String source) {}
+
+    public record AppointmentCreate(
+            @NotBlank @Size(max = 80) String requestKey,
+            @NotNull @Positive Long elderUserId,
+            @NotNull @Positive Long familyUserId,
+            @NotBlank @Size(max = 64) String serviceType,
+            @NotNull LocalDate serviceDate,
+            @NotBlank @Size(max = 64) String timeSlot,
+            @NotBlank @Size(max = 255) String address,
+            @Size(max = 255) String remark) {}
+
+    public record TaskRecordSubmit(
+            @NotBlank @Size(max = 500) String serviceNote,
+            @Min(60) @Max(250) Integer systolic,
+            @Min(40) @Max(180) Integer diastolic,
+            @Min(30) @Max(220) Integer heartRate,
+            @DecimalMin("1.0") @DecimalMax("30.0") BigDecimal glucoseValue) {}
+
+    public record VoiceQuery(
+            @NotBlank(message = "语音识别文本不能为空") @Size(max = 500) String text,
+            @Positive Long elderUserId) {}
+}

@@ -1,0 +1,38 @@
+package com.eldercare.entity;
+
+import java.math.BigDecimal;
+import java.time.LocalDateTime;
+
+public class HealthRecord {
+    private Long id;
+    private Long elderUserId;
+    private String recordType;
+    private Integer systolic;
+    private Integer diastolic;
+    private Integer heartRate;
+    private BigDecimal glucoseValue;
+    private LocalDateTime measuredAt;
+    private String source;
+    private LocalDateTime createdAt;
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public Long getElderUserId() { return elderUserId; }
+    public void setElderUserId(Long elderUserId) { this.elderUserId = elderUserId; }
+    public String getRecordType() { return recordType; }
+    public void setRecordType(String recordType) { this.recordType = recordType; }
+    public Integer getSystolic() { return systolic; }
+    public void setSystolic(Integer systolic) { this.systolic = systolic; }
+    public Integer getDiastolic() { return diastolic; }
+    public void setDiastolic(Integer diastolic) { this.diastolic = diastolic; }
+    public Integer getHeartRate() { return heartRate; }
+    public void setHeartRate(Integer heartRate) { this.heartRate = heartRate; }
+    public BigDecimal getGlucoseValue() { return glucoseValue; }
+    public void setGlucoseValue(BigDecimal glucoseValue) { this.glucoseValue = glucoseValue; }
+    public LocalDateTime getMeasuredAt() { return measuredAt; }
+    public void setMeasuredAt(LocalDateTime measuredAt) { this.measuredAt = measuredAt; }
+    public String getSource() { return source; }
+    public void setSource(String source) { this.source = source; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+}

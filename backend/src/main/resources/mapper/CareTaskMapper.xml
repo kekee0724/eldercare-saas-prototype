@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.eldercare.mapper.CareTaskMapper">
+    <select id="list" resultType="com.eldercare.entity.CareTask">
+        SELECT id, order_id, caregiver_user_id, elder_user_id, service_type, due_time,
+               status, service_note, systolic, diastolic, heart_rate, glucose_value,
+               completed_at, created_at
+        FROM care_task
+        <where>
+            <if test="caregiverUserId != null">AND caregiver_user_id = #{caregiverUserId}</if>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+        </where>
+        ORDER BY FIELD(status, 'ASSIGNED', 'ACCEPTED', 'COMPLETED'), due_time ASC, id ASC
+    </select>
+
+    <select id="findById" resultType="com.eldercare.entity.CareTask">
+        SELECT id, order_id, caregiver_user_id, elder_user_id, service_type, due_time,
+               status, service_note, systolic, diastolic, heart_rate, glucose_value,
+               completed_at, created_at
+        FROM care_task WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.eldercare.entity.CareTask" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO care_task (order_id, caregiver_user_id, elder_user_id, service_type,
+                               due_time, status, service_note)
+        VALUES (#{orderId}, #{caregiverUserId}, #{elderUserId}, #{serviceType},
+                #{dueTime}, #{status}, #{serviceNote})
+    </insert>
+
+    <update id="accept">
+        UPDATE care_task SET status = 'ACCEPTED' WHERE id = #{id} AND status = 'ASSIGNED'
+    </update>
+
+    <update id="complete">
+        UPDATE care_task
+        SET status = 'COMPLETED', service_note = #{serviceNote},
+            systolic = #{systolic}, diastolic = #{diastolic},
+            heart_rate = #{heartRate}, glucose_value = #{glucoseValue},
+            completed_at = NOW()
+        WHERE id = #{id} AND status = 'ACCEPTED'
+    </update>
+</mapper>

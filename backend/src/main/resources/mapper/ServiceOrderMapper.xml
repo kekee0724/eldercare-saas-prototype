@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.eldercare.mapper.ServiceOrderMapper">
+    <select id="list" resultType="com.eldercare.entity.ServiceOrder">
+        SELECT id, order_no, family_user_id, elder_user_id, caregiver_user_id,
+               service_type, time_slot, address, status, remark, created_at, updated_at
+        FROM service_order
+        <where>
+            <if test="status != null and status != ''">AND status = #{status}</if>
+            <if test="elderUserId != null">AND elder_user_id = #{elderUserId}</if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <select id="findById" resultType="com.eldercare.entity.ServiceOrder">
+        SELECT id, order_no, family_user_id, elder_user_id, caregiver_user_id,
+               service_type, time_slot, address, status, remark, created_at, updated_at
+        FROM service_order WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.eldercare.entity.ServiceOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO service_order (order_no, family_user_id, elder_user_id, caregiver_user_id,
+                                   service_type, time_slot, address, status, remark)
+        VALUES (#{orderNo}, #{familyUserId}, #{elderUserId}, #{caregiverUserId},
+                #{serviceType}, #{timeSlot}, #{address}, #{status}, #{remark})
+    </insert>
+
+    <update id="updateStatus">
+        UPDATE service_order
+        SET status = #{status},
+            caregiver_user_id = COALESCE(#{caregiverUserId}, caregiver_user_id)
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateCaregiver">
+        UPDATE service_order SET caregiver_user_id = #{caregiverUserId} WHERE id = #{id}
+    </update>
+</mapper>

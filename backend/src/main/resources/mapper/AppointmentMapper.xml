@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.eldercare.mapper.AppointmentMapper">
+    <select id="list" resultType="com.eldercare.entity.Appointment">
+        SELECT id, request_key, elder_user_id, family_user_id, service_type,
+               service_date, time_slot, address, remark, status, created_at
+        FROM appointment
+        <where>
+            <if test="elderUserId != null">AND elder_user_id = #{elderUserId}</if>
+        </where>
+        ORDER BY service_date DESC, id DESC
+    </select>
+
+    <select id="findById" resultType="com.eldercare.entity.Appointment">
+        SELECT id, request_key, elder_user_id, family_user_id, service_type,
+               service_date, time_slot, address, remark, status, created_at
+        FROM appointment WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.eldercare.entity.Appointment" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO appointment (request_key, elder_user_id, family_user_id, service_type,
+                                 service_date, time_slot, address, remark, status)
+        VALUES (#{requestKey}, #{elderUserId}, #{familyUserId}, #{serviceType},
+                #{serviceDate}, #{timeSlot}, #{address}, #{remark}, #{status})
+    </insert>
+
+    <delete id="deleteById">
+        DELETE FROM appointment WHERE id = #{id}
+    </delete>
+</mapper>
