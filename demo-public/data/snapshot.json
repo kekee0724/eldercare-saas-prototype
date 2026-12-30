@@ -1,0 +1,242 @@
+{
+  "generatedAt": "2026-12-30 12:38:24 GMT+8",
+  "readOnly": true,
+  "notice": "只读演示快照：数据由真跑的 Spring Boot 3.5 + MySQL + Redis 导出，公开站点不连接后端、不接受任何写操作。",
+  "ping": {
+    "service": "eldercare-backend",
+    "mysql": "UP:26.10.0",
+    "redis": "UP:PONG"
+  },
+  "users": [
+    {
+      "id": 1,
+      "name": "演示老人甲",
+      "role": "ELDER",
+      "contactCode": "DEMO-E-001",
+      "address": "演示小区 1 号楼 101",
+      "remark": "虚构演示数据",
+      "createdAt": "2026-12-30 12:00:25"
+    },
+    {
+      "id": 2,
+      "name": "演示家属乙",
+      "role": "FAMILY",
+      "contactCode": "DEMO-F-001",
+      "address": "演示小区 1 号楼 101",
+      "remark": "虚构演示数据",
+      "createdAt": "2026-12-30 12:00:25"
+    },
+    {
+      "id": 3,
+      "name": "演示护理员丙",
+      "role": "CAREGIVER",
+      "contactCode": "DEMO-C-001",
+      "address": "演示服务站 A",
+      "remark": "虚构演示数据",
+      "createdAt": "2026-12-30 12:00:25"
+    },
+    {
+      "id": 4,
+      "name": "演示老人丁",
+      "role": "ELDER",
+      "contactCode": "DEMO-E-002",
+      "address": "演示小区 2 号楼 202",
+      "remark": "虚构演示数据",
+      "createdAt": "2026-12-30 12:00:25"
+    },
+    {
+      "id": 5,
+      "name": "演示家属戊",
+      "role": "FAMILY",
+      "contactCode": "DEMO-F-002",
+      "address": "演示小区 2 号楼 202",
+      "remark": "虚构演示数据",
+      "createdAt": "2026-12-30 12:00:25"
+    }
+  ],
+  "orders": [
+    {
+      "id": 3,
+      "orderNo": "EC-20261229-0003",
+      "familyUserId": 5,
+      "elderUserId": 4,
+      "caregiverUserId": 3,
+      "serviceType": "上门测血压",
+      "timeSlot": "2026-12-29 10:00-11:00",
+      "address": "演示小区 2 号楼 202",
+      "status": "COMPLETED",
+      "remark": "虚构演示订单",
+      "createdAt": "2026-12-30 12:00:25",
+      "updatedAt": "2026-12-30 12:00:25"
+    },
+    {
+      "id": 2,
+      "orderNo": "EC-20261230-0002",
+      "familyUserId": 2,
+      "elderUserId": 1,
+      "caregiverUserId": null,
+      "serviceType": "康复按摩",
+      "timeSlot": "2026-12-31 09:00-10:00",
+      "address": "演示小区 1 号楼 101",
+      "status": "PENDING",
+      "remark": "虚构演示订单",
+      "createdAt": "2026-12-30 12:00:25",
+      "updatedAt": "2026-12-30 12:00:25"
+    },
+    {
+      "id": 1,
+      "orderNo": "EC-20261230-0001",
+      "familyUserId": 2,
+      "elderUserId": 1,
+      "caregiverUserId": 3,
+      "serviceType": "助浴护理",
+      "timeSlot": "2026-12-30 14:00-15:00",
+      "address": "演示小区 1 号楼 101",
+      "status": "IN_SERVICE",
+      "remark": "虚构演示订单",
+      "createdAt": "2026-12-30 12:00:25",
+      "updatedAt": "2026-12-30 12:00:25"
+    }
+  ],
+  "healthRecords": [
+    {
+      "id": 4,
+      "elderUserId": 1,
+      "recordType": "HEART_RATE",
+      "systolic": null,
+      "diastolic": null,
+      "heartRate": 76,
+      "glucoseValue": null,
+      "measuredAt": "2026-12-30 08:32:00",
+      "source": "DEMO",
+      "createdAt": "2026-12-30 12:00:25"
+    },
+    {
+      "id": 3,
+      "elderUserId": 1,
+      "recordType": "BLOOD_PRESSURE",
+      "systolic": 138,
+      "diastolic": 86,
+      "heartRate": null,
+      "glucoseValue": null,
+      "measuredAt": "2026-12-30 08:30:00",
+      "source": "DEMO",
+      "createdAt": "2026-12-30 12:00:25"
+    },
+    {
+      "id": 5,
+      "elderUserId": 1,
+      "recordType": "BLOOD_GLUCOSE",
+      "systolic": null,
+      "diastolic": null,
+      "heartRate": null,
+      "glucoseValue": 5.8,
+      "measuredAt": "2026-12-30 07:40:00",
+      "source": "DEMO",
+      "createdAt": "2026-12-30 12:00:25"
+    },
+    {
+      "id": 2,
+      "elderUserId": 1,
+      "recordType": "BLOOD_PRESSURE",
+      "systolic": 136,
+      "diastolic": 84,
+      "heartRate": null,
+      "glucoseValue": null,
+      "measuredAt": "2026-12-29 08:30:00",
+      "source": "DEMO",
+      "createdAt": "2026-12-30 12:00:25"
+    },
+    {
+      "id": 1,
+      "elderUserId": 1,
+      "recordType": "BLOOD_PRESSURE",
+      "systolic": 132,
+      "diastolic": 82,
+      "heartRate": null,
+      "glucoseValue": null,
+      "measuredAt": "2026-12-28 08:30:00",
+      "source": "DEMO",
+      "createdAt": "2026-12-30 12:00:25"
+    }
+  ],
+  "latestBloodPressure": {
+    "id": 3,
+    "elderUserId": 1,
+    "recordType": "BLOOD_PRESSURE",
+    "systolic": 138,
+    "diastolic": 86,
+    "heartRate": null,
+    "glucoseValue": null,
+    "measuredAt": "2026-12-30 08:30:00",
+    "source": "DEMO",
+    "createdAt": "2026-12-30 12:00:25"
+  },
+  "appointments": [
+    {
+      "id": 1,
+      "requestKey": "demo-key-001",
+      "elderUserId": 1,
+      "familyUserId": 2,
+      "serviceType": "助浴护理",
+      "serviceDate": "2026-12-31",
+      "timeSlot": "09:00-10:00",
+      "address": "演示小区 1 号楼 101",
+      "remark": "虚构演示预约",
+      "status": "BOOKED",
+      "createdAt": "2026-12-30 12:00:25"
+    }
+  ],
+  "careTasks": [
+    {
+      "id": 2,
+      "orderId": null,
+      "caregiverUserId": 3,
+      "elderUserId": 4,
+      "serviceType": "上门测血压",
+      "dueTime": "2026-12-30 16:00:00",
+      "status": "ASSIGNED",
+      "serviceNote": "待接单",
+      "systolic": null,
+      "diastolic": null,
+      "heartRate": null,
+      "glucoseValue": null,
+      "completedAt": null,
+      "createdAt": "2026-12-30 12:00:25"
+    },
+    {
+      "id": 1,
+      "orderId": 1,
+      "caregiverUserId": 3,
+      "elderUserId": 1,
+      "serviceType": "助浴护理",
+      "dueTime": "2026-12-30 14:00:00",
+      "status": "ACCEPTED",
+      "serviceNote": "待提交服务记录",
+      "systolic": null,
+      "diastolic": null,
+      "heartRate": null,
+      "glucoseValue": null,
+      "completedAt": null,
+      "createdAt": "2026-12-30 12:00:25"
+    }
+  ],
+  "voiceQuery": {
+    "intent": "LATEST_BLOOD_PRESSURE",
+    "answer": "最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。",
+    "data": {
+      "id": 3,
+      "elderUserId": 1,
+      "recordType": "BLOOD_PRESSURE",
+      "systolic": 138,
+      "diastolic": 86,
+      "heartRate": null,
+      "glucoseValue": null,
+      "measuredAt": "2026-12-30 08:30:00",
+      "source": "DEMO",
+      "createdAt": "2026-12-30 12:00:25"
+    },
+    "engine": "rule-keywords-prototype",
+    "disclaimer": "原型说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据"
+  }
+}

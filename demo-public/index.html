@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>智慧养老 SaaS · 岗位 JD 定制原型（只读演示）</title>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<style>
+  :root{
+    --bg:#f5f7fb; --card:#fff; --ink:#17243a; --muted:#5c6c85;
+    --line:#dde4ef; --brand:#1e64d8; --brand-soft:#e8f1ff;
+    --ok:#0f8a5f; --warn:#b45309; --danger:#c0392b;
+    --fs:16px; --btn-pad:10px 18px; --gap:14px;
+  }
+  html.elder-mode{--fs:22px; --btn-pad:16px 24px; --gap:20px;}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:var(--fs)/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  a{color:var(--brand);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 18px 60px}
+  header{background:linear-gradient(135deg,#123c86,#1e64d8);color:#fff;border-radius:16px;padding:26px 28px;box-shadow:0 10px 30px rgba(18,60,134,.18)}
+  header h1{margin:0 0 8px;font-size:1.65em;line-height:1.35}
+  header p{margin:6px 0;opacity:.94}
+  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .badge{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:4px 12px;font-size:.78em}
+  .badge.ro{background:#fde68a;color:#713f12;border-color:#fcd34d;font-weight:700}
+  .toplinks{margin-top:14px;display:flex;flex-wrap:wrap;gap:14px;font-size:.9em}
+  .toplinks a{color:#fff;text-decoration:underline}
+  .notice{background:#fffbeb;border:1px solid #fde68a;color:#78350f;border-radius:12px;padding:12px 16px;margin:18px 0;font-size:.9em}
+  nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+  nav button{font:inherit;font-size:.92em;padding:9px 16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
+  nav button.active{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
+  .panel{display:none}
+  .panel.active{display:block}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px;margin-bottom:var(--gap);box-shadow:0 2px 8px rgba(23,36,58,.04)}
+  h2{margin:0 0 12px;font-size:1.25em}
+  h3{margin:0 0 8px;font-size:1.05em}
+  .muted{color:var(--muted);font-size:.88em}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--gap)}
+  .stat{background:var(--brand-soft);border:1px solid #cfe0ff;border-radius:12px;padding:14px 16px}
+  .stat .v{font-size:1.5em;font-weight:700;color:var(--brand)}
+  .stat .k{font-size:.85em;color:var(--muted)}
+  .row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px dashed var(--line)}
+  .row:last-child{border-bottom:0}
+  .pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.78em;font-weight:600;background:#eef2f7;color:#334155}
+  .pill.PENDING{background:#fef3c7;color:#92400e}
+  .pill.ACCEPTED{background:#dbeafe;color:#1e40af}
+  .pill.IN_SERVICE{background:#e0e7ff;color:#3730a3}
+  .pill.COMPLETED,.pill.ASSIGNED{background:#d1fae5;color:#065f46}
+  .btn{font:inherit;font-size:.92em;padding:var(--btn-pad);border:1px solid var(--brand);background:var(--brand);color:#fff;border-radius:10px;cursor:pointer}
+  .btn.gray{background:#f1f5f9;color:#475569;border-color:#cbd5e1}
+  .btn[disabled]{opacity:.62;cursor:not-allowed}
+  .btn.huge{font-size:1.2em;font-weight:700;min-height:74px;min-width:100%;border-radius:16px}
+  .btn.call{background:#0f8a5f;border-color:#0f8a5f}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+  table{width:100%;border-collapse:collapse;font-size:.88em}
+  th,td{border:1px solid var(--line);padding:9px 10px;text-align:left;vertical-align:top}
+  th{background:#f1f5f9;font-weight:600}
+  .wrap-table{overflow-x:auto}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--gap)}
+  .gallery figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .gallery img{width:100%;display:block;background:#eef2f7}
+  .gallery figcaption{padding:10px 14px;font-size:.86em;color:var(--muted)}
+  .voice-box{background:#0f172a;color:#e2e8f0;border-radius:14px;padding:20px}
+  .voice-box .answer{font-size:1.15em;color:#fde68a;margin-top:12px;line-height:1.6}
+  .voice-box code{background:rgba(255,255,255,.14);color:#fde68a}
+  input[type=text],select{font:inherit;font-size:.92em;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:var(--ink)}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#17243a;color:#fff;padding:12px 20px;border-radius:10px;font-size:.9em;display:none;z-index:99;max-width:90vw}
+  .toast.show{display:block}
+  footer{text-align:center;color:var(--muted);font-size:.84em;margin-top:30px}
+  code{background:#eef2f7;padding:1px 5px;border-radius:5px;font-size:.86em}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>智慧养老 SaaS · 岗位 JD 定制原型</h1>
+  <p>面向「智慧养老 SaaS 全栈/移动端」岗位 JD 逐条定制的可展示原型：Java 17 + Spring Boot 3.5 + MyBatis（业务后端零 JPA）+ MySQL 8 + Redis，uni-app 一套代码覆盖微信小程序 / 支付宝小程序 / H5，Android 原生 Kotlin 助老机器人 + Web 语音模拟器，独立 Erupt 2.5.0 管理后台。</p>
+  <div class="badges">
+    <span class="badge ro">只读公开演示 · 不接受写操作</span>
+    <span class="badge">演示数据全部虚构</span>
+    <span class="badge">快照源自真跑 MySQL + Redis</span>
+    <span class="badge" id="genAt">—</span>
+  </div>
+  <div class="toplinks">
+    <a href="https://github.com/kekee0724/eldercare-saas-prototype" target="_blank" rel="noopener">GitHub 源码</a>
+    <a href="https://gitee.com/kekeeTop/eldercare-saas-prototype" target="_blank" rel="noopener">Gitee 源码</a>
+    <a href="https://github.com/kekee0724/eldercare-saas-prototype/blob/main/docs/demo-script.md" target="_blank" rel="noopener">5 分钟演示脚本</a>
+    <a href="https://github.com/kekee0724/eldercare-saas-prototype/blob/main/README.md" target="_blank" rel="noopener">JD 逐条对照 README</a>
+  </div>
+</header>
+
+<div class="notice" id="notice">
+  <strong>只读演示说明：</strong>本公开链接为纯静态只读快照，数据由真跑的 Spring Boot 3.5 + MySQL + Redis 后端导出（虚构演示数据），<strong>不连接数据库、不提供任何新增/修改/删除接口</strong>，防止公开链接被写滥用。完整可写链路请按 README 本地启动。血压等数值仅为演示，不构成医疗诊断依据。
+</div>
+
+<div class="toolbar">
+  <button class="btn gray" id="elderToggle">切换大字适老模式（16px → 22px）</button>
+  <span class="muted" id="healthBadge">后端快照状态：加载中…</span>
+</div>
+
+<nav>
+  <button class="active" data-tab="family">家属端 H5</button>
+  <button data-tab="caregiver">护理员端 H5</button>
+  <button data-tab="robot">机器人模拟器</button>
+  <button data-tab="voice">语音查血压</button>
+  <button data-tab="shots">真跑截图</button>
+  <button data-tab="jd">JD 对照 · 亮点 · 边界</button>
+</nav>
+
+<!-- 家属端 -->
+<section class="panel active" id="tab-family">
+  <div class="grid">
+    <div class="stat"><div class="v">138 / 86</div><div class="k">演示老人甲 · 最近血压 mmHg（2026-12-30 08:30）</div></div>
+    <div class="stat"><div class="v" id="orderCount">—</div><div class="k">上门服务订单（只读快照）</div></div>
+    <div class="stat"><div class="v" id="apptCount">—</div><div class="k">已预约上门服务（Redis SETNX 防重）</div></div>
+  </div>
+  <div class="card">
+    <h2>服务订单列表（只读）</h2>
+    <p class="muted">状态流转：待接单 PENDING → 已接单 ACCEPTED → 服务中 IN_SERVICE → 已完成 COMPLETED；非法跃迁由后端 OrderService 状态机拒绝。</p>
+    <div id="orderList"></div>
+  </div>
+  <div class="card">
+    <h2>老人健康数据（只读）</h2>
+    <div class="wrap-table"><table>
+      <thead><tr><th>类型</th><th>数值</th><th>测量时间</th><th>来源</th></tr></thead>
+      <tbody id="healthList"></tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h2>家属预约表单（只读禁用）</h2>
+    <p class="muted">真实提交走 <code>POST /api/appointments</code>，由 Redis <code>SETNX + TTL 600s</code> 防重复提交，重复 <code>requestKey</code> 返回 HTTP 409。</p>
+    <div class="toolbar">
+      <input type="text" value="上门测血压" disabled> <input type="text" value="2026-12-31 10:00-11:00" disabled>
+      <button class="btn" disabled onclick="return false">提交预约（只读演示已禁用）</button>
+    </div>
+  </div>
+</section>
+
+<!-- 护理员端 -->
+<section class="panel" id="tab-caregiver">
+  <div class="card">
+    <h2>护理员任务列表（演示护理员丙，只读）</h2>
+    <p class="muted">护理员端页面：<code>frontend-uniapp/src/pages/caregiver/tasks.vue</code>、<code>task-record.vue</code>；接单与服务记录提交在本地完整后端可用。</p>
+    <div id="taskList"></div>
+  </div>
+  <div class="card">
+    <h2>服务记录提交（只读禁用）</h2>
+    <div class="toolbar">
+      <input type="text" value="血压 138/86 mmHg，心率 76" disabled>
+      <button class="btn" disabled onclick="return false">提交服务记录（只读演示已禁用）</button>
+    </div>
+    <p class="muted">真实提交会写入 <code>health_record</code> 并刷新 Redis 最新值缓存 <code>eldercare:health:latest:*</code>（TTL 1800s），随即驱动语音查血压闭环。</p>
+  </div>
+</section>
+
+<!-- 机器人模拟器 -->
+<section class="panel" id="tab-robot">
+  <div class="card">
+    <h2>助老机器人大字首页（只读演示）</h2>
+    <p class="muted">对应 <code>android-robot/app/src/main/java/com/eldercare/robot/MainActivity.kt</code> 与 <code>robot-simulator/</code>。亲情通话为入口占位，真实通话需另接 RTC。</p>
+    <div class="grid">
+      <button class="btn huge call" id="btnCall">亲情通话<br><span style="font-size:.68em;font-weight:400">点击 / 长按 2 秒二次确认</span></button>
+      <button class="btn huge" data-goto="family">健康记录<br><span style="font-size:.68em;font-weight:400">大字列表（只读快照）</span></button>
+      <button class="btn huge" data-goto="voice">语音助手<br><span style="font-size:.68em;font-weight:400">语音 / 文本查血压</span></button>
+    </div>
+    <div id="callConfirm" class="notice" style="display:none;margin-top:16px">
+      <strong>防误触二次确认已触发：</strong>真实 Android 工程在此步骤才显示「确认拨打」大按钮；本原型亲情通话仅为入口占位，未接 RTC（声网 / 腾讯云 TRTC / WebRTC），不发起任何真实通话。
+      <div style="margin-top:8px"><button class="btn gray" id="closeConfirm">我知道了（关闭）</button></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>关键实现点</h2>
+    <ul>
+      <li>防误触：关键操作点击二次确认 + <code>setOnLongClickListener</code> 长按 2 秒触发确认，触摸抬起取消计时。</li>
+      <li>语音查血压：Android <code>SpeechRecognizer</code> + <code>TextToSpeech</code>；Web 模拟器用 Web Speech API + <code>speechSynthesis</code>，无麦克风时文本兜底。</li>
+      <li>数值来源：接口返回的测量时间与血压值来自本地 MySQL，不由模型编造。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 语音 -->
+<section class="panel" id="tab-voice">
+  <div class="card voice-box">
+    <h2 style="color:#fff">语音查血压（只读快照回放）</h2>
+    <p style="opacity:.8;font-size:.88em">原文：<code>POST /api/voice/query</code>；本公开页不发起后端请求，仅按规则关键词在本地回放真跑快照。</p>
+    <div class="toolbar">
+      <input type="text" id="voiceInput" value="帮我查一下上次量的血压" size="34">
+      <button class="btn" id="voiceAsk">解析并播报</button>
+      <button class="btn gray" id="voiceSpeak">朗读结果（TTS）</button>
+    </div>
+    <div class="answer" id="voiceAnswer">点击「解析并播报」查看最近血压播报文本。</div>
+    <p class="muted" style="color:#94a3b8;margin-top:14px" id="voiceMeta">engine: —</p>
+  </div>
+  <div class="card">
+    <h2>诚实边界：语音意图引擎</h2>
+    <p>默认引擎为 <code>rule-keywords-prototype</code>（规则 + 关键词匹配），<strong>不是大模型、不是 LLM/NLP 语义理解</strong>。注入本地环境变量 <code>DEEPSEEK_API_KEY</code> 后可选用 DeepSeek 仅做 7 类意图枚举分类（<code>engine=deepseek-intent-classifier</code>），血压数值与播报文本始终由本地 MySQL 记录生成；未配置或远端失败自动降级规则引擎。密钥仅存本地环境变量，不进入代码/仓库/本报告。</p>
+  </div>
+</section>
+
+<!-- 截图 -->
+<section class="panel" id="tab-shots">
+  <div class="card">
+    <h2>5 张真实环境验收截图</h2>
+    <p class="muted">后端 + MySQL + Redis + Erupt 真跑后由无头浏览器采集，非设计稿、非合成图；复现脚本见 <code>docs/capture.mjs</code> 与 <code>docs/capture-erupt.mjs</code>。</p>
+    <div class="gallery">
+      <figure><img src="screenshots/01-family-h5.png" alt="家属端 H5"><figcaption>1. 家属端 H5（大字适老模式，真实后端状态与最近血压）</figcaption></figure>
+      <figure><img src="screenshots/02-caregiver-h5.png" alt="护理员端 H5"><figcaption>2. 护理员端 H5（真实任务列表、接单/提交记录入口）</figcaption></figure>
+      <figure><img src="screenshots/03-robot-simulator.png" alt="机器人模拟器首页"><figcaption>3. 机器人 Web 模拟器首页（大字三入口、防误触提示）</figcaption></figure>
+      <figure><img src="screenshots/04-voice-bp-result.png" alt="语音查血压结果"><figcaption>4. 语音查血压结果（Web Speech / 文本兜底 → 后端 → TTS 播报）</figcaption></figure>
+      <figure><img src="screenshots/05-erupt-admin.png" alt="Erupt 管理后台"><figcaption>5. Erupt 2.5.0 管理后台（UPMS 权限菜单 + 演示档案 CRUD）</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- JD -->
+<section class="panel" id="tab-jd">
+  <div class="card">
+    <h2>JD 11 条要求 → 实现位置 → 演示方式</h2>
+    <div class="wrap-table"><table>
+      <thead><tr><th>#</th><th>JD 要求</th><th>实现位置</th><th>演示方式</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Java 17 + Spring Boot 3.5.x + MyBatis（<strong>不要 JPA/Hibernate</strong>）</td><td><code>backend/pom.xml</code>（17 / Boot 3.5.0 / mybatis-spring-boot-starter 3.0.5）、<code>mapper/*.xml</code></td><td>业务后端零 JPA/Hibernate，Mapper XML 全手写 SQL</td></tr>
+        <tr><td>2</td><td>MySQL 8 + Redis（最新值缓存 / 预约防重，写清用途）</td><td><code>docker-compose.yml</code>、<code>HealthService.java</code>、<code>AppointmentService.java</code></td><td>缓存 TTL 1800s + SETNX TTL 600s；重复预约 HTTP 409</td></tr>
+        <tr><td>3</td><td>uni-app（Vue3+Vite）一套代码三端，H5 可运行</td><td><code>frontend-uniapp/src/manifest.json</code>、<code>package.json</code></td><td>build:h5 / mp-weixin / mp-alipay 三项全通过</td></tr>
+        <tr><td>4</td><td>机器人 Android 原生 Kotlin（Gradle 骨架）</td><td><code>android-robot/app/src/main/...</code></td><td>Gradle 8.9 Wrapper 可运行；本机缺 SDK 35 未编译 APK</td></tr>
+        <tr><td>5</td><td>老人/家属/护理员三角色 CRUD</td><td><code>UserController.java</code>、<code>UserMapper.xml</code>、Erupt 演示档案</td><td><code>/api/users?role=...</code> 与 Erupt 同表 CRUD</td></tr>
+        <tr><td>6</td><td>订单创建 / 状态流转 / 查询</td><td><code>OrderService.java</code> 状态机</td><td>PENDING→ACCEPTED→IN_SERVICE→COMPLETED，非法跃迁 409</td></tr>
+        <tr><td>7</td><td>血压/心率/血糖上报查询、最近一次血压</td><td><code>HealthController.java</code>、<code>HealthService.java</code></td><td><code>/api/health/elder/1/latest-blood-pressure</code> → 138/86</td></tr>
+        <tr><td>8</td><td>家属预约，Redis 防重复提交</td><td><code>AppointmentService.java</code>（SETNX + DB 唯一索引）</td><td>同 <code>requestKey</code> 第二次提交 HTTP 409</td></tr>
+        <tr><td>9</td><td>护理任务列表、接单、服务记录提交</td><td><code>CareTaskService.java</code>、H5 护理员端</td><td>提交后写入健康档案并刷新 Redis 缓存</td></tr>
+        <tr><td>10</td><td>AI 语音意图接口 <code>POST /api/voice/query</code></td><td><code>VoiceIntentService.java</code>、<code>DeepSeekIntentClient.java</code></td><td>规则关键词原型；可选 DeepSeek 仅意图分类；数值来自 MySQL</td></tr>
+        <tr><td>11</td><td>家属/护理员页面、大字适老、真实 API；机器人三入口/防误触/语音；Web 模拟器；真截图</td><td><code>frontend-uniapp/src/pages/*</code>、<code>android-robot/</code>、<code>robot-simulator/</code>、<code>docs/screenshots/01~05.png</code></td><td>5 张真跑截图 + 本只读演示四视图</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+  <div class="card">
+    <h2>五个工程亮点</h2>
+    <ol>
+      <li><strong>栈对齐</strong>：JD 每项技术栈有明确版本与文件落点；业务后端零 JPA。Erupt 2.5.0 坐标先核实（<code>xyz.erupt:erupt-spring-boot-starter:2.5.0</code>）再独立模块集成，不污染 JD 栈。</li>
+      <li><strong>订单状态机</strong>：四态严格流转，非法跃迁拒绝，接单与护理任务联动。</li>
+      <li><strong>健康到语音闭环</strong>：服务记录/健康上报 → 写 MySQL 并刷新 Redis → 最近血压接口 → 意图解析 → TTS 读出时间与数值。</li>
+      <li><strong>适老数值</strong>：字号 16px→22px、提高对比度、加大按钮；机器人关键操作点击二次确认 + 长按 2 秒防误触。</li>
+      <li><strong>Redis 实处</strong>：最新值缓存 TTL 1800s（异常降级直查 MySQL）+ 预约 SETNX 锁 TTL 600s（DB 唯一索引兜底），重复提交实测 409。</li>
+    </ol>
+  </div>
+  <div class="card">
+    <h2>诚实边界与遗留问题（不删、不夸大）</h2>
+    <ol>
+      <li><strong>语音意图</strong>：默认是规则 + 关键词匹配，不是大模型；DeepSeek 可选模式也仅做 7 类意图枚举分类，不生成医疗数值或诊断结论。</li>
+      <li><strong>亲情通话</strong>：仅为入口占位，未接真实通话；生产需另接 RTC（声网 / 腾讯云 TRTC / WebRTC）。</li>
+      <li><strong>多租户与角色隔离</strong>：架构预留，Erupt UPMS 权限仅属管理后台；业务侧未实现完整多租户数据隔离与登录鉴权。</li>
+      <li><strong>健康数据合规</strong>：真实上线涉及《个人信息保护法》《数据安全法》，需单独同意、传输/存储加密、审计日志与脱敏，当前仅为虚构演示数据。</li>
+      <li><strong>Android SDK 35 缺失</strong>：本机无法编译 APK，源码、Manifest、布局与 Gradle Wrapper 完整，需在有 SDK 环境编译。</li>
+      <li><strong>小程序真机</strong>：微信/支付宝三端构建通过，未在各自开发者工具真机运行；H5 为完整可运行演示端。</li>
+      <li><strong>MySQL 版本差异</strong>：docker-compose 按 JD 使用 <code>mysql:8.0</code>；本机 Docker daemon 未运行，真跑验证采用本机 MySQL 26.10.0 与 Redis 8.12.0（3307/6380 隔离）。</li>
+      <li><strong>公开演示链接</strong>：应用发布沙箱不支持 Java/Maven/MySQL/Redis，故公开链接为只读静态快照，不连接真实后端、不接受写操作；完整可写链路请按 README 本地启动。</li>
+    </ol>
+  </div>
+</section>
+
+<footer>智慧养老 JD 定制原型 · 演示数据全部虚构 · 公开只读快照生成于 <span id="footAt">—</span></footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let SNAP=null;
+const $=id=>document.getElementById(id);
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),3600)}
+function roBlock(){toast('只读演示：写操作已禁用，完整流程请本地启动后端后体验')}
+function tab(name){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='tab-'+name))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>tab(b.dataset.goto));
+$('elderToggle').onclick=()=>{const on=document.documentElement.classList.toggle('elder-mode');try{localStorage.setItem('eldercare:elderMode',on?'true':'false')}catch(e){};$('elderToggle').textContent=on?'关闭大字适老模式（22px → 16px）':'切换大字适老模式（16px → 22px）'};
+try{if(localStorage.getItem('eldercare:elderMode')==='true'){$('elderToggle').click()}}catch(e){}
+
+const STATUS={'PENDING':'待接单','ACCEPTED':'已接单','IN_SERVICE':'服务中','COMPLETED':'已完成','ASSIGNED':'待接单','BOOKED':'已预约'};
+const TYPE={'BLOOD_PRESSURE':'血压','HEART_RATE':'心率','BLOOD_GLUCOSE':'血糖'};
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function render(){
+  const p=SNAP.ping;
+  $('healthBadge').textContent='只读快照 · MySQL '+esc(p.mysql.replace('UP:',''))+' · Redis '+esc(p.redis.replace('UP:',''));
+  $('genAt').textContent='快照 '+SNAP.generatedAt;
+  $('footAt').textContent=SNAP.generatedAt;
+  $('orderCount').textContent=SNAP.orders.length;
+  $('apptCount').textContent=SNAP.appointments.length;
+  $('orderList').innerHTML=SNAP.orders.map(o=>`<div class="row"><div><strong>${esc(o.orderNo)}</strong> · ${esc(o.serviceType)}<div class="muted">${esc(o.timeSlot)} · ${esc(o.address)}</div></div><div><span class="pill ${o.status}">${STATUS[o.status]||o.status}</span> <button class="btn gray" onclick="roBlock()">推进状态（只读）</button></div></div>`).join('');
+  $('healthList').innerHTML=SNAP.healthRecords.map(r=>{let val='—';if(r.recordType==='BLOOD_PRESSURE')val=r.systolic+' / '+r.diastolic+' mmHg';else if(r.recordType==='HEART_RATE')val=r.heartRate+' 次/分';else if(r.recordType==='BLOOD_GLUCOSE')val=r.glucoseValue+' mmol/L';return `<tr><td>${TYPE[r.recordType]||r.recordType}</td><td><strong>${val}</strong></td><td>${esc(r.measuredAt)}</td><td>${esc(r.source)}</td></tr>`}).join('');
+  $('taskList').innerHTML=SNAP.careTasks.map(t=>`<div class="row"><div><strong>#${t.id} ${esc(t.serviceType)}</strong><div class="muted">老人ID ${t.elderUserId} · 计划 ${esc(t.dueTime)} · ${esc(t.serviceNote||'')}</div></div><div><span class="pill ${t.status}">${STATUS[t.status]||t.status}</span> <button class="btn gray" onclick="roBlock()">接单 / 提交记录（只读）</button></div></div>`).join('');
+  $('voiceAnswer').textContent=SNAP.voiceQuery.answer;
+  $('voiceMeta').textContent='engine: '+SNAP.voiceQuery.engine+' · intent: '+SNAP.voiceQuery.intent+' · 数值来源：本地 MySQL 快照';
+}
+$('voiceAsk').onclick=()=>{
+  const q=($('voiceInput').value||'').trim();
+  if(/血压|高压|低压|收缩压|舒张压/.test(q)){
+    $('voiceAnswer').textContent=SNAP.voiceQuery.answer;
+    $('voiceMeta').textContent='engine: '+SNAP.voiceQuery.engine+' · intent: '+SNAP.voiceQuery.intent+' · 数值来源：本地 MySQL 快照';
+  }else{
+    $('voiceAnswer').textContent='当前只读演示仅回放「查最近血压」意图；完整规则引擎与可选 DeepSeek 意图分类请本地启动后端调用 POST /api/voice/query。';
+    $('voiceMeta').textContent='engine: rule-keywords-prototype（只读快照边界）';
+  }
+};
+$('voiceSpeak').onclick=()=>{
+  if(!('speechSynthesis' in window)){toast('当前浏览器不支持 TTS，已显示播报文本');return}
+  const u=new SpeechSynthesisUtterance($('voiceAnswer').textContent);u.lang='zh-CN';speechSynthesis.cancel();speechSynthesis.speak(u);
+};
+let hold=null;let confirmed=false;
+$('btnCall').onclick=()=>{if(hold){clearTimeout(hold);hold=null;return}if(confirmed)return;confirmed=true;$('callConfirm').style.display='block';toast('二次确认已触发（亲情通话为入口占位，未接 RTC）')};
+$('btnCall').onmousedown=()=>{hold=setTimeout(()=>{hold=null;confirmed=true;$('callConfirm').style.display='block';toast('长按 2 秒防误触确认已触发（未接 RTC）')},2000)};
+['onmouseup','onmouseleave','ontouchend'].forEach(e=>$('btnCall')[e]=()=>{if(hold){clearTimeout(hold);hold=null}});
+$('closeConfirm').onclick=()=>{$('callConfirm').style.display='none';confirmed=false};
+fetch('data/snapshot.json').then(r=>r.json()).then(d=>{SNAP=d;render()}).catch(e=>{$('healthBadge').textContent='快照加载失败：'+e.message});
+</script>
+</body>
+</html>
