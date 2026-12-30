@@ -1,0 +1,84 @@
+-- 智慧养老 JD 原型：MySQL 8 表结构（演示数据全部虚构）
+CREATE DATABASE IF NOT EXISTS eldercare DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE eldercare;
+
+DROP TABLE IF EXISTS care_task;
+DROP TABLE IF EXISTS service_order;
+DROP TABLE IF EXISTS appointment;
+DROP TABLE IF EXISTS health_record;
+DROP TABLE IF EXISTS sys_user;
+
+CREATE TABLE sys_user (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(64) NOT NULL COMMENT '虚构演示名称',
+  role VARCHAR(20) NOT NULL COMMENT 'ELDER/FAMILY/CAREGIVER',
+  contact_code VARCHAR(32) DEFAULT NULL COMMENT '演示编号，非真实联系方式',
+  address VARCHAR(255) DEFAULT NULL,
+  remark VARCHAR(255) DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_user_role (role)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE service_order (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  order_no VARCHAR(40) NOT NULL UNIQUE,
+  family_user_id BIGINT NOT NULL,
+  elder_user_id BIGINT NOT NULL,
+  caregiver_user_id BIGINT DEFAULT NULL,
+  service_type VARCHAR(64) NOT NULL,
+  time_slot VARCHAR(64) NOT NULL,
+  address VARCHAR(255) NOT NULL,
+  status VARCHAR(24) NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/ACCEPTED/IN_SERVICE/COMPLETED',
+  remark VARCHAR(255) DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_order_status (status),
+  INDEX idx_order_elder (elder_user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE health_record (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  elder_user_id BIGINT NOT NULL,
+  record_type VARCHAR(24) NOT NULL COMMENT 'BLOOD_PRESSURE/HEART_RATE/BLOOD_GLUCOSE',
+  systolic SMALLINT DEFAULT NULL COMMENT '收缩压 mmHg',
+  diastolic SMALLINT DEFAULT NULL COMMENT '舒张压 mmHg',
+  heart_rate SMALLINT DEFAULT NULL COMMENT '心率 bpm',
+  glucose_value DECIMAL(5,2) DEFAULT NULL COMMENT '血糖 mmol/L',
+  measured_at DATETIME NOT NULL,
+  source VARCHAR(32) NOT NULL DEFAULT 'DEMO',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_health_elder_type_time (elder_user_id, record_type, measured_at DESC)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE appointment (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  request_key VARCHAR(80) NOT NULL UNIQUE COMMENT '幂等键，配合 Redis SETNX 防重复提交',
+  elder_user_id BIGINT NOT NULL,
+  family_user_id BIGINT NOT NULL,
+  service_type VARCHAR(64) NOT NULL,
+  service_date DATE NOT NULL,
+  time_slot VARCHAR(64) NOT NULL,
+  address VARCHAR(255) NOT NULL,
+  remark VARCHAR(255) DEFAULT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'BOOKED',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_appointment_elder (elder_user_id, service_date)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE care_task (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  order_id BIGINT DEFAULT NULL,
+  caregiver_user_id BIGINT NOT NULL,
+  elder_user_id BIGINT NOT NULL,
+  service_type VARCHAR(64) NOT NULL,
+  due_time DATETIME NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'ASSIGNED' COMMENT 'ASSIGNED/ACCEPTED/COMPLETED',
+  service_note VARCHAR(500) DEFAULT NULL,
+  systolic SMALLINT DEFAULT NULL,
+  diastolic SMALLINT DEFAULT NULL,
+  heart_rate SMALLINT DEFAULT NULL,
+  glucose_value DECIMAL(5,2) DEFAULT NULL,
+  completed_at DATETIME DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_task_caregiver_status (caregiver_user_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
