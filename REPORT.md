@@ -32,7 +32,10 @@
 | `c8cb071` | feat(backend): optional DeepSeek intent classifier reading DEEPSEEK_API_KEY env only |
 | `202c126` | docs: document optional DeepSeek intent mode and real curl verification |
 | `38ba9d7` | docs: update delivery report with DeepSeek env injection and verification |
-| 补充 9 提交 | feat/docs: add read-only public demo site, 5-minute demo script and JD-tailored README header |
+| `c0c0a3d` | feat(demo): add read-only public demo site with real backend snapshot |
+| `8978991` | docs: add 5-minute interview demo script with commands and Q&A |
+| `5ceefd8` | docs: tailor README header to JD and link public demo and demo script |
+| `2c6796a` | docs: update delivery report with public demo link and deployment constraints |
 
 ## 3. 测试与真联调证据
 
