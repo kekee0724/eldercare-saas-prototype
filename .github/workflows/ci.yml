@@ -61,11 +61,13 @@ jobs:
         if: failure()
         run: |
           echo '## Backend test diagnostics' >> "$GITHUB_STEP_SUMMARY"
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
           for f in backend/target/surefire-reports/*.txt; do
-            [ -f "$f" ] && head -n 40 "$f" >> "$GITHUB_STEP_SUMMARY"
+            [ -f "$f" ] || continue
+            head -n 40 "$f" >> "$GITHUB_STEP_SUMMARY"
+            head -n 20 "$f" | while IFS= read -r line; do
+              printf '::error::%s\n' "$(printf '%s' "$line" | cut -c1-400)"
+            done
           done
-          echo '```' >> "$GITHUB_STEP_SUMMARY"
 
   frontend:
     runs-on: ubuntu-latest
