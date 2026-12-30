@@ -35,6 +35,7 @@ class HealthRecordActivity : AppCompatActivity() {
             try {
                 val latest = ApiClient.get("/health/elder/1/latest-blood-pressure")
                 val list = ApiClient.getArray("/health/records?elderUserId=1&limit=8")
+                HealthCacheStore.saveLatestBpFromJson(this@HealthRecordActivity, latest)
                 mainHandler.post {
                     latestText.text = "最近一次血压：${latest.optInt("systolic")} / ${latest.optInt("diastolic")} mmHg\n" +
                         "测量时间：${latest.optString("measuredAt")}"
@@ -65,9 +66,17 @@ class HealthRecordActivity : AppCompatActivity() {
                     }
                 }
             } catch (e: Exception) {
+                val cached = HealthCacheStore.loadLatestBp(this@HealthRecordActivity)
                 mainHandler.post {
-                    latestText.text = "读取失败：${e.message}（未使用假数据替代）"
-                    Toast.makeText(this, "后端连接失败，请检查服务", Toast.LENGTH_LONG).show()
+                    if (cached != null) {
+                        latestText.text = "【离线缓存】最近一次血压：${cached.systolic} / ${cached.diastolic} mmHg\n" +
+                            "测量时间：${cached.measuredAt}\n本机缓存时间：${cached.cachedAt}\n" +
+                            "（后端暂不可用，展示最近一次真实缓存，非实时数据、未使用假数据）"
+                        Toast.makeText(this@HealthRecordActivity, "后端不可用，已显示离线缓存", Toast.LENGTH_LONG).show()
+                    } else {
+                        latestText.text = "读取失败：${e.message}（无离线缓存，未使用假数据替代）"
+                        Toast.makeText(this@HealthRecordActivity, "后端连接失败，请检查服务", Toast.LENGTH_LONG).show()
+                    }
                 }
             }
         }

@@ -3,7 +3,8 @@
 <mapper namespace="com.eldercare.mapper.ServiceOrderMapper">
     <select id="list" resultType="com.eldercare.entity.ServiceOrder">
         SELECT id, order_no, family_user_id, elder_user_id, caregiver_user_id,
-               service_type, time_slot, address, status, remark, created_at, updated_at
+               service_type, time_slot, address, status, remark, created_at, updated_at,
+               tenant_id
         FROM service_order
         <where>
             <if test="status != null and status != ''">AND status = #{status}</if>
@@ -14,7 +15,8 @@
 
     <select id="findById" resultType="com.eldercare.entity.ServiceOrder">
         SELECT id, order_no, family_user_id, elder_user_id, caregiver_user_id,
-               service_type, time_slot, address, status, remark, created_at, updated_at
+               service_type, time_slot, address, status, remark, created_at, updated_at,
+               tenant_id
         FROM service_order WHERE id = #{id}
     </select>
 

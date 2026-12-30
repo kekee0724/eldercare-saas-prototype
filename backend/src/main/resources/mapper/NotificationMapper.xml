@@ -10,7 +10,8 @@
 
     <select id="list" resultType="com.eldercare.entity.Notification">
         SELECT id, family_user_id, elder_user_id, device_id, alert_type, severity,
-               title, content, status, created_at
+               title, content, status, created_at,
+               tenant_id
         FROM notification
         <where>
             <if test="familyUserId != null">AND family_user_id = #{familyUserId}</if>

@@ -1,9 +1,14 @@
 package com.eldercare.entity;
 
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+@TableName("care_task")
 public class CareTask {
+    @TableId("id")
     private Long id;
     private Long orderId;
     private Long caregiverUserId;
@@ -18,6 +23,8 @@ public class CareTask {
     private BigDecimal glucoseValue;
     private LocalDateTime completedAt;
     private LocalDateTime createdAt;
+
+    private String tenantId;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -47,4 +54,6 @@ public class CareTask {
     public void setCompletedAt(LocalDateTime completedAt) { this.completedAt = completedAt; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public String getTenantId() { return tenantId; }
+    public void setTenantId(String tenantId) { this.tenantId = tenantId; }
 }

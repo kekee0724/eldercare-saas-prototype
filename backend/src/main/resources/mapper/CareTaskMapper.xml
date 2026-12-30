@@ -4,7 +4,8 @@
     <select id="list" resultType="com.eldercare.entity.CareTask">
         SELECT id, order_id, caregiver_user_id, elder_user_id, service_type, due_time,
                status, service_note, systolic, diastolic, heart_rate, glucose_value,
-               completed_at, created_at
+               completed_at, created_at,
+               tenant_id
         FROM care_task
         <where>
             <if test="caregiverUserId != null">AND caregiver_user_id = #{caregiverUserId}</if>
@@ -16,7 +17,8 @@
     <select id="findById" resultType="com.eldercare.entity.CareTask">
         SELECT id, order_id, caregiver_user_id, elder_user_id, service_type, due_time,
                status, service_note, systolic, diastolic, heart_rate, glucose_value,
-               completed_at, created_at
+               completed_at, created_at,
+               tenant_id
         FROM care_task WHERE id = #{id}
     </select>
 

@@ -1,9 +1,14 @@
 package com.eldercare.entity;
 
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+@TableName("appointment")
 public class Appointment {
+    @TableId("id")
     private Long id;
     private String requestKey;
     private Long elderUserId;
@@ -15,6 +20,8 @@ public class Appointment {
     private String remark;
     private String status;
     private LocalDateTime createdAt;
+
+    private String tenantId;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -38,4 +45,6 @@ public class Appointment {
     public void setStatus(String status) { this.status = status; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
+    public String getTenantId() { return tenantId; }
+    public void setTenantId(String tenantId) { this.tenantId = tenantId; }
 }

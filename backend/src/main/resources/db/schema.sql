@@ -18,7 +18,8 @@ CREATE TABLE sys_user (
   address VARCHAR(255) DEFAULT NULL,
   remark VARCHAR(255) DEFAULT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_user_role (role)
+  tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001' COMMENT '租户隔离字段（单租户 seed，MyBatis-Plus TenantLineInnerInterceptor 自动过滤）',
+  INDEX idx_user_role (role), INDEX idx_sys_user_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE service_order (
@@ -33,9 +34,10 @@ CREATE TABLE service_order (
   status VARCHAR(24) NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/ACCEPTED/IN_SERVICE/COMPLETED',
   remark VARCHAR(255) DEFAULT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001' COMMENT '租户隔离字段（单租户 seed，MyBatis-Plus TenantLineInnerInterceptor 自动过滤）',
   updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_order_status (status),
-  INDEX idx_order_elder (elder_user_id)
+  INDEX idx_order_elder (elder_user_id), INDEX idx_service_order_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE health_record (
@@ -49,7 +51,8 @@ CREATE TABLE health_record (
   measured_at DATETIME NOT NULL,
   source VARCHAR(32) NOT NULL DEFAULT 'DEMO',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_health_elder_type_time (elder_user_id, record_type, measured_at DESC)
+  tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001' COMMENT '租户隔离字段（单租户 seed，MyBatis-Plus TenantLineInnerInterceptor 自动过滤）',
+  INDEX idx_health_elder_type_time (elder_user_id, record_type, measured_at DESC), INDEX idx_health_record_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE appointment (
@@ -64,7 +67,8 @@ CREATE TABLE appointment (
   remark VARCHAR(255) DEFAULT NULL,
   status VARCHAR(20) NOT NULL DEFAULT 'BOOKED',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_appointment_elder (elder_user_id, service_date)
+  tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001' COMMENT '租户隔离字段（单租户 seed，MyBatis-Plus TenantLineInnerInterceptor 自动过滤）',
+  INDEX idx_appointment_elder (elder_user_id, service_date), INDEX idx_appointment_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE care_task (
@@ -82,7 +86,8 @@ CREATE TABLE care_task (
   glucose_value DECIMAL(5,2) DEFAULT NULL,
   completed_at DATETIME DEFAULT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_task_caregiver_status (caregiver_user_id, status)
+  tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001' COMMENT '租户隔离字段（单租户 seed，MyBatis-Plus TenantLineInnerInterceptor 自动过滤）',
+  INDEX idx_task_caregiver_status (caregiver_user_id, status), INDEX idx_care_task_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 补充 12：IoT 设备注册表（在线状态以 Redis TTL 心跳键为准，本表记录最后心跳时间）
@@ -93,7 +98,8 @@ CREATE TABLE IF NOT EXISTS iot_device (
   model VARCHAR(64) DEFAULT NULL,
   last_heartbeat_at DATETIME DEFAULT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_iot_device_elder (elder_user_id)
+  tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001' COMMENT '租户隔离字段（单租户 seed，MyBatis-Plus TenantLineInnerInterceptor 自动过滤）',
+  INDEX idx_iot_device_elder (elder_user_id), INDEX idx_iot_device_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 补充 12：异常阈值告警的家属站内通知记录（非短信/APP 推送，诚实标注）
@@ -108,5 +114,6 @@ CREATE TABLE IF NOT EXISTS notification (
   content VARCHAR(500) NOT NULL,
   status VARCHAR(20) NOT NULL DEFAULT 'UNREAD',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  INDEX idx_notification_family (family_user_id, created_at DESC)
+  tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001' COMMENT '租户隔离字段（单租户 seed，MyBatis-Plus TenantLineInnerInterceptor 自动过滤）',
+  INDEX idx_notification_family (family_user_id, created_at DESC), INDEX idx_notification_tenant (tenant_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

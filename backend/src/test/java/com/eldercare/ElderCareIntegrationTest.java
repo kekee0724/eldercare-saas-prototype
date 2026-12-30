@@ -1,6 +1,7 @@
 package com.eldercare;
 
 import com.eldercare.mapper.CareTaskMapper;
+import com.eldercare.mapper.UserMapper;
 import com.eldercare.service.HealthService;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -34,6 +35,7 @@ class ElderCareIntegrationTest {
     @Autowired StringRedisTemplate redisTemplate;
     @Autowired HealthService healthService;
     @Autowired CareTaskMapper careTaskMapper;
+    @Autowired UserMapper userMapper;
 
     private final Long isolatedElderId = 990001L;
     private String tempRequestKey;
@@ -262,5 +264,42 @@ class ElderCareIntegrationTest {
             redisTemplate.delete(heartbeatKey);
             redisTemplate.delete(healthService.latestCacheKey(1L, "BLOOD_PRESSURE"));
         }
+    }
+
+    @Test
+    void mybatisPlusBaseMapperAndXmlComplexSqlCoexist() {
+        // BaseMapper 通用查询（MyBatis-Plus）
+        assertThat(userMapper.selectById(1L).getName()).isEqualTo("演示老人甲");
+        assertThat(userMapper.selectById(1L).getTenantId()).isEqualTo("T-DEMO-001");
+        // 手写 XML 复杂 SQL（动态 WHERE + 子查询）
+        assertThat(userMapper.list("ELDER", null)).hasSize(2);
+        assertThat(userMapper.findFamilyByElder(1L)).extracting("id").containsExactly(2L);
+    }
+
+    @Test
+    void tenantLineFilterIsolatesRowsByHeader() throws Exception {
+        mockMvc.perform(get("/api/system/tenant"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.tenantId").value("T-DEMO-001"))
+                .andExpect(jsonPath("$.data.visibleUserCount").value(5));
+
+        mockMvc.perform(get("/api/system/tenant").header("X-Tenant-Id", "T-OTHER"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.tenantId").value("T-OTHER"))
+                .andExpect(jsonPath("$.data.visibleUserCount").value(0));
+
+        mockMvc.perform(get("/api/users").header("X-Tenant-Id", "T-OTHER"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isEmpty());
+
+        // BaseMapper selectById 同样被租户行级过滤
+        mockMvc.perform(get("/api/users/1").header("X-Tenant-Id", "T-OTHER"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value(404));
+
+        // 非法租户头回退默认租户，避免注入
+        mockMvc.perform(get("/api/system/tenant").header("X-Tenant-Id", "T-1' OR '1'='1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.tenantId").value("T-DEMO-001"));
     }
 }

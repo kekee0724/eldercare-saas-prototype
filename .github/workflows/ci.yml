@@ -1,0 +1,66 @@
+# P2 CI 最小示意（Gemini 设计稿「Git/CI 最小示意」）
+# 说明：本原型以本机真 MySQL/Redis 验收为主；此工作流展示标准 CI 骨架，
+# 正式接入时需为 services 配置真实数据库初始化与 Redis 健康检查。
+name: eldercare-ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: demo_only_pass
+          MYSQL_DATABASE: eldercare
+          MYSQL_USER: eldercare
+          MYSQL_PASSWORD: demo_only_pass
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -pdemo_only_pass"
+          --health-interval=10s --health-timeout=5s --health-retries=5
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd="redis-cli ping" --health-interval=5s --health-timeout=3s --health-retries=5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Init schema and seed
+        run: |
+          mysql -h127.0.0.1 -ueldercare -pdemo_only_pass eldercare < backend/src/main/resources/db/schema.sql
+          mysql -h127.0.0.1 -ueldercare -pdemo_only_pass eldercare < backend/src/main/resources/db/data.sql
+      - name: Verify no JPA in business backend
+        run: |
+          if mvn -f backend/pom.xml dependency:tree | grep -qE 'spring-boot-starter-data-jpa|hibernate-core'; then
+            echo 'JPA/Hibernate forbidden in backend'; exit 1
+          fi
+      - name: Build and test (real MySQL + Redis)
+        run: mvn -f backend/pom.xml -B test
+
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend-uniapp/package-lock.json
+      - name: Build three uni-app targets
+        working-directory: frontend-uniapp
+        run: |
+          npm ci
+          npm run build:h5
+          npm run build:mp-weixin
+          npm run build:mp-alipay

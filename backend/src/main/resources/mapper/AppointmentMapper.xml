@@ -3,7 +3,8 @@
 <mapper namespace="com.eldercare.mapper.AppointmentMapper">
     <select id="list" resultType="com.eldercare.entity.Appointment">
         SELECT id, request_key, elder_user_id, family_user_id, service_type,
-               service_date, time_slot, address, remark, status, created_at
+               service_date, time_slot, address, remark, status, created_at,
+               tenant_id
         FROM appointment
         <where>
             <if test="elderUserId != null">AND elder_user_id = #{elderUserId}</if>
@@ -13,7 +14,8 @@
 
     <select id="findById" resultType="com.eldercare.entity.Appointment">
         SELECT id, request_key, elder_user_id, family_user_id, service_type,
-               service_date, time_slot, address, remark, status, created_at
+               service_date, time_slot, address, remark, status, created_at,
+               tenant_id
         FROM appointment WHERE id = #{id}
     </select>
 

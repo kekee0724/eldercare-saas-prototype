@@ -27,7 +27,8 @@ public class UserService {
     }
 
     public SysUser get(Long id) {
-        SysUser user = userMapper.findById(id);
+        // MyBatis-Plus BaseMapper 通用查询（自动带 tenant_id 行级过滤）
+        SysUser user = userMapper.selectById(id);
         if (user == null) throw BusinessException.notFound("用户不存在: " + id);
         return user;
     }

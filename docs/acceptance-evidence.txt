@@ -1,0 +1,82 @@
+=== 1. backend 依赖树：MyBatis-Plus + Spring AI，零 JPA/Hibernate (13:13:14) ===
+{
+  "mybatisPlusAndSpringAi": [
+    "[INFO] +- com.baomidou:mybatis-plus-spring-boot3-starter:jar:3.5.19:compile",
+    "[INFO] |  +- com.baomidou:mybatis-plus:jar:3.5.19:compile",
+    "[INFO] |  |  +- com.baomidou:mybatis-plus-core:jar:3.5.19:compile",
+    "[INFO] |  |  +- com.baomidou:mybatis-plus-annotation:jar:3.5.19:compile",
+    "[INFO] |  |  +- com.baomidou:mybatis-plus-spring:jar:3.5.19:compile",
+    "[INFO] |  +- com.baomidou:mybatis-plus-spring-boot-autoconfigure:jar:3.5.19:compile"
+  ],
+  "jpaHits": [],
+  "conclusion": "MyBatis-Plus 基于 MyBatis；backend 零 JPA/Hibernate"
+}
+
+=== 2. tenant_id 行级过滤演示（单租户 seed T-DEMO-001） (13:13:14) ===
+{
+  "defaultTenant": {
+    "tenantId": "T-DEMO-001",
+    "header": "X-Tenant-Id",
+    "interceptor": "MyBatis-Plus TenantLineInnerInterceptor",
+    "visibleUserCount": 5,
+    "visibleUsers": [
+      "演示老人甲",
+      "演示家属乙",
+      "演示护理员丙",
+      "演示老人丁",
+      "演示家属戊"
+    ],
+    "note": "单租户 seed=T-DEMO-001；切换 X-Tenant-Id 可验证行级隔离，非生产鉴权"
+  },
+  "otherTenant": {
+    "tenantId": "T-OTHER",
+    "header": "X-Tenant-Id",
+    "interceptor": "MyBatis-Plus TenantLineInnerInterceptor",
+    "visibleUserCount": 0,
+    "visibleUsers": [],
+    "note": "单租户 seed=T-DEMO-001；切换 X-Tenant-Id 可验证行级隔离，非生产鉴权"
+  },
+  "illegalHeaderFallback": "T-DEMO-001",
+  "baseMapperSelectByIdDefault": {
+    "tenantId": "T-DEMO-001",
+    "name": "演示老人甲"
+  },
+  "baseMapperSelectByIdOtherTenant": {
+    "httpStatus": 404,
+    "code": 404
+  },
+  "xmlListOtherTenant": []
+}
+
+=== 3. Spring AI 1.1.2 对话/意图理解（DeepSeek OpenAI 兼容，key 仅读 DEEPSEEK_API_KEY） (13:13:17) ===
+{
+  "deepseek": {
+    "intent": "LATEST_BLOOD_PRESSURE",
+    "engine": "deepseek-intent-classifier",
+    "answer": "最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。",
+    "systolic": 138,
+    "tenantId": "T-DEMO-001"
+  },
+  "auto": {
+    "intent": "LATEST_BLOOD_PRESSURE",
+    "engine": "deepseek-intent-classifier",
+    "answer": "最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。",
+    "systolic": 138,
+    "tenantId": "T-DEMO-001"
+  },
+  "rule": {
+    "intent": "LATEST_BLOOD_PRESSURE",
+    "engine": "rule-keywords-prototype",
+    "answer": "最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。",
+    "systolic": 138,
+    "tenantId": "T-DEMO-001"
+  }
+}
+
+=== 4. erupt-ai 2.5.0 @AiToolbox 工具 QUERY_LATEST_BP 真调用 (13:13:19) ===
+{
+  "startLog": "AiToolbox initialized, 17 tool(s) registered: ElderCareAiTools [QUERY_LATEST_BP]",
+  "testResult": "admin-erupt mvn test: Tests run: 1, Failures: 0, Errors: 0 (ElderCareAiToolsTest.queryLatestBpToolReadsBackendRecord)",
+  "toolOutput": "{\"code\":0,\"data\":{\"systolic\":138,\"diastolic\":86,\"tenantId\":\"T-DEMO-001\"}}",
+  "boundary": "工具数值来自业务后端 MySQL/MyBatis-Plus，不让模型生成健康数值；erupt-ai 仅存于独立 admin-erupt 模块"
+}

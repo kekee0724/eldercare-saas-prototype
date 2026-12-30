@@ -2,7 +2,8 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.eldercare.mapper.UserMapper">
     <select id="list" resultType="com.eldercare.entity.SysUser">
-        SELECT id, name, role, contact_code, address, remark, created_at
+        SELECT id, name, role, contact_code, address, remark, created_at,
+               tenant_id
         FROM sys_user
         <where>
             <if test="role != null and role != ''">AND role = #{role}</if>
@@ -12,7 +13,8 @@
     </select>
 
     <select id="findById" resultType="com.eldercare.entity.SysUser">
-        SELECT id, name, role, contact_code, address, remark, created_at
+        SELECT id, name, role, contact_code, address, remark, created_at,
+               tenant_id
         FROM sys_user WHERE id = #{id}
     </select>
 
@@ -33,7 +35,8 @@
     </delete>
 
     <select id="findFamilyByElder" resultType="com.eldercare.entity.SysUser">
-        SELECT id, name, role, contact_code, address, remark, created_at
+        SELECT id, name, role, contact_code, address, remark, created_at,
+               tenant_id
         FROM sys_user
         WHERE role = 'FAMILY'
           AND address = (SELECT address FROM sys_user WHERE id = #{elderUserId})

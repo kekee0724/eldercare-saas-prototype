@@ -1,11 +1,12 @@
 package com.eldercare.mapper;
 
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import com.eldercare.entity.CareTask;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-public interface CareTaskMapper {
+public interface CareTaskMapper extends BaseMapper<CareTask> {
     List<CareTask> list(@Param("caregiverUserId") Long caregiverUserId, @Param("status") String status);
     CareTask findById(Long id);
     int insert(CareTask task);

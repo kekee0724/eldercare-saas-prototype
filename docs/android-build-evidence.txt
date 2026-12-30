@@ -1,0 +1,31 @@
+=== 补充 14⑤ Android 原生 Kotlin 真编译出 APK 证据 ===
+
+[环境]
+- 本机初始无 Android SDK，首次 ./gradlew :app:compileDebugKotlin 报错：SDK location not found. Define a valid SDK location with an ANDROID_HOME environment variable...
+- 已下载 Google commandlinetools-mac-13114758_latest.zip 到工程 .runtime/android-sdk（.gitignore 已排除 .runtime/，不入库）
+- sdkmanager 安装：platform-tools、platforms;android-35、build-tools;35.0.0（Gradle 另自动补齐 build-tools;34.0.0）
+- 实际安装目录：.runtime/android-sdk/platforms/android-35、.runtime/android-sdk/build-tools/35.0.0
+- 编译配置：android-robot/app/build.gradle.kts（namespace=com.eldercare.robot, compileSdk=35, targetSdk=35, minSdk=26, JVM 17）
+- JDK：17.0.14；Gradle Wrapper：8.9
+
+[命令]
+cd /Users/xiaole/eldercare-saas-prototype/android-robot
+export ANDROID_HOME=/Users/xiaole/eldercare-saas-prototype/.runtime/android-sdk
+export ANDROID_SDK_ROOT="$ANDROID_HOME"
+./gradlew :app:assembleDebug --no-daemon
+
+[结果]
+BUILD SUCCESSFUL in 1m 26s
+33 actionable tasks: 33 executed
+关键任务：:app:compileDebugKotlin、:app:dexBuilderDebug、:app:packageDebug、:app:assembleDebug
+（包含新增离线持久化 HealthCacheStore.kt 与 HealthRecordActivity.kt / VoiceAssistantActivity.kt 断网降级逻辑）
+
+[产物]
+android-robot/app/build/outputs/apk/debug/app-debug.apk
+大小：5,888,873 bytes（约 5.6 MB）
+SHA-256：8df7150ca564ce6c90199ee685c4214791428d6728796a8aa6139944e5806738
+output-metadata.json：applicationId=com.eldercare.robot, variantName=debug, versionCode=1, versionName=1.0.0, minSdkVersionForDexing=26
+
+[边界]
+- 已真编译出 Debug APK，但未在真实 Android 设备/模拟器运行语音识别、TTS 与局域网后端联调；离线缓存为 SharedPreferences（非 Room）。
+- 本机 SDK 位于 .runtime/android-sdk，不入库；其他人复现时安装 Android SDK Platform 35 + build-tools 35.0.0 后执行 ./gradlew :app:assembleDebug 即可。

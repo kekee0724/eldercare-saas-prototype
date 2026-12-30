@@ -28,6 +28,12 @@
             <artifactId>erupt-spring-boot-starter</artifactId>
             <version>${erupt.version}</version>
         </dependency>
+        <!-- 补充验收②：erupt-ai 2.5.0（Agent / @AiToolbox 工具注册），仅存于独立管理后台模块，不污染 backend 零 JPA -->
+        <dependency>
+            <groupId>xyz.erupt</groupId>
+            <artifactId>erupt-ai</artifactId>
+            <version>${erupt.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.projectlombok</groupId>
             <artifactId>lombok</artifactId>
@@ -37,6 +43,11 @@
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
             <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 

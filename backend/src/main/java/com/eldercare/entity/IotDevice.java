@@ -1,10 +1,15 @@
 package com.eldercare.entity;
 
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
 import com.fasterxml.jackson.annotation.JsonFormat;
 
 import java.time.LocalDateTime;
 
+@TableName("iot_device")
 public class IotDevice {
+    @TableId("device_id")
     private String deviceId;
     private Long elderUserId;
     private String deviceType;
@@ -14,6 +19,8 @@ public class IotDevice {
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdAt;
     private Boolean online;
+
+    private String tenantId;
 
     public String getDeviceId() { return deviceId; }
     public void setDeviceId(String deviceId) { this.deviceId = deviceId; }
@@ -29,4 +36,6 @@ public class IotDevice {
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public Boolean getOnline() { return online; }
     public void setOnline(Boolean online) { this.online = online; }
+    public String getTenantId() { return tenantId; }
+    public void setTenantId(String tenantId) { this.tenantId = tenantId; }
 }

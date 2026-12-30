@@ -41,19 +41,20 @@
 
 | # | JD 要求 | 实现位置（目录 / 文件） | 演示方式 |
 | --- | --- | --- | --- |
-| 1 | 后端 **Java 17 + Spring Boot 3.5.x + MyBatis**（`mybatis-spring-boot-starter`，**不要 JPA/Hibernate**） | `backend/pom.xml`（`<java.version>17</java.version>`、`spring-boot-starter-parent:3.5.0`、`mybatis-spring-boot-starter:3.0.5`）；`backend/src/main/resources/mapper/*.xml`、`backend/src/main/java/com/eldercare/mapper/` | `mvn dependency:tree` 中 `backend` 无 `spring-boot-starter-data-jpa` / `hibernate-core`；Mapper XML 全手写 SQL |
-| 2 | **MySQL 8 + Redis**（`spring-boot-starter-data-redis`，健康最新值缓存 / 预约防重复提交，写清用途） | `docker-compose.yml`（`mysql:8.0`、`redis:7-alpine`）；`backend/src/main/resources/db/{schema,data}.sql`；`service/HealthService.java`、`service/AppointmentService.java` | `/api/system/ping` 返回 `mysql: UP:26.10.0`、`redis: UP:PONG`；`docs/curl-evidence.txt` §9/§10 |
+| 1 | 后端 **Java 17 + Spring Boot 3.5.x + MyBatis**（验收换用 **MyBatis-Plus**，基于 MyBatis，**不要 JPA/Hibernate**） | `backend/pom.xml`（`<java.version>17</java.version>`、`spring-boot-starter-parent:3.5.0`、`mybatis-plus-spring-boot3-starter:3.5.19` + `mybatis-plus-jsqlparser:3.5.19`）；`backend/src/main/java/com/eldercare/mapper/*Mapper.java`（均 `extends BaseMapper<Entity>`）、`backend/src/main/resources/mapper/*.xml`（保留手写复杂 SQL）；`config/MybatisPlusConfig.java`、`config/TenantContext.java`、`config/TenantFilter.java` | `mvn dependency:tree` 中 `backend` 无 `spring-boot-starter-data-jpa` / `hibernate-core`；`UserService.get` 走 `BaseMapper.selectById`，动态 WHERE / `ON DUPLICATE KEY` / `ORDER BY FIELD` / 子查询仍由 XML 承载；`mvn test` 11/11 真库全绿 |
+| 2 | **MySQL 8 + Redis**（`spring-boot-starter-data-redis`，健康最新值缓存 / 预约防重复提交 / IoT 心跳，写清用途） | `docker-compose.yml`（`mysql:8.0`、`redis:7-alpine`）；`backend/src/main/resources/db/{schema,data}.sql`（7 表均含 `tenant_id` 与单租户 seed `T-DEMO-001`）；`service/HealthService.java`、`service/AppointmentService.java`、`config/MybatisPlusConfig.java` | `/api/system/ping` 返回 `mysql: UP:26.10.0`、`redis: UP:PONG`；`/api/system/tenant` 默认可见 5 用户，加头 `X-Tenant-Id: T-OTHER` 可见 0 用户（MyBatis-Plus `TenantLineInnerInterceptor` 行级过滤）；`docs/curl-evidence.txt` §9/§10 |
 | 3 | **uni-app**（Vue3 + Vite 版 `@dcloudio/uni-app`）一套代码：微信小程序 + 支付宝小程序 + H5 三端构建配置齐全，H5 可运行演示 | `frontend-uniapp/package.json`、`vite.config.ts`、`src/manifest.json`（`mp-weixin`/`mp-alipay`/`h5`）、`src/pages.json` | `npm run build:h5` / `build:mp-weixin` / `build:mp-alipay` 三项均通过；H5 打开 `http://127.0.0.1:5174/` |
-| 4 | **机器人 Android 原生 Kotlin**（Gradle 工程骨架，编译不了如实说明并保证代码结构完整） | `android-robot/`（`settings.gradle.kts`、`build.gradle.kts`、`gradle/wrapper/`、`app/src/main/{AndroidManifest.xml,java/com/eldercare/robot/*.kt,res/layout/*.xml}`） | `./gradlew --version` 验证 Gradle 8.9；本机缺 Android SDK 35，未能编译 APK（见边界 §8.3） |
+| 4 | **机器人 Android 原生 Kotlin**（Gradle 工程 + P0 离线持久化，真编译出 APK） | `android-robot/`（`settings.gradle.kts`、`build.gradle.kts`、`gradle/wrapper/`、`app/src/main/{AndroidManifest.xml,java/com/eldercare/robot/*.kt,res/layout/*.xml}`）；`HealthCacheStore.kt`（SharedPreferences 离线缓存最近血压） | 安装 Android SDK 35 + build-tools 35.0.0 后 `./gradlew :app:assembleDebug` 成功产出 `app/build/outputs/apk/debug/app-debug.apk`（证据 `docs/android-build-evidence.txt`）；断网时展示/播报标注「离线缓存」的真实记录，不造假数据 |
 | 5 | 用户管理：老人 / 家属 / 护理员三角色 CRUD（简化） | `controller/UserController.java`、`service/UserService.java`、`mapper/UserMapper.xml`；`admin-erupt/.../ElderCareProfileErupt.java` | `GET/POST/PUT/DELETE /api/users?role=ELDER\|FAMILY\|CAREGIVER`；Erupt 管理后台「演示档案」同表 CRUD |
 | 6 | 订单处理：上门服务订单创建 / 状态流转（待接单→已接单→服务中→已完成）/ 查询 | `controller/OrderController.java`、`service/OrderService.java`（状态机校验非法跃迁） | `POST /api/orders`、`POST /api/orders/{id}/status`、`GET /api/orders`；H5 订单详情页推进按钮 |
 | 7 | 健康数据接口：血压 / 心率 / 血糖上报与查询、最近一次血压查询接口（语音原型用） | `controller/HealthController.java`、`service/HealthService.java`、`mapper/HealthRecordMapper.xml` | `POST/GET /api/health/records`；`GET /api/health/elder/1/latest-blood-pressure` 返回 138/86 mmHg（2026-12-30 08:30） |
 | 8 | 预约：家属上门服务预约（时段、服务类型），**Redis 防重复提交** | `controller/AppointmentController.java`、`service/AppointmentService.java`（`SETNX + TTL 600s` + DB 唯一索引兜底） | H5 家属端「服务预约」；同 `requestKey` 第二次提交返回 HTTP 409（`docs/curl-evidence.txt` §9） |
 | 9 | 护理任务：护理员任务列表、接单、提交服务记录（文字 + 健康测量值） | `controller/CareTaskController.java`、`service/CareTaskService.java` | H5 护理员端「护理任务」→ 确认接单 → 提交服务记录；测量值自动写入健康档案并刷新 Redis 缓存 |
-| 10 | AI 语音意图接口：`POST /api/voice/query` 文本意图解析（规则 + 关键词即可，诚实标注原型） | `controller/VoiceController.java`、`service/VoiceIntentService.java`（默认/无环境变量返回 `engine: rule-keywords-prototype` 与免责声明）；`service/DeepSeekIntentClient.java`（可选 DeepSeek 意图枚举分类，仅读环境变量 `DEEPSEEK_API_KEY`） | 请求「帮我查一下上次量的血压」→ 返回 `intent=LATEST_BLOOD_PRESSURE`、播报文本与 MySQL 记录；`mode=auto/rule/deepseek` 可切换，模拟器 TTS 读出 |
+| 10 | AI 语音意图接口：`POST /api/voice/query` 文本意图解析（规则 + 关键词即可，诚实标注原型）；验收补齐 **Spring AI + erupt-ai 分工** | `controller/VoiceController.java`、`service/VoiceIntentService.java`（默认/无环境变量返回 `engine: rule-keywords-prototype` 与免责声明）；`service/DeepSeekIntentClient.java` + `config/SpringAiConfig.java`（**Spring AI 1.1.2 ChatClient** 经 OpenAI 兼容对接 DeepSeek，仅读环境变量 `DEEPSEEK_API_KEY`）；`admin-erupt/.../ai/ElderCareAiTools.java`（**erupt-ai 2.5.0 @AiToolbox** 注册 `QUERY_LATEST_BP` 工具） | 请求「帮我查一下上次量的血压」→ 返回 `intent=LATEST_BLOOD_PRESSURE`、播报文本与 MySQL 记录；`mode=auto/rule/deepseek` 可切换，无 Key 离线规则兜底；管理后台启动日志 `AiToolbox initialized, 17 tool(s) registered: ElderCareAiTools [QUERY_LATEST_BP]`，工具真调用返回 138/86 |
 | 11 | 前端家属端 / 护理员端页面、大字适老开关、调真实后端 API 不造假；机器人大字首页三入口 / 健康大字列表 / 防误触 / 语音查血压；Web 模拟器；真截图 | `frontend-uniapp/src/pages/family/*`、`pages/caregiver/*`、`api/{request,endpoints,elder-mode}.ts`、`components/ElderToggle.vue`；`android-robot/app/src/main/.../{MainActivity,HealthRecordActivity,VoiceAssistantActivity}.kt`；`robot-simulator/{index.html,app.js}`；`docs/screenshots/01~04.png`、`docs/screenshots/05-erupt-admin.png`、`docs/screenshots/05-iot-panel.png` | 见第 1 节 6 张真跑截图；停掉后端时前端与模拟器显示明确错误提示，无假数据冒充；首页亲情通话点击/长按 2s 触发二次确认 |
 | 12（补充 12，非原始 JD 条款） | **IoT 服务端模拟**：MQTT/HTTP 设备接入模拟血压计上报、心跳在线状态、异常阈值告警推送家属（站内通知记录，诚实标注） | `iot-simulator/{server.py,mqtt_client.py,one_click_demo.sh,README.md}`（内嵌最小 MQTT 3.1.1 Broker 1883 + HTTP 8090）；后端 `controller/IotController.java`、`controller/NotificationController.java`、`service/IotService.java`、`mapper/{IotDeviceMapper,NotificationMapper}.xml`、`db/schema.sql`（`iot_device`、`notification` 表） | `./iot-simulator/one_click_demo.sh` 一键：心跳(HTTP) → MQTT 上报 152/96 → 写 MySQL + 刷新 Redis → `/api/voice/query` 读到 **152 比 96** → 家属站内通知；证据 `docs/iot-evidence.txt`；内置独立 MQTT 客户端可订阅 `eldercare/alert/2` 收到告警广播 |
 | 13（补充 13，非原始 JD 条款） | **IoT 模拟控制面板**：可调收缩压/舒张压/心率、选老人/设备、模拟测量过程（充气倒计时动画）、一键上报、定时自动上报开关、异常值预设（正常/偏高/危急/偏低一键填），像真血压计一样操作 | `iot-simulator/panel.html`（血压计 LCD + 袖带充气动画 + 滑块/预设/定时器）；`iot-simulator/server.py`（`GET /api/panel/config`、`POST /api/voice/query` 同源代理、按所选 `deviceId` 路由 MQTT 主题与告警回传） | 打开 `http://127.0.0.1:8090/` → 选「演示老人甲 / BP-DEMO-001」→ 点「偏高 152/96/88」→ 点「开始测量并上报」观察 5 秒充气/放气动画 → 右侧显示告警与语音播报「152 比 96」；切换老人 #4 / BP-DEMO-002 与「危急 182/112/112」经 MQTT 上报并触发家属 #5 站内通知；截图 `docs/screenshots/05-iot-panel.png`，证据 `docs/iot-panel-evidence.txt` |
+| 14（补充 14，验收缺项补齐） | ① MyBatis-Plus 替代原生 MyBatis；② erupt-ai + Spring AI 并用；③ Gemini 设计稿落 docs/ + P0 Vibe Coding 规范与 Android 离线持久化 + P1 提审清单 + P2 CI；④ 复用叙事章节；⑤ Android 真编译出 APK；⑥ `tenant_id` 行级过滤 | 见 §10「验收缺项补齐」逐项文件落点 | `mvn test` 11/11（真 MySQL/Redis）、`admin-erupt mvn test` 1/1、`./gradlew :app:assembleDebug` 出 APK、`/api/system/tenant` 租户隔离演示、Spring AI 三种模式与 erupt-ai 工具注册；证据见 `docs/android-build-evidence.txt`、`docs/acceptance-evidence.txt` |
 
 ---
 
@@ -63,14 +64,14 @@
 | --- | --- | --- |
 | Java 17 | OpenJDK 17.0.14（`<java.version>17</java.version>`） | `backend/pom.xml` |
 | Spring Boot 3.5.x | `spring-boot-starter-parent:3.5.0` | `backend/pom.xml` |
-| MyBatis（**不要 JPA/Hibernate**） | `mybatis-spring-boot-starter:3.0.5`（MyBatis 3.5.x），Mapper XML 手写 SQL，`backend` 中无 JPA/Hibernate 依赖 | `backend/src/main/resources/mapper/*.xml`、`backend/src/main/java/com/eldercare/mapper/` |
-| MySQL 8 | `mysql:8.0`（docker-compose）+ `mysql-connector-j`（Boot BOM 管理），utf8mb4，5 张业务表 | `docker-compose.yml`、`backend/src/main/resources/db/{schema,data}.sql` |
+| MyBatis（**不要 JPA/Hibernate**） | **MyBatis-Plus 3.5.19**（`mybatis-plus-spring-boot3-starter:3.5.19` + `mybatis-plus-jsqlparser:3.5.19`，基于 MyBatis，Mapper `extends BaseMapper`、保留 XML 复杂 SQL；Boot 3.5.9 基线兼容 Boot 3.5.0），`backend` 中无 JPA/Hibernate 依赖 | `backend/pom.xml`、`backend/src/main/resources/mapper/*.xml`、`backend/src/main/java/com/eldercare/mapper/`、`config/MybatisPlusConfig.java` |
+| MySQL 8 | `mysql:8.0`（docker-compose）+ `mysql-connector-j`（Boot BOM 管理），utf8mb4，7 张业务表均含 `tenant_id`（单租户 seed `T-DEMO-001`）与租户索引 | `docker-compose.yml`、`backend/src/main/resources/db/{schema,data}.sql` |
 | Redis | `spring-boot-starter-data-redis` + `StringRedisTemplate`；docker-compose 用 `redis:7-alpine` | `backend/.../service/HealthService.java`、`AppointmentService.java` |
 | uni-app 一套代码三端 | `@dcloudio/uni-app:3.0.0-alpha-5040220261229001`（Vue3 + Vite 5.2.8），`manifest.json` 配 `mp-weixin` / `mp-alipay` / `h5` | `frontend-uniapp/src/manifest.json`、`frontend-uniapp/package.json` |
-| Android 原生 Kotlin 机器人 | Kotlin 2.0.21 + AGP 8.7.3 + compileSdk 35 + Java 17，`SpeechRecognizer` + `TextToSpeech` | `android-robot/` |
+| Android 原生 Kotlin 机器人 | Kotlin 2.0.21 + AGP 8.7.3 + compileSdk 35 + Java 17，`SpeechRecognizer` + `TextToSpeech`，SharedPreferences 离线缓存最近血压，真编译出 `app-debug.apk` | `android-robot/` |
 | Web 机器人模拟器 | 原生 HTML/CSS/JS + Web Speech API + `speechSynthesis`，静态页独立端口 | `robot-simulator/` |
-| 附加：Erupt 管理后台 | `xyz.erupt:erupt-spring-boot-starter:2.5.0`（Maven Central 已核实，见下） | `admin-erupt/` |
-| 附加：可选 DeepSeek 意图分类 | JDK 11+ `java.net.http.HttpClient` 调用 `https://api.deepseek.com/v1/chat/completions`（`model=deepseek-chat`），仅读进程环境变量 `DEEPSEEK_API_KEY`，不新增依赖 | `backend/src/main/java/com/eldercare/service/DeepSeekIntentClient.java` |
+| 附加：Erupt 管理后台 + erupt-ai | `xyz.erupt:erupt-spring-boot-starter:2.5.0` + `xyz.erupt:erupt-ai:2.5.0`（含 langchain4j 1.14.1，Boot 3.5.16 基线），`@AiToolbox` Agent/工具注册 | `admin-erupt/` |
+| 附加：Spring AI 对话/意图理解 | `spring-ai-bom:1.1.2` + `spring-ai-starter-model-openai:1.1.2`（Boot 3.5.8 基线兼容 Boot 3.5.0），`ChatClient` 经 OpenAI 兼容协议对接 DeepSeek `deepseek-chat`，仅读进程环境变量 `DEEPSEEK_API_KEY`；无 Key 离线规则兜底 | `backend/src/main/java/com/eldercare/config/SpringAiConfig.java`、`service/DeepSeekIntentClient.java` |
 | 附加（补充 12）：IoT 服务端模拟器 | Python 3 标准库（零第三方依赖）：最小 MQTT 3.1.1 Broker `:1883` + HTTP `:8090`；后端复用 MyBatis + Redis 心跳 TTL 90s | `iot-simulator/`、`backend/.../service/IotService.java` |
 | 附加（补充 13）：IoT 血压计控制面板 | 原生 HTML/CSS/JS（`panel.html`），LCD 大数字 + SVG 袖带充气动画 + 5 秒倒计时 + 浏览器端定时开关，零前端框架依赖，同源代理到真实后端 | `iot-simulator/panel.html`、`iot-simulator/server.py` |
 
@@ -80,6 +81,15 @@
 2. **职责分离，不污染 JD 业务栈**：Erupt 的 UPMS 通过 `erupt-upms → erupt-data-jpa → spring-boot-starter-data-jpa` 传递引入 Hibernate/JPA。为严格遵守 JD「**不要 JPA/Hibernate**」，Erupt 放在**独立模块 `admin-erupt/`（端口 8083）**，承担管理后台的登录、RBAC 权限、菜单、用户/角色 CRUD 与演示档案维护；业务侧 REST API 仍在 `backend/`（端口 8081），保持纯 Spring Boot 3.5 + MyBatis + MySQL + Redis。
 3. **共享同一张业务表**：`@Erupt` 模型 `com.eldercare.admin.model.ElderCareProfileErupt` 映射到 `sys_user`，`admin-erupt/src/main/resources/db/admin-menu.sql` 注册菜单与 ADD/EDIT/DELETE/EXPORT 按钮权限。Erupt 管理端新增档案后，`backend` 的 `GET /api/users` 立即可见；删除后同步消失（证据见 `docs/curl-evidence.txt` §11.5）。启动前后 `SHOW CREATE TABLE` 对比：5 张业务表的列、索引、约束**零改动**，仅自增计数随新增/删除前进。
 4. **演示安全配置**：本地演示关闭外部遥测（`erupt.telemetry.enabled: false`）与密码传输加密（`erupt-app.pwd-transfer-encrypt: false`），验证码阈值保持默认 2；登录使用 Erupt 官方默认演示账号 `erupt / erupt`（非真实凭证）。生产环境须恢复加密、改密并配置独立数据库账号。
+
+### Spring AI 与 erupt-ai 的对照分工（补充 14②）
+
+| 框架 | 版本与兼容性 | 职责 | 落点与证据 |
+| --- | --- | --- | --- |
+| **Spring AI** | `1.1.2`（`spring-ai-bom`，依赖 Boot 3.5.8，兼容本工程 Boot 3.5.0） | 业务侧 `backend` 的**对话 / 意图理解**：`ChatClient` 经 OpenAI 兼容协议 `https://api.deepseek.com` 调用 `deepseek-chat`，只输出 7 类意图枚举；`SpringAiConfig` 通过 `@Conditional(DeepSeekEnvCondition)` 仅在 `DEEPSEEK_API_KEY` 存在时装配模型 Bean，无 Key 时 `VoiceIntentService` 离线降级规则引擎 | `backend/.../config/SpringAiConfig.java`、`service/DeepSeekIntentClient.java`；`/api/voice/query` 三种模式实测（`docs/acceptance-evidence.txt`） |
+| **erupt-ai** | `2.5.0`（依赖 `erupt-upms` → JPA，Boot 3.5.16 基线） | 独立管理后台 `admin-erupt` 的 **Agent / 工具注册**：`@AiToolbox` + langchain4j `@Tool` 注册 `QUERY_LATEST_BP` 工具，按老人 ID 调业务后端 `/api/health/elder/{id}/latest-blood-pressure` 读取真实 MySQL 记录；JPA 不进入 `backend` | `admin-erupt/.../ai/ElderCareAiTools.java`、`admin-erupt/src/test/.../ElderCareAiToolsTest.java`；启动日志 `AiToolbox initialized, 17 tool(s) registered: ElderCareAiTools [QUERY_LATEST_BP]` |
+
+两者共享同一个环境变量来源 `DEEPSEEK_API_KEY`（只读 `System.getenv`），数值与播报文本始终来自 MySQL/MyBatis-Plus，不让模型生成健康数值或诊断结论。
 
 ### Redis 的两处明确用途
 1. **健康数据最新值缓存**：`eldercare:health:latest:{BLOOD_PRESSURE|HEART_RATE|BLOOD_GLUCOSE}:{elderUserId}`，TTL 1800s。上报血压时主动刷新缓存（仅当新测量时间不早于缓存时间），`GET /api/health/elder/{id}/latest-blood-pressure` 优先读缓存，未命中查 MySQL 并回填；Redis 异常时降级直查 MySQL。
@@ -233,12 +243,13 @@ node docs/capture-iot-panel.mjs
 
 ## 7. 验证证据
 
-- **后端集成测试**：`mvn test` → `Tests run: 9, Failures: 0, Errors: 0, Skipped: 0`，真连 MySQL 与 Redis，覆盖系统健康检查、用户 CRUD、订单状态机、健康上报与 Redis 最新值缓存、预约 SETNX 防重复、护理任务接单+服务记录、语音查血压意图与无环境变量时的 DeepSeek 诚实降级，以及 IoT 心跳/MQTT 上报/异常告警/语音读到新血压闭环。测试事务回滚，不污染演示 seed。
+- **后端集成测试**：`MYSQL_PORT=3307 REDIS_PORT=6380 mvn test` → `Tests run: 11, Failures: 0, Errors: 0, Skipped: 0`，真连 MySQL 与 Redis（默认端口 3306/6379 时按 `application.yml` 环境变量覆盖），覆盖系统健康检查、用户 CRUD、订单状态机、健康上报与 Redis 最新值缓存、预约 SETNX 防重复、护理任务接单+服务记录、语音查血压意图与无环境变量时的 DeepSeek 诚实降级、IoT 心跳/MQTT 上报/异常告警/语音读到新血压闭环，以及补充 14 的 MyBatis-Plus `BaseMapper` 与 XML 复杂 SQL 共存、`tenant_id` 行级过滤隔离。测试事务回滚，不污染演示 seed。
 - **三端构建**：`npm run build:h5`、`npm run build:mp-weixin`、`npm run build:mp-alipay` 均 `DONE Build complete.`
 - **真联调 curl 证据**：`docs/curl-evidence.txt`（12 组真实响应，含重复预约 HTTP 409、Redis 缓存内容、Erupt 登录/菜单/CRUD 与后端 MyBatis 数据一致性、DeepSeek 可选意图分类三种模式）。
 - **DeepSeek 可选能力调通**：配置文件位置类型为尚安智能体代码库的应用 JSON 配置文件 `DeepSeek:ApiKey` 项，密钥仅注入本地环境变量 `DEEPSEEK_API_KEY`（不出现在聊天、报告、仓库、commit）。直连验证 HTTP 200（`deepseek-chat` 请求返回 `deepseek-flash`）；后端 `mode=auto`/`mode=deepseek` 返回 `engine=deepseek-intent-classifier`，`mode=rule` 返回 `engine=rule-keywords-prototype`，三组返回的血压均为 MySQL 真实记录 `138/86`（`docs/curl-evidence.txt` §12）。
 - **Erupt 模块**：`mvn package -DskipTests` 成功，`Spring Boot v3.5.0 Erupt Engine v2.5.0` 真跑，UPMS 建 `e_upms_*` 表，业务表结构零改动。
-- **Gradle Wrapper**：`./gradlew --version` 输出 Gradle 8.9 (Launcher JVM 17.0.14)，Wrapper 可执行。
+- **Gradle Wrapper 与 Android 真编译**：`./gradlew --version` 输出 Gradle 8.9 (Launcher JVM 17.0.14)；安装 Android SDK 35 + build-tools 35.0.0 后 `./gradlew :app:assembleDebug --no-daemon` → `BUILD SUCCESSFUL`（33 tasks），产出 `android-robot/app/build/outputs/apk/debug/app-debug.apk`（5.6 MB，SHA-256 见 `docs/android-build-evidence.txt`）。
+- **补充 14 验收证据**：`docs/acceptance-evidence.txt`（由 `docs/acceptance-verify.py` 采集）记录 MyBatis-Plus 依赖树零 JPA、Spring AI 三模式真跑、erupt-ai `QUERY_LATEST_BP` 工具测试 1/1 与 `tenant_id` 行级隔离演示。
 - **公开只读演示**：`demo-public/` 无头浏览器验证通过（快照加载、四视图切换、5 张截图），发布链接 `verified: true` 且 HTTP 200，可直接发给面试官；5 分钟演示脚本见 [docs/demo-script.md](docs/demo-script.md)。
 - **IoT 服务端模拟真联调**：`docs/iot-evidence.txt`（11 组响应）覆盖 MQTT 心跳、一键上报 152/96 → 语音读到「152 比 96」、MQTT 告警主题 `eldercare/alert/2` 广播、HTTP 正常上报 128/82 无告警、Redis 心跳键删除后离线与恢复；`/api/iot/devices`、`/api/notifications` 均连真 MySQL + Redis。
 - **IoT 控制面板真联调（补充 13）**：`docs/iot-panel-evidence.txt`（5 组）覆盖 `/api/panel/config` 老人/设备目录与 4 组异常值预设、自定义老人 #4 + 设备 `BP-DEMO-002` 经 MQTT 上报危急 182/112/112 → `alert` 回传与家属 #5 `eldercare/alert/5` 广播 → 语音读到「182 比 112」→ Redis 心跳在线与家属站内通知；`docs/capture-iot-panel.mjs` 无头浏览器真跑验证预设一键填值、充气/放气两段倒计时动画、测量结果上报与语音播报、定时开关启停，并生成 `docs/screenshots/05-iot-panel.png`。
@@ -249,9 +260,9 @@ node docs/capture-iot-panel.mjs
 
 1. **原型定位与语音意图**：`POST /api/voice/query` 默认引擎是**规则 + 关键词匹配**（`engine: rule-keywords-prototype`），**不是大模型、不是 LLM/NLP 语义理解**，不包装为 AI 大模型能力；仅覆盖「查血压」等固定句式。注入本地环境变量 `DEEPSEEK_API_KEY` 后，`mode=auto`/`deepseek` 可调用 DeepSeek **仅做 7 类意图枚举分类**（`engine: deepseek-intent-classifier`），绝不生成健康数值或诊断结论，播报文本与数值一律由本地 MySQL/MyBatis 记录拼接；环境变量未设置或远端失败时自动降级规则引擎，不虚构结果。密钥**只从进程环境变量读取**，未写入仓库、报告或提交记录。两类引擎的测量值均仅作演示，不构成医疗诊断依据。
 2. **亲情通话占位与 RTC 边界**：Android 与 Web 模拟器中的「亲情通话」均为**入口占位**，带防误触二次确认/长按确认，**不接通真实通话**。如需真实通话，需另行接入 RTC 服务（如声网 Agora、腾讯云 TRTC 或 WebRTC）及信令、号码隐私保护、录制合规等，当前工程未实现。
-3. **多租户与角色隔离预留**：演示库为**单租户**，用户表有 `role` 字段但业务 REST 接口尚未做租户维度数据隔离与服务端 RBAC 鉴权；Erupt UPMS 提供的是**管理后台**的角色/菜单/按钮权限，不等同于业务侧多租户隔离。正式 SaaS 化需引入 `tenant_id`、数据范围过滤与接口鉴权中间件，当前仅作架构预留。
+3. **多租户与角色隔离边界（补充 14⑥ 更新）**：7 张业务表已加入 `tenant_id` 字段与索引，seed 为单租户 `T-DEMO-001`；MyBatis-Plus `TenantLineInnerInterceptor` 对 SELECT/UPDATE/DELETE 自动追加 `tenant_id = ?`、INSERT 自动注入租户，支持请求头 `X-Tenant-Id` 白名单切换演示隔离（如 `T-OTHER` 可见 0 条用户）。但这**不是生产级鉴权**：尚未接入登录态与服务端 RBAC，租户身份可经请求头指定，也未做多 schema / 租户级密钥隔离；Erupt UPMS 的权限仅属管理后台。正式 SaaS 化需引入认证网关、租户绑定令牌与数据范围中间件。
 4. **合规主动提示**：血压/心率/血糖等健康数据属于敏感个人信息。若面向真实用户上线，须遵循《个人信息保护法》《数据安全法》及健康管理服务相关监管要求，落实最小必要采集、单独同意、传输与存储加密、访问审计、脱敏展示与数据保留/删除策略；本项目演示数据全虚构，**未采集任何真实个人健康信息**，不可直接用于医疗场景。
-5. **Android 编译**：本机（macOS）未安装 Android SDK（`ANDROID_HOME` 未设置、无 `~/Library/Android/sdk`），执行 `./gradlew :app:compileDebugKotlin` 报错 `SDK location not found`。工程源码、Manifest、布局、Gradle Wrapper 均完整，需在具备 Android SDK 35 的环境编译验证。
+5. **Android 编译与真机（补充 14⑤ 更新）**：已下载安装 Android SDK 35 + build-tools 35.0.0（位于工程 `.runtime/android-sdk`，不入库），执行 `./gradlew :app:assembleDebug` **成功产出 APK** `android-robot/app/build/outputs/apk/debug/app-debug.apk`（证据 `docs/android-build-evidence.txt`）；新增 `HealthCacheStore.kt` 用 SharedPreferences 缓存最近血压，断网时标注「离线缓存」展示/播报，不造假数据。边界：未在真实 Android 设备/模拟器上运行语音识别与 TTS（需真机麦克风与语音服务）；离线缓存为 SharedPreferences 而非 Room，后续数据量大时可迁移。
 6. **MySQL 版本说明**：`docker-compose.yml` 按 JD 使用 `mysql:8.0`；本机 Docker daemon 未运行，真跑验证使用的是 Homebrew 本机 MySQL `26.10.0`（兼容 MySQL 8 协议与 SQL）与本地 Redis `8.12.0`，端口 3307/6380 隔离，避免干扰其他任务。截图与测试证据均来自该真实实例。
 7. **小程序构建**：三端构建均通过，但微信小程序/支付宝小程序未在真机开发者工具中运行（需要各自 AppID 与开发者工具）；H5 为可运行演示端。
 8. **公开演示链接与部署卡点**：应用发布沙箱仅提供单端口 HTTP 服务，**不支持 Java/Maven/Gradle 运行时，也不提供 MySQL/Redis**，因此无法把真实业务后端直接公开。已发布的公开链接为 `demo-public/` **只读静态快照演示**（由真跑后端导出虚构数据，不连库、不接受任何写操作，防止公开滥用），包含四端只读交互、5 张真跑截图、JD 11 条对照、5 亮点与本节边界；完整可写链路与实时联调请按第 6 节本地启动。
@@ -270,7 +281,8 @@ eldercare-saas-prototype/
 ├── backend/                           # JD 业务后端：Java 17 + Spring Boot 3.5 + MyBatis + MySQL + Redis
 ├── admin-erupt/                       # Erupt 2.5.0 独立管理后台：CRUD / RBAC / 菜单（端口 8083）
 ├── frontend-uniapp/                   # uni-app Vue3 + Vite 一套代码（mp-weixin / mp-alipay / h5）
-├── android-robot/                     # Android 原生 Kotlin 助老机器人 Gradle 工程
+├── android-robot/                     # Android 原生 Kotlin 助老机器人 Gradle 工程（含 HealthCacheStore 离线缓存 + 真编译 APK）
+├── .github/workflows/ci.yml           # P2 CI 最小示意（后端真库测试 + 三端构建）
 ├── robot-simulator/                   # Web 语音模拟器（Web Speech API + TTS + 文本兜底）
 ├── iot-simulator/                     # IoT 服务端模拟器（最小 MQTT 1883 + HTTP 8090 + 血压计控制面板 + 一键演示）
 │   ├── server.py / mqtt_client.py     # 最小 MQTT Broker + HTTP 控制面板服务 + 独立 MQTT 客户端
@@ -279,11 +291,44 @@ eldercare-saas-prototype/
 ├── demo-public/                       # 公开只读静态演示（快照 JSON + 截图 + 只读交互，不发写请求）
 ├── docs/
 │   ├── demo-script.md                 # 5 分钟面试演示脚本（时间轴 + 命令 + 追问应答）
+│   ├── gemini-design-20261230.md      # Gemini 出稿的原始技术设计稿（WorkBuddy 实现）
+│   ├── vibe-coding-spec.md            # P0 Vibe Coding 规范与 AI 代码审查清单
+│   ├── miniprogram-review-checklist.md# P1 微信/支付宝小程序提审检查清单
 │   ├── screenshots/01~04.png, 05-erupt-admin.png, 05-iot-panel.png  # 真跑环境无头浏览器截图
 │   ├── capture.mjs / capture-erupt.mjs / capture-iot-panel.mjs      # 截图复现脚本
 │   ├── curl-evidence.txt              # 全接口真联调证据（12 组，含 DeepSeek 可选意图分类）
 │   ├── iot-evidence.txt               # IoT 服务端模拟真联调证据（11 组）
-│   └── iot-panel-evidence.txt         # 补充 13 控制面板真联调证据（5 组，含 iot-panel-verify.py）
+│   ├── iot-panel-evidence.txt         # 补充 13 控制面板真联调证据（5 组，含 iot-panel-verify.py）
+│   ├── android-build-evidence.txt     # 补充 14⑤ Android SDK 35 编译 APK 证据
+│   └── acceptance-evidence.txt        # 补充 14 验收证据（MyBatis-Plus/AI/tenant_id/Spring AI/erupt-ai）
 ├── README.md                          # 本文件
 └── REPORT.md                          # 交付报告（双仓链接、commit、证据、积分、遗留问题）
 ```
+
+---
+
+## 10. 验收缺项补齐（补充 14，逐项落实）
+
+| # | 缺项 | 落实结果 | 关键文件 / 证据 |
+| --- | --- | --- | --- |
+| ① | **MyBatis-Plus 替代原生 MyBatis** | `backend` 换 `mybatis-plus-spring-boot3-starter:3.5.19` + `mybatis-plus-jsqlparser:3.5.19`；7 个 Mapper 均 `extends BaseMapper<Entity>`，`UserService.get` 走 `selectById`；动态 WHERE / `ON DUPLICATE KEY` / `ORDER BY FIELD` / 子查询仍由 XML 承载；**MyBatis-Plus 基于 MyBatis，完全对齐 JD 的 MyBatis 要求**，零 JPA/Hibernate | `backend/pom.xml`、`backend/src/main/java/com/eldercare/mapper/`、`backend/src/main/resources/mapper/*.xml`、`config/MybatisPlusConfig.java`；`mvn test` 11/11 |
+| ② | **erupt-ai + Spring AI 都用** | 版本核实兼容 Boot 3.5：Spring AI `1.1.2`（Boot 3.5.8 基线）、erupt-ai `2.5.0`（Boot 3.5.16 基线）。分工见 §3「Spring AI 与 erupt-ai 的对照分工」：Spring AI 负责对话/意图理解（DeepSeek OpenAI 兼容，key 仅读 `DEEPSEEK_API_KEY`），erupt-ai 负责 Agent/`QUERY_LATEST_BP` 工具注册；无 Key 离线规则兜底 | `backend/.../config/SpringAiConfig.java`、`service/DeepSeekIntentClient.java`、`admin-erupt/.../ai/ElderCareAiTools.java`、`admin-erupt/src/test/.../ElderCareAiToolsTest.java`；`docs/acceptance-evidence.txt` |
+| ③ | **Gemini 设计稿 + P0/P1/P2** | `~/gemini-design-20261230.md` 原样放入 `docs/`，**Gemini 出稿、WorkBuddy 实现**；P0《Vibe Coding 规范与 AI 代码审查清单》+ Android 离线持久化（SharedPreferences 缓存最近血压，断网标注「离线缓存」）；P1《小程序提审双端检查清单》；P2 `.github/workflows/ci.yml` 最小 CI 示意 | `docs/gemini-design-20261230.md`、`docs/vibe-coding-spec.md`、`docs/miniprogram-review-checklist.md`、`.github/workflows/ci.yml`、`android-robot/.../HealthCacheStore.kt` |
+| ④ | **复用叙事** | 按 `~/reuse-from-resume-codebases-20261230.md` 增加 §11 复用章节：只借订单状态机/任务待办/语音工具链/uni-app 结构的逻辑与经验，不复制公司代码 | 见 §11 |
+| ⑤ | **Android 真编译出 APK** | 安装 Android SDK 35 + build-tools 35.0.0 后 `./gradlew :app:assembleDebug` 成功产出 `app-debug.apk` | `android-robot/app/build/outputs/apk/debug/app-debug.apk`、`docs/android-build-evidence.txt` |
+| ⑥ | **`tenant_id` 行级过滤** | 7 张业务表加 `tenant_id` + 索引，单租户 seed `T-DEMO-001`；MyBatis-Plus `TenantLineInnerInterceptor` 自动过滤 + `TenantFilter` 白名单解析 `X-Tenant-Id`；`/api/system/tenant` 演示默认 5 用户、`T-OTHER` 0 用户 | `backend/src/main/resources/db/{schema,data}.sql`、`config/{TenantContext,TenantFilter,MybatisPlusConfig}.java`、`controller/SystemController.java`；`docs/acceptance-evidence.txt` |
+
+---
+
+## 11. 复用叙事（只借逻辑，不复制公司代码）
+
+依据 `~/reuse-from-resume-codebases-20261230.md`（只读核查结论）整理；**原型代码全部为本项目新写，未复制任何公司源码、组件或业务数据，BiPark OA 等公司代码绝不开源**。
+
+| 原型能力 | 借鉴来源与逻辑 | 本项目适配与边界 |
+| --- | --- | --- |
+| 订单状态机与幂等 | Coach `csg-api-server` 的 OMS 订单创建/状态回调/详情 VO 语义；BiPark OA 审批状态流转语义 | `OrderService` 四态 `PENDING → ACCEPTED → IN_SERVICE → COMPLETED` 严格校验，非法跃迁 HTTP 409；预约 `requestKey` + Redis SETNX + DB 唯一索引幂等；订单字段与 VO 全部重定义，不照搬电商字段 |
+| 护理任务待办 | BiPark `approvallist` 待办列表信息架构 + `reco-oa-ide` 的 domain/model/web 分层经验 | `CareTask` 的 `ASSIGNED → ACCEPTED → COMPLETED` 待办流与 H5 护理员工作台；OA 后端源码本地不存在，仅借信息架构与状态语义 |
+| 语音查血压工具链 | SMIS `SafetyManageTools` 的 langchain4j `@Tool`「意图 → 工具查数据 → 组装回答」思路 | `QUERY_LATEST_BP` 工具（`admin-erupt/.../ElderCareAiTools.java`）与 `/api/voice/query`：意图枚举 → 查 MySQL 最近血压 → 拼装播报，工具入参校验与归属过滤按思路重做；不夸大 LLM 能力，数值不让模型生成 |
+| uni-app 工程结构 | TreLoop `treloop-applet` 物圆小程序、康宝莱 `wlc-app` 健康数据打卡小程序的一套代码三端组织与提审经验 | `frontend-uniapp` Vue3 + Vite 一套代码输出 `mp-weixin` / `mp-alipay` / `h5`，健康记录/趋势页与适老大字重做；不引入 cherry 框架、不复制源码 |
+| 通知与 MQTT 告警 | BiPark `notice` 通知应用 + TongJin `AlarmNotice` / `MQTTNotice` 的订阅→告警链路 | IoT 服务端模拟 `notification` 站内记录 + MQTT 主题广播（诚实标注未接真实推送）；阈值仅演示规则 |
+| 多租户隔离叙事 | AcCloud 多 schema 与网关鉴权取舍经验 | 采用共享库 + `tenant_id` 逻辑隔离演示（补充 14⑥），不上多 schema；生产网关与鉴权列为边界 |

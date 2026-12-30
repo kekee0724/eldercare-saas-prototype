@@ -1,8 +1,13 @@
 package com.eldercare.entity;
 
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+
 import java.time.LocalDateTime;
 
+@TableName("service_order")
 public class ServiceOrder {
+    @TableId("id")
     private Long id;
     private String orderNo;
     private Long familyUserId;
@@ -15,6 +20,8 @@ public class ServiceOrder {
     private String remark;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+
+    private String tenantId;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -40,4 +47,6 @@ public class ServiceOrder {
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+    public String getTenantId() { return tenantId; }
+    public void setTenantId(String tenantId) { this.tenantId = tenantId; }
 }

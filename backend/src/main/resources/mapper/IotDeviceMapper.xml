@@ -12,13 +12,15 @@
     </insert>
 
     <select id="list" resultType="com.eldercare.entity.IotDevice">
-        SELECT device_id, elder_user_id, device_type, model, last_heartbeat_at, created_at
+        SELECT device_id, elder_user_id, device_type, model, last_heartbeat_at, created_at,
+               tenant_id
         FROM iot_device
         ORDER BY last_heartbeat_at DESC, device_id ASC
     </select>
 
     <select id="findById" resultType="com.eldercare.entity.IotDevice">
-        SELECT device_id, elder_user_id, device_type, model, last_heartbeat_at, created_at
+        SELECT device_id, elder_user_id, device_type, model, last_heartbeat_at, created_at,
+               tenant_id
         FROM iot_device WHERE device_id = #{deviceId}
     </select>
 </mapper>

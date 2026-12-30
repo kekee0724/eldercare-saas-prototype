@@ -3,7 +3,8 @@
 <mapper namespace="com.eldercare.mapper.HealthRecordMapper">
     <select id="list" resultType="com.eldercare.entity.HealthRecord">
         SELECT id, elder_user_id, record_type, systolic, diastolic, heart_rate,
-               glucose_value, measured_at, source, created_at
+               glucose_value, measured_at, source, created_at,
+               tenant_id
         FROM health_record
         <where>
             <if test="elderUserId != null">AND elder_user_id = #{elderUserId}</if>
@@ -15,7 +16,8 @@
 
     <select id="findLatest" resultType="com.eldercare.entity.HealthRecord">
         SELECT id, elder_user_id, record_type, systolic, diastolic, heart_rate,
-               glucose_value, measured_at, source, created_at
+               glucose_value, measured_at, source, created_at,
+               tenant_id
         FROM health_record
         WHERE elder_user_id = #{elderUserId} AND record_type = #{recordType}
         ORDER BY measured_at DESC, id DESC

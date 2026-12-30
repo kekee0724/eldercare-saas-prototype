@@ -101,15 +101,27 @@ class VoiceAssistantActivity : AppCompatActivity() {
                     put("elderUserId", 1)
                 }
                 val data = ApiClient.post("/voice/query", body)
+                if (data.optString("intent") == "LATEST_BLOOD_PRESSURE") {
+                    HealthCacheStore.saveLatestBpFromJson(this@VoiceAssistantActivity, data)
+                }
                 val answer = data.optString("answer")
                 mainHandler.post {
                     resultText.text = "【播报】$answer\n【意图】${data.optString("intent")}"
                     tts?.speak(answer, TextToSpeech.QUEUE_FLUSH, null, "eldercare-voice")
                 }
             } catch (e: Exception) {
+                val cached = HealthCacheStore.loadLatestBp(this@VoiceAssistantActivity)
+                val wantsBp = text.contains("血压") || text.contains("高压") || text.contains("低压")
+                val offlineAnswer = if (wantsBp && cached != null) HealthCacheStore.formatOfflineAnswer(cached) else null
                 mainHandler.post {
-                    resultText.text = "查询失败：${e.message}（未使用假数据替代）"
-                    Toast.makeText(this, "无法连接后端 API", Toast.LENGTH_LONG).show()
+                    if (offlineAnswer != null) {
+                        resultText.text = "【离线播报】$offlineAnswer\n【说明】后端连接失败：${e.message}"
+                        tts?.speak(offlineAnswer, TextToSpeech.QUEUE_FLUSH, null, "eldercare-voice")
+                        Toast.makeText(this@VoiceAssistantActivity, "后端不可用，已播报本机离线缓存", Toast.LENGTH_LONG).show()
+                    } else {
+                        resultText.text = "查询失败：${e.message}（无可用离线缓存，未使用假数据替代）"
+                        Toast.makeText(this@VoiceAssistantActivity, "无法连接后端 API", Toast.LENGTH_LONG).show()
+                    }
                 }
             }
         }
