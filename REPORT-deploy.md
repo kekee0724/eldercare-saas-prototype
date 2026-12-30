@@ -122,6 +122,7 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 13. `0b646a4` fix(review): green CI, split health status, zoomable screenshots and MVP loop guard
 14. `251580e` ci: expose surefire diagnostics as public annotations
 15. `6868ce3` fix(ci): pin Asia/Shanghai timezone and make live checks repeatable
+16. `4be955c` docs(review): record dual-review remediation and same-batch public evidence
 
 双仓 push 核实：执行 `git push origin main` 与 `git push gitee main` 一次攒批推送后，以 `git ls-remote --heads git@github.com:kekee0724/eldercare-saas-prototype.git main` 与 `git ls-remote --heads git@gitee.com:kekeeTop/eldercare-saas-prototype.git main` 核实，两条远端 main 与本地 HEAD 一致（具体输出见最终回复）。
 
