@@ -42,6 +42,9 @@
       const val = el.getAttribute('data-i18n-placeholder-' + lang);
       if (val !== null) el.placeholder = val;
     });
+    document.querySelectorAll('[data-visible-lang]').forEach(el => {
+      el.style.display = el.getAttribute('data-visible-lang') === lang ? '' : 'none';
+    });
     document.title = document.body.getAttribute('data-title-' + lang) || document.title;
   }
 

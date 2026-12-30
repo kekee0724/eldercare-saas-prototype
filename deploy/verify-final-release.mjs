@@ -4,48 +4,17 @@
  * 用法：node deploy/verify-final-release.mjs
  */
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs'
-import { execFileSync } from 'node:child_process'
-import { createHash } from 'node:crypto'
 import { resolve } from 'node:path'
 import { tmpdir } from 'node:os'
+import {
+  BASE, REPO, CURRENT_APPS as CURRENT, APK_FILES as APKS,
+  sha, local, get, postJson, curlGet as curlGetCore, createChecker,
+} from '../scripts/node/lib/check-core.mjs'
 
-const BASE = 'https://eldercare.0520888.xyz'
-const REPO = process.cwd()
-const sha = buf => createHash('sha256').update(buf).digest('hex')
-const lines = []
-let passed = 0
-
-function ok(cond, label, detail = '') {
-  if (!cond) { console.error('FAIL:', label, detail); process.exitCode = 1; throw new Error(label) }
-  passed++
-  lines.push(`[PASS ${String(passed).padStart(2, '0')}] ${label}${detail ? ' | ' + detail : ''}`)
-  console.log(`[PASS ${String(passed).padStart(2, '0')}] ${label}${detail ? ' | ' + detail : ''}`)
-}
-
-async function get(path) {
-  const res = await fetch(BASE + path, { redirect: 'manual', signal: AbortSignal.timeout(30000) })
-  return { status: res.status, headers: res.headers, buf: Buffer.from(await res.arrayBuffer()) }
-}
-
+const checker = createChecker()
+const { ok, lines } = checker
 const TMP = mkdtempSync(resolve(tmpdir(), 'eldercare-verify-'))
-function curlGet(path, outName) {
-  const out = resolve(TMP, outName)
-  const hdr = resolve(TMP, outName + '.hdr')
-  execFileSync('curl', ['-fsSL', '--connect-timeout', '30', '--max-time', '600', '--retry', '1', '-o', out, '-D', hdr, BASE + path], { stdio: 'pipe' })
-  const headerText = readFileSync(hdr, 'utf8')
-  const codes = [...headerText.matchAll(/HTTP\/\S+\s+(\d+)/g)].map(m => Number(m[1]))
-  const status = codes.length ? codes[codes.length - 1] : 0
-  const disposition = (headerText.match(/content-disposition:\s*([^\r\n]+)/i) || [])[1] || '-'
-  return { status, buf: readFileSync(out), disposition }
-}
-
-const local = p => readFileSync(resolve(REPO, p))
-const postJson = (path, body, token) => fetch(BASE + path, {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
-  body: JSON.stringify(body),
-  signal: AbortSignal.timeout(30000),
-})
+const curlGet = (path, outName) => curlGetCore(path, outName, TMP)
 
 lines.push('四 App 整批交付（安伴 2.0.4 / 安伴健康 1.1.0 / 安伴服务 1.0.2 / 安伴管家 1.0.0）公网复测证据（脱敏，2026-12-31）')
 lines.push(`Base: ${BASE}`)
@@ -54,7 +23,8 @@ lines.push('')
 lines.push('--- 1. 页面、静态资源与公开版本接口 200 ---')
 for (const p of [
   '/', '/app/', '/admin/', '/iot/', '/robot/', '/download/', '/api/system/health',
-  '/favicon.ico', '/favicon.png', '/app/static/anban-icon.png', '/shared/i18n.js',
+  '/favicon.ico', '/favicon.png', '/app/static/anban-icon.png', '/shared/i18n.js', '/site.css',
+  '/shots/dev-tooling-zh.png', '/shots/dev-tooling-en.png',
   '/download/anban-icon.png', '/download/anban-health-icon.png',
   '/download/anban-service-icon.png', '/download/anban-guanjia-icon.png',
   '/design/anban-family-icon-gemini.jpg', '/design/anban-guanjia-icon-gemini.jpg',
@@ -65,7 +35,6 @@ for (const p of [
 }
 
 const versionsJson = JSON.parse(readFileSync(resolve(REPO, 'backend/src/main/resources/app-versions.json'), 'utf8'))
-const CURRENT = { anban: '2.0.4', health: '1.1.0', service: '1.0.2', admin: '1.0.0' }
 const EXPECTED_HISTORY_COUNT = { anban: 4, health: 2, service: 3, admin: 1 }
 const latestMap = {}
 for (const appKey of Object.keys(CURRENT)) {
@@ -107,18 +76,6 @@ ok(badVer.status === 400, '非法版本号 abc → 400')
 
 lines.push('')
 lines.push('--- 3. 四 APK 直链、字节数、SHA-256 与下载页三方一致 ---')
-const APKS = [
-  ['/download/anban-2.0.4.apk', '.runtime/apks/anban-2.0.4.apk', 'anban-2.0.4.apk'],
-  ['/download/anban-health-1.1.0.apk', '.runtime/apks/anban-health-1.1.0.apk', 'anban-health-1.1.0.apk'],
-  ['/download/anban-service-1.0.2.apk', '.runtime/apks/anban-service-1.0.2.apk', 'anban-service-1.0.2.apk'],
-  ['/download/anban-guanjia-1.0.0.apk', '.runtime/apks/anban-guanjia-1.0.0.apk', 'anban-guanjia-1.0.0.apk'],
-  ['/download/anban-2.0.3.apk', '.runtime/apks/anban-2.0.3.apk', 'anban-2.0.3.apk'],
-  ['/download/anban-2.0.2.apk', '.runtime/apks/anban-2.0.2.apk', 'anban-2.0.2.apk'],
-  ['/download/anban-2.0.1.apk', '.runtime/apks/anban-2.0.1.apk', 'anban-2.0.1.apk'],
-  ['/download/anban-bp-simulator-1.0.0.apk', 'deploy/download/anban-bp-simulator-1.0.0.apk', 'anban-bp-simulator-1.0.0.apk'],
-  ['/download/eldercare-uniapp-1.0.1.apk', '.runtime/apks/eldercare-uniapp-1.0.1.apk', 'eldercare-uniapp-1.0.1.apk'],
-  ['/download/eldercare-uniapp-1.0.0.apk', '.runtime/apks/eldercare-uniapp-1.0.0.apk', 'eldercare-uniapp-1.0.0.apk']
-]
 const dl = await get('/download/')
 const dlHtml = dl.buf.toString('utf8')
 for (const [url, localPath, name] of (process.env.QUICK === '1' ? APKS.slice(0, 4) : APKS)) {
@@ -161,6 +118,15 @@ const appHtml = (await get('/app/')).buf.toString('utf8')
 ok(!siteHtml.includes('安伴家属') && !siteHtml.includes('Anban Family'), '官网首页旧名清零')
 ok(siteHtml.includes('安伴服务') && siteHtml.includes('安伴健康') && siteHtml.includes('安伴管家'), '官网四 App 文案同步')
 ok(siteHtml.includes('身份归属：安伴终端默认以老人本人身份进入') && siteHtml.includes('梁志远'), '官网老人本人身份归属文案保留')
+ok(siteHtml.includes('id="dev-tooling"') && siteHtml.includes('Node / Python 辅助开发与校验')
+  && siteHtml.includes('scripts/node/check-release.mjs') && siteHtml.includes('scripts/python/voice_query_check.py')
+  && siteHtml.includes('scripts/node/lib/check-core.mjs') && siteHtml.includes('scripts/python/common.py'),
+  '官网新增 Node / Python 辅助开发板块并链接仓内脚本路径')
+ok(siteHtml.includes('/shots/dev-tooling-zh.png') && siteHtml.includes('/shots/dev-tooling-en.png')
+  && siteHtml.includes('data-visible-lang="zh"') && siteHtml.includes('data-visible-lang="en"'),
+  '官网展示辅助脚本运行证据截图且中英按语言切换')
+ok((await get('/shared/i18n.js')).buf.toString('utf8').includes('data-visible-lang'),
+  '共享 i18n 内核支持中英显式显隐切换')
 const h5Bundle = (appHtml.match(/\/app\/assets\/index-[^"']+\.js/) || [])[0]
 ok(!!h5Bundle, 'H5 构建产物包含主脚本')
 if (h5Bundle) {
@@ -284,6 +250,6 @@ ok(notes.status === 200 && JSON.stringify(notesJ?.data || []).includes('血氧')
   '异常上报触发家属站内通知记录')
 
 lines.push('')
-lines.push(`结论: PASS — ${passed} 项公网复测全部通过。`)
+lines.push(`结论: PASS — ${checker.passed} 项公网复测全部通过。`)
 lines.push('说明: 不含令牌、Cookie、验证码或任何真实个人信息。')
 writeFileSync(resolve(REPO, 'docs/final-release-public-evidence.txt'), lines.join('\n') + '\n', 'utf8')

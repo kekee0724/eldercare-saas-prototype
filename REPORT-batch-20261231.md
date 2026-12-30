@@ -67,8 +67,8 @@
 
 ## 9. 公网复测与证据
 
-- `node deploy/verify-final-release.mjs` → **200 / 200 PASS**，脱敏证据 `docs/final-release-public-evidence.txt`（不含令牌、Cookie、验证码）。
-- 覆盖：`/`、`/app/`、`/admin/`、`/iot/`、`/robot/`、`/download/`、`/api/system/health` 全 200；四 appKey `latest` 与 `history` 字段完整、历史数真实、旧别名兼容、分段比较、未知 404、非法版本 400；10 个 APK 直链字节数与 SHA-256 与本地、下载页三方一致；下载页旧名主区清零、中英 100 组、debug 门控；四图标哈希互异；手机号预绑定登录、refresh 轮换与旧 refresh 作废、长辈越权上报 403、多指标上报/缓存/历史/语音同值、异常告警家属通知、血压基线 138/86 不覆盖。
+- `node deploy/verify-final-release.mjs` → **206 / 206 PASS**（含追加 Node/Python 辅助开发板块 6 项校验），脱敏证据 `docs/final-release-public-evidence.txt`（不含令牌、Cookie、验证码）。
+- 覆盖：`/`、`/app/`、`/admin/`、`/iot/`、`/robot/`、`/download/`、`/api/system/health`、`/site.css`、`/shots/dev-tooling-{zh,en}.png` 全 200；四 appKey `latest` 与 `history` 字段完整、历史数真实、旧别名兼容、分段比较、未知 404、非法版本 400；10 个 APK 直链字节数与 SHA-256 与本地、下载页三方一致；下载页旧名主区清零、中英 100 组、debug 门控；四图标哈希互异；官网辅助开发板块脚本路径链接、中英显隐与 i18n 内核查验；手机号预绑定登录、refresh 轮换与旧 refresh 作废、长辈越权上报 403、多指标上报/缓存/历史/语音同值、异常告警家属通知、血压基线 138/86 不覆盖。
 
 ## 10. 截图清单（`docs/screenshots/batch-20261231/`）
 
@@ -81,6 +81,8 @@
 | `05-h5-home.png` | H5 首页（真接口登录，梁秀兰 138/86、安伴服务品牌） | 公网实拍 |
 | `06-four-app-icons-rendered.png` | 四 App Gemini 定版图标对照 | 渲染，非实拍；版本来自真接口 |
 | `07-version-api-rendered.png` | 四 appKey 版本接口与下载页同源对照 | 渲染，非实拍；数值来自真接口 |
+| `08-scripts-evidence-zh.png` / `08-scripts-evidence-en.png` | Node / Python 辅助脚本脱敏运行输出摘录（中英各一） | 渲染，非实拍；输出来自真接口实跑 |
+| `09-dev-tooling-section-zh.png` / `09-dev-tooling-section-en.png` | 官网新增 Node / Python 辅助开发板块中英态（含仓内脚本路径链接与证据截图） | 公网实拍 |
 
 ## 11. 双仓提交与推送
 
@@ -93,3 +95,26 @@
 - **安全**：未读取浏览器 Cookie、钥匙串、密码管理器或凭证存储；不打印 key/token/真验证码；管家壳无硬编码凭证。
 - **诚实边界**：模拟测量、演示数据、非医疗诊断；演示验证码来自真实发码接口，正式短信服务商未接通；异常告警仅落家属站内通知，非真实推送；公网 MQTT Broker 仅绑回环。
 - **待小乐真机复测**：本机无 `adb`/模拟器，四 APK 的真机安装、登录过期自动重登、多指标上报与定时开关、更新弹窗/稍后再说 24h/强制更新、管家壳文件上传下载与外链跳转需真机实测；截图均为公网实拍或渲染稿，不冒充真机实拍。
+
+## 13. 追加：官网 Node / Python 辅助开发体现（JD 加分项，单列）
+
+**结论**：仓内 `scripts/` 已落地真实可运行的 Node 与 Python 辅助工具，官网新增「Node / Python 辅助开发与校验」板块并链接仓内脚本路径、展示脱敏运行输出与截图；中英不混排，Node/Python 名称不翻译。诚实定位为辅助校验与联调工具，不冒充主业务系统。
+
+1. **去重整合（不重复造轮子）**
+   - 将 `deploy/verify-final-release.mjs` 的 HTTP、SHA-256、断言与演示身份能力抽到 `scripts/node/lib/check-core.mjs`，`deploy/verify-final-release.mjs` 与 `scripts/node/*.mjs` 共用同一内核；原 200 项全量发布闸行为不变，另增官网板块与证据截图校验。
+   - Python 工具共用 `scripts/python/common.py`，仅用标准库，零第三方依赖。
+2. **Node 脚本（真实可跑）**
+   - `scripts/node/check-release.mjs`：公网健康、四 App `latest/history` 与 `app-versions.json` 一致性、分段数值比较、四 APK 字节数与 SHA-256 三方核对 → **16 项 PASS**（证据 `docs/evidence/scripts-tooling-20261231/node-check-release.txt`）。
+   - `scripts/node/iot-report.mjs`：血氧 97% 上报与最新缓存/历史读回、血压基线 `138/86` 不覆盖 → **4 项 PASS**；`--gateway http://127.0.0.1:18090` 走 IoT 网关 MQTT 桥接分支同样 **4 项 PASS**（证据 `node-iot-report.txt`、`node-iot-report-gateway.txt`）。
+3. **Python 脚本（真实可跑）**
+   - `scripts/python/mock_health_report.py`：血压/血糖（空腹/餐后 mmol/L）/血氧/体温/心率范围校验、Mock 上报、最新缓存与历史读回比对、血压基线保护 → 默认血糖 **4 项 PASS**、血压恢复基线 **4 项 PASS**、网关 MQTT 分支 **4 项 PASS**（证据 `python-mock-report.txt`、`python-mock-report-bp.txt`、`python-mock-report-gateway.txt`）。
+   - `scripts/python/voice_query_check.py`：`/api/voice/asr` 骨架联调诚实返回 `asrAvailable=false`、不伪造识别文本；`/api/voice/query` 血糖与血氧回答与数据库同值且声明来源 → **8 项 PASS**（证据 `python-voice-check.txt`）。
+4. **官网板块与中英不混排**
+   - `deploy/www/site/index.html` 新增 `#dev-tooling` 板块与导航「辅助开发 / Dev Tooling」，岗位要求对照表新增第 13 行；`deploy/www/shared/i18n.js` 增加 `data-visible-lang` 按语言显隐，证据截图与输出摘录中英各一套，Node/Python 名称与脚本路径保持原样不翻译。
+   - 证据截图 `deploy/www/site/shots/dev-tooling-{zh,en}.png` 由脚本运行输出渲染生成；截图 `docs/screenshots/batch-20261231/09-dev-tooling-section-{zh,en}.png` 为公网页面实拍。
+   - 用法文档 `scripts/README.md` 写明定位、依赖、命令、证据路径与脱敏边界。
+5. **诚实口径与脱敏**
+   - 辅助工具使用 `/api/auth/demo-login` 设备演示身份调用真实接口，避免频繁重跑触发主系统 60 秒 3 次发码限流；手机号预绑定与发码链路由 `deploy/verify-final-release.mjs` 全量覆盖。
+   - 输出不含令牌、验证码、Cookie 或真实个人信息；不读取浏览器 Cookie、钥匙串、密码管理器与凭证存储；模拟测量·演示数据·非医疗诊断。
+   - 默认目标 `https://eldercare.0520888.xyz`，可用 `ELDERCARE_BASE` 切换；Python 默认直连，如需系统代理设 `ELDERCARE_USE_PROXY=1`。
+   - **本地与公网验收**：后端单测复跑 `32/32 PASS`；`deploy/verify-final-release.mjs` 复跑 `206/206 PASS`（含新增官网板块与证据截图校验）；Node 与 Python 辅助脚本逐项实跑全部 PASS，血压基线 `138/86` 未变。

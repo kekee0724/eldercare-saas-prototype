@@ -1,0 +1,27 @@
+Node 辅助校验工具运行证据（脱敏，2026-12-31）
+Base: https://eldercare.0520888.xyz
+定位: 辅助校验工具，复用主系统真实公网接口；不代替 deploy/verify-final-release.mjs 全量发布闸。
+
+--- 1. 公网健康 ---
+[PASS 01] GET /api/system/health → UP | mysql=UP redis=UP
+
+--- 2. 四 App 版本接口 latest / history ---
+[PASS 02] anban latest 2.0.4 与 app-versions.json 一致 | sha256=4b8b3b5a6c0596bd7a26628f18447a0ff0fec9b9b6febcde3d977c7ec35e0289
+[PASS 03] anban history 真实可读 | 4 条
+[PASS 04] health latest 1.1.0 与 app-versions.json 一致 | sha256=bbd6c5137fa07906c8f6804bdb058f3cf2a55e2ce14f13b4f6c678385684271a
+[PASS 05] health history 真实可读 | 2 条
+[PASS 06] service latest 1.0.2 与 app-versions.json 一致 | sha256=997b53cb50db514bf8a75620c32c27a8456137e8734324ffa5ea8ebde724e688
+[PASS 07] service history 真实可读 | 3 条
+[PASS 08] admin latest 1.0.0 与 app-versions.json 一致 | sha256=bf3af8608dc6184b12bc359420b6b60384c67a55d50ca6ca366a81075c8cc627
+[PASS 09] admin history 真实可读 | 1 条
+[PASS 10] 分段数值比较：1.0.2 不误判为高于 1.9.0
+[PASS 11] 未知 appKey → 404
+[PASS 12] 非法版本号 → 400
+
+--- 3. 当前四 APK 直链字节数与 SHA-256 ---
+[PASS 13] anban-2.0.4.apk 远端 / 本地 / 下载页三方一致 | 18738722 bytes sha256=4b8b3b5a6c0596bd7a26628f18447a0ff0fec9b9b6febcde3d977c7ec35e0289
+[PASS 14] anban-health-1.1.0.apk 远端 / 本地 / 下载页三方一致 | 17312755 bytes sha256=bbd6c5137fa07906c8f6804bdb058f3cf2a55e2ce14f13b4f6c678385684271a
+[PASS 15] anban-service-1.0.2.apk 远端 / 本地 / 下载页三方一致 | 1160725 bytes sha256=997b53cb50db514bf8a75620c32c27a8456137e8734324ffa5ea8ebde724e688
+[PASS 16] anban-guanjia-1.0.0.apk 远端 / 本地 / 下载页三方一致 | 2832803 bytes sha256=bf3af8608dc6184b12bc359420b6b60384c67a55d50ca6ca366a81075c8cc627
+
+结论: PASS — 16 项精简校验全部通过（不含令牌/验证码/Cookie）。

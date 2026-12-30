@@ -612,3 +612,4 @@ docker compose up -d --build
 - **安伴管家 WebView 壳**：`android-admin/`（Kotlin + `androidx.activity.ComponentActivity`），加载 `https://eldercare.0520888.xyz/admin/`，仅 eldercare 域内导航、外链系统浏览器、文件上传下载、进度条、失败重试、横竖屏与青绿启动页；不硬编码账号密码。
 - **本地测试**：后端 `MYSQL_PORT=3307 REDIS_PORT=6380 mvn -B test` 32/32 通过；H5 `npm run build:h5` 通过；四个 Android 工程 `testDebugUnitTest :app:assembleDebug` 全绿。
 - **公网复测与证据**：`node deploy/verify-final-release.mjs` 与 `docs/final-release-public-evidence.txt`；截图 `docs/screenshots/batch-20261231/`（公网实拍与渲染图分别标注）；完整报告 `REPORT-batch-20261231.md`。
+- **Node / Python 辅助开发（JD 加分项）**：`scripts/` 下 Node 与 Python 真实可运行辅助工具，与 `deploy/verify-final-release.mjs` 共享 `scripts/node/lib/check-core.mjs` 校验内核；覆盖公网健康、APK SHA-256、版本接口、IoT 模拟上报、ASR/语音联调与数据校验；用法见 `scripts/README.md`，脱敏运行证据见 `docs/evidence/scripts-tooling-20261231/`，官网「Node / Python 辅助开发与校验」板块链接仓内脚本路径并展示截图；辅助工具定位，不冒充主业务系统。

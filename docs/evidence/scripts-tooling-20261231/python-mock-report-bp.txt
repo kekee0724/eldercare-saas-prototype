@@ -1,0 +1,10 @@
+Python 辅助多指标 Mock 上报运行证据（脱敏，2026-12-31）
+Base: https://eldercare.0520888.xyz
+定位: 辅助联调与数据校验工具，复用主系统真实公网接口；模拟测量·演示数据·非医疗诊断。
+
+[PASS 01] POST /api/iot/readings 上报 BLOOD_PRESSURE → 200 | value=138/86
+[PASS 02] 最新缓存读到 BLOOD_PRESSURE = 138/86 | readback=138/86
+[PASS 03] BLOOD_PRESSURE 历史记录可读 | 6 条
+[PASS 04] 血压上报读回与输入一致 | 138/86
+
+结论: PASS — 4 项辅助校验全部通过（不含令牌/验证码/Cookie）。

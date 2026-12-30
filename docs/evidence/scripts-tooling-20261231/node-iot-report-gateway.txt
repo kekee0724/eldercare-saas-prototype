@@ -1,0 +1,10 @@
+Node 辅助 IoT 模拟上报运行证据（脱敏，2026-12-31）
+Base: https://eldercare.0520888.xyz | Gateway: http://127.0.0.1:18090
+定位: 辅助联调工具，模拟演示设备向真实后端上报；模拟测量·演示数据·非医疗诊断。
+
+[PASS 01] POST 网关 /api/device/report → MQTT 桥接成功 | topic=eldercare/device/DEMO-MULTI-001/health
+[PASS 02] 最新缓存读到血氧 97%
+[PASS 03] 历史记录可读到血氧入库数据 | 13 条
+[PASS 04] 血压基线 138/86 未被覆盖
+
+结论: PASS — 4 项 IoT 上报与读回核验通过（不含令牌/验证码/Cookie）。

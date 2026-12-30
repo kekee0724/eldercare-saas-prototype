@@ -1,0 +1,14 @@
+Python 辅助 ASR / 语音查询联调运行证据（脱敏，2026-12-31）
+Base: https://eldercare.0520888.xyz
+定位: 辅助联调与数据校验工具，复用主系统真实公网接口；模拟测量·演示数据·非医疗诊断。
+
+[PASS 01] POST /api/voice/asr 骨架联调：asrAvailable=false，不伪造识别文本 | 当前设备不支持语音识别，可打字输入
+[PASS 02] GET 数据库最新 血糖 值 | glucoseValue=6.2
+[PASS 03] AI 语音查 血糖 与数据库同值且声明来源 | text=帮我查一下最近一次血糖
+[PASS 04] 血糖 语音意图与规则引擎识别正确 | intent=LATEST_BLOOD_GLUCOSE engine=rule-keywords-prototype
+[PASS 05] GET 数据库最新 血氧 值 | spo2=97
+[PASS 06] AI 语音查 血氧 与数据库同值且声明来源 | text=帮我查一下血氧
+[PASS 07] 血氧 语音意图与规则引擎识别正确 | intent=LATEST_BLOOD_OXYGEN engine=rule-keywords-prototype
+[PASS 08] 血压基线 138/86 保持不变
+
+结论: PASS — 8 项辅助校验全部通过（不含令牌/验证码/Cookie）。

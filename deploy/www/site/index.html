@@ -30,6 +30,7 @@
         <a href="#design-prototype" data-i18n data-i18n-zh="设计原型" data-i18n-en="Design & Prototypes">设计原型</a>
         <a href="#requirements" data-i18n data-i18n-zh="岗位要求对照" data-i18n-en="Requirements">岗位要求对照</a>
         <a href="#demo" data-i18n data-i18n-zh="演示入口" data-i18n-en="Live Demo">演示入口</a>
+        <a href="#dev-tooling" data-i18n data-i18n-zh="辅助开发" data-i18n-en="Dev Tooling">辅助开发</a>
       </nav>
       <button class="lang-btn" data-lang-toggle data-i18n data-i18n-zh="切换英文" data-i18n-en="Switch to Chinese">切换英文</button>
     </div>
@@ -389,6 +390,11 @@
                 <td data-i18n data-i18n-zh="多租户 SaaS 登录边界：公开只读机构目录、双演示租户隔离、越权拒绝、手机号验证码与微信登录" data-i18n-en="Multi-tenant SaaS sign-in scope: public read-only directory, two isolated demo tenants, authorization rejection, SMS code and WeChat sign-in">多租户 SaaS 登录边界：公开只读机构目录、双演示租户隔离、越权拒绝、手机号验证码与微信登录</td>
                 <td data-i18n data-i18n-zh="3 类租户类型、4 个演示机构（含停用）；演示验证码固定 246810，存 Redis 带过期、次数与限流；微信登录未接通，仅演示绑定流程预览，生产短信服务商未接入" data-i18n-en="3 tenant types and 4 demo organisations (including a disabled one); demo code 246810 stored in Redis with expiry, attempt and rate limits; WeChat sign-in is not connected (demo binding preview only) and a production SMS provider is not integrated">3 类租户类型、4 个演示机构（含停用）；演示验证码固定 246810，存 Redis 带过期、次数与限流；微信登录未接通，仅演示绑定流程预览，生产短信服务商未接入</td>
               </tr>
+              <tr>
+                <td>13</td>
+                <td data-i18n data-i18n-zh="加分项：Node / Python 辅助开发能力，有真实可运行脚本支撑校验与联调" data-i18n-en="Bonus: Node / Python auxiliary development with real runnable scripts for verification and integration">加分项：Node / Python 辅助开发能力，有真实可运行脚本支撑校验与联调</td>
+                <td data-i18n data-i18n-zh="仓内 scripts/node 与 scripts/python 提供公网健康、APK SHA-256、版本接口、IoT 上报与 ASR/语音查询联调脚本；与 deploy 校验共享内核，运行证据与源码链接见下方板块" data-i18n-en="scripts/node and scripts/python in the repository provide public health, APK SHA-256, version API, IoT reporting and ASR / voice query checks; they share the deploy verification core, with source links and run evidence below">仓内 scripts/node 与 scripts/python 提供公网健康、APK SHA-256、版本接口、IoT 上报与 ASR/语音查询联调脚本；与 deploy 校验共享内核，运行证据与源码链接见下方板块</td>
+              </tr>
             </tbody>
           </table>
         </div>
@@ -450,6 +456,63 @@
         </article>
         <div class="demo-foot card">
           <p data-i18n data-i18n-zh="演示入口：「安伴」老人本人终端输入后台预绑定演示手机号 13800000001，点获取演示验证码即可进入（验证码来自真实演示发码接口，正式短信通道未接通）；「安伴服务」及网页端保留机构选择，演示验证码 246810 仅演示机构可用。管理后台只读账号见项目说明。演示数据每 6 小时自动重置，真实租户隔离不受影响。" data-i18n-en="Demo access: on Anban (senior terminal), enter the pre-bound demo phone 13800000001 and request a demo code from the real demo code endpoint (production SMS is not connected). Anban Service and the web app keep organisation selection; demo code 246810 applies to demo organisations only. The read-only admin account is listed in the project documentation. Demo data resets every 6 hours without affecting real tenants.">演示入口：「安伴」老人本人终端输入后台预绑定演示手机号 13800000001，点获取演示验证码即可进入（验证码来自真实演示发码接口，正式短信通道未接通）；「安伴服务」及网页端保留机构选择，演示验证码 246810 仅演示机构可用。管理后台只读账号见项目说明。演示数据每 6 小时自动重置，真实租户隔离不受影响。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="dev-tooling">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n data-i18n-zh="加分项 · 真实可运行" data-i18n-en="Bonus · Real Runnable Code">加分项 · 真实可运行</span>
+          <h2 data-i18n data-i18n-zh="Node / Python 辅助开发与校验" data-i18n-en="Node / Python Auxiliary Tooling">Node / Python 辅助开发与校验</h2>
+          <p data-i18n data-i18n-zh="仓内 scripts/ 提供真实可运行的 Node 与 Python 辅助工具，用于公网健康、APK SHA-256、版本接口校验与 IoT 模拟上报、ASR/语音联调。辅助工具定位，不冒充主业务系统；与 deploy 校验共享内核、不重复实现，输出脱敏不含凭证。" data-i18n-en="Real runnable Node and Python tools under scripts/ verify public health, APK SHA-256 and version endpoints, and run IoT mock reporting plus ASR / voice integration checks. Auxiliary tooling only, not the main business system; they share the deploy verification core without duplication, and all output is sanitized with no credentials.">仓内 scripts/ 提供真实可运行的 Node 与 Python 辅助工具，用于公网健康、APK SHA-256、版本接口校验与 IoT 模拟上报、ASR/语音联调。辅助工具定位，不冒充主业务系统；与 deploy 校验共享内核、不重复实现，输出脱敏不含凭证。</p>
+        </div>
+        <div class="grid-2 dev-tooling-grid">
+          <article class="card feature">
+            <h3 data-i18n data-i18n-zh="Node 辅助工具" data-i18n-en="Node Auxiliary Tools">Node 辅助工具</h3>
+            <p data-i18n data-i18n-zh="与 deploy/verify-final-release.mjs 共用 scripts/node/lib/check-core.mjs，复用 HTTP、SHA-256 与断言实现，不重复造轮子。" data-i18n-en="Shares scripts/node/lib/check-core.mjs with deploy/verify-final-release.mjs for HTTP, SHA-256 and assertions, with no duplicated logic.">与 deploy/verify-final-release.mjs 共用 scripts/node/lib/check-core.mjs，复用 HTTP、SHA-256 与断言实现，不重复造轮子。</p>
+            <ul class="script-list">
+              <li><a href="https://github.com/kekee0724/eldercare-saas-prototype/blob/main/scripts/node/lib/check-core.mjs" rel="noopener"><code>scripts/node/lib/check-core.mjs</code></a><span data-i18n data-i18n-zh="共享校验内核" data-i18n-en="Shared verification core">共享校验内核</span></li>
+              <li><a href="https://github.com/kekee0724/eldercare-saas-prototype/blob/main/scripts/node/check-release.mjs" rel="noopener"><code>scripts/node/check-release.mjs</code></a><span data-i18n data-i18n-zh="公网健康 / APK SHA / 版本接口" data-i18n-en="Health / APK SHA / version API">公网健康 / APK SHA / 版本接口</span></li>
+              <li><a href="https://github.com/kekee0724/eldercare-saas-prototype/blob/main/scripts/node/iot-report.mjs" rel="noopener"><code>scripts/node/iot-report.mjs</code></a><span data-i18n data-i18n-zh="IoT 模拟上报与读回" data-i18n-en="IoT mock report & readback">IoT 模拟上报与读回</span></li>
+            </ul>
+            <p class="cmd"><code>node scripts/node/check-release.mjs</code></p>
+          </article>
+          <article class="card feature">
+            <h3 data-i18n data-i18n-zh="Python 辅助工具" data-i18n-en="Python Auxiliary Tools">Python 辅助工具</h3>
+            <p data-i18n data-i18n-zh="仅用标准库，支持血压、血糖、血氧、体温、心率范围校验与上报读回；ASR 骨架联调诚实返回不可用，不伪造识别文本。" data-i18n-en="Standard library only; validates and reports BP, glucose, SpO2, temperature and heart rate with readback checks. The ASR skeleton check honestly reports unavailability without fabricating transcripts.">仅用标准库，支持血压、血糖、血氧、体温、心率范围校验与上报读回；ASR 骨架联调诚实返回不可用，不伪造识别文本。</p>
+            <ul class="script-list">
+              <li><a href="https://github.com/kekee0724/eldercare-saas-prototype/blob/main/scripts/python/common.py" rel="noopener"><code>scripts/python/common.py</code></a><span data-i18n data-i18n-zh="共享接口与校验工具" data-i18n-en="Shared client & validators">共享接口与校验工具</span></li>
+              <li><a href="https://github.com/kekee0724/eldercare-saas-prototype/blob/main/scripts/python/mock_health_report.py" rel="noopener"><code>scripts/python/mock_health_report.py</code></a><span data-i18n data-i18n-zh="多指标模拟上报与数据校验" data-i18n-en="Multi-metric mock report & validation">多指标模拟上报与数据校验</span></li>
+              <li><a href="https://github.com/kekee0724/eldercare-saas-prototype/blob/main/scripts/python/voice_query_check.py" rel="noopener"><code>scripts/python/voice_query_check.py</code></a><span data-i18n data-i18n-zh="ASR 与语音查询联调" data-i18n-en="ASR & voice query integration">ASR 与语音查询联调</span></li>
+            </ul>
+            <p class="cmd"><code>python3 scripts/python/voice_query_check.py</code></p>
+          </article>
+        </div>
+        <div class="dev-evidence card">
+          <h3 data-i18n data-i18n-zh="运行证据与脱敏输出" data-i18n-en="Run Evidence & Sanitized Output">运行证据与脱敏输出</h3>
+          <p data-i18n data-i18n-zh="以下为运行结果摘录与截图，原始脱敏输出保存在 docs/evidence/scripts-tooling-20261231/，用法见 scripts/README.md；模拟测量·演示数据·非医疗诊断。" data-i18n-en="Excerpts and screenshots below; full sanitized outputs live in docs/evidence/scripts-tooling-20261231/ and usage is in scripts/README.md. Simulated measurement, demo data, not medical diagnosis.">以下为运行结果摘录与截图，原始脱敏输出保存在 docs/evidence/scripts-tooling-20261231/，用法见 scripts/README.md；模拟测量·演示数据·非医疗诊断。</p>
+          <div class="dev-ev-shot">
+            <img data-visible-lang="zh" src="/shots/dev-tooling-zh.png" alt="Node 与 Python 辅助脚本脱敏运行输出截图">
+            <img data-visible-lang="en" src="/shots/dev-tooling-en.png" alt="Sanitized Node and Python auxiliary script output">
+          </div>
+          <pre class="ev-pre" data-visible-lang="zh">[PASS 01] GET /api/system/health → UP | mysql=UP redis=UP
+[PASS 13] anban-2.0.4.apk 远端 / 本地 / 下载页三方一致
+[PASS 16] anban-guanjia-1.0.0.apk 远端 / 本地 / 下载页三方一致
+结论: PASS — 16 项精简校验全部通过
+[PASS 01] POST /api/iot/readings 上报血氧 97% → 200
+[PASS 01] POST /api/voice/asr 骨架联调：asrAvailable=false，不伪造识别文本
+[PASS 03] AI 语音查 血糖 与数据库同值且声明来源
+结论: PASS — 8 项 ASR 与语音查询校验通过</pre>
+          <pre class="ev-pre" data-visible-lang="en">[PASS 01] GET /api/system/health -&gt; UP | mysql=UP redis=UP
+[PASS 13] anban-2.0.4.apk remote / local / download page match
+[PASS 16] anban-guanjia-1.0.0.apk remote / local / download page match
+Result: PASS - 16 lightweight checks passed
+[PASS 01] POST /api/iot/readings SpO2 97% -&gt; 200
+[PASS 01] POST /api/voice/asr skeleton check: asrAvailable=false, no fabricated transcript
+[PASS 03] Voice glucose lookup matches DB value with source disclaimer
+Result: PASS - 8 ASR and voice query checks passed</pre>
+          <p class="ev-note" data-i18n data-i18n-zh="上表为本地化摘录；原始运行输出见仓内证据路径。" data-i18n-en="Localized excerpts above; raw sanitized outputs are in the repository evidence path.">上表为本地化摘录；原始运行输出见仓内证据路径。</p>
         </div>
       </div>
     </section>
