@@ -1,5 +1,7 @@
 # 模拟血压计安卓 App 验收报告（2026-12-30）
 
+> **终版口径提示**：第 3–7 节为首轮（22:10）阶段快照，其中 APK 哈希、单测数、写入链路与下载页状态已在后续第 10–14 节迭代更新；**最终状态以第 10–14 节及第 15 节「终版总览与交付清单」为准**，章节编号保持不变以便与 README 交叉引用一致。
+
 ## 1. 结论与执行顺序
 
 按排队要求，先核对前序「安伴换名/图标 + Android 语音修复 + 定版发布」已全部完成并收尾：`4beae9d` 已同步 GitHub `origin/main` 与 Gitee `gitee/main`；随后启动本项。
@@ -196,3 +198,127 @@
 - **静态验收**：`deploy/verify-bp-screenshots.mjs` **52/52 PASS**，脱敏证据 `docs/bp-screenshots-evidence.txt`（`2026-12-30T14:56:05.313Z`）：7 张 PNG 与尺寸、清单实拍/渲染逐行标注、无模拟器声明、图标未定版、医疗边界、副本哈希、镜像目录 `~/workspace/eldercare/screenshots/bp-simulator-20261230/` 同步、3 份可编辑预览稿与 4 份生成脚本齐备。
 - **诚实边界**：App 界面图均为视觉令牌渲染，未运行 Android 模拟器或真机；真机动画、TTS、失败重试与定时自动上报仍需小乐实测。倒计时屏 `152/96/88` 为预设演示输入，非真实袖带测量；面试主链路 `#1` 最新血压仍为 `138/86`。
 - **红线与积分**：保持 `Hy4.1 flash new 0.03x`，未切更高费率、未加码、未绑卡、未触发 429 频控；**本会话界面显示的已消耗积分工具侧无法读取，不作臆测，请小乐在界面核对**。未读取 Cookie、钥匙串、密码管理器或任何凭证存储；公网部署零改动，安伴机器人 `2.0.1` APK 与图标未替换。
+
+## 15. 第 7) 条终版总览与交付清单（2026-12-30 22:58）
+
+本节按第 7) 条把全项交付收拢为单一终版索引；**工程/APK/测试/上报/部署最终状态以本节与第 10–14 节为准**，第 3–7 节仅作首轮阶段记录。开始前 `git status` 核对基线 `9329b7c`，两个既有未跟踪 `.miora` 文件未提交、未删除、未修改。
+
+### 15.1 做了什么（第 1)–7) 条逐条结论）
+
+| 条目 | 交付结论 | 详节 |
+|---|---|---|
+| 1) 独立新 App | 新建独立 Gradle 工程，包名与安伴机器人 App 区分，Kotlin + Compose + Material3、适老大字；图标出 A/B/C 预览待确认、不擅自定版 | 第 9 节 |
+| 2) 界面与交互 | 滑块 + ±2 步进 + 数字输入与精确范围校验；公网老人/设备目录 + 内置兜底并标注；4 组预设；两段充气/放气倒计时（可取消、防重复点击）；一键上报；定时自动上报（默认关、1/5/15 分钟） | 第 10 节 |
+| 3) 上报真实交互 | 先心跳再上报双模式（MQTT 网关默认 / HTTP 直连可选），成功回读最新血压与 AI 语音，告警状态与医疗边界，失败保留填写可重试 | 第 11 节 |
+| 4) 下载页与官网入口 | `/download/#bp-simulator` 新增独立 APK 卡，官网 `#demo` 同步加链接；Nginx 精确区分两个 APK；安伴机器人 2.0.1 APK 与图标未替换 | 第 12 节 |
+| 5) 本地测试绿再部署 | App `testDebugUnitTest` 11/11、`assembleDebug` 绿；官网/下载页静态 28/28；公网入口 200 与真实上报回读 28/28，验证后恢复演示基线 | 第 13 节 |
+| 6) 截图预览归档 | `docs/screenshots/bp-simulator-20261230/` 7 张 PNG + 逐张实拍/渲染标注清单，静态验收 52/52 PASS | 第 14 节 |
+| 7) 终版报告 | 本文件汇总全文证据、双仓核对、积分、卡点与待确认事项 | 本节 |
+
+### 15.2 工程路径、包名、版本与红线
+
+- **工程路径**：`android-bp-simulator/`（独立 Gradle + Kotlin + Compose 工程，未改动 `android-robot/`、后端与部署代码）。
+- **包名**：`com.eldercare.bpsimulator`（安伴机器人 App 为 `com.eldercare.robot`，两者可同时安装）。
+- **应用名 / 版本**：「安伴模拟血压计」，`versionName=1.0.0`、`versionCode=1`、`minSdk=26`、`targetSdk=35`；仅 `INTERNET`、`ACCESS_NETWORK_STATE` 权限。
+- **技术栈**：Kotlin 2.0.21、Gradle 8.7.3、Jetpack Compose BOM 2024.12.01、Material3、Retrofit/OkHttp，与现有 `android-robot` 对齐。
+- **图标**：当前工程 mipmap 为方案 B 预览实现，**待小乐确认、未定版**；安伴机器人 App `2.0.1` APK 与定版图标哈希未变。
+
+### 15.3 接口链路（MQTT / HTTP 诚实口径）
+
+默认公网 `https://eldercare.0520888.xyz`，演示令牌经 `POST /api/auth/demo-login` 获取且**仅存内存**（401 自动刷新一次，不落盘、不读凭证存储）。
+
+1. **目录**：`GET /api/users`（过滤 `role=ELDER`）+ `GET /api/iot/devices`；失败或空时内置 `#1 梁秀兰`、`#4 郑瑞昌` 与 `BP-DEMO-001`/`BP-DEMO-002` 兜底，并界面显式标注来源。
+2. **MQTT 模式（默认·网关）**：`POST /iot-api/device/heartbeat`（`online=true`）→ `POST /iot-api/device/report`（`protocol=MQTT`）。网关将读数交给服务端发布到回环主题 `eldercare/device/BP-DEMO-002/blood-pressure`，服务端订阅端入库 `source=IOT:MQTT:BP-DEMO-002` 并落家属站内通知。**公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP，App 从未建立任何 MQTT TCP 连接**。
+3. **HTTP 模式（直连）**：后端已有直连 HTTP 接口，走 `POST /api/iot/heartbeat` → `POST /api/iot/readings`（`source=IOT:HTTP:BP-DEMO-002`）。两模式最终写入同一演示库，差异仅在是否经服务端 MQTT 主题。
+4. **回读与 AI 语音**：`GET /api/health/elder/{id}/latest-blood-pressure` 与 `POST /api/voice/query` 比对刚上报数值；AI 回答卡显式含「AI 回答」与「AI 生成说明：」。回读不一致时诚实提示，不误报成功。
+
+### 15.4 本地测试与验收汇总
+
+| 门禁 | 命令 / 脚本 | 结果 | 证据 |
+|---|---|---|---|
+| App 单测 + Debug 构建 | `export ANDROID_HOME=/Users/xiaole/eldercare-saas-prototype/.runtime/android-sdk && ./gradlew testDebugUnitTest assembleDebug` | **BUILD SUCCESSFUL**，JUnit **11/11**（0 失败/0 跳过） | `android-bp-simulator/app/build/test-results/testDebugUnitTest/` |
+| 功能硬验收（源码 + 公网 + 写链路） | `node deploy/verify-bp-simulator.mjs` | **47/47 PASS** | `docs/bp-simulator-acceptance-evidence.txt` |
+| 官网 / 下载页静态门禁 | `node deploy/verify-bp-static-gate.mjs` | **28/28 PASS** | `docs/bp-static-gate-evidence.txt` |
+| 下载页独立卡与官网入口公网验收 | `node deploy/verify-bp-download-live.mjs` | **32/32 PASS** | `docs/bp-download-public-evidence.txt` |
+| 部署后最终门禁与基线恢复 | `node deploy/verify-bp-final-gate.mjs` | **28/28 PASS** | `docs/bp-final-gate-evidence.txt` |
+| 截图目录与标注验收 | `node deploy/verify-bp-screenshots.mjs` | **52/52 PASS** | `docs/bp-screenshots-evidence.txt` |
+| 后端 | `backend/` 自上次 `mvn -B test` **28/28**（`2db75eb`）以来零改动 | 未重跑集成测试（该套件会写演示库、删 #1/#4 缓存，见 15.10） | `git diff --stat 2db75eb..HEAD -- backend/` 为空 |
+
+所有证据文件均为脱敏文本，演示令牌仅存内存，不含令牌、地址、端口、账号密码或个人敏感信息。
+
+### 15.5 部署公网复测证据
+
+- **入口 200**：`/`、`/app/`、`/robot/`、`/download/`、`/iot/`、`/admin/`、`/api/system/health`；`/download/anban-bp-simulator-1.0.0.apk` 200（`Content-Disposition: attachment; filename="anban-bp-simulator-1.0.0.apk"`）。
+- **真实上报回读**：按 App 同款网关链路对演示老人 `#4` / `BP-DEMO-002` 上报 `136/84/76`，最新血压与 `/api/voice/query` 均读到 `136/84`（含「AI 生成说明：」）；随后回写 `152/96/88` 恢复基线，语音恢复「152 比 96」；面试主链路 `#1` 始终 `138/86`。
+- **数据影响**：验证向 `#4` 新增 2 条演示健康记录（验证 1 条 + 恢复 1 条），恢复的偏高值另落 1 条家属站内通知；最新血压与语音读数已恢复验证前值，演示数据每 6 小时自动重置，真实租户不受影响。
+- **部署边界**：Nginx 仍仅监听 `127.0.0.1:18088`，`nginx -t` 与平滑 reload 通过；后端 launchd 保活、CF Tunnel、MySQL/Redis/MQTT 回环绑定与 18830 端口均未改动。
+
+### 15.6 APK 大小、SHA-256 与下载链接
+
+| 包 | 版本 / 大小 | SHA-256 | 下载链接 |
+|---|---|---|---|
+| 模拟血压计（新增独立卡） | `1.0.0` / versionCode 1 / 17,399,836 字节（16.59 MB） | `e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172` | `https://eldercare.0520888.xyz/download/anban-bp-simulator-1.0.0.apk`（卡片页 `https://eldercare.0520888.xyz/download/#bp-simulator`） |
+| 安伴机器人 App（红线未变，本轮未替换） | `2.0.1` / versionCode 3 / 18,732,654 字节 | `cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923` | `https://eldercare.0520888.xyz/download/anban-2.0.1.apk` |
+| 安伴图标（红线未变，本轮未替换） | `anban-icon.png` | `28be192259654234edb6cba5c9c35a0ba110646681f144186b2b7877c785832c` | `https://eldercare.0520888.xyz/download/anban-icon.png` |
+
+源 APK `android-bp-simulator/app/build/outputs/apk/debug/app-debug.apk`、仓内副本 `deploy/download/anban-bp-simulator-1.0.0.apk` 与公网下载文件三者 SHA-256 完全一致。
+
+### 15.7 截图清单
+
+归档目录 `docs/screenshots/bp-simulator-20261230/`，逐张标注见该目录 `README.md`；同步镜像 `~/workspace/eldercare/screenshots/bp-simulator-20261230/`：
+
+| 文件 | 标注 |
+|---|---|
+| `01-main-sliders-presets.png`（主界面：滑块/预设/步进/目录/开关） | 渲染（Compose/Material3 视觉令牌，非模拟器实拍，图标待确认） |
+| `02-inflating-countdown.png`（第一段充气加压 3 秒） | 渲染（非模拟器实拍，图标待确认） |
+| `03-deflating-countdown.png`（第二段放气测量 2 秒） | 渲染（非模拟器实拍，图标待确认） |
+| `04-report-success-result.png`（上报成功 + 回读 + AI 回答） | 渲染 + 真接口联调（非模拟器实拍，图标待确认） |
+| `05-download-bp-card.png`（下载页新增独立卡） | **公网实拍**（真实线上页面） |
+| `06-site-demo-entry.png`（官网演示入口新链接） | **公网实拍**（真实线上页面） |
+| `07-icon-preview.png`（图标 A/B/C 方案） | **渲染 · 待确认 · 未定版** |
+
+可编辑稿：`docs/bp-simulator-preview.html`、`docs/bp-simulator-countdown-preview.html`、`docs/bp-simulator-icon-preview.html`；生成脚本见 `deploy/capture-bp-simulator-preview.mjs`、`deploy/capture-bp-countdown-preview.mjs`、`deploy/capture-bp-download-card.mjs`、`deploy/render-bp-simulator-icon-preview.mjs`。
+
+### 15.8 双仓 commit hash 与 `ls-remote` 核对
+
+本地 `commit` 后批量 `push origin main` 与 `push gitee main`，不逐文件 API 提交；本项提交链如下：
+
+| 阶段 | commit | 说明 |
+|---|---|---|
+| 基线 | `4beae9d` | 前序安伴定版发布收尾 |
+| 首轮 App | `61ed295` | 独立工程 `android-bp-simulator/` 首版 |
+| 补齐验收 | `b767c23` | 功能硬验收 30/30 与渲染截图 |
+| 图标预览 | `a4a83f0` | A/B/C 图标预览，标注待确认 |
+| 第 2) 条 | `500361a` | 范围/步进/公网目录/定时自动上报 |
+| 第 3) 条 | `8447e0a` | 双模式先心跳再上报与回读 |
+| 第 4) 条 | `d85bca8` | 下载页独立卡、官网入口、Nginx 精确路由 |
+| 第 5) 条 | `071a799` | 本地静态门禁与最终门禁（含基线恢复） |
+| 第 6) 条 | `9329b7c` | 截图归档与实拍/渲染标注 |
+
+核对命令：`git rev-parse HEAD`、`git ls-remote origin refs/heads/main`、`git ls-remote gitee refs/heads/main`。截至第 6) 条提交后三者一致为 `9329b7c541ac5ebbbc52de17cb2d90b0fbe0101f`；**第 15 节收尾提交后再次执行上述三条命令核对三处 HEAD 一致**，最终 hash 与核对结果见对话收尾汇报。`git status` 始终仅显示两个既有未跟踪 `.miora` 文件，未提交、未删除、未修改。
+
+### 15.9 积分消耗与红线
+
+| 项目 | 情况 |
+|---|---|
+| 模型与费率 | 保持 `Hy4.1 flash new 0.03x`，未切换更高费率、未自行加码、未绑卡、未发起额外付费生成 |
+| 频控 / 上限 | 本项（第 1)–7) 条）执行期间**未触发 429 频控或上限提示**；如出现将立即停下在对话中报告 |
+| 本会话界面显示的已消耗积分 | **工具侧无法读取会话界面显示的积分数值，不作臆测，请小乐在界面核对**；小乐已批准今日额外 +100 积分；本节不声称任何具体已消耗数字 |
+| 凭证边界 | 未读取浏览器 Cookie、钥匙串、密码管理器或任何凭证存储；App 演示令牌仅存内存 |
+| 提交方式 | 本地 `commit` 后批量 `push origin main` 与 `push gitee main` |
+
+### 15.10 卡点、处理与诚实边界
+
+1. **无 Android 模拟器 / 真机**：`adb not found`、`NO_DEVICES`。处理方式：以 Compose/Material3 视觉令牌渲染预览并逐张标注「非模拟器实拍」，主界面/结果屏配合公网真实接口联调，倒计时屏只读公网目录零写操作；**真机动画、TTS 播报、失败重试与定时自动上报仍需小乐实测**。
+2. **后端集成测试会写演示库**：`ElderCareIntegrationTest` 含 `UPDATE care_task`、`UPDATE service_order` 与删除 #1/#4 最新血压 Redis 缓存。处理方式：后端自上次 `mvn -B test` 28/28 以来零改动，故本轮不重跑，避免破坏面试前基线；非跳过测试，理由已公开。
+3. **Nginx 原正则对所有 APK 强制下载名 `anban-2.0.1.apk`**：改为两个精确 location 分别设置 `Content-Disposition`，其余 `.apk` 返回 404；已同步运行态并 `nginx -t`/reload。
+4. **界面截图早期裁切/空白**：调整视口至 500px 与 1320/1800px，等待图片加载、API 数据卡片与事件绑定后重截；归档副本与源图哈希一致。
+5. **写链路验证改变演示库**：仅对演示老人 `#4` / `BP-DEMO-002` 上报并恢复验证前值 `152/96/88`，面试主链路 `#1` 始终 `138/86`；仍新增 2 条演示健康记录与 1 条家属站内通知，演示数据每 6 小时自动重置。
+6. **技术口径边界**：公网 MQTT Broker 只绑回环，手机仅经 HTTPS 调用网关接口，不直连 MQTT TCP；「模拟血压计」为虚构演示设备，充气/放气动画为手机端模拟，告警仅落站内通知记录，非真实推送，非医疗诊断依据；定时自动上报默认关闭，开启后会持续写入演示库。
+7. **积分读取边界**：工具侧无法读取会话界面显示的已消耗积分，不臆测数值，需小乐在界面核对。
+
+### 15.11 待小乐确认
+
+1. **图标预览（主要待确认项）**：`docs/bp-simulator-icon-preview.html` 与 `docs/screenshots/bp-simulator-20261230/07-icon-preview.png` 的 A/B/C 三方案（A 字形+血压计识别条推荐、B 安伴字形原标即当前工程预览实现、C 字形+血压徽章）。**确认前不宣称定版，不替换安伴 2.0.1 下载页图标与官网 favicon**；选定后再重生成 mipmap 并复验构建与 APK 哈希。
+2. **是否打包正式签名版**：当前为 Debug APK；如需正式签名包或更新安伴 2.0.1，请明确批准。
+3. **真机实测**：安装 `/download/anban-bp-simulator-1.0.0.apk`，按第 7 节依次演示「正常 128/82/72」与「偏高 152/96/88」，核对动画、TTS、上报回读、告警通知、失败重试与定时开关。
