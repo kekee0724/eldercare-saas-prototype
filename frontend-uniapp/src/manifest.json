@@ -1,9 +1,9 @@
 {
   "name": "安伴家属",
   "appid": "__UNI__ELDERCARE",
-  "description": "安伴家属（Anban Family）：智慧养老 JD 原型，uni-app 一套代码覆盖微信小程序、支付宝小程序与 H5；Android 应用名「安伴家属」，英文名 Anban Family，图标为青绿底白色「安家」横排屋檐字形",
-  "versionName": "1.0.0",
-  "versionCode": "100",
+  "description": "安伴家属（Anban Family）：智慧养老 JD 原型，uni-app 一套代码覆盖微信小程序、支付宝小程序与 H5；Android 应用名「安伴家属」，英文名 Anban Family，图标为青绿底白色屋檐与双人家庭字形（Gemini 定版）",
+  "versionName": "1.0.1",
+  "versionCode": "101",
   "transformPx": false,
   "vueVersion": "3",
   "mp-weixin": {

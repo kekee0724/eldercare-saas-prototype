@@ -119,3 +119,12 @@
 - **重打包与核验**：重新 `bash deploy/build-uniapp-apk.sh`（`assembleDebug` 33 tasks 成功），产出 `1,315,540` 字节（1.25 MB），SHA-256 `33741fcbee28897303b52685c9a4a3d50e2650e47aabcdceeb6b298476602fd5`。`aapt2 dump badging` 确认 `package=com.eldercare.uniapp versionCode='1' versionName='1.0.0'`、`application-label:'安伴家属'`、`application-label-en:'Anban Family'`；APK 内 `res/mipmap-xxxhdpi-v4/ic_launcher.png` 哈希与「安家」192 PNG 一致；`apksigner` v2 签名有效；内置页面接口基址仍为 `https://eldercare.0520888.xyz/api`。
 - **下载页与部署**：`deploy/download/index.html` 两个版本卡片各自显示独立图标并标注名称（含英文名）、图标形态、版本、大小、SHA-256、构建方式与区别；模拟血压计 / 安伴血压演示链路卡片完整保留；文件名 `eldercare-uniapp-1.0.0.apk` 沿用既有下载链接以避免旧链接失效，内容已按定名重打包。官网演示入口文案与 README 同步。
 - **公网复测**：`node deploy/verify-final-release.mjs` 71/71 PASS，四个 APK 直链字节数与 SHA-256 三方一致，公网 `/download/anban-family-icon.png` 与本地「安家」192 PNG 一致且与「安伴」图标哈希不同。
+
+## 11. Gemini 定版图标替换与版本递增至 1.0.1（2026-12-31）
+
+- 小乐将三张 Gemini 定版图标传至 Mac，本轮核对发现仓库第 10 节的原创 SVG「安家」派生图（192 PNG `922f20a6...`）**不是定版 Gemini 图**，按「只核对名称图标是否为定版 Gemini 图，不是就换」执行替换。
+- 定版原图入仓：`docs/design/anban-family-icon-gemini.jpg`（SHA-256 `26d0f33c259e216b4c2f470e97699217e9a9a2a2cd2f616a7366d23702e00d3c`，青绿底白色屋檐与双人家庭字形）；另入仓 `anban-guanjia-icon-gemini.jpg`（`a7042d73...`）与 `anban-health-icon-gemini.jpg`（`d820b7ec...`，与既有血压计图同图）备查，按本轮口径未打包安伴管家。
+- `deploy/render-anban-family-icon.mjs` 改为以 Gemini 定版 JPG 为输入派生 1024/512/192、下载页展示图、各密度 mipmap 与自适应前景；192 展示图 SHA-256 `51dedcc2c4006e05ab89b57180acc23d4c4107476ad617c4cd0c4dceaa307435`，与安伴原生版图标 `1e35e2b4...` 明确区分，也不同于旧「安家」SVG 派生图。
+- 名称与中英同步：`values/strings.xml` 保持「安伴家属」、`values-en/strings.xml` 保持 `Anban Family`、`AndroidManifest.xml` 保持 `@string/app_name`；`frontend-uniapp/src/manifest.json` 描述更新为 Gemini 定版屋檐双人家庭字形；下载页图标文案中英同步。
+- 版本递增与重打包：`versionName 1.0.0 → 1.0.1`、`versionCode 1 → 2`（H5 manifest 100 → 101），`eldercare-uniapp-1.0.1.apk` 为 1,158,829 字节，SHA-256 `462d0843a0a8b3176d3d2f1fe5c7e7cf280a20cb3c03c114f74067122e8ab2d7`；`aapt2` 核验 label `安伴家属` / `Anban Family`，APK 内 xxxhdpi 图标哈希与 Gemini 派生一致。历史 `1.0.0` 字节与页面哈希不变并保留直链。
+- 同步更新 `deploy/nginx.conf` 精确 APK 路由、`deploy/sync-www.sh`、`deploy/verify-final-release.mjs` 与 `deploy/build-uniapp-apk.sh`（过期 hash 文件移入临时备份而非批量删除）。公网复测结果与双仓提交见 `REPORT-identity-bind-20261230.md`。

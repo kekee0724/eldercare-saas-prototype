@@ -93,10 +93,16 @@ fun AppNavigation(
             )
         }
         composable("health") {
-            HealthScreen(onBack = { navController.popBackStack() })
+            HealthScreen(
+                onBack = { navController.popBackStack() },
+                elderName = session?.elderName.orEmpty().ifBlank { "演示长辈" },
+            )
         }
         composable("voice") {
-            VoiceScreen(onBack = { navController.popBackStack() })
+            VoiceScreen(
+                onBack = { navController.popBackStack() },
+                elderName = session?.elderName.orEmpty().ifBlank { "演示长辈" },
+            )
         }
     }
 }

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { getSession, clearSession } from '../api/session'
-import { locale } from '../i18n'
+import { getSession, clearSession, getTenantUsers } from '../api/session'
+import { locale, mapValue } from '../i18n'
 
 const session = ref(getSession())
+const users = ref(getTenantUsers())
 
 function switchTenant() {
   uni.showModal({
@@ -26,12 +27,12 @@ function switchTenant() {
 <template>
   <view v-if="session" class="identity-bar">
     <view class="identity-row">
-      <text class="identity-org">{{ session.displayName }}</text>
+      <text class="identity-org">{{ mapValue('names', users.elderName) || session.displayName }}</text>
       <text class="demo-pill">{{ locale === 'zh' ? '演示' : 'Demo' }}</text>
     </view>
     <view class="identity-row sub">
-      <text class="identity-meta">{{ locale === 'zh' ? '当前角色：' : 'Role: ' }}{{ session.roleLabel }}</text>
-      <text class="identity-meta">{{ locale === 'zh' ? '演示数据' : 'Demo data' }}</text>
+      <text class="identity-meta">{{ locale === 'zh' ? '所属机构：' : 'Organisation: ' }}{{ mapValue('addresses', session.displayName) }}</text>
+      <text class="identity-meta">{{ locale === 'zh' ? '老人本人数据' : 'Senior-owned data' }}</text>
       <text class="identity-switch" @click="switchTenant">{{ locale === 'zh' ? '切换机构 ›' : 'Switch ›' }}</text>
     </view>
   </view>

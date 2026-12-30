@@ -23,6 +23,9 @@ interface ApiService {
     @POST("api/auth/phone-login")
     suspend fun phoneLogin(@Body request: PhoneLoginRequest): ApiEnvelope<PhoneLoginData>
 
+    @POST("api/auth/elder-login")
+    suspend fun elderLogin(@Body request: ElderLoginRequest): ApiEnvelope<PhoneLoginData>
+
     @GET("api/auth/me")
     suspend fun me(): ApiEnvelope<MeData>
 

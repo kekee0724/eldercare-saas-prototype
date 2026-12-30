@@ -96,6 +96,12 @@ data class PhoneLoginRequest(
     val code: String,
 )
 
+data class ElderLoginRequest(
+    val tenantId: String,
+    val phone: String,
+    val code: String,
+)
+
 data class PhoneLoginData(
     val accessToken: String? = null,
     val refreshToken: String? = null,
@@ -108,6 +114,11 @@ data class PhoneLoginData(
     val communityLabel: String? = null,
     val displayName: String? = null,
     val demo: Boolean = false,
+    val identity: String? = null,
+    val elderUserId: Long? = null,
+    val elderName: String? = null,
+    val familyUserId: Long? = null,
+    val familyName: String? = null,
 )
 
 data class MeData(
@@ -119,6 +130,10 @@ data class MeData(
     val isDemo: Boolean = false,
     val username: String? = null,
     val role: String? = null,
+    val elderUserId: Long? = null,
+    val elderName: String? = null,
+    val familyUserId: Long? = null,
+    val familyName: String? = null,
 )
 
 data class WechatStatusData(

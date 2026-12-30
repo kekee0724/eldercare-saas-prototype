@@ -2,6 +2,9 @@ package com.eldercare.controller;
 
 import com.eldercare.common.ApiResponse;
 import com.eldercare.dto.RequestDtos;
+import com.eldercare.security.AuthService;
+import com.eldercare.security.Principal;
+import com.eldercare.security.SecurityContext;
 import com.eldercare.service.VoiceAsrService;
 import com.eldercare.service.VoiceIntentService;
 import jakarta.validation.Valid;
@@ -19,10 +22,23 @@ public class VoiceController {
 
     private final VoiceIntentService voiceIntentService;
     private final VoiceAsrService voiceAsrService;
+    private final AuthService authService;
 
-    public VoiceController(VoiceIntentService voiceIntentService, VoiceAsrService voiceAsrService) {
+    public VoiceController(VoiceIntentService voiceIntentService, VoiceAsrService voiceAsrService,
+                           AuthService authService) {
         this.voiceIntentService = voiceIntentService;
         this.voiceAsrService = voiceAsrService;
+        this.authService = authService;
+    }
+
+    /** 老人本人身份语音只查绑定老人档案，忽略客户端指定的其他老人编号。 */
+    private Long boundElderId(Long requested) {
+        Principal p = SecurityContext.get();
+        if (p != null && "ELDER".equals(p.role())) {
+            Object bound = authService.elderProfileFor(p.tenantId()).get("elderUserId");
+            if (bound != null) return ((Number) bound).longValue();
+        }
+        return requested;
     }
 
     public record VoiceResponseData(
@@ -34,7 +50,7 @@ public class VoiceController {
     @PostMapping("/query")
     public ApiResponse<VoiceIntentService.VoiceQueryResponse> query(
             @Valid @RequestBody RequestDtos.VoiceQuery req) {
-        return ApiResponse.ok(voiceIntentService.query(req.text(), req.elderUserId(), req.mode()));
+        return ApiResponse.ok(voiceIntentService.query(req.text(), boundElderId(req.elderUserId()), req.mode()));
     }
 
     /**

@@ -27,6 +27,10 @@ data class UserSession(
     val accessToken: String,
     val refreshToken: String? = null,
     val elderUserId: Long? = null,
+    val elderName: String? = null,
+    val familyUserId: Long? = null,
+    val familyName: String? = null,
+    val identity: String? = null,
 )
 
 @Singleton
@@ -56,6 +60,10 @@ class TokenStore @Inject constructor(@ApplicationContext private val context: Co
                 accessToken = json.optString("accessToken"),
                 refreshToken = json.optString("refreshToken").ifBlank { null },
                 elderUserId = if (json.isNull("elderUserId")) null else json.optLong("elderUserId"),
+                elderName = json.optString("elderName").ifBlank { null },
+                familyUserId = if (json.isNull("familyUserId")) null else json.optLong("familyUserId"),
+                familyName = json.optString("familyName").ifBlank { null },
+                identity = json.optString("identity").ifBlank { null },
             ).takeIf { it.tenantId.isNotBlank() && it.accessToken.isNotBlank() }
         } catch (_: Exception) {
             null
@@ -74,6 +82,10 @@ class TokenStore @Inject constructor(@ApplicationContext private val context: Co
             put("accessToken", value.accessToken)
             put("refreshToken", value.refreshToken.orEmpty())
             if (value.elderUserId != null) put("elderUserId", value.elderUserId) else put("elderUserId", JSONObject.NULL)
+            if (value.elderName != null) put("elderName", value.elderName) else put("elderName", JSONObject.NULL)
+            if (value.familyUserId != null) put("familyUserId", value.familyUserId) else put("familyUserId", JSONObject.NULL)
+            if (value.familyName != null) put("familyName", value.familyName) else put("familyName", JSONObject.NULL)
+            if (value.identity != null) put("identity", value.identity) else put("identity", JSONObject.NULL)
         }
         context.sessionDataStore.edit { prefs ->
             prefs[Keys.ACCESS_TOKEN] = value.accessToken

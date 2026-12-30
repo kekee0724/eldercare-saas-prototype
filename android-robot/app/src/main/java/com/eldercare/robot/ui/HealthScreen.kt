@@ -51,6 +51,7 @@ import com.eldercare.robot.viewmodel.HealthViewModel
 @Composable
 fun HealthScreen(
     onBack: () -> Unit,
+    elderName: String = "演示长辈",
     viewModel: HealthViewModel = hiltViewModel(),
 ) {
     val state by viewModel.ui.collectAsStateWithLifecycle()
@@ -60,7 +61,7 @@ fun HealthScreen(
         containerColor = tokens.Bg,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("健康记录", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) },
+                title = { Text("${elderName}的健康记录", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.size(56.dp)) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回首页", modifier = Modifier.size(30.dp))
@@ -113,7 +114,7 @@ fun HealthScreen(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Default.MonitorHeart, contentDescription = null, tint = tokens.Brand, modifier = Modifier.size(30.dp))
                             Spacer(Modifier.width(10.dp))
-                            Text("最近一次血压", style = MaterialTheme.typography.titleMedium, color = tokens.BrandDark)
+                            Text("${elderName}的最近一次血压", style = MaterialTheme.typography.titleMedium, color = tokens.BrandDark)
                         }
                         Spacer(Modifier.height(12.dp))
                         Row(verticalAlignment = Alignment.Bottom) {
@@ -152,7 +153,7 @@ fun HealthScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(width = 4.dp, height = 22.dp).background(tokens.Brand2, RoundedCornerShape(2.dp)))
                 Spacer(Modifier.width(10.dp))
-                Text("历史记录", style = MaterialTheme.typography.titleMedium, color = tokens.Ink)
+                Text("${elderName}的历史记录", style = MaterialTheme.typography.titleMedium, color = tokens.Ink)
             }
 
             if (!state.loading && state.records.isEmpty()) {

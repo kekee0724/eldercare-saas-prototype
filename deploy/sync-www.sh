@@ -22,12 +22,10 @@ cp -R "$REPO/docs/design/." "$WWW/site/design/"
 cp "$REPO/docs/gemini-design-20261230.md" "$WWW/site/design/gemini-design-20261230.md"
 # 定向同步发布 APK：不以构建目录 app-debug.apk 覆盖下载目录，防止版本/字节漂移
 APKS="$REPO/.runtime/apks"
-test -f "$APKS/anban-2.0.2.apk" || { echo "missing $APKS/anban-2.0.2.apk" >&2; exit 1; }
-test -f "$APKS/anban-2.0.1.apk" || { echo "missing $APKS/anban-2.0.1.apk" >&2; exit 1; }
-test -f "$APKS/eldercare-uniapp-1.0.0.apk" || { echo "missing $APKS/eldercare-uniapp-1.0.0.apk" >&2; exit 1; }
-cp "$APKS/anban-2.0.2.apk" "$WWW/download/anban-2.0.2.apk"
-cp "$APKS/anban-2.0.1.apk" "$WWW/download/anban-2.0.1.apk"
-cp "$APKS/eldercare-uniapp-1.0.0.apk" "$WWW/download/eldercare-uniapp-1.0.0.apk"
+for F in anban-2.0.3.apk anban-2.0.2.apk anban-2.0.1.apk eldercare-uniapp-1.0.1.apk eldercare-uniapp-1.0.0.apk; do
+  test -f "$APKS/$F" || { echo "missing $APKS/$F" >&2; exit 1; }
+  cp "$APKS/$F" "$WWW/download/$F"
+done
 cp "$REPO/deploy/download/anban-bp-simulator-1.0.0.apk" "$WWW/download/anban-bp-simulator-1.0.0.apk"
 # 红线：历史 2.0.1 包字节保持与上一轮现网一致
 HIST_SHA=$(shasum -a 256 "$WWW/download/anban-2.0.1.apk" | awk '{print $1}')
@@ -35,6 +33,6 @@ test "$HIST_SHA" = "cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7
   echo "anban-2.0.1.apk bytes changed unexpectedly: $HIST_SHA" >&2; exit 1;
 }
 echo "www synced: site / h5 / robot / iot / download / shared ($(ls "$WWW/site/shots" | wc -l | tr -d ' ') bilingual shots)"
-for F in anban-2.0.2.apk anban-2.0.1.apk eldercare-uniapp-1.0.0.apk anban-bp-simulator-1.0.0.apk; do
+for F in anban-2.0.3.apk anban-2.0.2.apk anban-2.0.1.apk eldercare-uniapp-1.0.1.apk eldercare-uniapp-1.0.0.apk anban-bp-simulator-1.0.0.apk; do
   echo "$F sha256: $(shasum -a 256 "$WWW/download/$F" | awk '{print $1}')"
 done

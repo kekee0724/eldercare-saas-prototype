@@ -30,6 +30,7 @@ class SessionManager @Inject constructor(
     }
 
     fun roleLabel(role: String): String = when (role) {
+        "ELDER" -> "老人本人"
         "STAFF" -> "服务站工作人员"
         "TENANT_ADMIN" -> "机构管理员"
         "PLATFORM_ADMIN" -> "平台管理员"

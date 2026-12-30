@@ -1,6 +1,6 @@
 {
   "name": "eldercare-uniapp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "智慧养老 JD 原型 - uni-app Vue3+Vite 一套代码：微信小程序 / 支付宝小程序 / H5",
   "scripts": {

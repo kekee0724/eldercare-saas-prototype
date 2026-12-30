@@ -87,6 +87,65 @@ public class AuthService {
         return tokens;
     }
 
+    /** 安伴老人终端本人身份登录：复用同一演示验证码校验，签发 ELDER 角色 JWT 并返回绑定老人/家属档案。 */
+    public Map<String, Object> elderLogin(String tenantId, String phone, String code) {
+        Map<String, Object> dir = smsCodeService.requirePublicDemoTenant(tenantId);
+        if (phone == null || !phone.matches("1[3-9]\\d{9}")) {
+            throw BusinessException.badRequest("请输入正确的 11 位手机号码");
+        }
+        smsCodeService.verifyCode(tenantId, phone, code);
+        Map<String, Object> profile = elderProfileFor(tenantId);
+        if (!profile.containsKey("elderUserId")) {
+            throw new AuthRejected(404, "当前机构暂无演示长辈档案");
+        }
+        String username = (String) dir.get("demo_username");
+        List<Map<String, Object>> rows = jdbc.queryForList(
+                "SELECT username, status FROM sys_account WHERE tenant_id = ? AND username = ?", tenantId, username);
+        if (rows.isEmpty()) throw new AuthRejected(401, "机构账号不存在，请联系社区工作人员");
+        if (!"ACTIVE".equals(rows.get(0).get("status"))) throw new AuthRejected(403, TENANT_DISABLED_MESSAGE);
+
+        Map<String, Object> tokens = issuePair(tenantId, username, "ELDER");
+        tokens.putAll(profile);
+        tokens.put("tenantName", dir.get("display_name"));
+        tokens.put("tenantType", dir.get("tenant_type"));
+        tokens.put("tenantTypeName", dir.get("type_name"));
+        tokens.put("communityLabel", dir.get("community_label"));
+        tokens.put("identity", "ELDER_SELF");
+        tokens.put("demo", true);
+        return tokens;
+    }
+
+    /**
+     * 当前租户绑定的老人本人档案：仅从 sys_user 真实记录与订单/预约关联读取，不编造亲属关系。
+     * 非演示租户返回空 Map，避免泄露任何真实租户信息。
+     */
+    public Map<String, Object> elderProfileFor(String tenantId) {
+        Map<String, Object> info = new LinkedHashMap<>();
+        if (tenantId == null || !isDemoTenant(tenantId)) return info;
+        List<Map<String, Object>> elders = jdbc.queryForList(
+                "SELECT id, name FROM sys_user WHERE tenant_id = ? AND role = 'ELDER' ORDER BY id ASC LIMIT 1", tenantId);
+        if (elders.isEmpty()) return info;
+        Map<String, Object> elder = elders.get(0);
+        long elderId = ((Number) elder.get("id")).longValue();
+        info.put("elderUserId", elderId);
+        info.put("elderName", elder.get("name"));
+        List<Map<String, Object>> families = jdbc.queryForList("""
+                SELECT u.id, u.name FROM sys_user u
+                WHERE u.tenant_id = ? AND u.role = 'FAMILY'
+                  AND u.id IN (
+                    SELECT family_user_id FROM service_order WHERE tenant_id = ? AND elder_user_id = ?
+                    UNION
+                    SELECT family_user_id FROM appointment WHERE tenant_id = ? AND elder_user_id = ?
+                  )
+                ORDER BY u.id ASC LIMIT 1
+                """, tenantId, tenantId, elderId, tenantId, elderId);
+        if (!families.isEmpty()) {
+            info.put("familyUserId", ((Number) families.get(0).get("id")).longValue());
+            info.put("familyName", families.get(0).get("name"));
+        }
+        return info;
+    }
+
     /** 当前认证租户的公开展示信息，供首页显著展示「所属机构 + 类型 + 角色 + 租户标识」。 */
     public Map<String, Object> tenantDisplay(String tenantId) {
         List<Map<String, Object>> rows = jdbc.queryForList("""
@@ -129,9 +188,10 @@ public class AuthService {
         if (rows.isEmpty() || !"ACTIVE".equals(rows.get(0).get("status"))) {
             throw new AuthRejected(401, "账号已停用");
         }
-        // 轮换：旧 refresh token 立即作废
+        // 轮换：旧 refresh token 立即作废；老人终端 ELDER 身份在刷新后保持不变
         redis.delete(key);
-        return issuePair(tenantId, username, (String) rows.get(0).get("role"));
+        if (!"ELDER".equals(role)) role = (String) rows.get(0).get("role");
+        return issuePair(tenantId, username, role);
     }
 
     public void logout(String refreshToken) {

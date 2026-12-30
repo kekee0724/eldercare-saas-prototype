@@ -28,7 +28,7 @@ public class AuthFilter extends OncePerRequestFilter {
     private static final Set<String> PUBLIC_PATHS = Set.of(
             "/api/system/ping", "/api/system/health",
             "/api/auth/login", "/api/auth/refresh", "/api/auth/demo-login",
-            "/api/auth/sms-code", "/api/auth/phone-login",
+            "/api/auth/sms-code", "/api/auth/phone-login", "/api/auth/elder-login",
             "/api/auth/wechat/status", "/api/auth/wechat/demo-bind",
             "/api/public/tenant-types", "/api/public/tenants");
 
@@ -129,6 +129,11 @@ public class AuthFilter extends OncePerRequestFilter {
         if (destructive) {
             if (!p.hasRole("PLATFORM_ADMIN")) throw new AuthService.AuthRejected(403, "越权拒绝：管理类写操作需要平台管理员权限或管理令牌");
             return;
+        }
+        if (p.hasRole("ELDER")) {
+            // 老人本人身份：允许只读查询与语音助手查询，禁止执行业务写操作
+            if ("GET".equalsIgnoreCase(method) || "/api/voice/query".equals(path) || "/api/voice/asr".equals(path)) return;
+            throw new AuthService.AuthRejected(403, "越权拒绝：长辈本人身份仅可查询本人健康与语音助手");
         }
         if (!"GET".equalsIgnoreCase(method) && !p.hasRole("STAFF", "TENANT_ADMIN", "PLATFORM_ADMIN")) {
             throw new AuthService.AuthRejected(403, "越权拒绝：只读角色不能执行写操作");

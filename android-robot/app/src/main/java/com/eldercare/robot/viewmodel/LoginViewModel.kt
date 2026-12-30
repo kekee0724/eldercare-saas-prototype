@@ -3,7 +3,7 @@ package com.eldercare.robot.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eldercare.robot.data.ApiService
-import com.eldercare.robot.data.PhoneLoginRequest
+import com.eldercare.robot.data.ElderLoginRequest
 import com.eldercare.robot.data.SessionManager
 import com.eldercare.robot.data.SmsCodeRequest
 import com.eldercare.robot.data.TenantItemDto
@@ -80,14 +80,15 @@ class LoginViewModel @Inject constructor(
         viewModelScope.launch {
             _ui.update { it.copy(loading = true, errorMessage = null, errorSource = null) }
             try {
-                val envelope = api.phoneLogin(
-                    PhoneLoginRequest(tenant.tenantId, _ui.value.phone.trim(), _ui.value.code.trim()))
+                val envelope = api.elderLogin(
+                    ElderLoginRequest(tenant.tenantId, _ui.value.phone.trim(), _ui.value.code.trim()))
                 UserFacingError.requireSuccess(envelope.code)
                 val data = envelope.data ?: throw IllegalStateException("服务返回异常")
                 val access = data.accessToken.orEmpty()
                 if (access.isBlank()) throw IllegalStateException("服务返回异常")
+                val tenantId = data.tenantId ?: tenant.tenantId
                 val session = UserSession(
-                    tenantId = data.tenantId ?: tenant.tenantId,
+                    tenantId = tenantId,
                     tenantName = data.tenantName ?: tenant.displayName,
                     tenantType = data.tenantType ?: tenant.tenantType,
                     tenantTypeName = data.tenantTypeName ?: tenant.tenantTypeName,
@@ -96,7 +97,11 @@ class LoginViewModel @Inject constructor(
                     username = data.username.orEmpty(),
                     accessToken = access,
                     refreshToken = data.refreshToken,
-                    elderUserId = sessionManager.elderUserIdFor(data.tenantId ?: tenant.tenantId),
+                    elderUserId = data.elderUserId ?: sessionManager.elderUserIdFor(tenantId),
+                    elderName = data.elderName,
+                    familyUserId = data.familyUserId,
+                    familyName = data.familyName,
+                    identity = data.identity,
                 )
                 sessionManager.save(session)
                 _ui.update { it.copy(loading = false, signedIn = session) }

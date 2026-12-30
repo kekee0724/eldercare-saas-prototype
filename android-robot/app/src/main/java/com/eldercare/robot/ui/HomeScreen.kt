@@ -80,6 +80,8 @@ fun HomeScreen(
 ) {
     val state by viewModel.ui.collectAsStateWithLifecycle()
     val activeSession = session ?: state.session
+    val elderName = activeSession?.elderName.orEmpty().ifBlank { "演示长辈" }
+    val familyName = activeSession?.familyName.orEmpty().ifBlank { "家属" }
     var showCallDialog by remember { mutableStateOf(false) }
     var callFeedback by remember { mutableStateOf<String?>(null) }
     val tokens = ElderCareTokens
@@ -211,21 +213,29 @@ fun HomeScreen(
                         colors = CardDefaults.cardColors(containerColor = tokens.Card),
                     ) {
                         Column(Modifier.padding(tokens.CardPadding)) {
-                            Text("所属机构与身份", style = MaterialTheme.typography.titleMedium, color = tokens.BrandDark)
+                            Text("我的身份", style = MaterialTheme.typography.titleMedium, color = tokens.BrandDark)
                             Spacer(Modifier.height(10.dp))
-                            Text(
-                                activeSession.tenantName,
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = tokens.Ink,
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text("所属社区/院区：${activeSession.communityLabel}", style = MaterialTheme.typography.bodyLarge, color = tokens.Ink)
-                            Spacer(Modifier.height(4.dp))
-                            Text("租户类型：${activeSession.tenantTypeName}", style = MaterialTheme.typography.bodyMedium, color = tokens.Ink)
-                            Spacer(Modifier.height(4.dp))
-                            Text("当前角色：${roleLabel(activeSession.role)}", style = MaterialTheme.typography.bodyMedium, color = tokens.Ink)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    elderName,
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    color = tokens.Ink,
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Box(
+                                    modifier = Modifier
+                                        .background(tokens.Brand, RoundedCornerShape(999.dp))
+                                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                                ) {
+                                    Text("演示", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
                             Spacer(Modifier.height(6.dp))
-                            Text("以上信息来自真实登录返回 · 演示数据", style = MaterialTheme.typography.labelMedium, color = tokens.Brand)
+                            Text("所属机构：${activeSession.tenantName}", style = MaterialTheme.typography.bodyLarge, color = tokens.Ink)
+                            Spacer(Modifier.height(4.dp))
+                            Text("老人本人使用 · 演示数据", style = MaterialTheme.typography.bodyMedium, color = tokens.BrandDark)
+                            Spacer(Modifier.height(6.dp))
+                            Text("以上信息来自真实登录返回", style = MaterialTheme.typography.labelMedium, color = tokens.Brand)
                         }
                     }
                 }
@@ -242,16 +252,16 @@ fun HomeScreen(
 
                 EntryCard(
                     icon = Icons.Filled.Call,
-                    title = "亲情通话",
-                    subtitle = "点击后需再确认一次，防止误触",
+                    title = "打给家属$familyName",
+                    subtitle = "亲情通话 · 点击后需再确认一次，防止误触",
                     iconTint = tokens.Warn,
                     iconBackground = tokens.WarnSoft,
                 ) { showCallDialog = true }
 
                 EntryCard(
                     icon = Icons.Default.FavoriteBorder,
-                    title = "健康记录",
-                    subtitle = "查看最近血压与健康记录",
+                    title = "${elderName}的健康记录",
+                    subtitle = "查看${elderName}最近血压与健康记录",
                     iconTint = tokens.Brand,
                     iconBackground = tokens.Soft,
                     onClick = onOpenHealth,
@@ -259,8 +269,8 @@ fun HomeScreen(
 
                 EntryCard(
                     icon = Icons.Default.Mic,
-                    title = "AI 语音助手",
-                    subtitle = "AI 生成回答 · 查最近血压或健康摘要",
+                    title = "AI 语音助手 · 查$elderName",
+                    subtitle = "查${elderName}的健康数据 · AI 生成回答",
                     iconTint = tokens.Brand,
                     iconBackground = tokens.Soft,
                     onClick = onOpenVoice,
@@ -306,10 +316,10 @@ fun HomeScreen(
     if (showCallDialog) {
         AlertDialog(
             onDismissRequest = { showCallDialog = false },
-            title = { Text("要给家人打电话吗？", style = MaterialTheme.typography.titleLarge) },
+            title = { Text("要打给家属${familyName}吗？", style = MaterialTheme.typography.titleLarge) },
             text = {
                 Text(
-                    "这是演示入口，不会真的拨通电话。确认后仅展示防误触提示。",
+                    "这是打给家属${familyName}的演示入口，不会真的拨通电话。确认后仅展示防误触提示。",
                     style = MaterialTheme.typography.bodyLarge,
                 )
             },
@@ -317,7 +327,7 @@ fun HomeScreen(
                 Button(
                     onClick = {
                         showCallDialog = false
-                        callFeedback = "已确认：亲情通话为演示入口，未接通真实通话。"
+                        callFeedback = "已确认：打给家属${familyName}的亲情通话为演示入口，未接通真实通话。"
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = tokens.Warn),
                 ) { Text("确认拨打", fontSize = 20.sp) }
@@ -377,12 +387,4 @@ private fun EntryCard(
             )
         }
     }
-}
-
-private fun roleLabel(role: String): String = when (role) {
-    "STAFF" -> "服务站工作人员"
-    "TENANT_ADMIN" -> "机构管理员"
-    "PLATFORM_ADMIN" -> "平台管理员"
-    "VIEWER" -> "只读演示角色"
-    else -> "演示角色"
 }

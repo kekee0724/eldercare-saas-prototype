@@ -36,6 +36,7 @@ public class AuthController {
     public record RefreshRequest(String refreshToken) {}
     public record SmsCodeRequest(@NotBlank String tenantId, @NotBlank String phone) {}
     public record PhoneLoginRequest(@NotBlank String tenantId, @NotBlank String phone, @NotBlank String code) {}
+    public record ElderLoginRequest(@NotBlank String tenantId, @NotBlank String phone, @NotBlank String code) {}
     public record WechatDemoBindRequest(@NotBlank String tenantId, @NotBlank String phone,
                                         @NotBlank String code, String nickname) {}
     public record WechatBindRequest(String code, String openid, String unionid) {}
@@ -78,6 +79,17 @@ public class AuthController {
         return ApiResponse.ok(tokens);
     }
 
+    /** 安伴终端老人本人身份登录：与工作人员端分离，返回真实绑定的老人与家属档案。 */
+    @PostMapping("/elder-login")
+    public ApiResponse<Map<String, Object>> elderLogin(@jakarta.validation.Valid @RequestBody ElderLoginRequest req,
+                                                       HttpServletRequest request) {
+        Map<String, Object> tokens = authService.elderLogin(req.tenantId(), req.phone(), req.code());
+        auditService.record((String) tokens.get("tenantId"), (String) tokens.get("username"),
+                (String) tokens.get("role"), "POST", "/api/auth/elder-login", 200, "SUCCESS",
+                "elder self identity login", AuthFilter.clientIp(request));
+        return ApiResponse.ok(tokens);
+    }
+
     @PostMapping("/refresh")
     public ApiResponse<Map<String, Object>> refresh(@RequestBody RefreshRequest req, HttpServletRequest request) {
         Map<String, Object> tokens = authService.refresh(req.refreshToken());
@@ -100,6 +112,7 @@ public class AuthController {
         info.put("username", p.username());
         info.put("role", p.role());
         info.put("demoAdminToken", p.demoAdminToken());
+        info.putAll(authService.elderProfileFor(p.tenantId()));
         return ApiResponse.ok(info);
     }
 

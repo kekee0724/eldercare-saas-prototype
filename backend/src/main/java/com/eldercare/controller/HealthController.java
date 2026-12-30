@@ -3,6 +3,9 @@ package com.eldercare.controller;
 import com.eldercare.common.ApiResponse;
 import com.eldercare.dto.RequestDtos;
 import com.eldercare.entity.HealthRecord;
+import com.eldercare.security.AuthService;
+import com.eldercare.security.Principal;
+import com.eldercare.security.SecurityContext;
 import com.eldercare.service.HealthService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -15,16 +18,28 @@ import java.util.List;
 @RequestMapping("/api/health")
 public class HealthController {
     private final HealthService healthService;
+    private final AuthService authService;
 
-    public HealthController(HealthService healthService) {
+    public HealthController(HealthService healthService, AuthService authService) {
         this.healthService = healthService;
+        this.authService = authService;
+    }
+
+    /** 老人本人身份只读本人绑定档案，忽略客户端传入的其他 elderUserId；租户隔离由鉴权与 MyBatis-Plus 保证。 */
+    private Long boundElderId(Long requested) {
+        Principal p = SecurityContext.get();
+        if (p != null && "ELDER".equals(p.role())) {
+            Object bound = authService.elderProfileFor(p.tenantId()).get("elderUserId");
+            if (bound != null) return ((Number) bound).longValue();
+        }
+        return requested;
     }
 
     @GetMapping("/records")
     public ApiResponse<List<HealthRecord>> list(@RequestParam(defaultValue = "1") Long elderUserId,
                                                 @RequestParam(required = false) String recordType,
                                                 @RequestParam(required = false) Integer limit) {
-        return ApiResponse.ok(healthService.list(elderUserId, recordType, limit));
+        return ApiResponse.ok(healthService.list(boundElderId(elderUserId), recordType, limit));
     }
 
     @PostMapping("/records")
@@ -34,7 +49,7 @@ public class HealthController {
 
     @GetMapping("/elder/{elderId}/latest-blood-pressure")
     public ResponseEntity<ApiResponse<HealthRecord>> latestBloodPressure(@PathVariable Long elderId) {
-        HealthRecord record = healthService.latestBloodPressure(elderId);
+        HealthRecord record = healthService.latestBloodPressure(boundElderId(elderId));
         if (record == null) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiResponse.fail(404, "该老人暂无血压记录"));
         }
