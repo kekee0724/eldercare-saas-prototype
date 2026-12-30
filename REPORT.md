@@ -7,7 +7,12 @@
 | GitHub | `kekee0724/eldercare-saas-prototype` | 公开开源 | https://github.com/kekee0724/eldercare-saas-prototype |
 | Gitee | `kekeeTop/eldercare-saas-prototype` | 公开开源（所有人可见） | https://gitee.com/kekeeTop/eldercare-saas-prototype |
 
-推送方式：本地建仓 + 多个 commit 攒批，分别 `git push -u origin main` / `git push -u gitee main`，未使用 GitHub/Gitee API 逐文件提交。补充 Erupt 2.5.0 模块与 README 改版后，再次本地攒批提交并一次性推送双仓，`git ls-remote origin/gitee HEAD refs/heads/main` 核实两者一致（最终 HEAD 以仓库实际为准）。
+推送方式：本地建仓 + 多个 commit 攒批，分别 `git push -u origin main` / `git push -u gitee main`，未使用 GitHub/Gitee API 逐文件提交。补充 Erupt 2.5.0、DeepSeek 可选意图分类与公开只读演示后，均本地攒批提交并一次性推送双仓，`git ls-remote origin/gitee HEAD refs/heads/main` 核实两者一致（最终 HEAD 以仓库实际为准）。
+
+**公开演示链接（补充 9，可直接发给面试官）**：https://eldercare-jd-demo.app.workbuddy.host/?sharecode=JLQMWU7AWT
+- 只读静态快照演示（不连接后端、不接受写操作，防公开滥用），源自真跑 Spring Boot 3.5 + MySQL + Redis 导出的虚构数据；发布结果 `verified: true`，无头浏览器实测页面、快照 JSON 与 5 张截图全部加载正常。
+- **部署卡点**：应用发布沙箱仅提供单端口 HTTP 服务，不支持 Java/Maven/Gradle 运行时，也不提供 MySQL/Redis；因此无法把真实业务后端直接公开，采用只读快照方案，完整可写链路按 README 第 6 节本地启动。
+- **5 分钟演示脚本**：[docs/demo-script.md](docs/demo-script.md)；README 开头已明确写明「为智慧养老 SaaS 岗位 JD 逐条定制」并链接该演示与脚本。
 
 ## 2. Commit 列表
 
@@ -26,7 +31,8 @@
 | `b93b2a7` | docs: update delivery report with Erupt coordinate verification and 5 screenshots |
 | `c8cb071` | feat(backend): optional DeepSeek intent classifier reading DEEPSEEK_API_KEY env only |
 | `202c126` | docs: document optional DeepSeek intent mode and real curl verification |
-| 报告更新 | docs: update delivery report with DeepSeek env injection and verification |
+| `38ba9d7` | docs: update delivery report with DeepSeek env injection and verification |
+| 补充 9 提交 | feat/docs: add read-only public demo site, 5-minute demo script and JD-tailored README header |
 
 ## 3. 测试与真联调证据
 
@@ -45,6 +51,7 @@
 - **Erupt 模块**：`mvn package -DskipTests` 成功，启动横幅 `Spring Boot v3.5.0 Erupt Engine v2.5.0`，UPMS 自动建 `e_upms_*` 权限表。
 - **Android Gradle Wrapper**：`./gradlew --version` → Gradle 8.9，Launcher JVM 17.0.14。
   `./gradlew :app:compileDebugKotlin` 失败：`SDK location not found. Define a valid SDK location with an ANDROID_HOME environment variable...`（本机未安装 Android SDK，如实记录）。
+- **公开只读演示与 5 分钟脚本**：`demo-public/data/snapshot.json` 由真跑后端 11 个只读 GET + 1 个规则模式 `POST /api/voice/query` 导出（仅虚构数据）；无头浏览器本地验证标题、快照状态、订单/健康渲染、语音回放、标签切换与 5 张截图全部通过；发布后线上实测 HTTP 200、`SNAP=object`、`IMG_OK=5`。`docs/demo-script.md` 提供 0:00–5:00 分段话术、可复制命令、实测预期（含订单非法跃迁 HTTP 409）、8 条追问应答与故障兜底。
 
 ## 4. 真实截图路径
 
@@ -58,11 +65,11 @@
 | `docs/screenshots/04-voice-bp-result.png` | 语音查血压结果：后端 `/api/voice/query` 返回播报文本「138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30」 |
 | `docs/screenshots/05-erupt-admin.png` | Erupt 2.5.0 管理后台：UPMS 权限菜单 + 演示档案 CRUD 列表（新增/编辑/删除/导出按钮） |
 
-五张截图均已嵌入 `README.md` 最前章节，与 JD 11 条对照表相邻。
+五张截图均已嵌入 `README.md` 最前章节，与 JD 11 条对照表相邻，并同步展示在公开只读演示页的「真跑截图」标签页。
 
 ## 5. 隐私与合规扫描
 
-- 项目全目录扫描（手机号、身份证号、邮箱、API Key / Bearer token 等敏感模式）：**0 命中**（新增 Erupt 模块、DeepSeek 可选能力、README 改版后重扫）。
+- 项目全目录扫描（手机号、身份证号、邮箱、API Key / Bearer token 等敏感模式）：**0 命中**（新增 Erupt 模块、DeepSeek 可选能力、公开只读演示、README 改版后重扫）。
 - 演示数据全部虚构（演示老人甲/乙、演示小区、DEMO-* 编号），不含真实个人信息、真实联系方式或凭证。
 - 补充 8 的 DeepSeek 密钥仅由尚安智能体代码库应用 JSON 配置文件定位并注入本地 shell 环境变量，代码只读环境变量；密钥值未进入聊天、报告、README、截图、curl 证据、仓库或 commit。
 - 全程未读取浏览器 Cookie、钥匙串、密码管理器或任何凭证存储；凭证/验证码/二维码未经过本任务；远程空仓创建通过已登录浏览器 UI 完成，未接触会话凭证。
@@ -79,7 +86,7 @@
 1. **Android APK 编译未验证**：缺 Android SDK 35（见 §3 报错）；源码、Manifest、布局、Gradle Wrapper 完整，需在装 SDK 的环境执行 `./gradlew :app:assembleDebug`。
 2. **小程序真机未运行**：三端构建均通过，但微信/支付宝小程序未在开发者工具真机运行（需替换 `mp-weixin.appid` 占位并配置合法域名）；H5 为完整可运行演示端。
 3. **MySQL 版本差异**：`docker-compose.yml` 按 JD 使用 `mysql:8.0`；本机 Docker daemon 未运行，真跑验证使用 Homebrew MySQL `26.10.0`（兼容 MySQL 8 协议与 SQL）+ Redis `8.12.0`，端口 3307/6380 隔离。
-4. **公开演示链接**：未部署公网只读演示（写接口防滥用），本地按 README 第 6 节启动即可。
+4. **公开演示链接与部署卡点**：已发布只读静态快照演示（见 §1），沙箱不支持 Java/Maven/Gradle 与 MySQL/Redis，故公开链接不连真实后端、不接受写操作；完整可写链路按 README 第 6 节本地启动。
 5. **语音意图不是大模型**：`/api/voice/query` 默认引擎为规则+关键词匹配（`engine: rule-keywords-prototype`），不包装为 LLM/NLP 能力；注入本地环境变量 `DEEPSEEK_API_KEY` 后可选启用 DeepSeek 仅做 7 类意图枚举分类（`engine: deepseek-intent-classifier`），数值与播报文本始终来自本地 MySQL/MyBatis 真实记录，不让大模型生成健康数值或诊断结论，未配置环境变量时自动降级规则引擎。
 6. **亲情通话占位与 RTC**：Android 与模拟器亲情通话仅为防误触入口占位，未接真实通话；真实通话需另接 RTC（声网/腾讯云 TRTC/WebRTC）与信令、号码隐私保护。
 7. **多租户与角色隔离预留**：演示库为单租户，业务 REST 尚未做 `tenant_id` 数据隔离与服务端 RBAC 鉴权；Erupt UPMS 的权限属于管理后台，不等同于业务侧多租户隔离。
