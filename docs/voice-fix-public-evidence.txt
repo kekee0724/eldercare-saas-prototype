@@ -1,0 +1,38 @@
+=== Android 语音修复 · 公网接口证据（脱敏，不记录令牌与真实语音） ===
+time=2026-12-30T21:19:17+08:00 base=https://eldercare.0520888.xyz
+probe=3-byte placeholder audio (0x00 0x01 0x02), no speech, no personal data
+
+--- 1. 录音上传接口鉴权 ---
+POST /api/voice/asr (no Authorization) -> HTTP 401 {"code":401,"message":"未认证：需要 *** 或有效的管理令牌","data":null}
+
+--- 2. 录音上传接口骨架（脱敏占位音频，已登录） ---
+POST /api/voice/asr (Authorization: Bearer *** masked, elderUserId=1) -> HTTP 200
+{"code":0,"message":"ok","data":{"asrAvailable":false,"transcript":null,"message":"当前设备不支持语音识别，可打字输入"}}
+
+--- 3. 空音频拒绝 ---
+POST /api/voice/asr (0-byte audio, Authorization: Bearer *** masked) -> HTTP 400
+{"code":400,"message":"录音文件为空，请重新录音","data":null}
+
+--- 4. 文字输入兜底走现有 AI 意图链路 ---
+POST /api/voice/query (Authorization: Bearer *** masked, text="帮我查一下上次量的血压", elderUserId=1, mode="rule") -> HTTP 200
+intent=LATEST_BLOOD_PRESSURE
+answer=最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。
+disclaimer=AI 生成说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据
+
+--- 5. 本地后端测试 ---
+mvn -B package -> Tests run: 28, Failures: 0, Errors: 0, Skipped: 0 (BUILD SUCCESS)
+
+--- 6. 本地 Android 构建 ---
+gradlew :app:assembleDebug -> BUILD SUCCESSFUL
+local APK: android-robot/app/build/outputs/apk/debug/app-debug.apk
+versionName=2.0.0 (versionCode=2), package=com.eldercare.robot
+aapt2: application-label='安伴', RECORD_AUDIO permission, microphone feature not required
+size=18934722 bytes
+sha256=65dde88d08ce699a804b6f98acaf2d521ae57a4ff45cd2c8e8b77ea8744309b8
+
+--- 7. 红线：下载页 APK 与图标保持现状未发布 ---
+GET /download/eldercare-robot-2.0.0.apk -> HTTP 200, 18512020 bytes
+sha256(before)=a23f548b147b2e7f31089ab7820b874798ceaece755a7cb0c7b4bb47c11403dd
+sha256(after) =a23f548b147b2e7f31089ab7820b874798ceaece755a7cb0c7b4bb47c11403dd
+GET /download/ (HTML) sha256=8c9799c1dc6cb49fb4f449ab9f5bf8ca9f88419855789de8dfb6fda303b5fa49 (unchanged)
+note=本地新 APK 仅用于本地验收，未替换下载页；图标预览仍待小乐确认

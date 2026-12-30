@@ -1,9 +1,12 @@
 package com.eldercare.robot.data
 
+import okhttp3.MultipartBody
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.Part
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -50,4 +53,12 @@ interface ApiService {
         @Body request: VoiceQueryRequest,
         @Header("X-Tenant-Id") tenantId: String? = null,
     ): ApiEnvelope<VoiceQueryData>
+
+    @Multipart
+    @POST("api/voice/asr")
+    suspend fun voiceAsr(
+        @Part audio: MultipartBody.Part,
+        @Query("elderUserId") elderUserId: Long? = null,
+        @Header("X-Tenant-Id") tenantId: String? = null,
+    ): ApiEnvelope<VoiceAsrData>
 }

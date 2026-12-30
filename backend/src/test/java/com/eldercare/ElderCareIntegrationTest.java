@@ -373,4 +373,31 @@ class ElderCareIntegrationTest {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.code").value(403));
     }
+
+    @Test
+    void voiceAsrUploadIsHonestWhenNoAsrServiceConfigured() throws Exception {
+        // 未接入外部 ASR 时：不伪造识别文本，明确提示可打字输入
+        req(multipart("/api/voice/asr")
+                .file(new org.springframework.mock.web.MockMultipartFile(
+                        "audio", "demo.m4a", "audio/mp4", new byte[]{0x00, 0x01, 0x02})))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(0))
+                .andExpect(jsonPath("$.data.asrAvailable").value(false))
+                .andExpect(jsonPath("$.data.transcript").doesNotExist())
+                .andExpect(jsonPath("$.data.message").value("当前设备不支持语音识别，可打字输入"));
+    }
+
+    @Test
+    void voiceAsrRejectsEmptyAudioAndRequiresAuth() throws Exception {
+        req(multipart("/api/voice/asr")
+                .file(new org.springframework.mock.web.MockMultipartFile(
+                        "audio", "empty.m4a", "audio/mp4", new byte[0])))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value(400));
+
+        mockMvc.perform(multipart("/api/voice/asr")
+                        .file(new org.springframework.mock.web.MockMultipartFile(
+                                "audio", "demo.m4a", "audio/mp4", new byte[]{0x01})))
+                .andExpect(status().isUnauthorized());
+    }
 }

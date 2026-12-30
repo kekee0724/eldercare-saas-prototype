@@ -2,7 +2,11 @@ package com.eldercare.robot.data
 
 import com.eldercare.robot.data.db.HealthDatabase
 import com.eldercare.robot.data.db.toEntity
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.asRequestBody
 import retrofit2.HttpException
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -15,6 +19,23 @@ class VoiceRepository @Inject constructor(
         val answer: String,
         val offline: Boolean,
     )
+
+    /** 录音上传 ASR 骨架；后端未接入 ASR 时返回诚实不可用提示，绝不伪造转写文本。 */
+    suspend fun uploadAudio(file: File, elderUserId: Long?, tenantId: String?): VoiceAsrData {
+        return try {
+            val part = MultipartBody.Part.createFormData(
+                "audio", file.name, file.asRequestBody("audio/mp4".toMediaType()))
+            val envelope = api.voiceAsr(part, elderUserId, tenantId)
+            UserFacingError.requireSuccess(envelope.code)
+            envelope.data ?: VoiceAsrData(false, null, "当前设备不支持语音识别，可打字输入")
+        } catch (error: Exception) {
+            val friendly = when (error) {
+                is HttpException -> UserFacingError.httpMessage(error.code())
+                else -> UserFacingError.message(error)
+            }
+            VoiceAsrData(false, null, "录音未能转写（$friendly）。当前设备不支持语音识别，可打字输入")
+        }
+    }
 
     suspend fun ask(text: String, elderUserId: Long?, tenantId: String?): VoiceResult {
         if (elderUserId == null) {

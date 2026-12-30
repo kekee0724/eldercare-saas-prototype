@@ -38,6 +38,12 @@ data class VoiceQueryData(
     val data: HealthRecordDto? = null,
 )
 
+data class VoiceAsrData(
+    val asrAvailable: Boolean = false,
+    val transcript: String? = null,
+    val message: String? = null,
+)
+
 data class TenantTypeDto(
     val code: String = "",
     val name: String = "",

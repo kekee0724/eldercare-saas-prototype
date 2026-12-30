@@ -102,6 +102,9 @@
 | `09-anban-android-home.png` | Android 安伴首页（「安伴 / 智慧养老服务」+ 心形微笑标识） | **渲染**（按 Compose/Material3 视觉令牌渲染，非模拟器实拍） |
 | `10-anban-h5-brand.png` | H5 安伴品牌区（图标 + 安伴 + 智慧养老服务） | **公网实拍** |
 | `11-anban-site-brand.png` | 官网安伴品牌区（顶部 brand + 首屏品牌徽标） | **公网实拍** |
+| `12-android-recording-wave.png` | Android 录音波形 / 计时 / 取消与完成界面 | **渲染**（按 Compose/Material3 视觉令牌渲染，非真机实拍） |
+| `13-android-permission-fallback.png` | Android 麦克风权限拒绝 + 去系统设置 + 诚实兜底提示 | **渲染**（按 Compose/Material3 视觉令牌渲染，非真机实拍） |
+| `14-android-text-fallback.png` | Android 文字输入兜底 + AI 回答与 AI 生成说明 | **渲染**（按 Compose/Material3 视觉令牌渲染，非真机实拍） |
 
 补充：`docs/screenshots/android-saas-preview/09-ai-voice.png`（Android 第 9 屏 AI 语音助手，**渲染**）；`docs/screenshots/i18n/` 下 `01-h5-home-*`、`08-robot-home-*`、`10-robot-voice-*`、`ai-voice-bp-*`、`ai-health-summary-*` 中英双语改造后截图（**公网实拍**）。
 
@@ -166,3 +169,50 @@
 - 模型全程保持 Hy4.1 flash new 0.03x，未切换更高费率、未绑卡、未自行加码；未触发频控或上限提示。WorkBuddy 界面显示的已消耗积分无法从工具侧读取，不臆测具体数字；本轮无付费生成能力调用。
 - 未读取浏览器 Cookie、钥匙串、密码管理器或任何凭证存储；2 个未跟踪 `.miora` 文件未动、未提交、未删除。
 - 诚实边界：Android 截图为按 Compose/Material3 视觉令牌渲染（本机无 Android 系统镜像与 AVD），图标预览为矢量渲染；下载页仍展示旧名「智慧养老助老机器人」与旧 APK，待小乐确认图标预览后再统一发布。
+
+---
+
+## 十一、追加：Android 语音修复（2026-12-30 晚）
+
+### 11.1 真机问题根因
+
+旧版 `VoiceScreen.kt` 的「点我说话」仅调用 `permissionLauncher.launch(RECORD_AUDIO)`：已授权但设备无系统识别服务时，只调用 `viewModel.setHint("这台设备暂不支持语音识别，请直接用下方文字查询")`，该提示位于页面下方且可能被滚动遮挡；无录音波形、计时、取消/完成交互，也拒绝后无权限说明与去设置引导。因此小乐真机实测表现为「点我说话无效果，设备不支持语音识别」。
+
+### 11.2 修复内容（绝不点按无反应、绝不假装识别成功）
+
+| 层 | 实现位置 | 行为 |
+|---|---|---|
+| 运行时权限 | `VoiceScreen.kt`、`AndroidManifest.xml` | 点按先检查 `RECORD_AUDIO`；未授权弹出系统权限请求；拒绝后展示「麦克风权限未开启」说明与「去系统设置」按钮（跳转 `Settings.ACTION_APPLICATION_DETAILS_SETTINGS`），从设置返回后 `ON_RESUME` 自动复核权限；`uses-feature android.hardware.microphone required=false` 允许无麦设备安装 |
+| 录音交互（Muse 风格） | `VoiceScreen.kt`、`VoiceViewModel.kt` | 状态机 `IDLE / RECORDING / PROCESSING / PERMISSION_DENIED / ASR_UNAVAILABLE`；圆形麦克风按钮点按开始；Canvas 28 条实时波形（系统识别取 `onRmsChanged`，录音上传取 `MediaRecorder.getMaxAmplitude`）；`00:00 / 00:30` 计时；「取消」「完成」大按钮；30 秒自动完成；录音仅存 `cacheDir` 并在完成/取消/退出时删除 |
+| 识别优先与兜底 | `VoiceScreen.kt`、`VoiceRepository.kt` | 优先系统 `SpeechRecognizer`（可用时用之，识别结果走现有 AI 意图链路；错误按 `ERROR_NO_MATCH / ERROR_NETWORK / ERROR_INSUFFICIENT_PERMISSIONS` 分类诚实提示）；无系统识别服务时用 `MediaRecorder` 录音，点「完成」上传 `POST /api/voice/asr`；当前后端无 ASR 服务，返回 `asrAvailable=false` 与「当前设备不支持语音识别，可打字输入」，不生成假文本 |
+| 文字输入兜底 | `VoiceScreen.kt` | 输入框与「查询并播报」始终可用，权限拒绝/识别不可用时橙色边框高亮；识别文本或输入文本统一走 `VoiceViewModel.ask()` → `/api/voice/query`，显示「AI 回答」+「AI 生成说明」并 TTS 播报 |
+| 后端 ASR 骨架 | `VoiceController.java`、`VoiceAsrService.java`、`NoopVoiceAsrService.java` | `POST /api/voice/asr`（multipart `audio`，需 Bearer 鉴权）；空文件 400、>10MB 413、读取失败 500；`NoopVoiceAsrService` 诚实返回不可用，不落盘音频、不伪造转写；保留接口以便后续接入真实 ASR |
+
+### 11.3 本地测试、构建与公网接口验证（脱敏）
+
+- 后端 `mvn -B package`：**28/28 通过**（新增 2 个 ASR 测试：未配置 ASR 时诚实返回 `asrAvailable=false` / `transcript=null` / 「当前设备不支持语音识别，可打字输入」；空音频 400 与未登录 401）。按 launchd 机制重启后端加载新接口，Nginx `127.0.0.1:18088` 与保活未改动。
+- Android `:app:assembleDebug`：**BUILD SUCCESSFUL**。`aapt2 dump badging` 校验 `application-label:'安伴'`、`RECORD_AUDIO` 权限、`uses-feature-not-required: android.hardware.microphone`。
+- 本地 APK：`android-robot/app/build/outputs/apk/debug/app-debug.apk`
+  - 版本：`2.0.0`（versionCode 2，包名 `com.eldercare.robot`），`18,934,722` 字节
+  - SHA-256：`65dde88d08ce699a804b6f98acaf2d521ae57a4ff45cd2c8e8b77ea8744309b8`
+  - 仅用于本地与真机验收，**未替换下载页 APK**。
+- 公网复测（3 字节占位音频，不含真实语音与个人信息，令牌不记录，详见 `docs/voice-fix-public-evidence.txt`）：
+  - `POST /api/voice/asr` 未登录 → 401；已登录 → 200，`asrAvailable=false`，`transcript=null`，message「当前设备不支持语音识别，可打字输入」；0 字节音频 → 400。
+  - `POST /api/voice/query` 文字查血压 → 200，`LATEST_BLOOD_PRESSURE`，含「AI 生成说明」。
+  - `/download/eldercare-robot-2.0.0.apk` → 200，SHA-256 仍 `a23f548b147b2e7f31089ab7820b874798ceaece755a7cb0c7b4bb47c11403dd`；下载页 HTML SHA-256 仍 `8c9799c1dc6cb49fb4f449ab9f5bf8ca9f88419855789de8dfb6fda303b5fa49`。
+
+### 11.4 请小乐真机复测的步骤与预期
+
+1. **权限弹窗**：安装本地新 APK（或自行安装 `app-debug.apk`），首页 →「AI 语音助手」→ 点「点我说话」。首次进入应弹出系统「允许使用麦克风」权限弹窗；点「拒绝」应出现橙色「麦克风权限未开启」说明卡与「去系统设置」按钮，而不是无反应。
+2. **去设置引导**：点「去系统设置」进入应用详情页开启麦克风权限，返回后提示更新为「麦克风权限已开启，请点『点我说话』开始」；若系统已永久拒绝，说明卡文案会明确提示需到系统设置开启。
+3. **波形 / 计时 / 取消**：再次点「点我说话」——若设备有系统识别服务，显示「系统语音识别中」+ 实时波形 + 计时 +「取消」；若无系统识别服务，显示「正在录音」+ 波形 + `00:00 / 00:30` 计时 +「取消」「完成」大按钮。说话时波形随音量起伏，计时每秒递增；点「取消」应立即停止录音、删除临时音频并提示「已取消录音，可重新点按或打字查询」。
+4. **完成与兜底提示**：无系统识别服务的设备点「完成」，应短暂显示「正在上传录音并尝试转写…」，随后出现「当前设备不支持语音识别，可打字输入」诚实提示，文字输入区橙色高亮；**不会显示伪造的识别文本或假的 AI 回答**。
+5. **文字输入兜底链路**：在输入框保留或输入「帮我查一下上次量的血压」，点「查询并播报」，应显示真实血压数值与「AI 生成说明：规则与关键词解析，数值来自真实演示档案，非医疗诊断」，并 TTS 播报；输入「帮我生成健康摘要」同样走现有 AI 意图链路。
+6. **系统识别设备（如有）**：说出「帮我查一下上次量的血压」，识别结果回填输入框并自动查询，显示 AI 回答与 AI 生成说明；识别失败时给出「没听清楚」或「系统语音识别网络不可用，可打字输入」提示，不静默失败。
+
+### 11.5 截图、红线与积分
+
+- 截图预览（**渲染**，按 Compose/Material3 视觉令牌渲染，非真机实拍，复现 `node deploy/capture-anban-voice-fix.mjs`）：`12-android-recording-wave.png`（录音波形/计时/取消与完成）、`13-android-permission-fallback.png`（权限拒绝/去系统设置/诚实兜底）、`14-android-text-fallback.png`（文字输入兜底/AI 回答与 AI 生成说明）。
+- 红线不变：图标预览仍待小乐确认；下载页 APK 与图标本轮未替换、未发布；2 个未跟踪 `.miora` 文件未动、未提交。
+- 模型全程保持 Hy4.1 flash new 0.03x，未切换更高费率、未绑卡、未自行加码，未触发频控或上限；界面显示的已消耗积分无法从工具侧读取，不臆测具体数字；本轮无付费生成能力调用。未读取浏览器 Cookie、钥匙串、密码管理器或凭证存储。
+- 诚实边界：本机无 Android 系统镜像与 AVD，无法执行真机/模拟器实拍，三张界面图为视觉令牌渲染图；真机权限弹窗、波形动画与识别服务差异需按 11.4 步骤由小乐实测；后端 ASR 为诚实骨架，未接入外部语音转写服务，不冒充已接通 ASR。
