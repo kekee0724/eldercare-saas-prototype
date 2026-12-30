@@ -177,3 +177,22 @@
 - **数据影响说明**：本验证向演示老人 `#4` 新增 2 条演示健康记录（验证 1 条 + 恢复 1 条），恢复上报为偏高值会额外落 1 条家属站内通知记录；最新血压与语音读数已恢复到验证前值，面试主链路 `#1` 未变。演示数据每 6 小时自动重置，真实租户数据不受影响。
 - **红线与积分**：保持 `Hy4.1 flash new 0.03x`，未切更高费率、未加码、未绑卡、未触发 429 频控；**本会话界面显示的已消耗积分工具侧无法读取，不作臆测，请小乐在界面核对**。未读取 Cookie、钥匙串、密码管理器或任何凭证存储。
 - **回滚**：门禁脚本只新增文件，不改造部署；如需回滚本轮第 4、5) 条，按第 12 节恢复下载页/官网/Nginx 即可，安伴 2.0.1 APK 与图标从未替换。
+
+## 14. 第 6) 条截图预览归档与实拍/渲染标注（2026-12-30 22:56）
+
+按第 6) 条在 `docs/screenshots/bp-simulator-20261230/` 归档 7 张截图及逐张标注清单 `README.md`。开始前 `git status` 核对基线 `071a799`，两个既有未跟踪 `.miora` 文件未提交、未删除、未修改；本机无 `adb` 与 Android 模拟器（`adb not found`、`NO_DEVICES`），**不以渲染图冒充模拟器或真机实拍**。
+
+| 文件 | 内容 | 标注 | 数据来源 |
+|---|---|---|---|
+| `01-main-sliders-presets.png`（500×1800） | 主界面：适老 LCD 大数字、4 组预设、滑块 + ±2 步进 + 数字输入、老人/设备与来源标注、MQTT/HTTP 模式说明、定时自动上报开关 | **渲染**（Compose/Material3 视觉令牌；非模拟器实拍；图标待确认） | 公网 `/api/users`（ELDER）与 `/api/iot/devices` 真实目录 |
+| `02-inflating-countdown.png`（500×1320） | 第一段充气加压 3 秒：圆环与进度条 70%、约 2 秒、取消按钮、防重复点击与锁定提示 | **渲染**（非模拟器实拍；图标待确认） | 「偏高 152/96/88」预设，只读公网目录、零写操作 |
+| `03-deflating-countdown.png`（500×1320） | 第二段放气测量 2 秒：圆环与进度条 90%、约 1 秒、取消按钮与锁定提示 | **渲染**（非模拟器实拍；图标待确认） | 同上 |
+| `04-report-success-result.png`（500×1800） | 上报成功结果：投递路径、MQTT 主题、记录标记、告警与「已通知家属（演示）」、最新血压与 AI 语音回读一致、「AI 回答」+「AI 生成说明：」 | **渲染 + 真接口联调**（非模拟器实拍；图标待确认） | 真实网关心跳→上报 `#4` / `BP-DEMO-002` / `152/96/88` 与回读 |
+| `05-download-bp-card.png`（430×1200） | 下载页 `/download/#bp-simulator` 新增独立 APK 卡 | **公网实拍**（真实线上页面，非 APK 运行截图） | `https://eldercare.0520888.xyz/download/#bp-simulator` |
+| `06-site-demo-entry.png`（1440×900） | 官网 `#demo` 新增独立入口直达链接 | **公网实拍**（真实线上页面，非 APK 运行截图） | `https://eldercare.0520888.xyz/` |
+| `07-icon-preview.png`（1180×760） | 新 App 安伴风格字形图标 A/B/C 三方案预览 | **渲染 · 待确认 · 未定版** | `docs/bp-simulator-icon-preview.html` |
+
+- **新增可编辑预览稿与脚本**：`docs/bp-simulator-countdown-preview.html`、`deploy/capture-bp-countdown-preview.mjs`（只读公网目录，不写演示库）；并复用 `deploy/capture-bp-simulator-preview.mjs`、`deploy/capture-bp-download-card.mjs`、`deploy/render-bp-simulator-icon-preview.mjs`。原有 `docs/screenshots/bp-simulator/` 保留不动，5 张归档副本与其 SHA-256 完全一致。
+- **静态验收**：`deploy/verify-bp-screenshots.mjs` **52/52 PASS**，脱敏证据 `docs/bp-screenshots-evidence.txt`（`2026-12-30T14:56:05.313Z`）：7 张 PNG 与尺寸、清单实拍/渲染逐行标注、无模拟器声明、图标未定版、医疗边界、副本哈希、镜像目录 `~/workspace/eldercare/screenshots/bp-simulator-20261230/` 同步、3 份可编辑预览稿与 4 份生成脚本齐备。
+- **诚实边界**：App 界面图均为视觉令牌渲染，未运行 Android 模拟器或真机；真机动画、TTS、失败重试与定时自动上报仍需小乐实测。倒计时屏 `152/96/88` 为预设演示输入，非真实袖带测量；面试主链路 `#1` 最新血压仍为 `138/86`。
+- **红线与积分**：保持 `Hy4.1 flash new 0.03x`，未切更高费率、未加码、未绑卡、未触发 429 频控；**本会话界面显示的已消耗积分工具侧无法读取，不作臆测，请小乐在界面核对**。未读取 Cookie、钥匙串、密码管理器或任何凭证存储；公网部署零改动，安伴机器人 `2.0.1` APK 与图标未替换。

@@ -1,0 +1,56 @@
+模拟血压计截图目录静态验收 · 2026-12-30T14:56:05.313Z
+目录: docs/screenshots/bp-simulator-20261230/ | PNG: 7 张 + 清单 README.md
+标注: 5 张渲染（含 1 张渲染+真接口联调、1 张图标待确认）+ 2 张公网实拍；无模拟器/真机实拍
+PASS | 清单包含实拍/渲染总声明
+PASS | 清单诚实标注无模拟器环境
+PASS | 清单标注图标未定版
+PASS | 清单标注医疗边界
+PASS | 截图存在 01-main-sliders-presets.png
+PASS | 尺寸匹配 01-main-sliders-presets.png | 500×1800
+PASS | 清单标注 01-main-sliders-presets.png | 渲染
+PASS | 逐行实拍/渲染标注 01-main-sliders-presets.png
+PASS | 与既有截图副本哈希一致 01-main-sliders-presets.png | 99bfda0f01166f66
+PASS | 镜像同步 01-main-sliders-presets.png
+PASS | 截图存在 02-inflating-countdown.png
+PASS | 尺寸匹配 02-inflating-countdown.png | 500×1320
+PASS | 清单标注 02-inflating-countdown.png | 渲染
+PASS | 逐行实拍/渲染标注 02-inflating-countdown.png
+PASS | 镜像同步 02-inflating-countdown.png
+PASS | 截图存在 03-deflating-countdown.png
+PASS | 尺寸匹配 03-deflating-countdown.png | 500×1320
+PASS | 清单标注 03-deflating-countdown.png | 渲染
+PASS | 逐行实拍/渲染标注 03-deflating-countdown.png
+PASS | 镜像同步 03-deflating-countdown.png
+PASS | 截图存在 04-report-success-result.png
+PASS | 尺寸匹配 04-report-success-result.png | 500×1800
+PASS | 清单标注 04-report-success-result.png | 渲染 + 真接口联调
+PASS | 逐行实拍/渲染标注 04-report-success-result.png
+PASS | 与既有截图副本哈希一致 04-report-success-result.png | 78c141b33c6cc1f2
+PASS | 镜像同步 04-report-success-result.png
+PASS | 截图存在 05-download-bp-card.png
+PASS | 尺寸匹配 05-download-bp-card.png | 430×1200
+PASS | 清单标注 05-download-bp-card.png | 公网实拍
+PASS | 逐行实拍/渲染标注 05-download-bp-card.png
+PASS | 与既有截图副本哈希一致 05-download-bp-card.png | c8d542c9512be9bc
+PASS | 镜像同步 05-download-bp-card.png
+PASS | 截图存在 06-site-demo-entry.png
+PASS | 尺寸匹配 06-site-demo-entry.png | 1440×900
+PASS | 清单标注 06-site-demo-entry.png | 公网实拍
+PASS | 逐行实拍/渲染标注 06-site-demo-entry.png
+PASS | 与既有截图副本哈希一致 06-site-demo-entry.png | 3a10a99db96f8716
+PASS | 镜像同步 06-site-demo-entry.png
+PASS | 截图存在 07-icon-preview.png
+PASS | 尺寸匹配 07-icon-preview.png | 1180×760
+PASS | 清单标注 07-icon-preview.png | 渲染 · 待确认 · 未定版
+PASS | 逐行实拍/渲染标注 07-icon-preview.png
+PASS | 与既有截图副本哈希一致 07-icon-preview.png | 190d48ae62dba828
+PASS | 镜像同步 07-icon-preview.png
+PASS | 清单镜像同步
+PASS | 可编辑预览稿存在 docs/bp-simulator-preview.html
+PASS | 可编辑预览稿存在 docs/bp-simulator-countdown-preview.html
+PASS | 可编辑预览稿存在 docs/bp-simulator-icon-preview.html
+PASS | 生成脚本存在 deploy/capture-bp-simulator-preview.mjs
+PASS | 生成脚本存在 deploy/capture-bp-countdown-preview.mjs
+PASS | 生成脚本存在 deploy/capture-bp-download-card.mjs
+PASS | 生成脚本存在 deploy/render-bp-simulator-icon-preview.mjs
+结论: PASS — 52 项截图资产与标注断言全部通过；纯本地只读校验，不含令牌与个人敏感信息。
