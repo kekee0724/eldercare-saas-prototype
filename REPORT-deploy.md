@@ -118,6 +118,10 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 9. `3acc24f` feat(site): product landing page at / and migrate H5 to /app/ with bilingual parity
 10. `c1dbc01` docs(deploy): record product site and /app/ migration commit
 11. `46ff47a` feat(site): point all demo buttons to public deployment URLs and verify reachability
+12. `4c60842` docs(deploy): record public demo button reachability verification
+13. `0b646a4` fix(review): green CI, split health status, zoomable screenshots and MVP loop guard
+14. `251580e` ci: expose surefire diagnostics as public annotations
+15. `6868ce3` fix(ci): pin Asia/Shanghai timezone and make live checks repeatable
 
 双仓 push 核实：执行 `git push origin main` 与 `git push gitee main` 一次攒批推送后，以 `git ls-remote --heads git@github.com:kekee0724/eldercare-saas-prototype.git main` 与 `git ls-remote --heads git@gitee.com:kekeeTop/eldercare-saas-prototype.git main` 核实，两条远端 main 与本地 HEAD 一致（具体输出见最终回复）。
 
@@ -199,7 +203,55 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 | 打开操作台 · Open Console | `https://eldercare.0520888.xyz/iot/` | 200 | `text/html` | 38,813 B | PASS（血压计操作台与 `iot-api` 同源调用） |
 | 打开模拟器 · Open Simulator | `https://eldercare.0520888.xyz/robot/` | 200 | `text/html` | 9,968 B | PASS（助老机器人模拟器页面） |
 | 前往下载 / 下载安装 · Go to Download / Download | `https://eldercare.0520888.xyz/download/` | 200 | `text/html` | 15,562 B | PASS（原创下载页与安装包直链） |
-| 查看状态 · Check Status | `https://eldercare.0520888.xyz/api/system/health` | 200 | `application/json;charset=UTF-8` | 204 B | PASS（`code=0`、`status/mysql/redis` 均 `UP`） |
+| 查看状态 · Check Status | `https://eldercare.0520888.xyz/api/system/health` | 200 | `application/json;charset=UTF-8` | 152 B | PASS（`code=0`、`status/mysql/redis` 均 `UP`，普通态无技术字段） |
 
 - **证据与截图**：`docs/site-links-evidence.txt`（含逐项耗时、最终地址、按钮中英文案与内容断言）、`docs/screenshots/site/14-demo-links-zh.png`、`docs/screenshots/site/15-demo-links-en.png`（演示入口区块中英双态实拍）；复现命令 `/Users/xiaole/.nvm/versions/node/v22.23.2/bin/node deploy/verify-site-links.mjs`。
 - **回归验收**：`deploy/verify-site.mjs` 官网中英两态/视觉规范 PASS；`deploy/verify-i18n.mjs` 全站 26 态中英单语保持 0 违规。
+
+---
+
+## 17. 演示站双审整改与同批验收（补充十）
+
+审稿输入：`~/eldercare-ui-review/demo-review-gemini.md`（P0 口径同步、证据同批、CI 红叉、健康检查粘连、截图放大、状态中文、官网替代静态站）与 `~/eldercare-ui-review/demo-review-chatgpt.md`（真实 MVP 闭环：登录权限 / 预约接单记录写库 / Redis 防重 / 语音查同一数据跨端状态变化 / 409 与 403 证据）。两份审稿针对早期只读静态快照演示；本轮已按真实部署站逐条整改并给出同批公网证据。
+
+### 17.1 Gemini P0 逐条对照
+
+| 审稿项 | 整改与结果 | 证据 |
+| --- | --- | --- |
+| 口径与源码仓同步、官网替代静态站 | 公网 `/` 为中英双语产品官网，8 个演示按钮全部指向 `https://eldercare.0520888.xyz/...` 绝对真实地址；README、`REPORT.md`、`demo-script.md`、`demo-public/index.html` 中旧只读快照链接已全部替换，双仓 HEAD 一致 | §15、§16、`docs/site-links-evidence.txt` |
+| 证据同批 | 以 `6868ce3` 为源码基线，在 `2026-12-30T07:50:46Z ~ 07:55:25Z` 单一时间窗内重置演示租户并连续执行 MVP 闭环、官网截图、链接可达、真操作、双语 26 态五套验收，全部同批 PASS | `docs/mvp-loop-evidence.txt`（批次 `BATCH-202612300750`）及以下同批证据 |
+| 修 CI 红叉 | **已转绿**：GitHub Actions run `52706376805`（`6868ce3`）`backend` / `frontend` 双 job `success`。此前失败根因三项：① `schema.sql` 含 `CREATE DATABASE` 而 CI 用受限用户导入 MySQL 8.0 报权限错 → 改 `root` 导入；② runner 默认 UTC 使 `LocalDateTime.now()` 早于北京时间 seed 记录 → 后端统一 `Asia/Shanghai` 并设置 CI `TZ`/`user.timezone`；③ 测试硬编码 138/86 与任务初始状态、运行时数据耦合 → 动态读取数据源并在事务内重置任务状态 | GitHub Actions `52706376805`；`backend` 19/19 测试通过 |
+| 健康检查粘连 | `SystemController` 将 `mysql: "UP:26.10.0"` / `redis: "UP:PONG"` 拆分为 `mysql: UP`、`mysqlVersion: 26.10.0`、`redis: UP`、`redisPong: PONG` 与 `components` 结构化对象；`/api/system/health` 普通态不再暴露 `auth`/`tenantInterceptor` 技术字段（仅 `?debug=1` 输出）；前端 debug 展示同步分离 | `docs/mvp-loop-evidence.txt` §1、`ProductionSecurityTest#healthAndCorsWhitelistWork` |
+| 截图可放大 | 官网 8 组双语实拍新增点击放大层（支持按钮/Esc/遮罩关闭，语言切换同步中英图源与单语关闭按钮）；中英双态放大、单语与关闭均 PASS | `docs/site-evidence.txt` §5、`docs/screenshots/site/16-lightbox-en.png`、`17-lightbox-zh.png` |
+| 状态中文 | H5 订单/任务/状态筛选、语音播报、IoT 通知正文均本地化；中文态零拉丁字母、英文态零汉字，技术字段仅 debug 门控；验收批次 `26/26` 页面状态、0 违规（含 8 个验收写入的动态中文备注） | `docs/i18n-evidence.txt`、`docs/screenshots/i18n/` |
+
+### 17.2 ChatGPT 真实 MVP 闭环逐条对照
+
+| 验收项 | 公网实测结果 | 证据 |
+| --- | --- | --- |
+| 登录权限 | 未登录写 `401`；`demo` 登录 `STAFF` 200、`/api/auth/me` 200、Refresh 令牌轮换 200；`viewer` 登录 `VIEWER` 200 | `docs/mvp-loop-evidence.txt` §2 |
+| 越权 403 | `VIEWER` 写订单 `403`（只读角色不能执行写操作）；伪造 `X-Tenant-Id: T-OTHER` `403`（与已认证租户不一致） | `docs/mvp-loop-evidence.txt` §2 |
+| 预约写库 + Redis 防重 409 | `POST /api/appointments` 写库 200；同 `requestKey` 二次提交 `409`；Redis 锁键 `EXISTS=1`；预约列表回读新增记录；验收后 `DELETE` 释放锁 | `docs/mvp-loop-evidence.txt` §3 |
+| 接单与服务记录写库 | `POST /api/orders` 创建 200、`POST /api/orders/{id}/status` 接单 `ACCEPTED` 200 并回读；`POST /api/care-tasks/{id}/accept` 200、`/record` 提交血压 158/98 写 `care_task` + `health_record` 200，任务回读 `COMPLETED` | `docs/mvp-loop-evidence.txt` §4、§5 |
+| 语音查同一数据 | 护理记录 158/98 落库后，同一老人最新血压回读与语音播报均为「158 比 98」；IoT 上报 163/101 后语音同步变为「163 比 101」，家属告警含 163/101、设备 `online=true` | `docs/mvp-loop-evidence.txt` §5、§6 |
+| 跨端状态变化 | 同批无头 Chrome 打开 H5 健康档案显示 `163 / 101`、H5 订单状态「已完成」、机器人点击「查询并播报」播报「163 比 101」、IoT 面板显示最新上报 163/101，四端一致；另 `docs/public-live-evidence.txt` 验证 H5 预约、机器人语音、IoT 上报三项浏览器真操作与 200 XHR/Fetch | `docs/screenshots/mvp/01~04-mvp-*.png`、`docs/public-live-evidence.txt` |
+| 异常 409 / 403 证据 | 本批含 401 / 403 / 409 实测；连续写 429、恶意 Origin 无 ACAO、APK SHA256 一致见 `docs/deploy-curl-evidence.txt` | `docs/mvp-loop-evidence.txt` §2/§3/§8、`docs/deploy-curl-evidence.txt` |
+
+### 17.3 本轮真实修复的缺陷
+
+1. **`CareTaskService.submitRecord` 事务回滚异常（500）**：关联订单已 `COMPLETED` 时，原实现捕获 `BusinessException` 后 Spring 事务已被标记 rollback-only，提交时抛 `UnexpectedRollbackException`。改为先读订单状态再按合法序列流转，并新增回归测试 `careTaskRecordWithCompletedOrderDoesNotThrowRollbackException`。
+2. **CI 时区与导入权限**：后端业务时间统一 `Asia/Shanghai`（`ApiResponse`、`IotService`、`CareTaskService`、`HealthService`），CI root 导入 schema 并设 `TZ`/`user.timezone`。
+3. **验收脚本可重复性与单语纯净**：`verify-public-live.mjs` 不再依赖历史订单；`verify-mvp-loop.mjs` 以任务归属 `elderUserId` 做同源校验、验收备注改纯中文，避免污染中文单语。
+
+### 17.4 同批证据索引（源码基线 `6868ce3dd3dc32f3c72b806c497abf7fb21e50b0`）
+
+| 证据文件 | 采集时间（UTC） | 结果 |
+| --- | --- | --- |
+| `docs/mvp-loop-evidence.txt` | `07:50:46Z` | PASS（API 闭环 + 401/403/409 + 跨端浏览器一致性） |
+| `docs/site-evidence.txt` | `07:52:23Z` | PASS（官网中英/桌面移动端/逐区块/点击放大/语言同步） |
+| `docs/site-links-evidence.txt` | `07:53:44Z` | PASS（18 按钮地址合规、6 唯一公网入口 200） |
+| `docs/public-live-evidence.txt` | `07:54:30Z` | PASS（H5 下单 / 语音 / IoT 真操作与 200 XHR） |
+| `docs/i18n-evidence.txt` | `07:55:25Z` | PASS（26 态、0 违规、debug 门控） |
+| 截图 | `docs/screenshots/mvp/01~04-mvp-*.png`、`docs/screenshots/site/`、`docs/screenshots/i18n/` | 同批采集 |
+
+复现命令：`bash deploy/reset-demo-data.sh` 后依次运行 `deploy/verify-mvp-loop.mjs`、`deploy/verify-site.mjs`、`deploy/verify-site-links.mjs`、`deploy/verify-public-live.mjs`、`deploy/verify-i18n.mjs`（Node 22）。

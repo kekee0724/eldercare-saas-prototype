@@ -1,0 +1,101 @@
+# 真实 MVP 闭环公网验收证据（补充十 / ChatGPT 双审）
+
+批次: BATCH-202612300750
+时间: 2026-12-30T07:50:46.124Z
+Base: https://eldercare.0520888.xyz
+Git HEAD: 6868ce3dd3dc32f3c72b806c497abf7fb21e50b0
+说明: 全部经 Cloudflare Tunnel 公网入口执行；演示数据均虚构，状态与凭据不写入证据。
+
+## 1. 健康检查结构与官网口径（Gemini P0）
+
+- 普通态健康检查（无技术字段）: GET /api/system/health → HTTP 200 · PASS
+  回执: ok
+  分离字段: mysql=UP / mysqlVersion=26.10.0 · redis=UP / redisPong=PONG
+- debug 态健康检查（技术字段门控）: GET /api/system/health?debug=1 → HTTP 200 · PASS
+  回执: ok
+- ping 结构分离: GET /api/system/ping → HTTP 200 · PASS
+  回执: ok
+
+## 2. 登录权限与越权拦截（401 / 403）
+
+- 未登录写订单拦截: POST /api/orders → HTTP 401 · PASS
+  回执: 未认证：需要 *** 或有效的管理令牌
+- 业务账号登录（STAFF）: POST /api/auth/login → HTTP 200 · PASS
+  回执: ok
+  身份: tenantId=T-DEMO-001 · role=STAFF
+- JWT 身份回读: GET /api/auth/me → HTTP 200 · PASS
+  回执: ok
+- Refresh 令牌轮换: POST /api/auth/refresh → HTTP 200 · PASS
+  回执: ok
+- 只读账号登录（VIEWER）: POST /api/auth/login → HTTP 200 · PASS
+  回执: ok
+- VIEWER 写订单越权拒绝: POST /api/orders → HTTP 403 · PASS
+  回执: 越权拒绝：只读角色不能执行写操作
+- 伪造 X-Tenant-Id 拒绝: GET /api/orders → HTTP 403 · PASS
+  回执: 越权拒绝：X-Tenant-Id 与已认证租户不一致
+
+## 3. 预约写库与 Redis SETNX 防重（409）
+
+- 首次预约写库: POST /api/appointments → HTTP 200 · PASS
+  回执: ok
+- 同 requestKey 重复预约拦截: POST /api/appointments → HTTP 409 · PASS
+  回执: 重复预约请求已拦截（requestKey=MVP-1798617071762）
+- 预约列表回读新增记录: GET /api/appointments?elderUserId=1 → HTTP 200 · PASS
+  回执: ok
+  Redis 锁键 eldercare:appointment:lock:MVP-1798617071762 EXISTS=1（1=防重锁生效）
+
+## 4. 订单创建与接单状态流转（写库回读）
+
+- 创建服务订单: POST /api/orders → HTTP 200 · PASS
+  回执: ok
+- 订单接单流转 ACCEPTED: POST /api/orders/31/status → HTTP 200 · PASS
+  回执: ok
+- 订单详情回读: GET /api/orders/31 → HTTP 200 · PASS
+  回执: ok
+
+## 5. 护理任务接单、服务记录写库与语音同源校验
+
+- 查询待接单护理任务: GET /api/care-tasks?status=ASSIGNED → HTTP 200 · PASS
+  回执: ok
+- 护理员接单: POST /api/care-tasks/2/accept?caregiverUserId=3 → HTTP 200 · PASS
+  回执: ok
+- 读取任务归属老人: GET /api/care-tasks/2 → HTTP 200 · PASS
+  回执: ok
+- 提交服务记录（血压 158/98 写 care_task + health_record）: POST /api/care-tasks/2/record?caregiverUserId=3 → HTTP 200 · PASS
+  回执: ok
+- 任务详情回读服务记录: GET /api/care-tasks/2 → HTTP 200 · PASS
+  回执: ok
+- 最新血压回读 158/98（老人 4）: GET /api/health/elder/4/latest-blood-pressure → HTTP 200 · PASS
+  回执: ok
+- 语音查询同一数据源 158 比 98（老人 4）: POST /api/voice/query → HTTP 200 · PASS
+  回执: ok
+
+## 6. IoT 上报与跨端状态变化（163/101）
+
+- IoT 设备心跳: POST /iot-api/device/heartbeat → HTTP 200 · PASS
+  回执: ok
+- IoT 血压上报 163/101（MQTT）: POST /iot-api/device/report → HTTP 200 · PASS
+- 最新血压已变为 163/101: GET /api/health/elder/1/latest-blood-pressure → HTTP 200 · PASS
+  回执: ok
+- 语音查询同步变为 163 比 101: POST /api/voice/query → HTTP 200 · PASS
+  回执: ok
+- 家属告警通知含 163/101: GET /api/notifications?familyUserId=2 → HTTP 200 · PASS
+  回执: ok
+- 设备在线状态: GET /api/iot/devices → HTTP 200 · PASS
+  回执: ok
+
+## 7. 浏览器跨端页面一致性（同批无头 Chrome）
+
+- H5 健康档案 163/101: PASS · 截图 docs/screenshots/mvp/01-mvp-h5-health.png
+- H5 订单状态中文: PASS · 截图 docs/screenshots/mvp/02-mvp-h5-orders.png
+- H5/机器人语音播报 163 比 101: PASS
+- 机器人语音查同一数据: PASS · 截图 docs/screenshots/mvp/03-mvp-robot.png
+- IoT 操作台最新上报: PASS · 截图 docs/screenshots/mvp/04-mvp-iot.png
+- 清理验收预约并释放防重锁: DELETE /api/appointments/29 → HTTP 200 · PASS
+  回执: ok
+
+## 8. 异常与越权证据汇总
+
+- 401 未登录写接口拒绝 · 403 VIEWER 写越权拒绝 · 403 伪造租户拒绝 · 409 Redis 防重拒绝 · 429 连续写限流见 docs/deploy-curl-evidence.txt
+
+结论: PASS（登录权限、预约接单记录写库、Redis 防重、语音同源与跨端状态变化闭环全部通过）

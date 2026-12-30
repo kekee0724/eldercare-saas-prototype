@@ -9,6 +9,7 @@
   - 公网真操作验收（`/app/` 下单 / 语音查血压 / IoT 上报写库回读全通过）：`docs/public-live-evidence.txt`，截图 `docs/screenshots/11~13-public-live-*.png`；复现 `node deploy/verify-public-live.mjs`。
   - 官网逐页/逐区块中英截图与视觉规范验收：`docs/site-evidence.txt`、`docs/screenshots/site/`；复现 `node deploy/verify-site.mjs`。
   - 官网演示按钮全部指向 `https://eldercare.0520888.xyz/...` 真实部署地址，6 个唯一入口逐个公网可达性验收 PASS：`docs/site-links-evidence.txt`、`docs/screenshots/site/14~15-demo-links-*.png`；复现 `node deploy/verify-site-links.mjs`。
+  - 双审同批 MVP 闭环验收（登录权限 / 预约接单记录写库 / Redis 防重 409 / 语音同源 / 跨端状态变化 / 401·403·409 证据）与 CI 转绿：`docs/mvp-loop-evidence.txt`、`docs/screenshots/mvp/`、`REPORT-deploy.md` §17；复现 `node deploy/verify-mvp-loop.mjs`。
 - **5 分钟演示脚本**：[docs/demo-script.md](docs/demo-script.md)（时间轴、逐条命令、预期输出、常见追问应答、故障兜底）
 - **源码双仓**：[GitHub kekee0724](https://github.com/kekee0724/eldercare-saas-prototype) · [Gitee kekeeTop](https://gitee.com/kekeeTop/eldercare-saas-prototype)
 
@@ -288,7 +289,7 @@ eldercare-saas-prototype/
 ├── admin-erupt/                       # Erupt 2.5.0 独立管理后台：CRUD / RBAC / 菜单（端口 8083）
 ├── frontend-uniapp/                   # uni-app Vue3 + Vite 一套代码（mp-weixin / mp-alipay / h5）
 ├── android-robot/                     # Android 原生 Kotlin 助老机器人 Gradle 工程（含 HealthCacheStore 离线缓存 + 真编译 APK）
-├── .github/workflows/ci.yml           # P2 CI 最小示意（后端真库测试 + 三端构建）
+├── .github/workflows/ci.yml           # GitHub Actions CI（MySQL 8 + Redis 真库跑 19 项后端测试 + 三端构建，已转绿）
 ├── robot-simulator/                   # Web 语音模拟器（Web Speech API + TTS + 文本兜底）
 ├── iot-simulator/                     # IoT 服务端模拟器（最小 MQTT 1883 + HTTP 8090 + 血压计控制面板 + 一键演示）
 │   ├── server.py / mqtt_client.py     # 最小 MQTT Broker + HTTP 控制面板服务 + 独立 MQTT 客户端
@@ -454,7 +455,7 @@ docker compose up -d --build
 - **端口说明**：8090 与 1883 已被既有回环 Python 进程占用，未杀旧进程；IoT 模拟器改用回环 `18090 / 18830`，公网无直达。
 - **DeepSeek key**：未配置到运行时环境，语音走规则关键词模式（诚实标注）；设置 `DEEPSEEK_API_KEY` 环境变量即可启用意图分类。
 - **APK 下载页**：只读参考 `/Volumes/software/workspace/WebProjects_/app-down`（移动端下载首页 + APK 直链 + 分步安装图文结构），页面、SVG 插画与二维码均为本项目原创实现，未复制任何公司代码或素材（详见第 13 节）。
-- **完整验收证据**：`REPORT-deploy.md`、`docs/deploy-curl-evidence.txt`、`docs/public-live-evidence.txt`（公网真操作下单/语音/IoT）、`docs/site-evidence.txt`（官网逐页/逐区块中英截图与视觉规范）。
+- **完整验收证据**：`REPORT-deploy.md`（§17 双审逐条对照与同批证据索引）、`docs/deploy-curl-evidence.txt`、`docs/public-live-evidence.txt`（公网真操作下单/语音/IoT）、`docs/site-evidence.txt`（官网逐页/逐区块中英截图与放大）、`docs/site-links-evidence.txt`（演示入口可达性）、`docs/mvp-loop-evidence.txt`（MVP 闭环与 401/403/409）、`docs/i18n-evidence.txt`（26 态中英单语）。
 
 ---
 

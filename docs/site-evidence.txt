@@ -1,7 +1,7 @@
 # 产品官网逐页/逐区块截图与视觉规范验收
 
 Base: https://eldercare.0520888.xyz
-时间: 2026-12-30T07:19:11.807Z
+时间: 2026-12-30T07:52:23.288Z
 
 ## 1. 桌面端中文态（默认中文）
 
@@ -41,4 +41,11 @@ Base: https://eldercare.0520888.xyz
 - 语言同步 /iot/: OK（英文态）
 - 语言同步 /download/: OK（英文态）
 
-汇总: PASS（官网中英两态、桌面/移动端、逐区块截图与跨页语言同步全部通过）
+## 5. 截图点击放大查看（中英双态）
+
+- 英文态放大: OK · 单语=OK · 关闭按钮「Close」=OK · 截图 docs/screenshots/site/16-lightbox-en.png
+- 英文态关闭(点击按钮): OK
+- 中文态放大: OK · 单语=OK · 关闭按钮「关闭」=OK · 截图 docs/screenshots/site/17-lightbox-zh.png
+- 中文态关闭(按 Esc): OK
+
+汇总: PASS（官网中英两态、桌面/移动端、逐区块截图、点击放大与跨页语言同步全部通过）
