@@ -155,6 +155,13 @@ td:first-child { width: 46px; font-weight: 800; color: var(--brand); }
 .entry-card .btn-outline, .entry-card .btn-primary { font-size: 15px; padding: 10px 18px; }
 .demo-foot { margin-top: 18px; padding: 16px 22px; }
 .demo-foot p { margin: 0; color: var(--muted); font-size: 13px; }
+.bp-demo-entry {
+  margin-top: 18px; padding: 18px 22px; border-color: #99f6e4;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.bp-demo-entry h3 { margin: 0 0 6px; font-size: 17px; }
+.bp-demo-entry p { margin: 0; color: var(--muted); font-size: 14px; }
+.bp-demo-entry .btn-outline { flex: none; }
 
 /* 页脚 */
 .footer { background: #143a36; color: rgba(255, 255, 255, .8); padding: 36px 0; }

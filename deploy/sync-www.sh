@@ -21,5 +21,7 @@ done
 cp -R "$REPO/docs/design/." "$WWW/site/design/"
 cp "$REPO/docs/gemini-design-20261230.md" "$WWW/site/design/gemini-design-20261230.md"
 cp "$REPO/android-robot/app/build/outputs/apk/debug/app-debug.apk" "$WWW/download/anban-2.0.1.apk"
+cp "$REPO/deploy/download/anban-bp-simulator-1.0.0.apk" "$WWW/download/anban-bp-simulator-1.0.0.apk"
 echo "www synced: site / h5 / robot / iot / download / shared ($(ls "$WWW/site/shots" | wc -l | tr -d ' ') bilingual shots)"
-echo "apk sha256: $(shasum -a 256 "$WWW/download/anban-2.0.1.apk" | awk '{print $1}')"
+echo "anban-2.0.1.apk sha256: $(shasum -a 256 "$WWW/download/anban-2.0.1.apk" | awk '{print $1}')"
+echo "anban-bp-simulator-1.0.0.apk sha256: $(shasum -a 256 "$WWW/download/anban-bp-simulator-1.0.0.apk" | awk '{print $1}')"

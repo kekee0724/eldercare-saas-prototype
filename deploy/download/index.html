@@ -42,6 +42,22 @@
   .warn { margin-top:10px; padding:10px 12px; border-radius:10px; background:#fffbeb; color:var(--warn); font-size:12px; }
   .foot { text-align:center; color:#94a3b8; font-size:12px; margin-top:22px; }
   a.inline { color:var(--brand); }
+  /* 模拟血压计：新增独立 APK 卡，不替换安伴机器人 App 与图标 */
+  .sim-card { border:2px solid #99f6e4; }
+  .sim-head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+  .sim-head h2 { margin:0; }
+  .sim-badge { background:#ccfbf1; color:#0f766e; border-radius:999px; padding:3px 10px; font-size:12px; font-weight:700; }
+  .sim-lead { margin:0 0 12px; font-size:13px; color:var(--muted); }
+  .sim-meta { display:grid; grid-template-columns:auto 1fr; gap:4px 10px; font-size:13px; }
+  .sim-meta b { color:var(--muted); font-weight:500; }
+  .sim-meta code { background:#f1f5f9; padding:1px 5px; border-radius:4px; color:#0f766e; }
+  .sim-dl { margin-top:12px; }
+  .sim-block { margin-top:14px; }
+  .sim-block h3 { margin:0 0 6px; font-size:14px; }
+  .sim-block ol { margin:0; padding-left:20px; font-size:13px; color:var(--muted); }
+  .sim-block li { margin-bottom:4px; }
+  .flow { background:#f0fdfa; border:1px solid #99f6e4; border-radius:10px; padding:10px 12px; font-size:13px; color:#0f766e; font-weight:600; line-height:1.5; }
+  .sim-note { margin:8px 0 0; font-size:13px; color:var(--muted); }
 </style>
 </head>
 <body data-title-zh="安伴 · 智慧养老服务 · 下载安装" data-title-en="Anban · Smart Elder Care Service · Download & Install">
@@ -104,6 +120,38 @@
         <svg viewBox="0 0 300 74" aria-hidden="true"><rect x="44" y="10" width="42" height="54" rx="7" fill="#0f766e"/><rect x="49" y="18" width="32" height="36" rx="3" fill="#ecfeff"/><circle cx="65" cy="60" r="2" fill="#fff"/><path d="M100 37h44m0 0-8-8m8 8-8 8" stroke="#14b8a6" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="158" y="16" width="108" height="42" rx="8" fill="#fff" stroke="#cbd5e1"/><text id="svg4" x="170" y="34" font-size="11" fill="#0f172a" font-family="sans-serif">语音查血压 · 下单</text><text id="svg4b" x="170" y="49" font-size="10" fill="#64748b" font-family="sans-serif">自动登录演示账号</text></svg>
       </div></div>
     </div>
+  </section>
+
+  <section class="card sim-card" id="bp-simulator">
+    <div class="sim-head">
+      <h2 data-i18n data-i18n-zh="模拟血压计 · 安伴模拟血压计" data-i18n-en="BP Monitor Simulator · Anban BP Simulator">模拟血压计 · 安伴模拟血压计</h2>
+      <span class="sim-badge" data-i18n data-i18n-zh="新增独立包" data-i18n-en="New Separate App">新增独立包</span>
+    </div>
+    <p class="sim-lead" data-i18n data-i18n-zh="与上方「安伴 · 智慧养老服务」机器人 App 独立分发，包名不同、可同时安装；本轮不替换安伴机器人 App 的 APK 与图标。" data-i18n-en="Distributed separately from the Anban companion robot app above: different package name, both can be installed side by side. This release does not replace the Anban robot APK or its icon.">与上方「安伴 · 智慧养老服务」机器人 App 独立分发，包名不同、可同时安装；本轮不替换安伴机器人 App 的 APK 与图标。</p>
+    <div class="sim-meta">
+      <b data-i18n data-i18n-zh="版本" data-i18n-en="Version">版本</b><span>1.0.0 (versionCode 1)</span>
+      <b data-i18n data-i18n-zh="大小" data-i18n-en="Size">大小</b><span data-i18n data-i18n-zh="16.59 MB（17,399,836 字节）" data-i18n-en="16.59 MB (17,399,836 bytes)">16.59 MB（17,399,836 字节）</span>
+      <b data-i18n data-i18n-zh="包名" data-i18n-en="Package">包名</b><span><code>com.eldercare.bpsimulator</code></span>
+      <b data-i18n data-i18n-zh="系统要求" data-i18n-en="Requires">系统要求</b><span data-i18n data-i18n-zh="Android 8.0 及以上" data-i18n-en="Android 8.0 or later">Android 8.0 及以上</span>
+      <b data-i18n data-i18n-zh="图标状态" data-i18n-en="Icon status">图标状态</b><span data-i18n data-i18n-zh="预览版待确认、未定版（本卡不使用安伴机器人图标）" data-i18n-en="Preview pending confirmation, not finalised (this card does not use the Anban robot icon)">预览版待确认、未定版（本卡不使用安伴机器人图标）</span>
+    </div>
+    <p class="hash">SHA256: e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172</p>
+    <a class="dl-btn sim-dl" href="/download/anban-bp-simulator-1.0.0.apk" download data-i18n data-i18n-zh="下载模拟血压计安装包" data-i18n-en="Download BP Simulator APK">下载模拟血压计安装包</a>
+    <div class="sim-block">
+      <h3 data-i18n data-i18n-zh="安装与使用说明" data-i18n-en="Install & Use">安装与使用说明</h3>
+      <ol>
+        <li data-i18n data-i18n-zh="下载上方安装包，按提示临时允许「来自此来源的应用」，安装完成后可关闭该授权。" data-i18n-en="Download the installer above, temporarily allow installation from this source, and turn the permission off after installing.">下载上方安装包，按提示临时允许「来自此来源的应用」，安装完成后可关闭该授权。</li>
+        <li data-i18n data-i18n-zh="打开「安伴模拟血压计」，选择演示老人与设备；目录从公网真实接口拉取，连不上时使用标注的内置演示目录。" data-i18n-en="Open Anban BP Simulator and pick a demo senior and device. Catalogues load from the live API; if unavailable, a clearly labelled built-in demo catalogue is used.">打开「安伴模拟血压计」，选择演示老人与设备；目录从公网真实接口拉取，连不上时使用标注的内置演示目录。</li>
+        <li data-i18n data-i18n-zh="调整收缩压/舒张压/心率或一键选预设，点「一键测量并上报」；默认 MQTT（经网关由服务端发布主题入库），也可切换 HTTP 直连。" data-i18n-en="Adjust systolic/diastolic/heart rate or pick a preset, then tap Measure & Report. MQTT (gateway → server-side topic publishing) is the default; HTTP direct is also available.">调整收缩压/舒张压/心率或一键选预设，点「一键测量并上报」；默认 MQTT（经网关由服务端发布主题入库），也可切换 HTTP 直连。</li>
+        <li data-i18n data-i18n-zh="上报成功后应用会回读最新血压与语音查询进行校验；演示结束后请关闭「定时自动上报」开关。" data-i18n-en="After reporting, the app reads back the latest BP and voice lookup to verify. Turn off timed auto-report when the demo ends.">上报成功后应用会回读最新血压与语音查询进行校验；演示结束后请关闭「定时自动上报」开关。</li>
+      </ol>
+    </div>
+    <div class="sim-block">
+      <h3 data-i18n data-i18n-zh="与安伴机器人 App 的关系" data-i18n-en="How It Works with the Anban Robot App">与安伴机器人 App 的关系</h3>
+      <div class="flow" data-i18n data-i18n-zh="模拟血压计上报 → 系统（MQTT/HTTP 入库与告警）→ 安伴机器人 App「AI 语音查血压」读到刚上报值" data-i18n-en="BP simulator report → Platform (MQTT/HTTP persistence & alert) → Anban Robot App 'AI Voice BP Lookup' reads the newly reported value">模拟血压计上报 → 系统（MQTT/HTTP 入库与告警）→ 安伴机器人 App「AI 语音查血压」读到刚上报值</div>
+      <p class="sim-note" data-i18n data-i18n-zh="两个 App 可同时安装：血压计负责产生演示读数并上报，安伴机器人 App 负责语音与 AI 问答；公网 MQTT Broker 仅绑回环，手机不直连 MQTT TCP。" data-i18n-en="Both apps can be installed side by side: the simulator produces and reports demo readings, while the Anban robot app handles voice and AI Q&A. The public MQTT broker is loopback-only; the phone never connects to MQTT TCP directly.">两个 App 可同时安装：血压计负责产生演示读数并上报，安伴机器人 App 负责语音与 AI 问答；公网 MQTT Broker 仅绑回环，手机不直连 MQTT TCP。</p>
+    </div>
+    <div class="warn" data-i18n data-i18n-zh="演示边界：debug 演示 APK，老人、设备与数值全虚构；充气/放气动画为手机端模拟，告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。" data-i18n-en="Demo boundary: debug demo APK; seniors, devices and readings are fictional. Inflation/deflation animation is simulated on the phone; alerts only create in-app family notification records, not real pushes, and are not medical advice.">演示边界：debug 演示 APK，老人、设备与数值全虚构；充气/放气动画为手机端模拟，告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
   </section>
 
   <section class="card">

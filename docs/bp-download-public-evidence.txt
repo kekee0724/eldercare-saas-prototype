@@ -1,0 +1,48 @@
+=== 模拟血压计独立下载卡 + 官网入口 公网硬验收（脱敏证据） ===
+time=2026-12-30T14:41:43.866Z base=https://eldercare.0520888.xyz
+
+--- 1. 全站入口 200 ---
+[PASS 01] GET / -> 200 | 59483 bytes
+[PASS 02] GET /app/ -> 200 | 666 bytes
+[PASS 03] GET /robot/ -> 200 | 11823 bytes
+[PASS 04] GET /download/ -> 200 | 23929 bytes
+[PASS 05] GET /iot/ -> 200 | 39851 bytes
+[PASS 06] GET /admin/ -> 200 | 49257 bytes
+[PASS 07] GET /api/system/health -> 200 | 152 bytes
+
+--- 2. 下载页独立卡内容断言 ---
+[PASS 08] GET /download/ -> 200
+[PASS 09] 新增独立卡锚点 id="bp-simulator"
+[PASS 10] 独立卡标题与新增独立包标识
+[PASS 11] 版本与大小标注
+[PASS 12] 独立包名标注
+[PASS 13] SHA-256 标注
+[PASS 14] 模拟血压计 APK 直链存在
+[PASS 15] 安装说明与关系说明齐备
+[PASS 16] 关系链路：血压计上报→系统→安伴语音查
+[PASS 17] 图标待确认红线口径保留
+[PASS 18] 安伴机器人 App 不替换说明
+[PASS 19] 安伴机器人 2.0.1 主卡与 SHA 原样保留
+
+--- 3. 官网演示入口链接断言 ---
+[PASS 20] GET / -> 200
+[PASS 21] 官网 #demo 含模拟血压计下载卡直达链接
+[PASS 22] 官网演示入口新增独立卡片与按钮
+
+--- 4. APK 下载 200、Content-Disposition 与 SHA 比对 ---
+[PASS 23] GET /download/anban-bp-simulator-1.0.0.apk -> 200 | 17399836 bytes
+[PASS 24] 下载字节数与源 APK 一致 | 17399836 == 17399836
+[PASS 25] 下载 SHA-256 与源 APK 一致 | e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172
+[PASS 26] Content-Disposition 文件名正确 | attachment; filename="anban-bp-simulator-1.0.0.apk"
+[PASS 27] Content-Type 为 APK 类型 | application/vnd.android.package-archive
+[PASS 28] GET /download/anban-2.0.1.apk -> 200 | 18732654 bytes
+[PASS 29] 安伴机器人 2.0.1 APK SHA-256 未变（红线） | cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923
+[PASS 30] 安伴机器人 Content-Disposition 文件名保持 | attachment; filename="anban-2.0.1.apk"
+[PASS 31] 未登记 APK 直链不可下载 | HTTP 404
+
+--- 5. 静态图标红线核对 ---
+[PASS 32] 安伴机器人下载页图标未替换 | 28be192259654234edb6cba5c9c35a0ba110646681f144186b2b7877c785832c
+
+结论: PASS — 32 项下载卡与官网入口公网硬验收全部通过。
+口径: 血压计为新增独立卡；安伴机器人 2.0.1 APK 与图标均未在本次发布中替换；血压计图标预览版仍待确认、未定版。
+证据: 不含令牌与隐私数据；仅记录公开入口、公开 APK 与哈希。

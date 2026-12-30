@@ -133,3 +133,21 @@
 - **界面预览更新**：`docs/screenshots/bp-simulator/01-main-lcd.png`、`02-result-ai.png` 与可编辑稿 `docs/bp-simulator-preview.html` 已按第 3) 条重渲染，结果屏数据来自真实 MQTT 网关上报与回读，标注「渲染 · 非模拟器实拍 · 图标待确认」。
 - **红线与积分**：保持 `Hy4.1 flash new 0.03x`，未切更高费率、未加码、未绑卡、未触发 429 频控；**本会话界面显示的已消耗积分工具侧无法读取，不作臆测，请小乐在界面核对**。未读取 Cookie、钥匙串、密码管理器或任何凭证存储；公网部署零改动。
 - **诚实边界**：手机仅通过公网 HTTPS 调用网关接口，从未建立 MQTT TCP 连接；真机失败重试、回读展示与双模式切换仍需小乐按第 7 节实测；图标仍待确认、未定版。
+
+## 12. 第 4) 条下载页独立卡与官网入口（2026-12-30 22:47）
+
+按第 4) 条在 `https://eldercare.0520888.xyz/download/` 新增**模拟血压计独立 APK 下载卡**，官网 `#demo` 演示入口同步加链接；安伴机器人 App 的 APK 与图标**本轮未替换发布**。开始前 `git status` 核对基线 `8447e0a`，两个既有未跟踪 `.miora` 文件未提交、未删除、未修改。
+
+| 要求 | 实现与公网证据 | 状态 |
+|---|---|---|
+| `/download/` 新增模拟血压计 APK 下载卡（版本/大小/SHA-256/安装说明/与安伴机器人 App 关系说明） | 新增 `<section id="bp-simulator">` 独立卡，标注 `1.0.0 (versionCode 1)`、`16.59 MB（17,399,836 字节）`、`com.eldercare.bpsimulator`、SHA-256 `e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172`、4 步安装与使用说明；关系链路明示「模拟血压计上报 → 系统（MQTT/HTTP 入库与告警）→ 安伴机器人 App『AI 语音查血压』读到刚上报值」，并说明可同时安装、公网 MQTT Broker 只绑回环 | 通过 |
+| 官网演示入口同步加链接 | `#demo` 新增独立横条卡「模拟血压计 App（新增独立包）」与按钮直达 `https://eldercare.0520888.xyz/download/#bp-simulator`；「安装包装载页」卡片与 `#demo` 标题说明同步注明新增独立包，安伴机器人 APK 仍为 2.0.1 | 通过 |
+| 公网复测下载 200 且 SHA 与源 APK 一致 | `GET /download/anban-bp-simulator-1.0.0.apk` → 200，`Content-Disposition: attachment; filename="anban-bp-simulator-1.0.0.apk"`，`Content-Type: application/vnd.android.package-archive`，17,399,836 字节，SHA-256 与 `deploy/download/anban-bp-simulator-1.0.0.apk` 及源 Debug APK 完全一致 | 通过 |
+| 安伴图标红线不变 | 安伴机器人 `2.0.1` APK 仍为 `cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923`（18,732,654 字节，`Content-Disposition: filename="anban-2.0.1.apk"`）；`/download/anban-icon.png` 仍为 `28be192259654234edb6cba5c9c35a0ba110646681f144186b2b7877c785832c`；血压计卡不放置未定版图标作为定版，显式标注「预览版待确认、未定版」 | 通过 |
+
+- **交付文件**：`deploy/download/anban-bp-simulator-1.0.0.apk`（源 APK 副本）、`deploy/download/index.html`、`deploy/www/site/index.html`、`deploy/www/site/site.css`、`deploy/nginx.conf`、`deploy/sync-www.sh`。
+- **Nginx 变更**：将原先所有 `.apk` 统一输出 `anban-2.0.1.apk` 文件名的正则 location 改为两个精确 location（分别对应安伴 2.0.1 与血压计 1.0.0），其余 `.apk` 返回 404；已同步运行态 `~/.eldercare-demo/nginx.conf`，`nginx -t` 通过并平滑 reload，仍仅监听 `127.0.0.1:18088`，`/api/system/health` 200，后端 launchd 保活未动。
+- **公网硬验收**：`deploy/verify-bp-download-live.mjs` **32/32 PASS**，脱敏证据 `docs/bp-download-public-evidence.txt`（`2026-12-30T14:41:43.866Z`，不记录令牌）；全入口 `/`、`/app/`、`/robot/`、`/download/`、`/iot/`、`/admin/`、`/api/system/health` 均 200；面试主链路 `#1` 最新血压未改动。
+- **公网实拍截图**：`docs/screenshots/bp-simulator/04-download-bp-card.png`（430×1200，新增独立卡）、`05-site-demo-entry.png`（1440×900，官网演示入口新链接），生成脚本 `deploy/capture-bp-download-card.mjs`，已同步截图镜像目录；与既有「渲染」截图区分，这两张为公网实拍。
+- **红线与积分**：保持 `Hy4.1 flash new 0.03x`，未切更高费率、未加码、未绑卡、未触发 429 频控；**本会话界面显示的已消耗积分工具侧无法读取，不作臆测，请小乐在界面核对**。未读取 Cookie、钥匙串、密码管理器或任何凭证存储。
+- **回滚**：恢复 `deploy/nginx.conf` 与 `deploy/download/index.html`、`deploy/www/site/index.html`、`deploy/www/site/site.css` 到 `8447e0a` 并重新 `sync-www.sh` + `nginx -s reload` 即可，不中断现有公网服务；安伴 2.0.1 APK 与图标从未替换。

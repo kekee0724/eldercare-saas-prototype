@@ -29,6 +29,12 @@ cd android-bp-simulator
 
 产物：`app/build/outputs/apk/debug/app-debug.apk`。当前版本单元测试 11/11 通过，APK `17,399,836` 字节，SHA-256 `e152d4ba449158b33882aeac47ea477e3a077f8c3f3b6ffda323ace7a81de172`。
 
+## 公网下载（新增独立卡）
+
+- 下载页：`https://eldercare.0520888.xyz/download/#bp-simulator`，直链 `https://eldercare.0520888.xyz/download/anban-bp-simulator-1.0.0.apk`；官网 `#demo` 演示入口同步提供直达链接。
+- 与安伴机器人 App 的关系：血压计上报 → 系统（MQTT/HTTP 入库与告警）→ 安伴机器人 App「AI 语音查血压」读到刚上报值；两者包名不同、可同时安装，本轮不替换安伴机器人 `2.0.1` APK 与图标。
+- 图标仍为预览版待确认、未定版；公网验收 `deploy/verify-bp-download-live.mjs`（32/32 PASS），证据 `docs/bp-download-public-evidence.txt`。
+
 ## 演示边界
 
 老人、设备与数值全虚构；两段充气/放气动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP，两种模式均通过公网 HTTPS 接口完成，最终写入同一演示库；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。上报会写入演示库，演示前请确认可覆盖最新血压缓存；定时自动上报默认关闭，开启后会按间隔持续写入，请在面试演示结束后及时关闭。
