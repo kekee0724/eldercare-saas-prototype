@@ -59,16 +59,20 @@
 - **Erupt 模块**：`mvn package -DskipTests` 成功，启动横幅 `Spring Boot v3.5.0 Erupt Engine v2.5.0`，UPMS 自动建 `e_upms_*` 权限表。
 - **Android Gradle Wrapper**：`./gradlew --version` → Gradle 8.9，Launcher JVM 17.0.14。
   `./gradlew :app:compileDebugKotlin` 失败：`SDK location not found. Define a valid SDK location with an ANDROID_HOME environment variable...`（本机未安装 Android SDK，如实记录）。
-- **公开只读演示与 5 分钟脚本**：`demo-public/data/snapshot.json` 由真跑后端 11 个只读 GET + 1 个规则模式 `POST /api/voice/query` 导出（仅虚构数据）；无头浏览器本地验证标题、快照状态、订单/健康渲染、语音回放、标签切换与 5 张截图全部通过；发布后线上实测 HTTP 200、`SNAP=object`、`IMG_OK=5`。`docs/demo-script.md` 提供 0:00–5:00 分段话术、可复制命令、实测预期（含订单非法跃迁 HTTP 409）、IoT 一键演示、11 条追问应答与故障兜底。
+- **公开只读演示与 5 分钟脚本**：`demo-public/data/snapshot.json` 由真跑后端 11 个只读 GET + 1 个规则模式 `POST /api/voice/query` 导出（仅虚构数据）；无头浏览器本地验证标题、快照状态、订单/健康渲染、语音回放、标签切换与 5 张截图全部通过；发布后线上实测 HTTP 200、`SNAP=object`、`IMG_OK=5`。`docs/demo-script.md` 提供 0:00–5:00 分段话术、可复制命令、实测预期（含订单非法跃迁 HTTP 409）、IoT 一键演示与补充 13 控制面板操作、12 条追问应答与故障兜底。
 - **IoT 服务端模拟真联调（补充 12，`docs/iot-evidence.txt` 共 11 组）**：
   - 独立 MQTT 客户端通过 `eldercare/device/BP-DEMO-001/heartbeat` 发布心跳，后端 `GET /api/iot/devices` 返回 `online=true`（Redis `eldercare:iot:heartbeat:BP-DEMO-001` TTL 90s；删除键后 `online=false`，恢复心跳后 `online=true`）。
   - `./iot-simulator/one_click_demo.sh` 一键：HTTP 心跳 → MQTT 上报 `152/96` → 后端写入 `health_record`（`source=IOT:MQTT:BP-DEMO-001`）并刷新 Redis 最新血压缓存 → `POST /api/voice/query` 播报「最近一次血压为 **152 比 96** 毫米汞柱」→ 家属 `familyUserId=2` 新增 `BLOOD_PRESSURE_HIGH` 站内通知记录。
   - MQTT 订阅 `eldercare/alert/2` 收到异常阈值广播（`channel: in-app-notification-record-only`）；HTTP 正常上报 `128/82` 返回 `alert=null`，不产生通知。
   - 证据采集后已恢复 seed 基线（138/86），IoT 临时数据清空。
+- **IoT 控制面板真联调（补充 13，`docs/iot-panel-evidence.txt` 共 5 组）**：
+  - `GET /api/panel/config` 从后端 `/api/users?role=ELDER` 读取 2 位演示老人（#1 演示老人甲、#4 演示老人丁），提供 2 台虚构设备（`BP-DEMO-001`/`DEMO-BP-100`、`BP-DEMO-002`/`DEMO-BP-200`）、4 组异常值预设（正常 128/82/72、偏高 152/96/88、危急 182/112/112、偏低 85/55/60）与演示阈值 140/90。
+  - 选择老人 #4 + 设备 `BP-DEMO-002` + 危急预设 182/112/112 经 MQTT 上报到 `eldercare/device/BP-DEMO-002/blood-pressure`（修正了此前 MQTT 主题固定使用全局 `DEVICE_ID` 的问题），后端写入 `health_record`（`source=IOT:MQTT:BP-DEMO-002`）、刷新 Redis 最新值缓存、向 `familyUserId=5` 写 `BLOOD_PRESSURE_HIGH` 站内通知；同源代理 `POST /api/voice/query` 读到「182 比 112」；MQTT 订阅端实收 `eldercare/alert/5` 广播（`channel: in-app-notification-record-only`）；`GET /api/device/status?familyUserId=5&elderUserId=4` 返回 `online=true` 与通知记录。
+  - `docs/capture-iot-panel.mjs` 无头浏览器真跑验证：预设一键填值 → 充气「袖带充气加压中…」→ 放气「放气并测量血压与脉搏…」两段倒计时动画 → 上报成功 + 告警徽章 + 语音播报「152 比 96」→ 定时开关开启显示「下次自动上报 30s」、关闭回到「未开启」；生成 `docs/screenshots/05-iot-panel.png` 后恢复 seed 基线。
 
 ## 4. 真实截图路径
 
-无头浏览器（Chrome headless + CDP，`docs/capture.mjs`、`docs/capture-erupt.mjs`）在后端 + MySQL + Redis + Erupt 真跑后采集，全部演示数据虚构：
+无头浏览器（Chrome headless + CDP，`docs/capture.mjs`、`docs/capture-erupt.mjs`、`docs/capture-iot-panel.mjs`）在后端 + MySQL + Redis + Erupt + IoT 模拟器真跑后采集，全部演示数据虚构：
 
 | 文件 | 内容 |
 | --- | --- |
@@ -77,12 +81,13 @@
 | `docs/screenshots/03-robot-simulator.png` | 机器人 Web 模拟器首页：大字三入口、后端已连接、防误触提示 |
 | `docs/screenshots/04-voice-bp-result.png` | 语音查血压结果：后端 `/api/voice/query` 返回播报文本「138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30」 |
 | `docs/screenshots/05-erupt-admin.png` | Erupt 2.5.0 管理后台：UPMS 权限菜单 + 演示档案 CRUD 列表（新增/编辑/删除/导出按钮） |
+| `docs/screenshots/05-iot-panel.png` | IoT 血压计控制面板（补充 13）：LCD 大数字 152/96/88、袖带充气动画、滑块与正常/偏高/危急/偏低预设、定时自动上报开关、一键上报结果、告警徽章、语音播报「152 比 96」、在线状态与家属站内通知 |
 
-五张截图均已嵌入 `README.md` 最前章节，与 JD 11 条对照表相邻，并同步展示在公开只读演示页的「真跑截图」标签页。
+前 5 张截图均已嵌入 `README.md` 最前章节并同步展示在公开只读演示页的「真跑截图」标签页；新增的 `05-iot-panel.png` 嵌入 `README.md` 截图章节与 JD 补充 13 对照行（公开只读快照采集于补充 12 之前，故不含该图）。
 
 ## 5. 隐私与合规扫描
 
-- 项目全目录扫描（手机号、身份证号、邮箱、API Key / Bearer token 等敏感模式）：**0 命中**（新增 Erupt 模块、DeepSeek 可选能力、公开只读演示、README 改版后重扫）。
+- 项目全目录扫描（手机号、身份证号、邮箱、API Key / Bearer token 等敏感模式）：**0 命中**（新增 Erupt 模块、DeepSeek 可选能力、公开只读演示、IoT 控制面板与截图后重扫）。
 - 演示数据全部虚构（演示老人甲/乙、演示小区、DEMO-* 编号），不含真实个人信息、真实联系方式或凭证。
 - 补充 8 的 DeepSeek 密钥仅由尚安智能体代码库应用 JSON 配置文件定位并注入本地 shell 环境变量，代码只读环境变量；密钥值未进入聊天、报告、README、截图、curl 证据、仓库或 commit。
 - 全程未读取浏览器 Cookie、钥匙串、密码管理器或任何凭证存储；凭证/验证码/二维码未经过本任务；远程空仓创建通过已登录浏览器 UI 完成，未接触会话凭证。
@@ -106,3 +111,4 @@
 8. **合规主动提示**：健康数据属敏感个人信息，正式上线需遵循《个人信息保护法》《数据安全法》及健康管理服务规范（单独同意、加密、审计、脱敏、保留期限）；本项目全虚构数据，不构成医疗诊断依据。
 9. **Erupt 演示配置**：本地关闭传输加密与遥测以便验收，生产须恢复安全配置并修改官方默认演示账号密码；Erupt 的 JPA 仅存在于独立模块 `admin-erupt/`，业务后端 `backend/` 保持零 JPA/Hibernate。
 10. **IoT 服务端模拟边界（补充 12）**：异常阈值告警仅落 MySQL `notification` 表并广播到模拟 MQTT 主题，未接短信/邮件/APP 推送或电话外呼；`iot-simulator` 为演示级最小 MQTT 3.1.1 Broker（无 TLS、鉴权、持久化会话与集群），生产应替换为 EMQX/Mosquitto 并启用设备证书与 ACL；140/90 与 90/60 为可配置演示阈值，非医疗诊断标准；设备与数值全虚构。
+11. **IoT 控制面板边界（补充 13）**：充气/放气倒计时为 5 秒前端演示动画，不连接真实袖带传感器；定时自动上报为浏览器端 `setInterval` 演示定时器，关闭页面即停止，非设备固件定时任务；异常值预设与「危急」标签仅用于快速填充演示数值，不构成医疗分级或急救触发。

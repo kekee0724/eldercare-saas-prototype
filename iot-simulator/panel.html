@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IoT 血压计控制面板 · 服务端模拟器</title>
+<style>
+:root{
+  --bg:#eef3f9; --card:#ffffff; --ink:#16243a; --muted:#64748b; --line:#d9e2ef;
+  --blue:#1d64d8; --blue-dark:#174ea6; --lcd:#0c2b2e; --lcd-ink:#8df9d6;
+  --ok:#0f8a5f; --warn:#c2690a; --danger:#c62828;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1320px;margin:0 auto;padding:18px 20px 28px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+.topbar h1{font-size:24px;margin:0 0 2px;letter-spacing:.2px}
+.topbar .sub{color:var(--muted);font-size:13px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600;background:#e6effd;color:#1a4fa8;border:1px solid #c9dcfa}
+.pill.gray{background:#f1f5f9;color:#475569;border-color:#e2e8f0}
+.pill.ok{background:#e6f7ef;color:#0b6d4b;border-color:#bfe8d5}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.layout{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(350px,.78fr);gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;box-shadow:0 2px 10px rgba(20,40,80,.04);margin-bottom:14px}
+.card h2{font-size:16px;margin:0 0 12px;display:flex;align-items:center;justify-content:space-between}
+.card h2 small{font-weight:500;color:var(--muted);font-size:12px}
+.selectors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.field select,.field input[type=number]{width:100%;padding:9px 10px;font:inherit;font-size:15px;border:1px solid #cbd5e1;border-radius:9px;background:#fbfdff;color:var(--ink)}
+.lcd{background:linear-gradient(160deg,#0a2427,#123d40);border-radius:16px;padding:16px 20px;color:var(--lcd-ink);box-shadow:inset 0 2px 14px rgba(0,0,0,.35);border:2px solid #27585a}
+.lcd-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;letter-spacing:.6px;opacity:.9;border-bottom:1px solid rgba(141,249,214,.2);padding-bottom:8px;margin-bottom:10px}
+.lcd-head .live{display:inline-flex;align-items:center;gap:6px}
+.lcd-head .live i{width:8px;height:8px;border-radius:50%;background:#8df9d6;box-shadow:0 0 8px #8df9d6}
+.lcd-head .live.measuring i{animation:blink .6s infinite}
+@keyframes blink{50%{opacity:.2}}
+.lcd-values{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.lcd-cell{border-right:1px solid rgba(141,249,214,.18);padding-right:8px}
+.lcd-cell:last-child{border-right:0}
+.lcd-label{font-size:12px;letter-spacing:1px;opacity:.85;display:flex;justify-content:space-between}
+.lcd-num{font:700 54px/1.12 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:-2px;text-shadow:0 0 12px rgba(141,249,214,.28)}
+.lcd-num small{font-size:15px;letter-spacing:0;margin-left:4px;opacity:.8}
+.lcd-foot{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid rgba(141,249,214,.2);font-size:12px;opacity:.9}
+.cuff-row{display:flex;align-items:center;gap:16px;margin:14px 0 6px}
+.cuff-svg{flex:0 0 150px;height:96px}
+.cuff-info{flex:1;min-width:0}
+.cuff-title{font-weight:700;font-size:15px;margin-bottom:4px}
+.cuff-sub{font-size:12px;color:var(--muted)}
+.bar{height:12px;border-radius:999px;background:#e7edf6;overflow:hidden;margin:8px 0 6px;border:1px solid #d7e1ee}
+.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#1d64d8);transition:width .18s linear}
+.bar.measuring>i{background:linear-gradient(90deg,#f59e0b,#dc2626)}
+.cuff-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.controls{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
+.ctrl{display:grid;grid-template-columns:84px 1fr 106px;align-items:center;gap:10px;margin-bottom:10px}
+.ctrl .name{font-size:14px;font-weight:700}
+.ctrl input[type=range]{width:100%;accent-color:var(--blue)}
+.ctrl .num{display:flex;align-items:center;gap:4px}
+.ctrl .num input{width:70px;padding:6px 8px;font:inherit;font-size:15px;text-align:center;border:1px solid #cbd5e1;border-radius:8px}
+.ctrl .num span{font-size:12px;color:var(--muted);white-space:nowrap}
+.presets{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.preset{font-size:14px;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;cursor:pointer}
+.preset:hover{border-color:var(--blue);background:#eef5ff}
+.preset.active{border-color:var(--blue);background:#e4efff;color:#15479c;box-shadow:0 0 0 2px rgba(29,100,216,.12)}
+.preset .tag{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.preset.normal .tag{background:#0f8a5f}.preset.high .tag{background:#e08700}.preset.critical .tag{background:#dc2626}.preset.low .tag{background:#2563eb}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;cursor:pointer;border:0;border-radius:11px;padding:12px 18px;font-weight:700;transition:transform .08s}
+button:active{transform:translateY(1px)}
+button:disabled{opacity:.6;cursor:not-allowed}
+.btn-main{background:var(--blue);color:#fff;font-size:17px;flex:1;min-width:210px}
+.btn-main:hover{background:var(--blue-dark)}
+.btn-sub{background:#e8f0fc;color:#15479c}
+.btn-gray{background:#eef2f7;color:#334155}
+.auto-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px;padding:12px 14px;border-radius:12px;background:#f6f9fe;border:1px solid #e2eaf6;font-size:14px}
+.switch{position:relative;display:inline-block;width:46px;height:26px;flex:0 0 46px}
+.switch input{opacity:0;width:0;height:0}
+.slider{position:absolute;inset:0;background:#cbd5e1;border-radius:999px;transition:.2s}
+.slider:before{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.switch input:checked + .slider{background:var(--ok)}
+.switch input:checked + .slider:before{transform:translateX(20px)}
+.auto-row select{padding:6px 10px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;font-size:14px}
+.auto-count{margin-left:auto;font-weight:700;color:#15479c;font-variant-numeric:tabular-nums}
+pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;margin:0;overflow:auto;font:12px/1.55 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.muted{color:var(--muted);font-size:12px}
+.badge{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.badge.ok{background:#e6f7ef;color:#0b6d4b}.badge.warn{background:#fff3e0;color:#a35400}.badge.danger{background:#fee2e2;color:#b91c1c}
+.result-box{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.result-box .line{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
+.result-box .line strong{font-variant-numeric:tabular-nums}
+.voice-line{margin-top:8px;padding:10px 12px;border-radius:10px;background:#e8f5ef;color:#0b5e42;font-weight:600;font-size:14px}
+.status-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.status-item{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:7px 10px;border-radius:8px;background:#f8fafc;border:1px solid #e9eef6}
+.note{font-size:12px;color:var(--muted);line-height:1.6;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;margin-top:10px}
+#notifications{background:#f8fafc;color:var(--ink);border:1px solid var(--line);font:inherit;padding:8px 12px;white-space:normal}
+.note-item{padding:8px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.note-item:last-child{border-bottom:0}
+.note-item .muted{font-size:11px;margin-top:2px}
+.note-item .badge{margin-right:6px}
+.compat{display:flex;gap:8px;flex-wrap:wrap}
+.compat button{font-size:13px;padding:9px 12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h1>IoT 血压计控制面板 · 服务端模拟器</h1>
+      <div class="sub">补充 13：像真血压计一样选老人/设备 → 充气测量 → 上报 → 语音播报与家属通知闭环（数据全虚构）</div>
+    </div>
+    <div class="pills">
+      <span class="pill ok" id="pillBackend"><i class="dot"></i>后端 8081</span>
+      <span class="pill" id="pillMqtt"><i class="dot"></i>MQTT 1883</span>
+      <span class="pill gray">纯 Python 标准库 · 零外部依赖</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <!-- 左：血压计主体 -->
+    <div>
+      <div class="card">
+        <h2>血压计操作台 <small>DEMO-BP 系列 · 演示设备</small></h2>
+        <div class="selectors">
+          <div class="field"><label>测量老人</label><select id="elderSelect"></select></div>
+          <div class="field"><label>血压计设备</label><select id="deviceSelect"></select></div>
+          <div class="field"><label>上报通道</label><select id="protocolSelect">
+            <option value="MQTT">MQTT 1883（推荐）</option>
+            <option value="HTTP">HTTP 8090</option>
+          </select></div>
+        </div>
+
+        <div class="lcd">
+          <div class="lcd-head">
+            <span>DEMO-BP · 上臂式电子血压计（模拟）</span>
+            <span class="live" id="lcdLive"><i></i><span id="lcdState">待机 · 请按开始测量</span></span>
+          </div>
+          <div class="lcd-values">
+            <div class="lcd-cell"><div class="lcd-label"><span>SYS 收缩压</span><span>mmHg</span></div><div class="lcd-num" id="lcdSys">128</div></div>
+            <div class="lcd-cell"><div class="lcd-label"><span>DIA 舒张压</span><span>mmHg</span></div><div class="lcd-num" id="lcdDia">82</div></div>
+            <div class="lcd-cell"><div class="lcd-label"><span>PULSE 心率</span><span>次/分</span></div><div class="lcd-num" id="lcdPulse">72</div></div>
+          </div>
+          <div class="lcd-foot"><span id="lcdTime">测量时间：等待开始</span><span id="lcdDevice">设备：BP-DEMO-001</span></div>
+        </div>
+
+        <div class="cuff-row">
+          <svg class="cuff-svg" viewBox="0 0 150 96" aria-label="袖带充气示意">
+            <rect x="4" y="24" width="142" height="48" rx="24" fill="#e2e8f0" stroke="#cbd5e1" stroke-width="2"/>
+            <rect x="34" y="16" width="70" height="64" rx="12" fill="#dbeafe" stroke="#93c5fd" stroke-width="2"/>
+            <rect id="cuffFill" x="38" y="20" width="0" height="56" rx="9" fill="#3b82f6" opacity=".35"/>
+            <path d="M36 48 L102 48" stroke="#1d4ed8" stroke-width="2" stroke-dasharray="5 4"/>
+            <path id="heartIcon" d="M120 42 C120 36 128 36 128 42 C128 36 136 36 136 42 C136 49 128 54 128 54 C128 54 120 49 120 42 Z" fill="#94a3b8"/>
+            <text x="69" y="93" text-anchor="middle" font-size="11" fill="#64748b">袖带充气/放气示意</text>
+          </svg>
+          <div class="cuff-info">
+            <div class="cuff-title" id="phaseTitle">待机 · 袖带未充气</div>
+            <div class="cuff-sub" id="phaseSub">预设参数后点击「开始测量并上报」，模拟 5 秒充气与放气测量过程</div>
+            <div class="bar" id="measureBar"><i id="barFill"></i></div>
+            <div class="cuff-meta"><span id="pressureText">袖带压力 0 mmHg</span><span id="countdownText">倒计时 —</span></div>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="ctrl"><span class="name">收缩压 SYS</span><input type="range" id="sysRange" min="70" max="220" value="128"><span class="num"><input type="number" id="sysNum" min="70" max="220" value="128"><span>mmHg</span></span></div>
+          <div class="ctrl"><span class="name">舒张压 DIA</span><input type="range" id="diaRange" min="40" max="140" value="82"><span class="num"><input type="number" id="diaNum" min="40" max="140" value="82"><span>mmHg</span></span></div>
+          <div class="ctrl"><span class="name">心率 PULSE</span><input type="range" id="pulseRange" min="40" max="160" value="72"><span class="num"><input type="number" id="pulseNum" min="40" max="160" value="72"><span>次/分</span></span></div>
+          <div class="presets" id="presets"></div>
+          <div class="actions">
+            <button class="btn-main" id="btnMeasure">▶ 开始测量并上报</button>
+            <button class="btn-sub" id="btnDirect">一键上报（跳过动画）</button>
+            <button class="btn-gray" id="btnHeartbeat">仅发送心跳</button>
+          </div>
+          <div class="auto-row">
+            <label class="switch"><input type="checkbox" id="autoToggle"><span class="slider"></span></label>
+            <strong>定时自动上报</strong>
+            <select id="autoInterval"><option value="10">每 10 秒</option><option value="30" selected>每 30 秒</option><option value="60">每 60 秒</option></select>
+            <span class="auto-count" id="autoCount">未开启</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右：结果与状态 -->
+    <div>
+      <div class="card">
+        <h2>本次上报结果 <small>后端 /api/iot/readings + /api/voice/query</small></h2>
+        <div class="result-box" id="resultBox">
+          <div class="line"><span>状态</span><strong id="resStatus">等待上报</strong></div>
+          <div class="line"><span>老人 / 设备</span><strong id="resTarget">—</strong></div>
+          <div class="line"><span>上报血压</span><strong id="resBp">—</strong></div>
+          <div class="line"><span>阈值告警</span><strong id="resAlert">—</strong></div>
+          <div class="line"><span>数据来源</span><strong id="resSource">—</strong></div>
+          <div class="voice-line" id="resVoice">语音播报文本将在上报后自动刷新</div>
+        </div>
+        <div class="muted">演示阈值：≥140/90 偏高，&lt;90/60 偏低；告警仅落家属站内通知记录，非真实推送。</div>
+      </div>
+
+      <div class="card">
+        <h2>设备在线状态与家属站内通知 <small>Redis 心跳 TTL 90s</small></h2>
+        <div class="status-list" id="deviceStatus"></div>
+        <div style="font-weight:700;font-size:13px;margin:10px 0 6px">家属站内通知（最近 5 条）</div>
+        <pre id="notifications">加载中…</pre>
+      </div>
+
+      <div class="card">
+        <h2>设备事件流 <small>最近 8 条</small></h2>
+        <pre id="events">—</pre>
+      </div>
+
+      <div class="card">
+        <h2>兼容入口 · 补充 12 一键演示</h2>
+        <div class="compat">
+          <button class="btn-sub" id="oneClick">一键演示（152/96 + 语音）</button>
+          <button class="btn-gray" id="normalReport">HTTP 正常上报 128/82</button>
+        </div>
+        <div class="note">面板的「定时自动上报」为浏览器端演示定时器，关闭页面即停止，并非设备固件定时任务；所有测量值与老人/设备编号均为虚构演示数据，不构成医疗诊断依据。</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let PANEL = { elders: [], devices: [], presets: [], thresholds: {} };
+let measuring = false, autoTimer = null, autoLeft = 0;
+
+function fmt(n){ return Number(n); }
+function syncInputs(){
+  const sys = fmt($('sysNum').value), dia = fmt($('diaNum').value), pulse = fmt($('pulseNum').value);
+  $('sysRange').value = sys; $('diaRange').value = dia; $('pulseRange').value = pulse;
+  $('lcdSys').textContent = sys; $('lcdDia').textContent = dia; $('lcdPulse').textContent = pulse;
+  document.querySelectorAll('.preset').forEach(b => b.classList.toggle('active',
+    +b.dataset.sys === sys && +b.dataset.dia === dia && +b.dataset.pulse === pulse));
+}
+function bindRange(range, num){ $(range).addEventListener('input', () => { $(num).value = $(range).value; syncInputs(); }); }
+bindRange('sysRange','sysNum'); bindRange('diaRange','diaNum'); bindRange('pulseRange','pulseNum');
+['sysNum','diaNum','pulseNum'].forEach(id => $(id).addEventListener('input', syncInputs));
+
+async function post(path, body){
+  const r = await fetch(path, {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  return r.json();
+}
+async function refresh(){
+  try{
+    const st = await (await fetch('/api/device/status')).json();
+    $('deviceStatus').innerHTML = (st.devices||[]).map(d =>
+      `<div class="status-item"><span>${d.deviceId} · ${d.model||'DEMO-BP'} · 老人 #${d.elderUserId}</span>
+       <span class="badge ${d.online?'ok':'warn'}">${d.online?'在线':'离线'}</span></div>`).join('') || '<div class="muted">尚无设备心跳记录</div>';
+    $('notifications').innerHTML = (st.familyNotifications||[]).map(n =>
+      `<div class="note-item"><span class="badge ${n.severity==='HIGH'?'danger':'warn'}">${n.alertType}</span><strong>${n.title}</strong>
+       <div class="muted">${n.content}</div><div class="muted">${n.createdAt} · 家属 #${n.familyUserId} · 站内通知记录</div></div>`).join('')
+      || '<div class="muted">暂无告警通知</div>';
+    const ev = await (await fetch('/api/events')).json();
+    $('events').textContent = (ev||[]).slice(-8).reverse().map(e => `[${e.time}] ${e.kind}: ${e.detail}`).join('\n');
+  }catch(e){ $('events').textContent = '刷新失败：' + e.message; }
+}
+function setPhase(state, title, sub, pct, pressure, countdown){
+  $('lcdState').textContent = state;
+  $('lcdLive').classList.toggle('measuring', pct > 0 && pct < 100);
+  $('phaseTitle').textContent = title;
+  $('phaseSub').textContent = sub;
+  $('barFill').style.width = pct + '%';
+  $('measureBar').classList.toggle('measuring', pct > 0 && pct < 100);
+  $('cuffFill').setAttribute('width', (70 * pct / 100).toFixed(1));
+  $('heartIcon').setAttribute('fill', pct > 0 && pct < 100 ? '#dc2626' : '#94a3b8');
+  $('pressureText').textContent = '袖带压力 ' + pressure + ' mmHg';
+  $('countdownText').textContent = countdown;
+}
+async function submitReport(measuredAt){
+  const elderId = +$('elderSelect').value, deviceId = $('deviceSelect').value;
+  const protocol = $('protocolSelect').value;
+  const body = {deviceId, elderUserId:elderId, systolic:fmt($('sysNum').value),
+    diastolic:fmt($('diaNum').value), heartRate:fmt($('pulseNum').value),
+    protocol, model: selectedDevice().model, measuredAt};
+  const elderName = selectedElder().name;
+  $('resStatus').textContent = '上报中…';
+  $('resTarget').textContent = elderName + ' / ' + deviceId;
+  try{
+    await post('/api/device/heartbeat', {deviceId, elderUserId:elderId, model:body.model});
+    const res = await post('/api/device/report', body);
+    const voice = await post('/api/voice/query', {text:'帮我查一下上次量的血压', elderUserId:elderId, mode:'rule'});
+    const data = res.data || res;
+    const alert = data.alert || null;
+    $('resStatus').innerHTML = '<span class="badge ok">上报成功</span>';
+    $('resBp').textContent = body.systolic + '/' + body.diastolic + ' mmHg · 心率 ' + body.heartRate;
+    $('resAlert').innerHTML = alert
+      ? `<span class="badge ${alert.severity==='HIGH'?'danger':'warn'}">${alert.title}</span>`
+      : '<span class="badge ok">正常范围（无告警）</span>';
+    $('resSource').textContent = 'IOT:' + protocol + ':' + deviceId;
+    $('resVoice').textContent = '🔊 ' + (voice.data?.answer || voice.message || '—');
+    $('lcdTime').textContent = '测量时间：' + (measuredAt || body.measuredAt || '刚刚');
+    $('lcdDevice').textContent = '设备：' + deviceId;
+    setPhase('已上报 · 等待下一次测量', '测量完成 · 已上报后端', '新血压已写入 MySQL 并刷新 Redis 最新血压缓存，语音查询即刻读到新值', 100, 0, '完成');
+  }catch(e){
+    $('resStatus').innerHTML = '<span class="badge danger">上报失败</span>';
+    $('resVoice').textContent = '错误：' + e.message;
+  }
+  await refresh();
+}
+function measureCountdown(){
+  if(measuring) return;
+  const sys = fmt($('sysNum').value), dia = fmt($('diaNum').value);
+  if(!(sys > dia)){ alert('收缩压必须大于舒张压'); return; }
+  measuring = true; $('btnMeasure').disabled = true; $('btnDirect').disabled = true;
+  const now = new Date();
+  const measuredAt = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+  let t = 0; const total = 5000;
+  const tick = setInterval(() => {
+    t += 100;
+    const pct = Math.min(100, Math.round(t / total * 100));
+    const left = Math.max(0, Math.ceil((total - t) / 1000));
+    const pressure = t < 2500 ? Math.round(pct / 50 * 180) : Math.round((100 - pct) / 50 * 180);
+    if(t < 2500) setPhase('充气中 · ' + left + 's', '袖带充气加压中…', '模拟上臂式血压计充气过程（演示动画）', pct, pressure, left + 's');
+    else setPhase('放气测量中 · ' + left + 's', '放气并测量血压与脉搏…', '检测柯氏音与脉搏波，计算 SYS / DIA / PULSE', pct, pressure, left + 's');
+    if(t >= total){
+      clearInterval(tick); measuring = false; $('btnMeasure').disabled = false; $('btnDirect').disabled = false;
+      setPhase('测量完成 · 正在上报', '测量完成 · 正在上报后端', '血压 ' + sys + '/' + dia + ' mmHg，心率 ' + fmt($('pulseNum').value) + ' 次/分', 100, 0, '0s');
+      submitReport(measuredAt);
+    }
+  }, 100);
+}
+function selectedElder(){ return PANEL.elders.find(e => String(e.id) === String($('elderSelect').value)) || {name:'演示老人'}; }
+function selectedDevice(){ return PANEL.devices.find(d => d.deviceId === $('deviceSelect').value) || {deviceId:$('deviceSelect').value, model:'DEMO-BP-100'}; }
+
+function populate(){
+  $('elderSelect').innerHTML = PANEL.elders.map(e => `<option value="${e.id}">${e.name}（#${e.id} · ${e.contactCode||'ELDER'}）</option>`).join('');
+  $('deviceSelect').innerHTML = PANEL.devices.map(d => `<option value="${d.deviceId}" data-elder="${d.elderUserId}" data-model="${d.model||'DEMO-BP-100'}">${d.deviceId}（${d.model||'DEMO-BP-100'} · 老人 #${d.elderUserId}）</option>`).join('');
+  $('presets').innerHTML = PANEL.presets.map(p =>
+    `<button class="preset ${p.key}" data-sys="${p.systolic}" data-dia="${p.diastolic}" data-pulse="${p.heartRate}"><span class="tag"></span>${p.label} ${p.systolic}/${p.diastolic}/${p.heartRate}</button>`).join('');
+  document.querySelectorAll('.preset').forEach(b => b.onclick = () => {
+    $('sysNum').value = b.dataset.sys; $('diaNum').value = b.dataset.dia; $('pulseNum').value = b.dataset.pulse; syncInputs();
+  });
+  $('elderSelect').onchange = () => {
+    const match = PANEL.devices.find(d => String(d.elderUserId) === String($('elderSelect').value));
+    if(match) $('deviceSelect').value = match.deviceId;
+  };
+  syncInputs();
+}
+function toggleAuto(){
+  const on = $('autoToggle').checked;
+  if(on){
+    autoLeft = +$('autoInterval').value;
+    $('autoCount').textContent = '下次自动上报 ' + autoLeft + 's';
+    autoTimer = setInterval(() => {
+      autoLeft -= 1;
+      if(autoLeft <= 0){
+        autoLeft = +$('autoInterval').value;
+        measureCountdown();
+      }
+      $('autoCount').textContent = '下次自动上报 ' + autoLeft + 's';
+    }, 1000);
+  }else{
+    clearInterval(autoTimer); autoTimer = null; $('autoCount').textContent = '未开启';
+  }
+}
+$('autoToggle').onchange = toggleAuto;
+$('autoInterval').onchange = () => { if($('autoToggle').checked){ clearInterval(autoTimer); toggleAuto(); } };
+$('btnMeasure').onclick = measureCountdown;
+$('btnDirect').onclick = () => submitReport();
+$('btnHeartbeat').onclick = async() => {
+  const r = await post('/api/device/heartbeat', {deviceId:$('deviceSelect').value, elderUserId:+$('elderSelect').value, model:selectedDevice().model});
+  $('resStatus').textContent = '心跳已发送'; $('resVoice').textContent = '设备在线：' + (r.data?.online ?? true);
+  await refresh();
+};
+$('oneClick').onclick = async() => { $('resVoice').textContent = '一键演示执行中…'; const r = await post('/api/demo/one-click',{systolic:152,diastolic:96,heartRate:88});
+  $('resStatus').textContent = '一键演示完成'; $('resBp').textContent = '152/96 mmHg · 心率 88';
+  $('resAlert').innerHTML = '<span class="badge danger">血压偏高阈值提醒（演示）</span>';
+  $('resVoice').textContent = '🔊 ' + (r.voice?.answer||'—'); await refresh(); };
+$('normalReport').onclick = async() => { $('sysNum').value=128; $('diaNum').value=82; $('pulseNum').value=72; syncInputs(); await submitReport(); };
+
+(async function init(){
+  try{
+    PANEL = await (await fetch('/api/panel/config')).json();
+    const health = await (await fetch('/api/health')).json();
+    $('pillBackend').textContent = '后端 8081 · ' + (health.backend||'UP');
+    $('pillMqtt').textContent = 'MQTT ' + health.mqttPort;
+    populate();
+  }catch(e){ $('resVoice').textContent = '初始化失败：' + e.message; }
+  await refresh(); setInterval(refresh, 8000);
+})();
+</script>
+</body>
+</html>

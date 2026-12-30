@@ -1,0 +1,147 @@
+=== 1. 面板配置 /api/panel/config（老人/设备目录 + 异常值预设 + 阈值） (12:54:39) ===
+{
+  "elders": [
+    [
+      1,
+      "演示老人甲",
+      "DEMO-E-001"
+    ],
+    [
+      4,
+      "演示老人丁",
+      "DEMO-E-002"
+    ]
+  ],
+  "devices": [
+    {
+      "deviceId": "BP-DEMO-001",
+      "elderUserId": 1,
+      "model": "DEMO-BP-100"
+    },
+    {
+      "deviceId": "BP-DEMO-002",
+      "elderUserId": 4,
+      "model": "DEMO-BP-200"
+    }
+  ],
+  "presets": [
+    "正常 128/82/72",
+    "偏高 152/96/88",
+    "危急 182/112/112",
+    "偏低 85/55/60"
+  ],
+  "thresholds": {
+    "highSystolic": 140,
+    "highDiastolic": 90
+  },
+  "honestNote": "老人与设备目录均为虚构演示数据；充气动画与定时上报为浏览器端演示，告警仅落站内通知记录。"
+}
+
+=== 2. 自定义老人#4 + 设备 BP-DEMO-002 危急预设 182/112/112 经 MQTT 上报 (12:54:40) ===
+{
+  "protocol": "MQTT",
+  "mqttTopic": "eldercare/device/BP-DEMO-002/blood-pressure",
+  "published": {
+    "deviceId": "BP-DEMO-002",
+    "elderUserId": 4,
+    "systolic": 182,
+    "diastolic": 112,
+    "heartRate": 112,
+    "measuredAt": "2026-12-30 12:54:40",
+    "model": "DEMO-BP-200"
+  },
+  "alert": {
+    "alertType": "BLOOD_PRESSURE_HIGH",
+    "severity": "HIGH",
+    "title": "血压偏高阈值提醒（演示）",
+    "content": "设备 BP-DEMO-002（MQTT）上报血压 182/112 mmHg，超过演示阈值 140/90；测量时间 2026-12-30T12:54:40。仅站内通知记录，非医疗诊断依据。",
+    "familyUserIds": [
+      5
+    ],
+    "notificationIds": [
+      4
+    ]
+  },
+  "latestBloodPressure": {
+    "id": 11,
+    "elderUserId": 4,
+    "recordType": "BLOOD_PRESSURE",
+    "systolic": 182,
+    "diastolic": 112,
+    "heartRate": 112,
+    "glucoseValue": null,
+    "measuredAt": "2026-12-30 12:54:40",
+    "source": "IOT:MQTT:BP-DEMO-002",
+    "createdAt": null
+  }
+}
+
+=== 3. MQTT 订阅端实收（设备上报主题 + 家属 #5 告警主题） (12:54:44) ===
+{
+  "received": [
+    {
+      "topic": "eldercare/alert/5",
+      "payload": {
+        "alertType": "BLOOD_PRESSURE_HIGH",
+        "severity": "HIGH",
+        "title": "血压偏高阈值提醒（演示）",
+        "content": "设备 BP-DEMO-002（MQTT）上报血压 182/112 mmHg，超过演示阈值 140/90；测量时间 2026-12-30T12:54:40。仅站内通知记录，非医疗诊断依据。",
+        "familyUserId": 5,
+        "notificationIds": [
+          4
+        ],
+        "channel": "in-app-notification-record-only"
+      }
+    }
+  ],
+  "channelNote": "告警仅站内通知记录 + MQTT 主题广播，未接短信/APP 推送"
+}
+
+=== 4. 语音查询老人#4 读到新血压（同源代理 /api/voice/query） (12:54:44) ===
+{
+  "intent": "LATEST_BLOOD_PRESSURE",
+  "answer": "最近一次血压为 182 比 112 毫米汞柱，测量时间 2026年12月30日 12:54。",
+  "data": {
+    "id": 11,
+    "elderUserId": 4,
+    "recordType": "BLOOD_PRESSURE",
+    "systolic": 182,
+    "diastolic": 112,
+    "heartRate": 112,
+    "glucoseValue": null,
+    "measuredAt": "2026-12-30 12:54:40",
+    "source": "IOT:MQTT:BP-DEMO-002",
+    "createdAt": null
+  },
+  "engine": "rule-keywords-prototype",
+  "disclaimer": "原型说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据"
+}
+
+=== 5. 设备在线状态与家属 #5 站内通知 (12:54:44) ===
+{
+  "devices": [
+    {
+      "deviceId": "BP-DEMO-002",
+      "elderUserId": 4,
+      "deviceType": "BLOOD_PRESSURE_MONITOR",
+      "model": "DEMO-BP-200",
+      "lastHeartbeatAt": "2026-12-30 12:54:40",
+      "createdAt": "2026-12-30 12:54:40",
+      "online": true
+    }
+  ],
+  "familyNotifications": [
+    {
+      "id": 4,
+      "familyUserId": 5,
+      "elderUserId": 4,
+      "deviceId": "BP-DEMO-002",
+      "alertType": "BLOOD_PRESSURE_HIGH",
+      "severity": "HIGH",
+      "title": "血压偏高阈值提醒（演示）",
+      "content": "设备 BP-DEMO-002（MQTT）上报血压 182/112 mmHg，超过演示阈值 140/90；测量时间 2026-12-30T12:54:40。仅站内通知记录，非医疗诊断依据。",
+      "status": "UNREAD",
+      "createdAt": "2026-12-30 12:54:40"
+    }
+  ]
+}

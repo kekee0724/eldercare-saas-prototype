@@ -34,6 +34,21 @@ CLIENTS = {}          # addr -> set(subscription topics)
 CLIENTS_LOCK = threading.Lock()
 EVENTS = []           # 最近设备事件，供控制台展示
 EVENTS_LOCK = threading.Lock()
+LAST_ALERTS = {}      # deviceId -> (measuredAt, alert)，供 HTTP/MQTT 上报响应回传告警摘要
+
+# 补充 13：控制面板可选的虚构演示老人/设备目录与异常值预设
+DEVICE_CATALOG = [
+    {"deviceId": "BP-DEMO-001", "elderUserId": 1, "model": "DEMO-BP-100"},
+    {"deviceId": "BP-DEMO-002", "elderUserId": 4, "model": "DEMO-BP-200"},
+]
+PRESETS = [
+    {"key": "normal", "label": "正常", "systolic": 128, "diastolic": 82, "heartRate": 72},
+    {"key": "high", "label": "偏高", "systolic": 152, "diastolic": 96, "heartRate": 88},
+    {"key": "critical", "label": "危急", "systolic": 182, "diastolic": 112, "heartRate": 112},
+    {"key": "low", "label": "偏低", "systolic": 85, "diastolic": 55, "heartRate": 60},
+]
+CONSOLE_HTML = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "panel.html"),
+                    encoding="utf-8").read()
 
 
 def log_event(kind, detail):
@@ -100,6 +115,8 @@ def handle_device_reading(payload, protocol):
     res = backend_request("POST", "/api/iot/readings", body)
     data = res["data"]
     alert = data.get("alert")
+    with EVENTS_LOCK:
+        LAST_ALERTS[body["deviceId"]] = (body.get("measuredAt"), alert)
     if alert:
         for fid in alert.get("familyUserIds", []):
             mqtt_broadcast("eldercare/alert/%s" % fid, {
@@ -217,48 +234,6 @@ def one_click_demo(systolic=152, diastolic=96, heart_rate=88):
     }
 
 
-CONSOLE_HTML = """<!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>IoT 服务端模拟器 · 血压计接入</title>
-<style>
-body{margin:0;background:#f5f7fb;color:#17243a;font:18px/1.6 -apple-system,"PingFang SC",sans-serif}
-.wrap{max-width:960px;margin:0 auto;padding:24px}
-.card{background:#fff;border:1px solid #dde4ef;border-radius:14px;padding:20px;margin-bottom:16px}
-h1{font-size:1.5em;margin:0 0 6px}h2{font-size:1.15em;margin:0 0 10px}
-.badge{display:inline-block;background:#fef3c7;color:#92400e;border-radius:999px;padding:3px 12px;font-size:.8em;font-weight:700}
-button{font:inherit;font-size:1em;padding:14px 20px;border:0;border-radius:12px;background:#1e64d8;color:#fff;cursor:pointer;margin:6px 6px 6px 0}
-button.gray{background:#eef2f7;color:#334155}button.green{background:#0f8a5f}
-input{font:inherit;font-size:1em;padding:10px;width:110px;border:1px solid #cbd5e1;border-radius:8px}
-pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:14px;overflow:auto;font-size:.82em;white-space:pre-wrap}
-.muted{color:#5c6c85;font-size:.86em}
-</style></head><body><div class="wrap">
-<div class="card"><h1>IoT 服务端模拟器 · 血压计接入</h1>
-<span class="badge">只读演示？否：本模拟器会向本地后端写入演示数据</span>
-<p class="muted">设备 BP-DEMO-001（演示老人甲）· 支持 MQTT 1883 + HTTP 8090 双协议 · 数据全部虚构</p></div>
-<div class="card"><h2>一键演示</h2>
-<p>点击后：设备心跳 → MQTT 上报血压 152/96 → 后端写 MySQL + 刷新 Redis → 语音查询读到新血压 → 家属站内通知记录。</p>
-<button class="green" id="oneClick">一键模拟设备上报并语音查询</button>
-<button class="gray" id="heartbeat">仅发送心跳</button>
-<button id="normal">HTTP 正常上报 128/82</button>
-<button id="mqtt">MQTT 上报 152/96</button>
-<p class="muted">自定义收缩压 <input type="number" id="sys" value="152"> 舒张压 <input type="number" id="dia" value="96">
-<button class="gray" id="custom">MQTT 上报自定义值</button></p></div>
-<div class="card"><h2>设备在线状态与家属通知</h2><pre id="status">加载中…</pre></div>
-<div class="card"><h2>最近一次操作结果</h2><pre id="result">点击上方按钮查看结果</pre></div>
-<div class="card"><h2>设备事件流</h2><pre id="events">—</pre></div>
-</div><script>
-const show=(id,obj)=>document.getElementById(id).textContent=typeof obj==='string'?obj:JSON.stringify(obj,null,2);
-async function post(path,body){const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});return r.json()}
-async function refresh(){show('status',await (await fetch('/api/device/status')).json());show('events',await (await fetch('/api/events')).json())}
-document.getElementById('oneClick').onclick=async()=>{show('result',await post('/api/demo/one-click',{systolic:152,diastolic:96,heartRate:88}));refresh()};
-document.getElementById('heartbeat').onclick=async()=>{show('result',await post('/api/device/heartbeat',{}));refresh()};
-document.getElementById('normal').onclick=async()=>{show('result',await post('/api/device/report',{systolic:128,diastolic:82,protocol:'HTTP'}));refresh()};
-document.getElementById('mqtt').onclick=async()=>{show('result',await post('/api/device/report',{systolic:152,diastolic:96,protocol:'MQTT'}));refresh()};
-document.getElementById('custom').onclick=async()=>{show('result',await post('/api/device/report',{systolic:Number(document.getElementById('sys').value),diastolic:Number(document.getElementById('dia').value),protocol:'MQTT'}));refresh()};
-refresh();setInterval(refresh,6000);
-</script></body></html>"""
-
-
 class Handler(BaseHTTPRequestHandler):
     def _json(self, code, obj):
         raw = json.dumps(obj, ensure_ascii=False).encode("utf-8")
@@ -291,10 +266,37 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/events":
                 with EVENTS_LOCK:
                     self._json(200, list(EVENTS))
+            elif path == "/api/panel/config":
+                try:
+                    elders = backend_request("GET", "/api/users?role=ELDER")["data"]
+                except Exception:
+                    elders = [{"id": 1, "name": "演示老人甲", "contactCode": "DEMO-E-001"},
+                              {"id": 4, "name": "演示老人丁", "contactCode": "DEMO-E-002"}]
+                devices = list(DEVICE_CATALOG)
+                online_ids = set()
+                try:
+                    for d in backend_request("GET", "/api/iot/devices")["data"]:
+                        online_ids.add(d["deviceId"])
+                        if d["deviceId"] not in {x["deviceId"] for x in devices}:
+                            devices.append({"deviceId": d["deviceId"], "elderUserId": d["elderUserId"],
+                                            "model": d.get("model", MODEL)})
+                except Exception:
+                    pass
+                self._json(200, {
+                    "elders": elders, "devices": devices, "presets": PRESETS,
+                    "thresholds": {"highSystolic": ALERT_HIGH_SYS, "highDiastolic": ALERT_HIGH_DIA},
+                    "defaultDeviceId": DEVICE_ID, "defaultElderUserId": ELDER_USER_ID,
+                    "onlineDeviceIds": sorted(online_ids),
+                    "honestNote": "老人与设备目录均为虚构演示数据；充气动画与定时上报为浏览器端演示，告警仅落站内通知记录。",
+                })
             elif path == "/api/device/status":
+                qs = self.path.split("?", 1)[1] if "?" in self.path else ""
+                params = dict(kv.split("=", 1) for kv in qs.split("&") if "=" in kv)
+                family_id = params.get("familyUserId", "2")
+                elder_id = params.get("elderUserId", str(ELDER_USER_ID))
                 devices = backend_request("GET", "/api/iot/devices")["data"]
-                notes = backend_request("GET", "/api/notifications?familyUserId=2")["data"][:5]
-                latest = backend_request("GET", "/api/health/elder/%s/latest-blood-pressure" % ELDER_USER_ID)["data"]
+                notes = backend_request("GET", "/api/notifications?familyUserId=%s" % family_id)["data"][:5]
+                latest = backend_request("GET", "/api/health/elder/%s/latest-blood-pressure" % elder_id)["data"]
                 self._json(200, {"devices": devices, "familyNotifications": notes, "latestBloodPressure": latest})
             else:
                 self._json(404, {"error": "not found"})
@@ -310,25 +312,34 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/device/report":
                 protocol = body.get("protocol", "HTTP")
                 if protocol == "MQTT":
+                    device_id = body.get("deviceId", DEVICE_ID)
+                    elder_id = body.get("elderUserId", ELDER_USER_ID)
                     payload = {
-                        "deviceId": body.get("deviceId", DEVICE_ID),
-                        "elderUserId": body.get("elderUserId", ELDER_USER_ID),
+                        "deviceId": device_id,
+                        "elderUserId": elder_id,
                         "systolic": body["systolic"], "diastolic": body["diastolic"],
                         "heartRate": body.get("heartRate"),
                         "measuredAt": body.get("measuredAt") or generate_measured_at(),
                         "model": body.get("model", MODEL),
                     }
                     mqtt_client.publish(MQTT_HOST, MQTT_PORT,
-                                        "eldercare/device/%s/blood-pressure" % DEVICE_ID, payload)
+                                        "eldercare/device/%s/blood-pressure" % device_id, payload)
                     import time
                     time.sleep(0.3)
-                    self._json(200, {"protocol": "MQTT", "mqttTopic": "eldercare/device/%s/blood-pressure" % DEVICE_ID,
-                                     "published": payload,
+                    with EVENTS_LOCK:
+                        measured_at, alert = LAST_ALERTS.get(device_id, (None, None))
+                    if measured_at != payload["measuredAt"]:
+                        alert = None
+                    self._json(200, {"protocol": "MQTT", "mqttTopic": "eldercare/device/%s/blood-pressure" % device_id,
+                                     "published": payload, "alert": alert,
                                      "latestBloodPressure": backend_request(
-                                         "GET", "/api/health/elder/%s/latest-blood-pressure" % ELDER_USER_ID)["data"]})
+                                         "GET", "/api/health/elder/%s/latest-blood-pressure" % elder_id)["data"]})
                 else:
                     body["measuredAt"] = body.get("measuredAt") or generate_measured_at()
                     self._json(200, handle_device_reading(body, "HTTP"))
+            elif path == "/api/voice/query":
+                # 控制面板同源调用：转发语音查血压到真实后端，证明读到最新上报值
+                self._json(200, backend_request("POST", "/api/voice/query", body))
             elif path == "/api/demo/one-click":
                 self._json(200, one_click_demo(
                     int(body.get("systolic", 152)), int(body.get("diastolic", 96)),

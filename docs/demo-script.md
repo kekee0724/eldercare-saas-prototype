@@ -7,7 +7,7 @@
 
 | 项 | 本地完整演示 | 公开只读演示 |
 | --- | --- | --- |
-| 入口 | `http://127.0.0.1:5174/`（H5）、`http://127.0.0.1:8082/`（机器人模拟器）、`http://127.0.0.1:8083/`（Erupt 后台）、`http://127.0.0.1:8090/`（IoT 控制台） | 见 README 顶部「公开演示链接」 |
+| 入口 | `http://127.0.0.1:5174/`（H5）、`http://127.0.0.1:8082/`（机器人模拟器）、`http://127.0.0.1:8083/`（Erupt 后台）、`http://127.0.0.1:8090/`（IoT 血压计控制面板） | 见 README 顶部「公开演示链接」 |
 | 基础设施 | MySQL `:3307` + Redis `:6380`（或 `docker-compose up -d`） | 不需要，快照已内置 |
 | 后端 | `java -jar backend/target/eldercare-backend-1.0.0.jar`（`MYSQL_PORT=3307 REDIS_PORT=6380`） | 不连接后端，写操作禁用 |
 | IoT 模拟器 | `python3 iot-simulator/server.py`（MQTT `:1883` + HTTP `:8090`） | 不参与只读快照，IoT 演示切本地 |
@@ -56,12 +56,13 @@
   ```
 - 预期：`voice.answer` = 「最近一次血压为 **152 比 96** 毫米汞柱，测量时间 …」；`latestBloodPressure.source` = `IOT:MQTT:BP-DEMO-001`；`familyNotificationsTop3[0].alertType` = `BLOOD_PRESSURE_HIGH`；`GET /api/notifications?familyUserId=2` 可见站内通知记录。
 - 补充演示 MQTT 告警广播：订阅 `eldercare/alert/2` 后触发异常上报，可收到 `channel: in-app-notification-record-only` 的告警消息（`python3 iot-simulator/mqtt_client.py --mode subscribe --topic 'eldercare/alert/2'`）。
+- **可选加分演示（补充 13 血压计控制面板）**：打开 `http://127.0.0.1:8090/` → 选「演示老人甲 / BP-DEMO-001 / MQTT」→ 点「偏高 152/96/88」预设 → 点「开始测量并上报」，展示 5 秒充气/放气倒计时动画，随后右侧实时显示告警徽章与语音播报「152 比 96」；再切换老人 #4 / `BP-DEMO-002` 与「危急 182/112/112」用「一键上报（跳过动画）」演示自定义设备经 MQTT 上报并通知家属 #5；定时自动上报开关可现场开启展示倒计时。截图见 `docs/screenshots/05-iot-panel.png`，证据见 `docs/iot-panel-evidence.txt`。
 - 打开机器人模拟器（`http://127.0.0.1:8082/`）→ 点「语音助手」→ 文本兜底或语音输入 → 点击播报，对应截图 `docs/screenshots/04-voice-bp-result.png`。
 - 说明可选 `mode=deepseek`（仅读本地环境变量 `DEEPSEEK_API_KEY` 做 7 类意图枚举分类，**不生成数值、不诊断**），`mode=rule` 走默认规则引擎；环境变量未配置或远端失败自动降级。
 
 ### 03:30–04:15｜适老数值与防误触
 - H5 顶栏点「大字适老模式」：字号 **16px → 22px**、提高对比度、加大按钮，状态持久化（`api/elder-mode.ts`、`App.vue`）。
-- IoT 控制台 `http://127.0.0.1:8090/` 同为大字按钮，可现场点击「一键模拟设备上报并语音查询」替代命令行。
+- IoT 血压计控制面板 `http://127.0.0.1:8090/` 使用 LCD 大数字 + 大按钮，可现场点「偏高」预设与「开始测量并上报」替代命令行。
 - 机器人大字首页三入口（亲情通话 / 健康记录 / 语音助手）：
   - 亲情通话点击弹出二次确认，长按 2 秒同样触发确认，触摸抬起取消计时（`android-robot/.../MainActivity.kt`、`robot-simulator/app.js`）。
   - 明确说明：**亲情通话是入口占位，未接 RTC**，真实通话需另接声网 / 腾讯云 TRTC / WebRTC。
@@ -77,6 +78,7 @@
   7. docker-compose 按 JD 用 `mysql:8.0`；本机 Docker daemon 未运行，真跑采用本机 MySQL 26.10.0 / Redis 8.12.0（3307/6380 隔离）。
   8. 公开演示链接因沙箱不支持 Java/MySQL/Redis，为只读静态快照，不接受写操作。
   9. IoT 告警仅落 MySQL `notification` 表并广播到模拟主题，**未接短信/APP 推送**；MQTT Broker 为演示级最小实现（无 TLS/鉴权/集群），阈值为演示规则非医疗诊断标准。
+  10. IoT 控制面板的充气倒计时为 5 秒演示动画，定时自动上报为浏览器端定时器（关页即停），非真实设备固件或袖带传感器。
 
 ---
 
@@ -95,6 +97,7 @@
 | IoT 告警真的推到家属手机了吗？ | 没有。仅落 MySQL `notification` 表并广播到模拟 MQTT 主题，诚实标注为站内通知记录；生产需另接短信/APP 推送网关、频次控制与用户授权。 |
 | 为什么自己写 MQTT Broker 而不用 EMQX/Mosquitto？ | 为了零外部依赖、可一键启动面试演示；实现为最小 MQTT 3.1.1（CONNECT/PUBLISH/SUBSCRIBE/PINGREQ），不支持 TLS、鉴权、持久化会话和集群，生产应替换为成熟 Broker 并加设备证书与 ACL。 |
 | 血压阈值 140/90 是医疗标准吗？ | 不是，只是 `application.yml` 中可配置的演示阈值，用于触发站内通知闭环，不构成医疗诊断或告警合规依据。 |
+| 控制面板的充气动画和定时上报是真实设备行为吗？ | 不是。充气/放气是 5 秒前端演示动画，定时上报是浏览器端 `setInterval`（关页即停）；目的是让面试官直观操作「选老人/设备 → 调数值/预设 → 上报 → 语音播报与告警」链路，真实设备需对接固件与 MQTT 网关。 |
 
 ---
 
@@ -105,13 +108,13 @@
 3. **公开演示链接误以为可写**：说明只读快照是为防写滥用，写操作演示切本地 H5 与后端。
 4. **DeepSeek 不可用**：`mode=rule` 或默认 `mode=auto` 自动降级规则引擎，链路不受影响。
 5. **IoT 模拟器端口冲突**：用 `python3 iot-simulator/server.py --http-port 8091 --mqtt-port 1884` 覆盖端口，并通过 `ELDERCARE_BACKEND` / `IOT_MQTT_HOST` 指向对应服务；一键脚本用 `IOT_SIM_URL` 覆盖地址。
-6. **演示前想恢复基线 138/86**：重新导入 `backend/src/main/resources/db/{schema,data}.sql` 并删除 Redis 键 `eldercare:health:latest:BLOOD_PRESSURE:1`、`eldercare:iot:heartbeat:BP-DEMO-001`。
+6. **演示前想恢复基线 138/86**：重新导入 `backend/src/main/resources/db/{schema,data}.sql` 并删除 Redis 键 `eldercare:health:latest:BLOOD_PRESSURE:1`、`eldercare:health:latest:BLOOD_PRESSURE:4`、`eldercare:iot:heartbeat:BP-DEMO-001`、`eldercare:iot:heartbeat:BP-DEMO-002` 及临时 `notification` / `iot_device` 记录。
 
 ## 证据索引
 
-- 真跑截图：`docs/screenshots/01-family-h5.png` ~ `05-erupt-admin.png`
+- 真跑截图：`docs/screenshots/01-family-h5.png` ~ `04-voice-bp-result.png`、`05-erupt-admin.png`、`05-iot-panel.png`
 - 真联调响应：`docs/curl-evidence.txt`（12 组，含重复预约 HTTP 409、Redis 缓存、Erupt CRUD 一致性、DeepSeek 可选模式）
-- IoT 真联调响应：`docs/iot-evidence.txt`（11 组，含 MQTT 心跳、一键上报 152/96 → 语音读到 152/96、MQTT 告警广播、HTTP 正常上报无告警、心跳超时离线与恢复）
+- IoT 真联调响应：`docs/iot-evidence.txt`（11 组，含 MQTT 心跳、一键上报 152/96 → 语音读到 152/96、MQTT 告警广播、HTTP 正常上报无告警、心跳超时离线与恢复）；`docs/iot-panel-evidence.txt`（5 组，含面板配置、自定义老人 #4 / 设备 `BP-DEMO-002` 危急 182/112/112 上报 → 家属 #5 告警广播 → 语音读到 182 比 112）
 - 测试：`cd backend && mvn test` → 9/9 全绿（真 MySQL + 真 Redis）
 - 构建：`npm run build:h5` / `build:mp-weixin` / `build:mp-alipay` 全部通过
 - 详细对照与边界：`README.md` §2、§3、§7、§8；`REPORT.md`
