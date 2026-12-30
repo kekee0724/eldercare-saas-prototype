@@ -2,8 +2,11 @@
 
 > **本仓库是为「智慧养老 SaaS」岗位 JD 逐条定制的面试展示原型**：JD 11 条要求逐条对应实现位置与演示方式（见第 2 节对照表），技术栈按 JD 版本一一对应（见第 3 节），非通用模板堆砌。
 
-- **公开演示链接（只读，直接发给面试官）**：https://eldercare-jd-demo.app.workbuddy.host/?sharecode=JLQMWU7AWT
-  - 纯静态只读快照，数据由真跑的 Spring Boot 3.5 + MySQL + Redis 导出，**不连接后端、不接受任何写操作**以防公开滥用；含四端只读交互、5 张真跑截图、JD 11 条对照与诚实边界。完整可写链路请按第 6 节本地启动。
+- **真实可写公网演示入口（Nginx 单入口 + Cloudflare Tunnel，Mac 本机回环隔离）**：https://eldercare.0520888.xyz/
+  - `/` H5 家属/护理端 · `/api/` 业务后端 · `/admin/` Erupt 管理后台 · `/iot/` IoT 血压计面板 · `/robot/` 机器人模拟器 · `/download/` APK 下载页
+  - 演示租户业务账号：`demo` / `ElderDemo@2026`（H5 自动登录）；后台只读账号 `demo` / `ElderDemo@2026`；后端只读角色账号 `viewer` / `ElderView@2026`。演示数据每 6 小时自动重置，真实租户隔离不受影响。详见 §12。
+- **公开演示链接（只读静态快照）**：https://eldercare-jd-demo.app.workbuddy.host/?sharecode=JLQMWU7AWT
+  - 纯静态只读快照，数据由真跑的 Spring Boot 3.5 + MySQL + Redis 导出，**不连接后端、不接受任何写操作**以防公开滥用；含四端只读交互、5 张真跑截图、JD 11 条对照与诚实边界。
 - **5 分钟演示脚本**：[docs/demo-script.md](docs/demo-script.md)（时间轴、逐条命令、预期输出、常见追问应答、故障兜底）
 - **源码双仓**：[GitHub kekee0724](https://github.com/kekee0724/eldercare-saas-prototype) · [Gitee kekeeTop](https://gitee.com/kekeeTop/eldercare-saas-prototype)
 
@@ -317,7 +320,7 @@ eldercare-saas-prototype/
 | ③ | **Gemini 设计稿 + P0/P1/P2** | `~/gemini-design-20261230.md` 原样放入 `docs/`，**Gemini 出稿、WorkBuddy 实现**；P0《Vibe Coding 规范与 AI 代码审查清单》+ Android 离线持久化（SharedPreferences 缓存最近血压，断网标注「离线缓存」）；P1《小程序提审双端检查清单》；P2 `.github/workflows/ci.yml` 最小 CI 示意 | `docs/gemini-design-20261230.md`、`docs/vibe-coding-spec.md`、`docs/miniprogram-review-checklist.md`、`.github/workflows/ci.yml`、`android-robot/.../HealthCacheStore.kt` |
 | ④ | **复用叙事** | 按 `~/reuse-from-resume-codebases-20261230.md` 增加 §11 复用章节：只借订单状态机/任务待办/语音工具链/uni-app 结构的逻辑与经验，不复制公司代码 | 见 §11 |
 | ⑤ | **Android 真编译出 APK** | 安装 Android SDK 35 + build-tools 35.0.0 后 `./gradlew :app:assembleDebug` 成功产出 `app-debug.apk` | `android-robot/app/build/outputs/apk/debug/app-debug.apk`、`docs/android-build-evidence.txt` |
-| ⑥ | **`tenant_id` 行级过滤** | 7 张业务表加 `tenant_id` + 索引，单租户 seed `T-DEMO-001`；MyBatis-Plus `TenantLineInnerInterceptor` 自动过滤 + `TenantFilter` 白名单解析 `X-Tenant-Id`；`/api/system/tenant` 演示默认 5 用户、`T-OTHER` 0 用户 | `backend/src/main/resources/db/{schema,data}.sql`、`config/{TenantContext,TenantFilter,MybatisPlusConfig}.java`、`controller/SystemController.java`；`docs/acceptance-evidence.txt` |
+| ⑥ | **`tenant_id` 行级过滤** | 7 张业务表加 `tenant_id` + 索引，单租户 seed `T-DEMO-001`；MyBatis-Plus `TenantLineInnerInterceptor` 自动过滤。**生产级（§12）已升级为 JWT 绑定租户**：`X-Tenant-Id` 与 JWT 不一致返回 403，禁止请求头伪造；`T-OTHER` 0 用户仅在 JWT 属于该租户时可见 | `backend/src/main/resources/db/{schema,data,production}.sql`、`config/{TenantContext,TenantFilter,MybatisPlusConfig}.java`、`security/AuthFilter.java`、`controller/SystemController.java`；`docs/acceptance-evidence.txt`、`docs/deploy-curl-evidence.txt` |
 
 ---
 
@@ -333,3 +336,102 @@ eldercare-saas-prototype/
 | uni-app 工程结构 | TreLoop `treloop-applet` 物圆小程序、康宝莱 `wlc-app` 健康数据打卡小程序的一套代码三端组织与提审经验 | `frontend-uniapp` Vue3 + Vite 一套代码输出 `mp-weixin` / `mp-alipay` / `h5`，健康记录/趋势页与适老大字重做；不引入 cherry 框架、不复制源码 |
 | 通知与 MQTT 告警 | BiPark `notice` 通知应用 + TongJin `AlarmNotice` / `MQTTNotice` 的订阅→告警链路 | IoT 服务端模拟 `notification` 站内记录 + MQTT 主题广播（诚实标注未接真实推送）；阈值仅演示规则 |
 | 多租户隔离叙事 | AcCloud 多 schema 与网关鉴权取舍经验 | 采用共享库 + `tenant_id` 逻辑隔离演示（补充 14⑥），不上多 schema；生产网关与鉴权列为边界 |
+
+---
+
+## 12. 生产级补齐与真实部署（单入口网关 + 回环隔离）
+
+### 12.1 公网入口与单入口路由
+
+**公网入口**：https://eldercare.0520888.xyz/ （Cloudflare Tunnel `mac-mini` → `http://localhost:18088`，仅新增 1 条路由，原有 `ssh` / `yudao` / `yudao-m` / `workbench` 未改动）
+
+| 路径 | 内容 | 后端落点（均只绑 127.0.0.1） |
+| --- | --- | --- |
+| `/` | uni-app H5 真构建产物（同源 `/api`，JWT 自动登录） | 静态 `~/.eldercare-demo/www/h5` |
+| `/api/` | 业务 REST API（JWT + Refresh + RBAC + tenant_id 强制过滤） | `127.0.0.1:8081` |
+| `/admin/` | Erupt 2.5.0 管理后台（context-path=/admin，强制登录） | `127.0.0.1:8083` |
+| `/iot/` | IoT 血压计控制面板静态页 | 静态 `~/.eldercare-demo/www/iot` |
+| `/iot-api/` | IoT 面板设备接口（rewrite 为 `/api/*`） | `127.0.0.1:18090` |
+| `/robot/` | 机器人 Web 模拟器（apiBase 默认 `/api`） | 静态 `~/.eldercare-demo/www/robot` |
+| `/download/` | 原创 APK 下载页 + 直链 + 本地生成二维码 | 静态 `~/.eldercare-demo/www/download` |
+
+```text
+公网 HTTPS 443
+   │ Cloudflare Tunnel (mac-mini, 仅转发 443)
+   ▼
+Nginx 单入口 127.0.0.1:18088  ── 限流 / CORS 白名单 / 安全头 / 隐藏版本号
+   ├─ /            → H5 静态
+   ├─ /api/        → backend 127.0.0.1:8081 ── MySQL 127.0.0.1:3307 + Redis 127.0.0.1:6380
+   ├─ /admin/      → erupt   127.0.0.1:8083 ── 同一 MySQL/Redis
+   ├─ /iot-api/    → iot     127.0.0.1:18090 ── MQTT 127.0.0.1:18830
+   ├─ /iot/ /robot/ /download/ → 静态
+所有后端服务仅监听回环，公网无直达内部端口的路由
+```
+
+### 12.2 生产级清单：已实现 / 未实现（诚实标注）
+
+本地测试：`mvn -f backend/pom.xml test` **18/18 全绿**（`ElderCareIntegrationTest` 11、`ProductionSecurityTest` 6、`RateLimitTest` 1），`mvn -f admin-erupt/pom.xml test` **1/1 全绿**，`npm run build:h5` 通过后才部署。
+
+| 要求 | 状态 | 实现位置 / 验证 |
+| --- | --- | --- |
+| 租户开通/停用 | ✅ 已实现 | `PlatformController` `/api/platform/tenants`（POST 开通 + 创建 TENANT_ADMIN；PUT `/{id}/status` 停用立即吊销该租户 refresh token）；仅 `PLATFORM_ADMIN` 或管理令牌 |
+| JWT + Refresh 强鉴权 | ✅ 已实现 | `JwtService`（HS256，密钥仅来自 `JWT_SECRET` 环境变量）、`AuthService`（PBKDF2 密码哈希 + Redis refresh 轮换/撤销）、`AuthController`；H5 自动演示登录 |
+| RBAC | ✅ 已实现 | `AuthFilter.checkRbac`：`PLATFORM_ADMIN` / `TENANT_ADMIN` / `STAFF` / `VIEWER`；只读角色禁止写；管理类破坏性接口要求平台权限或 `X-Demo-Admin-Token`；Erupt `DEMO_READONLY` 角色仅授权业务档案查看 |
+| tenant_id 强制拦截器防越权（含越权测试用例） | ✅ 已实现 | `AuthFilter` 以 JWT 绑定租户，客户端 `X-Tenant-Id` 与 JWT 不一致即 403；`MybatisPlusConfig` 行级过滤所有业务表与审计表；`ProductionSecurityTest.tenantProvisionDisableAndCrossTenantIsolation` 与 `ElderCareIntegrationTest.tenantLineFilterBindsTenantToJwtAndRejectsHeaderOverride` |
+| 操作审计日志 | ✅ 已实现 | `sys_audit_log` + `AuditService`：写操作、登录与拒绝事件均落库；平台管理员可查 `/api/platform/audit-logs` |
+| 数据隔离校验 | ✅ 已实现 | `/api/system/isolation-check` 展示当前 JWT 租户的可见行数；测试验证跨租户按 ID 查询返回 404、伪造头 403、停用租户 token 立即失效 |
+| 限流 | ✅ 已实现 | Nginx `limit_req`（读 20r/s、写 3r/s burst5、后台登录 1r/s burst2，超限 429）+ 后端 `RateLimitFilter`（Redis 固定窗口，读/写/认证分桶） |
+| 健康检查 | ✅ 已实现 | `/api/system/health` 与 `/api/system/ping`（MySQL/Redis 状态，不输出凭据） |
+| 日志脱敏 | ✅ 已实现 | `LogSanitizer` 掩码 Bearer/password/token/contactCode；关闭 MyBatis `StdOutImpl` 改 `Slf4jImpl`；`GlobalExceptionHandler` 异常信息脱敏 |
+| 备份恢复说明 | ✅ 已实现 | `deploy/backup.sh`（mysqldump 全库 + Redis RDB，保留 7 天）+ `docs/backup-restore.md` |
+| 演示租户与真实租户隔离 | ✅ 已实现 | `sys_tenant.is_demo` 标记；`deploy/reset-demo-data.sh` 仅清理 `T-DEMO-001`，真实租户行完全不动；演示账号无平台权限 |
+| 多区域容灾 / 独立数据库实例 / 短信与真实推送 / 生产级 MQTT Broker | ❌ 未实现 | 单机 Mac 回环部署；通知仅落站内 `notification` 表；MQTT 为演示级最小 Broker；接口限流基于 Redis 单机固定窗口，非分布式集群方案 |
+| 生产级邮件/短信二次验证与 SSO | ❌ 未实现 | 演示账号密码鉴权 + JWT，未接外部 IdP |
+
+### 12.3 本地启动（Mac 本机进程 + 回环绑定）
+
+```bash
+# 1) 生成运行时环境变量（0600，不进仓；参考 deploy/env.example）
+mkdir -p ~/.eldercare-demo && cp deploy/env.example ~/.eldercare-demo/env && chmod 600 ~/.eldercare-demo/env
+# 2) 初始化生产级表与演示账号，打包后端与后台
+mysql -h127.0.0.1 -P3307 -ueldercare -p eldercare < backend/src/main/resources/db/production.sql
+mvn -f backend/pom.xml -DskipTests package && mvn -f admin-erupt/pom.xml -DskipTests package
+# 3) 同步静态产物并启动保活（launchd LaunchAgents：KeepAlive+RunAtLoad）
+bash deploy/sync-www.sh && bash deploy/install-launchd.sh
+# 4) 初始化 erupt 管理员（随机密码仅存 ~/.eldercare-demo/admin-credentials.txt）与只读 demo 账号
+python3 deploy/init-erupt-accounts.py
+# 5) 全链路验收（脱敏证据）
+bash deploy/verify.sh
+```
+
+**保活说明**：`deploy/launchd/*.plist` 已就位（6 个服务 KeepAlive+RunAtLoad，演示数据每 6 小时重置）。当前自动化会话无法向 GUI launchd bootstrap（系统返回 I/O error），故由 `deploy/supervisor.sh` 每 5 秒检测端口并自动拉起缺失服务，用户登录/重启后 LaunchAgents 自动接管。已验证杀掉 backend 后 7 秒内自动恢复。
+
+### 12.4 Docker Compose 全栈启动（可迁移）
+
+```bash
+cp deploy/env.example .env   # 填入 MYSQL_ROOT_PASSWORD / JWT_SECRET / DEMO_ADMIN_TOKEN 等
+docker compose up -d --build
+```
+`docker-compose.yml` 包含 `nginx / backend / admin-erupt / iot / mysql / redis` 六服务，服务间用服务名通讯；MySQL/Redis 仅 `expose` 不映射宿主公网端口；仅 nginx 绑定宿主 `127.0.0.1:18088`。Mac 本机未安装 Docker，已人工核对 YAML 与 4 个 Dockerfile。
+
+### 12.5 部署截图（公网入口无头浏览器采集）
+
+| H5 家属端（真实后端数据） | Erupt 后台登录（未登录拦截） |
+| --- | --- |
+| ![部署 H5](docs/screenshots/06-deploy-h5.png) | ![后台登录](docs/screenshots/07-deploy-admin-login.png) |
+
+| IoT 血压计控制面板 | APK 下载页（原创实现） |
+| --- | --- |
+| ![部署 IoT](docs/screenshots/08-deploy-iot-panel.png) | ![APK 下载页](docs/screenshots/09-deploy-download.png) |
+
+| 机器人模拟器（同源 /api） | Cloudflare Tunnel 路由（5 条，仅新增 eldercare） |
+| --- | --- |
+| ![机器人模拟器](docs/screenshots/10-deploy-robot.png) | ![CF 路由](docs/screenshots/cf-tunnel-routes.png) |
+
+### 12.6 边界与差异说明
+
+- **隔离模型差异**：NAS UGOS 登录失效、无部署写权限，故未在 NAS Docker 部署；Mac 上以「本机进程 + 全服务只绑 127.0.0.1 + 单入口 Nginx」达到等效隔离，`docker-compose.yml` 全栈入仓保证可迁移。
+- **端口说明**：8090 与 1883 已被既有回环 Python 进程占用，未杀旧进程；IoT 模拟器改用回环 `18090 / 18830`，公网无直达。
+- **DeepSeek key**：未配置到运行时环境，语音走规则关键词模式（诚实标注）；设置 `DEEPSEEK_API_KEY` 环境变量即可启用意图分类。
+- **APK 下载页**：只读参考 `/Volumes/software/workspace/WebProjects_/app-down`（移动端下载首页 + APK 直链 + 分步安装图文结构），页面、SVG 插画与二维码均为本项目原创实现，未复制任何公司代码或素材。
+- **完整验收证据**：`REPORT-deploy.md`、`docs/deploy-curl-evidence.txt`。
