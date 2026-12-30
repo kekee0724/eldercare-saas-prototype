@@ -216,4 +216,51 @@ class ElderCareIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.engine").value("deepseek-intent-unavailable"));
     }
+
+    @Test
+    void iotHeartbeatMqttReadingAlertAndVoiceLoop() throws Exception {
+        String deviceId = "BP-TEST-" + UUID.randomUUID().toString().substring(0, 8);
+        String heartbeatKey = "eldercare:iot:heartbeat:" + deviceId;
+        try {
+            mockMvc.perform(post("/api/iot/heartbeat")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"deviceId":"%s","elderUserId":1,"deviceType":"BLOOD_PRESSURE_MONITOR","model":"DEMO-BP-100"}
+                                    """.formatted(deviceId)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.online").value(true))
+                    .andExpect(jsonPath("$.data.deviceId").value(deviceId));
+
+            assertThat(redisTemplate.hasKey(heartbeatKey)).isTrue();
+
+            mockMvc.perform(get("/api/iot/devices"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data[?(@.deviceId == '" + deviceId + "')].online").value(org.hamcrest.Matchers.hasItem(true)));
+
+            mockMvc.perform(post("/api/iot/readings")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"deviceId":"%s","elderUserId":1,"systolic":152,"diastolic":96,"heartRate":88,"protocol":"MQTT"}
+                                    """.formatted(deviceId)))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.record.systolic").value(152))
+                    .andExpect(jsonPath("$.data.alert.alertType").value("BLOOD_PRESSURE_HIGH"))
+                    .andExpect(jsonPath("$.data.alert.familyUserIds[0]").value(2));
+
+            mockMvc.perform(get("/api/notifications?familyUserId=2"))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data[0].title").value(org.hamcrest.Matchers.containsString("血压偏高")));
+
+            mockMvc.perform(post("/api/voice/query")
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("""
+                                    {"text":"帮我查一下上次量的血压","elderUserId":1,"mode":"rule"}
+                                    """))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.data.answer").value(org.hamcrest.Matchers.containsString("152 比 96")));
+        } finally {
+            redisTemplate.delete(heartbeatKey);
+            redisTemplate.delete(healthService.latestCacheKey(1L, "BLOOD_PRESSURE"));
+        }
+    }
 }

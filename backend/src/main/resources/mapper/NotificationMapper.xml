@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.eldercare.mapper.NotificationMapper">
+    <insert id="insert" parameterType="com.eldercare.entity.Notification" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO notification (family_user_id, elder_user_id, device_id, alert_type,
+                                  severity, title, content, status)
+        VALUES (#{familyUserId}, #{elderUserId}, #{deviceId}, #{alertType},
+                #{severity}, #{title}, #{content}, #{status})
+    </insert>
+
+    <select id="list" resultType="com.eldercare.entity.Notification">
+        SELECT id, family_user_id, elder_user_id, device_id, alert_type, severity,
+               title, content, status, created_at
+        FROM notification
+        <where>
+            <if test="familyUserId != null">AND family_user_id = #{familyUserId}</if>
+        </where>
+        ORDER BY id DESC
+        LIMIT #{limit}
+    </select>
+
+    <update id="markRead">
+        UPDATE notification SET status = 'READ'
+        WHERE id = #{id} AND family_user_id = #{familyUserId}
+    </update>
+</mapper>

@@ -2,6 +2,8 @@
 CREATE DATABASE IF NOT EXISTS eldercare DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE eldercare;
 
+DROP TABLE IF EXISTS notification;
+DROP TABLE IF EXISTS iot_device;
 DROP TABLE IF EXISTS care_task;
 DROP TABLE IF EXISTS service_order;
 DROP TABLE IF EXISTS appointment;
@@ -81,4 +83,30 @@ CREATE TABLE care_task (
   completed_at DATETIME DEFAULT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   INDEX idx_task_caregiver_status (caregiver_user_id, status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 补充 12：IoT 设备注册表（在线状态以 Redis TTL 心跳键为准，本表记录最后心跳时间）
+CREATE TABLE IF NOT EXISTS iot_device (
+  device_id VARCHAR(64) NOT NULL PRIMARY KEY,
+  elder_user_id BIGINT NOT NULL,
+  device_type VARCHAR(32) NOT NULL DEFAULT 'BLOOD_PRESSURE_MONITOR',
+  model VARCHAR(64) DEFAULT NULL,
+  last_heartbeat_at DATETIME DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_iot_device_elder (elder_user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 补充 12：异常阈值告警的家属站内通知记录（非短信/APP 推送，诚实标注）
+CREATE TABLE IF NOT EXISTS notification (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  family_user_id BIGINT NOT NULL,
+  elder_user_id BIGINT NOT NULL,
+  device_id VARCHAR(64) DEFAULT NULL,
+  alert_type VARCHAR(32) NOT NULL COMMENT 'BLOOD_PRESSURE_HIGH/BLOOD_PRESSURE_LOW',
+  severity VARCHAR(16) NOT NULL DEFAULT 'WARN',
+  title VARCHAR(128) NOT NULL,
+  content VARCHAR(500) NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'UNREAD',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_notification_family (family_user_id, created_at DESC)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

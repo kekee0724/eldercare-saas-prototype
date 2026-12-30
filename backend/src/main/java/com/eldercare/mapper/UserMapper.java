@@ -11,4 +11,5 @@ public interface UserMapper {
     int insert(SysUser user);
     int update(SysUser user);
     int deleteById(Long id);
+    List<SysUser> findFamilyByElder(@Param("elderUserId") Long elderUserId);
 }

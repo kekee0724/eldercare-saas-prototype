@@ -39,3 +39,10 @@ app:
     key-prefix: eldercare
     health-latest-ttl-seconds: 1800
     appointment-lock-ttl-seconds: 600
+  iot:
+    heartbeat-ttl-seconds: 90
+    thresholds:
+      high-systolic: 140
+      high-diastolic: 90
+      low-systolic: 90
+      low-diastolic: 60

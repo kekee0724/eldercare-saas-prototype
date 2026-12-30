@@ -31,4 +31,12 @@
     <delete id="deleteById">
         DELETE FROM sys_user WHERE id = #{id}
     </delete>
+
+    <select id="findFamilyByElder" resultType="com.eldercare.entity.SysUser">
+        SELECT id, name, role, contact_code, address, remark, created_at
+        FROM sys_user
+        WHERE role = 'FAMILY'
+          AND address = (SELECT address FROM sys_user WHERE id = #{elderUserId})
+        ORDER BY id ASC
+    </select>
 </mapper>

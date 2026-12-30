@@ -60,4 +60,20 @@ public final class RequestDtos {
             @NotBlank(message = "语音识别文本不能为空") @Size(max = 500) String text,
             @Positive Long elderUserId,
             @Pattern(regexp = "auto|rule|deepseek", message = "mode 必须是 auto/rule/deepseek") String mode) {}
+
+    public record IotHeartbeat(
+            @NotBlank @Size(max = 64) String deviceId,
+            @NotNull @Positive Long elderUserId,
+            @Size(max = 32) String deviceType,
+            @Size(max = 64) String model) {}
+
+    public record IotReading(
+            @NotBlank @Size(max = 64) String deviceId,
+            @NotNull @Positive Long elderUserId,
+            @NotNull @Min(60) @Max(250) Integer systolic,
+            @NotNull @Min(40) @Max(180) Integer diastolic,
+            @Min(30) @Max(220) Integer heartRate,
+            @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime measuredAt,
+            @Pattern(regexp = "HTTP|MQTT", message = "protocol 必须是 HTTP 或 MQTT") String protocol,
+            @Size(max = 64) String model) {}
 }
