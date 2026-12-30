@@ -582,3 +582,10 @@ docker compose up -d --build
 - **一键重生成**：`node deploy/render-anban-icon.mjs` 从原图等比缩放输出 `docs/design/anban-icon-512.png`、`anban-icon-192.png`、`anban-icon-favicon.ico`、Android 各密度 `mipmap-*dpi/ic_launcher.png` 与自适应图标前景、H5 `src/static/anban-icon.png`、官网 `favicon.png/.ico`、下载页 `anban-icon.png/.ico`，并渲染 `docs/design/anban-icon-preview.html` 与两张预览截图。
 - **预览与对照**：`docs/design/anban-icon-preview.html`；截图 `docs/screenshots/ai-label-20261230/15-anban-selected-icon.png`（渲染）、`16-anban-download-page.png`（公网实拍）、`17-anban-android-icon.png`（渲染）。
 - **定版发布**：安伴 `2.0.1`（versionCode 3，含语音修复）已上线 `https://eldercare.0520888.xyz/download/anban-2.0.1.apk`，18,732,654 字节，SHA-256 `cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7c923`；完整证据见 `REPORT-ai-label-20261230.md` 第十二节与 `docs/anban-release-public-evidence.txt`。
+
+## 17. 模拟血压计安卓 App（独立工程，排在定版发布之后）
+
+- **工程**：`android-bp-simulator/`（包名 `com.eldercare.bpsimulator`，`1.0.0` / versionCode 1），独立 Gradle + Kotlin + Compose 工程，未改动 `android-robot/`、安伴 `2.0.1` 下载页与公网部署。
+- **功能**：适老 LCD 大数字读数、袖带充气/放气动画与 5 秒倒计时（可取消）、老人/设备联动选择（`#1`/`#4`、`BP-DEMO-001`/`BP-DEMO-002`）、4 组预设与自定义滑块、阈值分级、测量完成调用真实 `POST /api/iot/readings` 上报并展示家属站内通知结果、设备语音朗读、`AI 语音查血压`（`POST /api/voice/query` 含「AI 回答」与「AI 生成说明」）。
+- **验证**：`./gradlew testDebugUnitTest assembleDebug` 通过（7/7 单元测试，APK 17,356,732 字节，SHA-256 `8036c9824c04305ff7307b69b69a11dbfe1fd5c26a54dbd2b7c89f178041a915`）；详见 `REPORT-bp-simulator-20261230.md` 与 `android-bp-simulator/README.md`。
+- **边界**：老人/设备/数值全虚构；「模拟 MQTT」仅作记录标记，实际经公网 HTTP 上报；告警仅落站内通知记录，非真实推送，非医疗诊断依据；真机测量/上报/语音播报待小乐实测。

@@ -1,0 +1,66 @@
+# 模拟血压计安卓 App 验收报告（2026-12-30）
+
+## 1. 结论与执行顺序
+
+按排队要求，先核对前序「安伴换名/图标 + Android 语音修复 + 定版发布」已全部完成并收尾：`4beae9d` 已同步 GitHub `origin/main` 与 Gitee `gitee/main`；随后启动本项。
+
+本项交付**独立 Android 工程** `android-bp-simulator/`（包名 `com.eldercare.bpsimulator`，`1.0.0` / versionCode 1），复用现有公网真实接口实现「模拟测量 → 真实上报 → 家属站内通知 → 语音播报 / AI 语音查血压」闭环。**未改动** `android-robot/`、安伴 `2.0.1` APK、下载页、Nginx/launchd/CF Tunnel 或后端代码，公网演示环境未受影响。
+
+## 2. 红线遵守与积分说明
+
+| 项目 | 执行情况 |
+|---|---|
+| 模型与费率 | 保持 `Hy4.1 flash new 0.03x`，未切换更高费率、未自行加码、未绑卡、未发起额外付费生成 |
+| 频控 / 上限 | 本项执行期间未触发 429 频控或额度上限提示；如后续出现将立即停下在对话中报告 |
+| 本会话界面显示的已消耗积分 | **工具侧无法读取会话界面显示的积分数值**，不作臆测，请小乐在界面核对；小乐已批准今日额外 +100 积分 |
+| 凭证边界 | 未读取浏览器 Cookie、钥匙串、密码管理器或任何凭证存储；App 演示令牌仅存内存，不落盘、不读取本机凭证 |
+| 未跟踪文件 | `git status` 核对仅有两个既有未跟踪 `.miora` 文件，未提交、未删除、未修改 |
+| 提交方式 | 本地 `commit` 后批量 `push origin main` 与 `push gitee main`，不逐文件 API 提交 |
+
+## 3. 工程与功能
+
+| 文件 | 作用 |
+|---|---|
+| `android-bp-simulator/app/build.gradle.kts` | Gradle 8.7.3 / Kotlin 2.0.21 / Compose BOM 2024.12.01，依赖版本与 `android-robot` 对齐 |
+| `.../logic/BpSimulatorLogic.kt` | 纯 JVM 逻辑：老人/设备/预设目录、与后端一致的演示阈值（≥140/90 偏高、≥180/110 危急、<90/60 偏低）、参数校验、5 秒测量状态机、朗读文本、老人可读错误文案 |
+| `.../data/BpApi.kt`、`.../data/BpRepository.kt` | Retrofit/OkHttp 接口与内存会话；`POST /api/auth/demo-login`、`POST /api/iot/readings`、`POST /api/voice/query`、`GET /api/health/elder/{id}/latest-blood-pressure`；401 自动刷新会话一次；超时 10/15 秒 |
+| `.../ui/BpViewModel.kt` | 测量进度（50 步 × 100 ms）、取消、预设与滑块、上报、语音查询；异常统一映射为老人可读文案 |
+| `.../ui/BpSimulatorScreen.kt`、`.../ui/Theme.kt`、`.../MainActivity.kt` | 适老大字 LCD、袖带充气/放气圆环动画、倒计时、结果卡、AI 回答卡（含「AI 生成说明」）、语音合成开关与医疗边界声明 |
+| `.../res/mipmap-*/ic_launcher.png`、`drawable-nodpi/anban_brand_mark.png` | 复用定版安伴图标 `docs/design/anban-icon-512.png` 生成各密度图标 |
+| `android-bp-simulator/README.md` | 构建、测试与演示边界说明 |
+
+界面数据来源 `IOT:HTTP:...` / `IOT:MQTT:...` 在 UI 统一显示为「血压计」，不暴露 IP、端口、状态码、异常堆栈或技术栈。
+
+## 4. 本地验证证据
+
+- 命令：`export ANDROID_HOME=/Users/xiaole/eldercare-saas-prototype/.runtime/android-sdk && ./gradlew testDebugUnitTest assembleDebug`
+- 结果：`BUILD SUCCESSFUL in 1m 36s`，41 个任务执行完成。
+- 单元测试：`TEST-com.eldercare.bpsimulator.BpSimulatorLogicTest.xml` → `tests="7" skipped="0" failures="0" errors="0"`；覆盖 4 组预设分级、阈值边界、参数范围校验、测量状态机、朗读文本医疗边界、错误文案脱敏、老人/设备目录联动。
+- Debug APK：`app/build/outputs/apk/debug/app-debug.apk`
+  - 包名 `com.eldercare.bpsimulator`，`versionCode=1`，`versionName=1.0.0`，`minSdk=26`，`targetSdk=35`
+  - 大小 `17,356,732` 字节（约 16.55 MB）
+  - SHA-256 `8036c9824c04305ff7307b69b69a11dbfe1fd5c26a54dbd2b7c89f178041a915`
+  - 权限仅 `INTERNET`、`ACCESS_NETWORK_STATE`（及系统动态接收器权限），无麦克风/定位/存储权限
+
+## 5. 公网只读复测（未写入演示库）
+
+| 路径 | 结果 |
+|---|---|
+| `/`、`/app/`、`/robot/`、`/download/`、`/iot/`、`/api/system/health` | 全部 200 |
+| `/api/iot/devices`、`/api/health/elder/1/latest-blood-pressure` | 无令牌 401（预期）；带 `demo-login` 的 Bearer + `X-Tenant-Id` 后均 200 |
+| `POST /api/voice/query`「帮我查一下上次量的血压」 | 200，`intent=LATEST_BLOOD_PRESSURE`，answer「最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。」 |
+
+为保持明天面试演示库的当前最新血压值不变，本轮**未执行** `POST /api/iot/readings` 写操作；上报链路在既有 IoT 面板（`docs/iot-panel-evidence.txt`）已验证，App 使用同一接口与字段契约。
+
+## 6. 诚实边界与回滚
+
+1. **真机实测待小乐完成**：本轮为单元测试 + Debug APK 构建验证，未在真机运行测量动画、TTS 播报与真实上报；真机首次上报会覆盖演示库中该老人的最新血压缓存，建议面试前按脚本演示一遍并确认目标老人/数值。
+2. **「模拟 MQTT」非真实 MQTT 连接**：仅为后端 `source` 标记（`IOT:MQTT:...`），实际均经公网 HTTP 接口完成；界面已明示。
+3. **医疗边界**：老人、设备与数值全虚构；充气动画为手机端模拟；异常仅落家属站内通知记录，非真实推送，非医疗诊断依据。
+4. **未纳入下载页**：为避免覆盖定版安伴 `2.0.1` APK 与下载页，本 App 仅提供本地 Debug APK；如需上线下载页或改成正式签名包，请小乐明确批准后再执行。
+5. **回滚**：本项零部署改动；回滚只需删除 `android-bp-simulator/`、本报告与 README 第 17 节并提交 revert，现有公网服务不中断。
+
+## 7. 下一步建议
+
+- 小乐在真机安装 `app-debug.apk`，依次演示「正常 128/82/72」与「偏高 152/96/88」两组，核对上报结果、家属站内通知与语音播报。
+- 若确认现场需要独立下载入口，再批准打包正式签名版并更新下载页与 Nginx 配置。
