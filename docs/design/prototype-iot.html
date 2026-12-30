@@ -1,0 +1,42 @@
+<!-- 可编辑页面原型稿（HTML + 内联 CSS，非实拍；用任意文本编辑器修改） -->
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>IoT 血压计操作台页面原型</title>
+<style>
+:root{--brand:#0F766E;--ink:#0F172A;--line:#DCE7E4;--bg:#F4F7F6;--warn:#B45309}
+*{box-sizing:border-box}body{margin:0;background:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--ink);display:grid;place-items:center;min-height:100vh;padding:20px}
+.panel{width:860px;background:var(--bg);border-radius:20px;overflow:hidden;box-shadow:0 16px 40px rgba(15,23,42,.16)}
+.top{background:var(--brand);color:#fff;padding:14px 20px;font-weight:800;font-size:18px;display:flex;justify-content:space-between}
+.wrap{padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.title{font-weight:800;font-size:16px;margin-bottom:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{background:#E7F5F2;color:var(--brand);border:1px solid var(--brand);border-radius:8px;padding:6px 12px;font-size:13px;font-weight:700}
+.chip.on{background:var(--brand);color:#fff}
+.btn{background:var(--brand);color:#fff;border-radius:10px;padding:12px;text-align:center;font-weight:800;margin-top:12px}
+.bp{font-size:34px;font-weight:800;color:var(--brand)}
+.med{display:inline-block;margin-top:8px;background:#FFF7E6;color:var(--warn);border-radius:6px;padding:4px 8px;font-size:12px;font-weight:700}
+.alert{background:#FFF7E6;border-left:5px solid var(--warn);border-radius:8px;padding:10px;font-size:13px;margin-top:8px}
+.foot{text-align:center;color:#64748b;font-size:12px;padding:10px}
+</style></head><body>
+<div class="panel">
+  <div class="top"><span>血压计操作台 · 模拟联动</span><span>演示服务正常</span></div>
+  <div class="wrap">
+    <div class="card">
+      <div class="title">选择与测量</div>
+      <div class="sub" style="font-size:13px;color:#64748b">演示长辈：梁秀兰 · 设备：BP-DEMO-001</div>
+      <div class="row"><span class="chip on">正常</span><span class="chip">偏高</span><span class="chip">危急</span><span class="chip">偏低</span></div>
+      <div class="bp">138 / 86 <small style="font-size:15px;color:#64748b">mmHg · 心率 76</small></div>
+      <div class="med">模拟测量·演示数据·非医疗诊断</div>
+      <div class="btn">开始测量并上报</div>
+    </div>
+    <div class="card">
+      <div class="title">告警与语音播报</div>
+      <div class="alert">家属站内通知：梁秀兰本次血压偏高（模拟测量·演示数据·非医疗诊断）</div>
+      <div class="alert" style="background:#EFF6FF;border-color:#2563EB;color:#1E40AF">AI 语音播报：最近一次血压为 138 比 86 毫米汞柱。AI 生成说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据。</div>
+      <div style="font-size:13px;color:#64748b;margin-top:10px">设备心跳在线 · 上报后同步刷新健康档案与最近血压缓存</div>
+    </div>
+  </div>
+  <div class="foot">可编辑原型稿 · 非实拍 · 演示数据全虚构</div>
+</div>
+</body></html>

@@ -1,0 +1,44 @@
+<!-- 可编辑页面原型稿（HTML + 内联 CSS，非实拍；用任意文本编辑器修改） -->
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>机器人模拟器页面原型 · AI 语音助手</title>
+<style>
+:root{--brand:#1E6F67;--blue:#2563EB;--ink:#142422;--bg:#E8EFED;--line:#C8D9D6}
+*{box-sizing:border-box}body{margin:0;background:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--ink);display:grid;place-items:center;min-height:100vh;padding:20px}
+.phone{width:412px;min-height:780px;background:var(--bg);border-radius:24px;overflow:hidden;box-shadow:0 16px 40px rgba(15,23,42,.18)}
+.top{background:var(--brand);color:#fff;padding:10px 16px;font-size:14px;font-weight:700;display:flex;justify-content:space-between}
+.wrap{padding:16px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.entry{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:800;min-height:64px}
+.ai-pill{display:inline-block;background:var(--blue);color:#fff;border-radius:8px;padding:2px 10px;font-size:18px;font-weight:800}
+.hint{font-size:14px;color:#4C6562;line-height:1.5}
+.ai-cap{background:#eff6ff;border:1px solid #bfdbfe;color:#1e40af;border-radius:10px;padding:12px;font-size:14px;line-height:1.5}
+.btn{background:var(--brand);color:#fff;border-radius:12px;padding:14px;text-align:center;font-size:20px;font-weight:800;margin-top:10px}
+.ai-result{background:#e7f5ee;border-left:8px solid var(--blue);border-radius:12px;padding:16px;font-size:20px;font-weight:700}
+.ai-note{margin-top:10px;background:#eff6ff;color:#1e40af;border-radius:8px;padding:8px;font-size:14px;font-weight:600}
+.med{display:inline-block;margin-top:8px;background:#fff7e6;color:#9a5b00;border-radius:8px;padding:4px 10px;font-size:13px;font-weight:600}
+.foot{text-align:center;color:#4C6562;font-size:12px}
+</style></head><body>
+<div class="phone">
+  <div class="top"><span>演示数据全虚构</span><span>大字模式 · 已开启</span></div>
+  <div class="wrap">
+    <div class="card"><div class="entry"><span>亲情通话</span><span>→</span></div><div class="hint">演示防误触二次确认</div></div>
+    <div class="card"><div class="entry"><span>健康记录</span><span>→</span></div><div class="hint">大字列表 · 真实演示数据</div></div>
+    <div class="card"><div class="entry"><span><span class="ai-pill">AI</span> 语音助手</span><span>→</span></div><div class="hint">查最近血压 · 生成 AI 回答与播报</div></div>
+    <div class="card">
+      <div style="font-size:24px;font-weight:800">AI 语音助手 · 查最近血压</div>
+      <div class="ai-cap" style="margin-top:10px">AI 生成说明：回答由规则意图解析生成，可选 DeepSeek 仅做意图分类、失败自动降级规则；数值与播报内容全部读取真实演示健康档案，不让模型编造数值，非医疗诊断。</div>
+      <div class="hint" style="margin-top:10px">输入：帮我查一下上次量的血压</div>
+      <div class="btn">🎙 点击说话</div>
+      <div class="btn" style="background:#14524B">查询并播报</div>
+      <div class="ai-result" style="margin-top:14px">
+        <div style="color:#1D4ED8;font-size:18px">AI 回答：</div>
+        <div>最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。</div>
+        <div class="ai-note">AI 生成说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据</div>
+        <div class="med">模拟测量·演示数据·非医疗诊断</div>
+      </div>
+    </div>
+    <div class="foot">可编辑原型稿 · 非实拍 · 演示数据全虚构</div>
+  </div>
+</div>
+</body></html>

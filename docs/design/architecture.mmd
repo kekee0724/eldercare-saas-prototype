@@ -1,0 +1,74 @@
+%% 智慧养老 SaaS 真实部署架构图（可编辑 Mermaid 源，2026-12-30）
+%% 按本机 launchd + Nginx 单入口真实部署绘制；不含密钥、真实个人信息或内部凭证。
+%% 重新渲染：npx @mermaid-js/mermaid-cli -i docs/design/architecture.mmd -o docs/design/architecture.svg
+flowchart LR
+    subgraph PUBLIC["公网入口 https://eldercare.0520888.xyz/"]
+        TUNNEL["Cloudflare Tunnel"]
+    end
+
+    subgraph CLIENT["多端客户端"]
+        SITE["官网 /"]
+        H5["H5 家属与护理端 /app/"]
+        ROBOT["机器人模拟器 /robot/"]
+        ANDROID["Android APK /download/<br/>AI 语音助手"]
+    end
+
+    subgraph GATE["单入口网关 · 127.0.0.1:18088"]
+        NGINX["Nginx<br/>限流 / CORS / CSP / 回环隔离"]
+    end
+
+    subgraph CORE["业务后端 · 127.0.0.1:8081"]
+        BOOT["Spring Boot 3.5<br/>Java 17 · MyBatis / MyBatis-Plus"]
+        VOICE["VoiceIntentService<br/>规则意图 + AI 回答卡"]
+        AI["Spring AI ChatClient<br/>DeepSeekIntentClient（可选）"]
+    end
+
+    subgraph DATA["真实数据存储"]
+        MYSQL[("MySQL 8 · 3307<br/>健康 / 订单 / 预约 / 租户")]
+        REDIS[("Redis · 6380<br/>验证码 / 幂等 / 最近血压缓存")]
+    end
+
+    subgraph OPS["管理后台与设备模拟"]
+        ERUPT["erupt 2.5.0 · 8083<br/>@AiToolbox ElderCareAiTools<br/>QUERY_LATEST_BP"]
+        IOT["IoT 模拟服务 · 18090<br/>MQTT 1883 + 血压计面板 /iot/"]
+    end
+
+    subgraph EXT["可选外部模型"]
+        DS["DeepSeek api.deepseek.com<br/>仅意图枚举分类"]
+    end
+
+    SITE --> TUNNEL
+    H5 --> TUNNEL
+    ROBOT --> TUNNEL
+    ANDROID --> TUNNEL
+    TUNNEL --> NGINX
+
+    NGINX --> BOOT
+    NGINX --> ERUPT
+    NGINX --> IOT
+    NGINX --> SITE
+    NGINX --> H5
+    NGINX --> ROBOT
+    NGINX --> ANDROID
+
+    BOOT --> VOICE
+    VOICE --> AI
+    AI -. "DEEPSEEK_API_KEY 存在才调用；<br/>否则/失败降级规则引擎" .-> DS
+    BOOT --> MYSQL
+    BOOT --> REDIS
+    VOICE --> MYSQL
+    VOICE --> REDIS
+
+    ERUPT -- "QUERY_LATEST_BP 调用真实血压接口" --> BOOT
+    IOT -- "上报测量 / 触发告警" --> BOOT
+
+    classDef client fill:#E7F5F2,stroke:#0F766E,color:#0B5A54
+    classDef gate fill:#EFF6FF,stroke:#2563EB,color:#1E40AF
+    classDef core fill:#ECFDF5,stroke:#0F766E,color:#0B5A54
+    classDef data fill:#FFF7ED,stroke:#B45309,color:#9A3412
+    classDef optional fill:#F1F5F9,stroke:#64748B,color:#334155
+    class SITE,H5,ROBOT,ANDROID client
+    class NGINX,TUNNEL gate
+    class BOOT,VOICE,AI,ERUPT,IOT core
+    class MYSQL,REDIS data
+    class DS optional

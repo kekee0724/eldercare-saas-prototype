@@ -521,12 +521,57 @@ docker compose up -d --build
 
 ---
 
-## 15. Android 原生 APK 重做与公网后端改造（补充十三，待界面确认）
+## 15. Android 原生 APK 重做与公网后端改造（补充十三）
 
-**状态：新界面预览已交回，下载页 APK 尚未替换。** 公网下载页仍提供旧版 APK（`5.62 MB`、SHA-256 `8df7150c...`），新版 Compose 工程仅完成本地 `assembleDebug` 验证，等待小乐确认预览后再更新下载页与校验值。
+**状态更正（P0 轮已批准并完成）**：下载页 APK 已替换为 SaaS 版 `2.0.0`（versionCode 2），详情与 SHA-256 见 `REPORT-p0-20261230.md`；本小节下方保留当时历史记录，不再代表当前线上状态。
 
 - **根因**：旧版 `ApiClient` 默认指向 `http://10.0.2.2:8081/api`（Android 模拟器宿主机地址），真机无法连接；错误提示直接展示异常文本与地址。
 - **修复**：`ApiConstants.BASE_URL = https://eldercare.0520888.xyz/`，所有端点使用相对 `api/...` 路径；`AuthInterceptor` 自动演示登录并附带 Bearer 令牌，401 静默重登重试；`UserFacingError` 统一映射为老人可读中文文案，不露 IP、端口、状态码、异常堆栈或技术栈，数据来源显示「血压计」。
 - **界面**：按 Material3 / Jetpack Compose 重做，单 `ComponentActivity` + Navigation Compose 三页；视觉令牌与官网 `site.css` 一致（`#0F766E` / `#14B8A6` / `#F4F7F6` / `#E7F5F2` / `#B45309`，16dp 卡片圆角、12dp 按钮圆角、16dp 图标胶囊）；大字模式默认开启，亲情通话二次确认，Room 离线缓存降级、DataStore 存储令牌与大字开关。
 - **实际使用栈**：Kotlin、Jetpack Compose + Material3 + Material Icons Extended、Navigation Compose、MVVM（ViewModel + StateFlow）、Coroutines + Flow、Hilt、Retrofit + OkHttp + Gson、Room、DataStore Preferences、Android `SpeechRecognizer` / `TextToSpeech`。未使用 Coil，无 XML 布局与 Fragment；Activity/Fragment 桥接说明见 `android-robot/README.md`。
 - **验收**：`./gradlew :app:assembleDebug` → `BUILD SUCCESSFUL`（40 tasks，0 警告），产物 `android-robot/app/build/outputs/apk/debug/app-debug.apk`（18,407,610 bytes，SHA-256 `d1e22f580cb9de1d3c5fdc61d20af009b25139ff2e153fc3c5fe228dee269f0e`，versionCode 2 / versionName 2.0.0）；公网接口验收 `deploy/verify-android-api.mjs` → `docs/android-public-api-evidence.txt`（5 个接口全部 200、无地址/端口/技术栈泄漏）；界面预览 `docs/android-preview/preview.html` 与 `docs/screenshots/android-preview/01~04.png`（按 Compose 令牌 1:1 渲染，数据取自公网真实接口）。
+
+---
+
+## 16. AI 标识改造与设计原型（可编辑源文件与修改指引，2026-12-30）
+
+### 16.1 AI 标识与回答卡位置
+
+| 端 | 入口与回答卡改动位置 | 显著标识与边界 |
+|---|---|---|
+| H5 | `frontend-uniapp/src/pages/index/index.vue`（`askVoice()`、`.ai-actions`、`.voice-result`）、`frontend-uniapp/src/i18n/index.ts` | 「AI 语音助手 · 查血压」「AI 健康摘要」双按钮；回答卡含「AI 回答」与后端返回的「AI 生成说明」 |
+| 机器人 | `robot-simulator/index.html`、`robot-simulator/app.js` | 首页入口与语音页标题「AI 语音助手」；静态说明与回答卡均含「AI 生成说明」 |
+| Android | `android-robot/app/src/main/java/com/eldercare/robot/ui/HomeScreen.kt`、`VoiceScreen.kt` | 首页入口「AI 语音助手」；语音页标题、说明卡与回答卡含「AI 生成说明」 |
+| 后端 | `backend/src/main/java/com/eldercare/service/VoiceIntentService.java`、`DeepSeekIntentClient.java` | `disclaimer` 统一以「AI 生成说明：」开头；新增 `HEALTH_SUMMARY` 意图，数值全读真实 MySQL |
+
+### 16.2 官网 AI 能力三场景与设计原型区
+
+- 官网 `deploy/www/site/index.html` 新增 `#ai-capabilities`（AI 语音查血压 / AI 健康摘要 / AI 意图识别与工具调用）与 `#design-prototype`（Gemini 技术设计稿摘录、真实部署架构图、页面原型图、真实入口链接、源文件下载）；样式见 `deploy/www/site/site.css`，双语截图同步见 `deploy/sync-www.sh`。
+- 三场景接线口径：`admin-erupt` 的 `ElderCareAiTools.java` 以 `@AiToolbox` + langchain4j `@Tool` 注册 `QUERY_LATEST_BP`；`backend` 的 `SpringAiConfig.java` / `DeepSeekIntentClient.java` 经 Spring AI `ChatClient` 对接 DeepSeek 仅做意图枚举分类；`DEEPSEEK_API_KEY` 未配置或调用失败时自动降级 `rule-keywords-prototype`。**所有健康数值来自 MyBatis 查询 MySQL，不让模型编造数值或诊断结论。**
+- 设计原型区每项直达真实页面：官网 `/`、H5 `/app/`、机器人 `/robot/`、IoT `/iot/`、下载页 `/download/`；公网静态源文件下载前缀 `/design/`。
+
+### 16.3 真实部署架构图（与 `docs/design/architecture.mmd` 一致）
+
+![真实部署架构图](docs/design/architecture.png)
+
+可编辑 Mermaid 源：`docs/design/architecture.mmd`；矢量渲染源：`docs/design/architecture.svg`；PNG 预览图：`docs/design/architecture.png`。公网也可直接打开 `https://eldercare.0520888.xyz/design/architecture.svg` 与下载 `.mmd` / `.png`。
+
+### 16.4 可编辑源文件清单与格式（均在 `docs/design/`）
+
+| 文件 | 格式与用途 | 打开/编辑工具 |
+|---|---|---|
+| `architecture.mmd` | Mermaid 流程图源码，按真实部署画多端→Nginx→Spring Boot→MySQL/Redis 与 erupt-ai + Spring AI + DeepSeek 工具调用链 | 任意文本编辑器；Mermaid Live Editor 或 `npx @mermaid-js/mermaid-cli` |
+| `architecture.svg` | 按 `.mmd` 结构绘制的矢量渲染源（可编辑矢量图） | 浏览器、Figma、Illustrator、文本编辑器 |
+| `architecture.png` | 架构图预览位图（官网与 README 展示） | 由 `deploy/render-design.mjs` 从 `architecture.svg` 渲染生成 |
+| `prototype-h5.html` / `prototype-robot.html` / `prototype-iot.html` / `prototype-android.html` | 独立 HTML + 内联 CSS 页面原型可编辑源（非实拍、非模拟器实拍） | 任意文本编辑器或浏览器开发者工具；双击即可在浏览器预览 |
+| `prototype-overview.html` / `prototype-overview.png` | 四端原型总览页与总览预览图（渲染，非实拍） | 浏览器打开 HTML；PNG 由 `deploy/render-design.mjs` 生成 |
+| `../gemini-design-20261230.md` | Gemini 技术设计稿原文（官网设计原型区摘录要点并链接，不整篇堆砌） | 任意 Markdown 编辑器 |
+
+所有源文件均不含密钥、真实个人信息或凭证；页面中的姓名、血压与机构名均为仓库既有虚构演示数据。
+
+### 16.5 怎么修改与重新渲染
+
+1. **改架构图**：编辑 `docs/design/architecture.mmd`（若有 `mmdc`，执行 `npx @mermaid-js/mermaid-cli -i docs/design/architecture.mmd -o docs/design/architecture.svg` 重渲染 SVG；若直接调整矢量排版，编辑 `docs/design/architecture.svg`）。然后执行 `node deploy/render-design.mjs` 重新生成 `docs/design/architecture.png`，替换官网与 README 展示图。
+2. **改页面原型**：直接编辑 `docs/design/prototype-*.html` 的 HTML/CSS；保存后执行 `node deploy/render-design.mjs` 刷新 `docs/design/prototype-overview.png`。
+3. **同步公网**：执行 `bash deploy/sync-www.sh`，把 `docs/design/` 全量复制到 Nginx 站点 `www/site/design/`，再复测 `https://eldercare.0520888.xyz/design/architecture.png` 与 `.mmd`、`.svg` 等源文件返回 200。
+4. **标注约定**：官网截图画廊为「公网实拍」；`architecture.png` / `prototype-overview.png` 为「渲染图（按源文件渲染）」；`prototype-*.html` 为「可编辑原型稿」；Android 预览稿为「按 Compose/Material3 视觉令牌渲染（非模拟器实拍）」。四类不混淆。

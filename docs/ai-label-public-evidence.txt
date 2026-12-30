@@ -1,0 +1,55 @@
+=== AI 标识改造 + 设计原型区公网硬验收（脱敏证据） ===
+time=2026-12-30T12:52:14.621Z base=https://eldercare.0520888.xyz
+
+--- 1. 入口与真实页面 200 ---
+GET / -> 200 (57279 bytes)
+GET /app/ -> 200 (534 bytes)
+GET /robot/ -> 200 (11823 bytes)
+GET /iot/ -> 200 (39851 bytes)
+GET /download/ -> 200 (16180 bytes)
+GET /admin/ -> 200 (49257 bytes)
+GET /api/system/health -> 200 (152 bytes)
+
+--- 2. 公网 served 内容含 AI 标识与 AI 生成说明 ---
+GET / -> 200 (57279 bytes) | contains "AI 语音助手": true
+GET / -> 200 (57279 bytes) | contains "AI 生成说明": true
+GET /robot/ -> 200 (11823 bytes) | contains "AI 语音助手": true
+GET /robot/app.js -> 200 (11622 bytes) | contains "AI 生成说明": true
+GET /download/ -> 200 (16180 bytes) | contains "2.0.0": true
+SERVED_KEYWORDS_PASS=true
+SITE_AI_SCENES=true
+SITE_DESIGN_PROTOTYPE=true
+
+--- 3. 设计源文件公网下载 200 ---
+GET /design/architecture.mmd -> 200 (2609 bytes)
+GET /design/architecture.svg -> 200 (8084 bytes)
+GET /design/architecture.png -> 200 (191145 bytes)
+GET /design/gemini-design-20261230.md -> 200 (2344 bytes)
+GET /design/prototype-h5.html -> 200 (3619 bytes)
+GET /design/prototype-robot.html -> 200 (3839 bytes)
+GET /design/prototype-iot.html -> 200 (3287 bytes)
+GET /design/prototype-android.html -> 200 (3728 bytes)
+GET /design/prototype-overview.html -> 200 (2432 bytes)
+GET /design/prototype-overview.png -> 200 (190085 bytes)
+
+--- 4. 官网 AI 场景截图与设计原型预览图 200 ---
+GET /shots/ai-voice-bp-zh.png -> 200 (77747 bytes)
+GET /shots/ai-health-summary-zh.png -> 200 (86092 bytes)
+GET /shots/01-h5-home-zh.png -> 200 (103766 bytes)
+GET /shots/08-robot-home-zh.png -> 200 (53087 bytes)
+GET /shots/10-robot-voice-zh.png -> 200 (85074 bytes)
+
+--- 5. APK 下载 200 与 SHA-256 校验 ---
+GET /download/eldercare-robot-2.0.0.apk -> 200 (18512020 bytes)
+APK_SHA256=a23f548b147b2e7f31089ab7820b874798ceaece755a7cb0c7b4bb47c11403dd
+APK_SIZE=18512020
+APK_VERSION=2.0.0 (versionCode 2)
+
+--- 6. 语音查血压与健康摘要真实接口复测（令牌不记录） ---
+demo-login=200 (accessToken masked)
+语音查血压: HTTP 200 intent=LATEST_BLOOD_PRESSURE engine=rule-keywords-prototype
+  answer=最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。
+  disclaimer=AI 生成说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据
+AI 健康摘要: HTTP 200 intent=HEALTH_SUMMARY engine=rule-keywords-prototype
+  answer=AI 健康摘要：最近一次血压 138 比 86 毫米汞柱（2026年12月30日 08:30）；最近一次心率每分钟 76 次（2026年12月30日 08:32）；最近一次血糖 5.80 毫摩尔每升（2026年12月30日 07:40）。
+  disclaimer=AI 生成说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据

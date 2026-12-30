@@ -18,8 +18,10 @@
       </a>
       <nav class="nav" aria-label="导航">
         <a href="#highlights" data-i18n data-i18n-zh="核心卖点" data-i18n-en="Highlights">核心卖点</a>
+        <a href="#ai-capabilities" data-i18n data-i18n-zh="AI 能力" data-i18n-en="AI Capabilities">AI 能力</a>
         <a href="#features" data-i18n data-i18n-zh="功能矩阵" data-i18n-en="Capabilities">功能矩阵</a>
         <a href="#gallery" data-i18n data-i18n-zh="界面实拍" data-i18n-en="Screenshots">界面实拍</a>
+        <a href="#design-prototype" data-i18n data-i18n-zh="设计原型" data-i18n-en="Design & Prototypes">设计原型</a>
         <a href="#requirements" data-i18n data-i18n-zh="岗位要求对照" data-i18n-en="Requirements">岗位要求对照</a>
         <a href="#demo" data-i18n data-i18n-zh="演示入口" data-i18n-en="Live Demo">演示入口</a>
       </nav>
@@ -30,7 +32,7 @@
   <main>
     <section class="hero">
       <div class="hero-inner">
-        <span class="hero-badge" data-i18n data-i18n-zh="真实可操作 · 全栈演示" data-i18n-en="Live & Interactive · Full Stack">真实可操作 · 全栈演示</span>
+        <span class="hero-badge" data-i18n data-i18n-zh="真实可操作 · AI 语音助手 · 全栈演示" data-i18n-en="Live & Interactive · AI Voice Assistant · Full Stack">真实可操作 · AI 语音助手 · 全栈演示</span>
         <h1 data-i18n data-i18n-zh="让科技守护每一位长辈的日常照护" data-i18n-en="Technology that cares for every senior, every day">让科技守护每一位长辈的日常照护</h1>
         <p class="hero-sub" data-i18n data-i18n-zh="面向居家养老的一体化照护平台：家属预约下单、护理员任务协同、语音查血压、血压计联动告警，全部连接真实后端与真实数据库，打开即可动手操作。" data-i18n-en="An integrated home-care platform: family bookings, caregiver task coordination, voice blood-pressure lookup and monitor alerts — all connected to a live backend and real database.">面向居家养老的一体化照护平台：家属预约下单、护理员任务协同、语音查血压、血压计联动告警，全部连接真实后端与真实数据库，打开即可动手操作。</p>
         <div class="hero-actions">
@@ -86,6 +88,49 @@
             <h3 data-i18n data-i18n-zh="本机回环隔离与保活" data-i18n-en="Loopback Isolation & Keepalive">本机回环隔离与保活</h3>
             <p data-i18n data-i18n-zh="业务服务、数据库与缓存全部只监听本机回环，统一经单入口网关与安全隧道对外提供；进程异常时自动拉起恢复。" data-i18n-en="Backend services, database and cache bind to loopback only and are exposed through one gateway and a secure tunnel, with automatic process recovery.">业务服务、数据库与缓存全部只监听本机回环，统一经单入口网关与安全隧道对外提供；进程异常时自动拉起恢复。</p>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section ai-section" id="ai-capabilities">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n data-i18n-zh="AI 能力 · 多场景实测" data-i18n-en="AI Capabilities · Multi-Scene Live">AI 能力 · 多场景实测</span>
+          <h2 data-i18n data-i18n-zh="AI 在哪里、怎么接线、边界是什么" data-i18n-en="Where AI Lives, How It Wires Up, and Its Limits">AI 在哪里、怎么接线、边界是什么</h2>
+          <p data-i18n data-i18n-zh="H5、机器人与 Android 四处入口均显著标出「AI 语音助手」，回答卡标出「AI 生成说明」；以下三个场景均由真实接口与虚构演示数据驱动，并如实标注规则兜底与未接通边界。" data-i18n-en="H5, robot and Android entries are clearly labelled AI Voice Assistant, with an AI generation note on every answer card. All three scenes run on real APIs and fictional demo data, with rule fallback and unconnected boundaries stated honestly.">H5、机器人与 Android 四处入口均显著标出「AI 语音助手」，回答卡标出「AI 生成说明」；以下三个场景均由真实接口与虚构演示数据驱动，并如实标注规则兜底与未接通边界。</p>
+        </div>
+        <div class="grid-3 ai-grid">
+          <article class="card ai-scene">
+            <div class="ai-scene-head"><span class="ai-pill">AI</span><h3 data-i18n data-i18n-zh="场景一 · AI 语音查血压" data-i18n-en="Scene 1 · AI Voice BP Lookup">场景一 · AI 语音查血压</h3></div>
+            <p data-i18n data-i18n-zh="点击「AI 语音助手」说或输入「帮我查一下上次量的血压」→ POST /api/voice/query 规则意图解析 → 读取 MySQL 最近一次血压 → 生成「AI 回答」与「AI 生成说明」并播报。语音识别不可用时可文字兜底，模型绝不生成健康数值。" data-i18n-en="Tap AI Voice Assistant and ask for the latest blood pressure → POST /api/voice/query resolves intent by rules → reads the latest MySQL record → renders an AI Reply with an AI generation note and speaks it. Text input falls back when speech recognition is unavailable; the model never fabricates health values.">点击「AI 语音助手」说或输入「帮我查一下上次量的血压」→ POST /api/voice/query 规则意图解析 → 读取 MySQL 最近一次血压 → 生成「AI 回答」与「AI 生成说明」并播报。语音识别不可用时可文字兜底，模型绝不生成健康数值。</p>
+            <figure class="ai-shot" data-shot="ai-voice-bp">
+              <img src="/shots/ai-voice-bp-zh.png" alt="AI 语音助手与 AI 回答卡">
+              <figcaption data-i18n data-i18n-zh="AI 语音助手回答卡 · 公网实拍" data-i18n-en="AI Voice Assistant answer card · Live capture">AI 语音助手回答卡 · 公网实拍</figcaption>
+            </figure>
+            <small data-i18n data-i18n-zh="真实入口：H5 /app/ · 机器人 /robot/ · Android /download/" data-i18n-en="Live entries: H5 /app/ · Robot /robot/ · Android /download/">真实入口：H5 /app/ · 机器人 /robot/ · Android /download/</small>
+          </article>
+          <article class="card ai-scene">
+            <div class="ai-scene-head"><span class="ai-pill">AI</span><h3 data-i18n data-i18n-zh="场景二 · AI 健康摘要" data-i18n-en="Scene 2 · AI Health Summary">场景二 · AI 健康摘要</h3></div>
+            <p data-i18n data-i18n-zh="点击「AI 健康摘要」触发 HEALTH_SUMMARY 意图，基于同一位长辈的真实血压、心率、血糖记录由确定性规则模板汇总；缺少某项明确提示「暂无记录」，不编造数值、不输出诊断结论，非医疗诊断依据。" data-i18n-en="Tap AI Health Summary to trigger the HEALTH_SUMMARY intent. A deterministic rule template summarises the same senior's real blood-pressure, heart-rate and glucose records. Missing items are reported as unavailable; no values are fabricated and no diagnosis is issued.">点击「AI 健康摘要」触发 HEALTH_SUMMARY 意图，基于同一位长辈的真实血压、心率、血糖记录由确定性规则模板汇总；缺少某项明确提示「暂无记录」，不编造数值、不输出诊断结论，非医疗诊断依据。</p>
+            <figure class="ai-shot" data-shot="ai-health-summary">
+              <img src="/shots/ai-health-summary-zh.png" alt="AI 健康摘要与 AI 生成说明">
+              <figcaption data-i18n data-i18n-zh="AI 健康摘要与生成说明 · 公网实拍" data-i18n-en="AI Health Summary and generation note · Live capture">AI 健康摘要与生成说明 · 公网实拍</figcaption>
+            </figure>
+            <small data-i18n data-i18n-zh="真实入口：H5 /app/ 首页「AI 健康摘要」按钮" data-i18n-en="Live entry: AI Health Summary button on H5 /app/ home">真实入口：H5 /app/ 首页「AI 健康摘要」按钮</small>
+          </article>
+          <article class="card ai-scene">
+            <div class="ai-scene-head"><span class="ai-pill">AI</span><h3 data-i18n data-i18n-zh="场景三 · AI 意图识别与工具调用" data-i18n-en="Scene 3 · AI Intent &amp; Tool Calling">场景三 · AI 意图识别与工具调用</h3></div>
+            <p data-i18n data-i18n-zh="管理后台 erupt-ai 以 @AiToolbox + langchain4j @Tool 注册 QUERY_LATEST_BP，调用业务后端真实血压接口；业务后端 Spring AI ChatClient 经 OpenAI 兼容协议对接 DeepSeek，仅做意图枚举分类。当前公网未配置 DEEPSEEK_API_KEY，自动降级规则引擎；不冒充已接通大模型。" data-i18n-en="The erupt admin console registers QUERY_LATEST_BP with @AiToolbox and langchain4j @Tool, calling the real backend BP endpoint. In the business backend, Spring AI ChatClient talks to DeepSeek over the OpenAI-compatible protocol for intent enumeration only. The public demo has no DEEPSEEK_API_KEY configured and falls back to rules; it does not claim a live LLM connection.">管理后台 erupt-ai 以 @AiToolbox + langchain4j @Tool 注册 QUERY_LATEST_BP，调用业务后端真实血压接口；业务后端 Spring AI ChatClient 经 OpenAI 兼容协议对接 DeepSeek，仅做意图枚举分类。当前公网未配置 DEEPSEEK_API_KEY，自动降级规则引擎；不冒充已接通大模型。</p>
+            <figure class="ai-shot">
+              <img src="/design/architecture.svg" alt="真实部署架构图，含 erupt-ai 与 Spring AI 工具调用链">
+              <figcaption data-i18n data-i18n-zh="erupt-ai + Spring AI + DeepSeek 工具调用链 · 架构渲染图" data-i18n-en="erupt-ai + Spring AI + DeepSeek tool chain · Architecture rendering">erupt-ai + Spring AI + DeepSeek 工具调用链 · 架构渲染图</figcaption>
+            </figure>
+            <small data-i18n data-i18n-zh="源文件：architecture.mmd / architecture.svg（设计原型区可下载）" data-i18n-en="Sources: architecture.mmd / architecture.svg (downloadable in Design & Prototypes)">源文件：architecture.mmd / architecture.svg（设计原型区可下载）</small>
+          </article>
+        </div>
+        <div class="card ai-boundary">
+          <strong data-i18n data-i18n-zh="AI 生成说明（全站统一口径）" data-i18n-en="AI Generation Note (Site-wide)">AI 生成说明（全站统一口径）</strong>
+          <p data-i18n data-i18n-zh="规则模式：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据；DeepSeek 模式：DeepSeek 仅做意图分类，数值与播报来自本地 MySQL 真实记录，演示数据全虚构，非医疗诊断依据。所有健康数值均来自后端真实查询，不让模型编造数值或诊断结论；语音识别与云端模型不可用时自动降级文字兜底与规则引擎。" data-i18n-en="Rule mode: rule and keyword parsing with fictional demo data, not medical diagnosis. DeepSeek mode: DeepSeek only classifies intent; values and replies come from real local MySQL records, with fictional demo data and no medical diagnosis. All health values come from real backend queries; the model never fabricates numbers or diagnoses. When speech recognition or the cloud model is unavailable, text fallback and the rule engine take over.">规则模式：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据；DeepSeek 模式：DeepSeek 仅做意图分类，数值与播报来自本地 MySQL 真实记录，演示数据全虚构，非医疗诊断依据。所有健康数值均来自后端真实查询，不让模型编造数值或诊断结论；语音识别与云端模型不可用时自动降级文字兜底与规则引擎。</p>
         </div>
       </div>
     </section>
@@ -160,7 +205,7 @@
         <div class="gallery">
           <figure class="card shot" data-shot="01-h5-home">
             <div class="shot-frame"><img alt=""></div>
-            <figcaption data-i18n data-i18n-zh="家属端首页 · 长辈状态与最近血压" data-i18n-en="Family Home · Senior Status & Latest BP">家属端首页 · 长辈状态与最近血压</figcaption>
+            <figcaption data-i18n data-i18n-zh="家属端首页 · AI 语音助手与最近血压" data-i18n-en="Family Home · AI Voice Assistant & Latest BP">家属端首页 · AI 语音助手与最近血压</figcaption>
           </figure>
           <figure class="card shot" data-shot="02-h5-appointment">
             <div class="shot-frame"><img alt=""></div>
@@ -176,7 +221,7 @@
           </figure>
           <figure class="card shot" data-shot="10-robot-voice">
             <div class="shot-frame"><img alt=""></div>
-            <figcaption data-i18n data-i18n-zh="语音助手 · 查最近血压并播报" data-i18n-en="Voice Assistant · Latest BP Lookup & Announcement">语音助手 · 查最近血压并播报</figcaption>
+            <figcaption data-i18n data-i18n-zh="AI 语音助手 · 查最近血压并生成 AI 回答" data-i18n-en="AI Voice Assistant · Latest BP Lookup & AI Reply">AI 语音助手 · 查最近血压并生成 AI 回答</figcaption>
           </figure>
           <figure class="card shot" data-shot="11-iot-panel">
             <div class="shot-frame"><img alt=""></div>
@@ -184,12 +229,73 @@
           </figure>
           <figure class="card shot" data-shot="08-robot-home">
             <div class="shot-frame"><img alt=""></div>
-            <figcaption data-i18n data-i18n-zh="助老机器人首页 · 大字 3 入口与防误触" data-i18n-en="Robot Home · 3 Large-Text Entries & Guard">助老机器人首页 · 大字 3 入口与防误触</figcaption>
+            <figcaption data-i18n data-i18n-zh="助老机器人首页 · AI 语音助手与防误触" data-i18n-en="Robot Home · AI Voice Assistant & Guard">助老机器人首页 · AI 语音助手与防误触</figcaption>
           </figure>
           <figure class="card shot" data-shot="12-download">
             <div class="shot-frame"><img alt=""></div>
             <figcaption data-i18n data-i18n-zh="安装包装载页 · 直链与分步指引" data-i18n-en="App Download · Direct Link & Step Guide">安装包装载页 · 直链与分步指引</figcaption>
           </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="design-prototype">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="eyebrow" data-i18n data-i18n-zh="可查可改可复现" data-i18n-en="Inspectable &amp; Editable">可查可改可复现</span>
+          <h2 data-i18n data-i18n-zh="设计原型" data-i18n-en="Design &amp; Prototypes">设计原型</h2>
+          <p data-i18n data-i18n-zh="技术设计稿摘录、真实部署架构图与页面原型图集中展示；每项均可下载可编辑源文件，并直达对应真实页面。实拍、渲染与原型图分别标注，不混淆。" data-i18n-en="Design highlights, the real deployment architecture and page prototypes in one place. Every item links to editable source files and its corresponding live page. Live captures, renderings and prototypes are labelled distinctly.">技术设计稿摘录、真实部署架构图与页面原型图集中展示；每项均可下载可编辑源文件，并直达对应真实页面。实拍、渲染与原型图分别标注，不混淆。</p>
+        </div>
+        <div class="grid-2">
+          <article class="card design-block">
+            <h3 data-i18n data-i18n-zh="Gemini 技术设计稿（摘录）" data-i18n-en="Gemini Technical Design (Excerpt)">Gemini 技术设计稿（摘录）</h3>
+            <ul class="design-points">
+              <li data-i18n data-i18n-zh="模块化单体：auth / org-user / service-order / health-family / voice-ai；角色 FAMILY / CAREGIVER / ELDER / ADMIN，强制 tenant_id 隔离" data-i18n-en="Modular monolith: auth / org-user / service-order / health-family / voice-ai; roles FAMILY / CAREGIVER / ELDER / ADMIN with mandatory tenant_id isolation">模块化单体：auth / org-user / service-order / health-family / voice-ai；角色 FAMILY / CAREGIVER / ELDER / ADMIN，强制 tenant_id 隔离</li>
+              <li data-i18n data-i18n-zh="语音状态机 IDLE → RECORDING → ASR → ROUTING → TTS → SPEAKING / NO_DATA / ERROR；ASR 超时大字按钮、TTS 失败大字卡降级" data-i18n-en="Voice state machine IDLE → RECORDING → ASR → ROUTING → TTS → SPEAKING / NO_DATA / ERROR, with large-text button and card fallbacks">语音状态机 IDLE → RECORDING → ASR → ROUTING → TTS → SPEAKING / NO_DATA / ERROR；ASR 超时大字按钮、TTS 失败大字卡降级</li>
+              <li data-i18n data-i18n-zh="适老规范：核心 28–36sp、正文 22–26、辅助 ≥18，按钮 64–72dp，紧急长按 1.5s 二次确认，语速 0.85–0.95" data-i18n-en="Elder-friendly specs: core 28–36sp, body 22–26, helper ≥18, buttons 64–72dp, 1.5s long-press emergency confirmation, speech rate 0.85–0.95">适老规范：核心 28–36sp、正文 22–26、辅助 ≥18，按钮 64–72dp，紧急长按 1.5s 二次确认，语速 0.85–0.95</li>
+            </ul>
+            <p class="design-note" data-i18n data-i18n-zh="以上为设计稿要点摘录；原文为 2026-12-30 Gemini 会话产出，完整内容见仓内 Markdown 源文件。" data-i18n-en="Key points excerpted from the 2026-12-30 Gemini design session; full notes are in the repository Markdown source.">以上为设计稿要点摘录；原文为 2026-12-30 Gemini 会话产出，完整内容见仓内 Markdown 源文件。</p>
+            <div class="design-links">
+              <a href="/design/gemini-design-20261230.md" data-i18n data-i18n-zh="下载设计稿原文（Markdown）" data-i18n-en="Download full design note (Markdown)">下载设计稿原文（Markdown）</a>
+              <a href="https://github.com/kekee0724/eldercare-saas-prototype/blob/main/docs/gemini-design-20261230.md" data-i18n data-i18n-zh="查看仓库源文件" data-i18n-en="View source in repository">查看仓库源文件</a>
+            </div>
+          </article>
+          <article class="card design-block">
+            <h3 data-i18n data-i18n-zh="真实部署架构图" data-i18n-en="Real Deployment Architecture">真实部署架构图</h3>
+            <figure class="design-figure">
+              <img src="/design/architecture.png" alt="真实部署架构图：多端客户端到 Nginx、Spring Boot、MySQL/Redis 与 erupt-ai/Spring AI 工具调用链">
+              <figcaption data-i18n data-i18n-zh="架构渲染图（按 architecture.mmd 渲染，非实拍）" data-i18n-en="Architecture rendering (from architecture.mmd, not a live capture)">架构渲染图（按 architecture.mmd 渲染，非实拍）</figcaption>
+            </figure>
+            <div class="design-links">
+              <a href="/design/architecture.mmd" data-i18n data-i18n-zh="下载 Mermaid 源文件" data-i18n-en="Download Mermaid source">下载 Mermaid 源文件</a>
+              <a href="/design/architecture.svg" data-i18n data-i18n-zh="下载 SVG 矢量源" data-i18n-en="Download SVG vector source">下载 SVG 矢量源</a>
+              <a href="/design/architecture.png" data-i18n data-i18n-zh="下载 PNG 预览图" data-i18n-en="Download PNG preview">下载 PNG 预览图</a>
+            </div>
+          </article>
+        </div>
+        <article class="card design-block" style="margin-top:18px;">
+          <h3 data-i18n data-i18n-zh="页面原型图（H5 / 机器人 / IoT / Android）" data-i18n-en="Page Prototypes (H5 / Robot / IoT / Android)">页面原型图（H5 / 机器人 / IoT / Android）</h3>
+          <figure class="design-figure wide">
+            <img src="/design/prototype-overview.png" alt="H5、机器人、IoT、Android 页面原型总览">
+            <figcaption data-i18n data-i18n-zh="页面原型总览 · 可编辑 HTML 原型稿渲染（非实拍、非模拟器实拍）" data-i18n-en="Prototype overview · Rendered from editable HTML sources (not a live or emulator capture)">页面原型总览 · 可编辑 HTML 原型稿渲染（非实拍、非模拟器实拍）</figcaption>
+          </figure>
+          <div class="design-links">
+            <a href="/design/prototype-h5.html" data-i18n data-i18n-zh="H5 原型源（HTML）" data-i18n-en="H5 prototype source (HTML)">H5 原型源（HTML）</a>
+            <a href="/design/prototype-robot.html" data-i18n data-i18n-zh="机器人原型源（HTML）" data-i18n-en="Robot prototype source (HTML)">机器人原型源（HTML）</a>
+            <a href="/design/prototype-iot.html" data-i18n data-i18n-zh="IoT 原型源（HTML）" data-i18n-en="IoT prototype source (HTML)">IoT 原型源（HTML）</a>
+            <a href="/design/prototype-android.html" data-i18n data-i18n-zh="Android 原型源（HTML）" data-i18n-en="Android prototype source (HTML)">Android 原型源（HTML）</a>
+            <a href="/design/prototype-overview.html" data-i18n data-i18n-zh="原型总览页" data-i18n-en="Prototype overview page">原型总览页</a>
+          </div>
+        </article>
+        <div class="card design-entries">
+          <strong data-i18n data-i18n-zh="对应真实页面入口（均公网可达）" data-i18n-en="Corresponding Live Pages (All Public)">对应真实页面入口（均公网可达）</strong>
+          <div class="design-links">
+            <a href="https://eldercare.0520888.xyz/" data-i18n data-i18n-zh="官网 /" data-i18n-en="Official Site /">官网 /</a>
+            <a href="https://eldercare.0520888.xyz/app/" data-i18n data-i18n-zh="H5 /app/" data-i18n-en="H5 /app/">H5 /app/</a>
+            <a href="https://eldercare.0520888.xyz/robot/" data-i18n data-i18n-zh="机器人 /robot/" data-i18n-en="Robot /robot/">机器人 /robot/</a>
+            <a href="https://eldercare.0520888.xyz/iot/" data-i18n data-i18n-zh="IoT 血压计 /iot/" data-i18n-en="IoT BP Console /iot/">IoT 血压计 /iot/</a>
+            <a href="https://eldercare.0520888.xyz/download/" data-i18n data-i18n-zh="下载页 /download/" data-i18n-en="Download /download/">下载页 /download/</a>
+          </div>
         </div>
       </div>
     </section>

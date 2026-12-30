@@ -1,0 +1,45 @@
+<!-- 可编辑页面原型稿（HTML + 内联 CSS，按 Android Compose/Material3 视觉令牌绘制，非模拟器实拍） -->
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Android 页面原型 · AI 语音助手</title>
+<style>
+:root{--brand:#0F766E;--blue:#2563EB;--ink:#0F172A;--muted:#64748b;--line:#DCE7E4;--bg:#F4F7F6;--soft:#E7F5F2;--warn:#B45309}
+*{box-sizing:border-box}body{margin:0;background:#e2e8f0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--ink);display:grid;place-items:center;min-height:100vh;padding:20px}
+.phone{width:412px;height:915px;background:var(--bg);border-radius:24px;overflow:hidden;box-shadow:0 16px 40px rgba(15,23,42,.18);display:flex;flex-direction:column}
+.status{height:28px;background:var(--brand);color:#fff;font-size:12px;display:flex;justify-content:space-between;align-items:center;padding:0 16px}
+.top{height:64px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 16px;font-size:24px;font-weight:800;color:#0B5A54}
+.wrap{padding:20px;display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.ai-cap{background:var(--soft);border:none;color:#0B5A54;font-size:16px;line-height:1.45;font-weight:600}
+.mic{width:104px;height:104px;border-radius:999px;background:var(--brand);display:grid;place-items:center;margin:4px auto;color:#fff;font-size:48px}
+.btn{background:var(--brand);color:#fff;border-radius:12px;min-height:62px;display:grid;place-items:center;font-size:22px;font-weight:800}
+.btn.dark{background:#0B5A54}
+.field{border:1.5px solid var(--line);border-radius:16px;background:#fff;padding:14px 16px;min-height:84px}
+.field .lab{font-size:16px;color:var(--muted)}.field .val{font-size:20px;font-weight:700;margin-top:6px}
+.ai-result{padding:18px;background:var(--soft);border-left:6px solid var(--blue)}
+.ai-title{font-size:21px;font-weight:800;color:#1D4ED8;margin-bottom:8px}
+.ai-answer{font-size:20px;font-weight:600;line-height:1.5}
+.ai-note{margin-top:10px;padding:8px 10px;background:#EFF6FF;color:#1E40AF;border-radius:8px;font-size:16px;line-height:1.45;font-weight:600}
+.med{margin-top:8px;font-size:16px;color:var(--warn);font-weight:600}
+.foot{text-align:center;color:var(--muted);font-size:15px;padding:6px}
+</style></head><body>
+<div class="phone">
+  <div class="status"><span>17:20</span><span>▮▮▮ ᯤ 86%</span></div>
+  <div class="top">← &nbsp; AI 语音助手</div>
+  <div class="wrap">
+    <div style="font-size:16px;color:var(--muted)">说出「帮我查一下上次量的血压」或「健康摘要」，也可以直接打字查询</div>
+    <div class="card ai-cap">AI 生成说明：回答由规则与关键词解析生成，数值来自真实演示健康档案，非医疗诊断</div>
+    <div class="mic">🎙</div>
+    <div class="btn">点我说话</div>
+    <div class="field"><div class="lab">也可以直接输入查询内容</div><div class="val">帮我查一下上次量的血压</div></div>
+    <div class="btn dark">查询并播报</div>
+    <div class="card ai-result">
+      <div class="ai-title">AI 回答</div>
+      <div class="ai-answer">最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。</div>
+      <div class="ai-note">AI 生成说明：规则与关键词解析，数值来自真实演示档案，非医疗诊断</div>
+      <div class="med">模拟测量·演示数据·非医疗诊断</div>
+    </div>
+    <div class="foot">可编辑原型稿 · 按 Compose/Material3 视觉令牌绘制 · 非模拟器实拍</div>
+  </div>
+</div>
+</body></html>

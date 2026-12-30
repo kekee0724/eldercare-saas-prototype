@@ -1,0 +1,45 @@
+<!-- 可编辑页面原型稿（HTML + 内联 CSS，非实拍；用任意文本编辑器或浏览器开发者工具修改） -->
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H5 页面原型 · AI 语音助手与回答卡</title>
+<style>
+:root{--brand:#0F766E;--blue:#2563EB;--ink:#0F172A;--muted:#64748b;--line:#dce7e4;--bg:#f4f7f6;--soft:#e7f5f2}
+*{box-sizing:border-box}body{margin:0;background:#e2e8f0;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;display:grid;place-items:center;min-height:100vh;padding:20px}
+.phone{width:390px;min-height:780px;background:var(--bg);border-radius:24px;box-shadow:0 16px 40px rgba(15,23,42,.18);overflow:hidden}
+.bar{background:var(--brand);color:#fff;padding:12px 16px;font-size:15px;font-weight:700;display:flex;justify-content:space-between}
+.wrap{padding:14px}
+.tag{display:inline-block;background:#fff3e6;color:#b45309;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:700;margin-left:6px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.title{font-size:16px;font-weight:800}.sub{font-size:13px;color:var(--muted);margin-top:4px}
+.bp{font-size:32px;font-weight:800;color:var(--brand);margin:8px 0}
+.btn{background:linear-gradient(135deg,#0F766E,#2563EB);color:#fff;border-radius:10px;padding:12px;text-align:center;font-weight:800;font-size:15px;margin-top:10px}
+.btn.alt{background:linear-gradient(135deg,#1D4ED8,#0F766E)}
+.ai-card{background:#eaf6f3;border-left:6px solid var(--blue);border-radius:8px;padding:12px;margin-top:12px}
+.ai-title{color:#1D4ED8;font-weight:800;font-size:15px}
+.ai-note{margin-top:10px;background:#eff6ff;color:#1e40af;padding:8px;border-radius:6px;font-size:12px;line-height:1.5}
+.med{margin-top:8px;background:#fff7e6;color:#9a5b00;padding:4px 8px;border-radius:6px;font-size:11px;font-weight:700;display:inline-block}
+.foot{text-align:center;color:var(--muted);font-size:12px;padding:8px}
+</style></head><body>
+<div class="phone">
+  <div class="bar"><span>智慧养老 · 家属与护理端</span><span>中文 / EN</span></div>
+  <div class="wrap">
+    <div class="card"><span class="title">榕安邻里照护站</span><span class="tag">演示</span><div class="sub">演示服务正常 · 服务站工作人员 · 演示数据</div></div>
+    <div class="card">
+      <div class="title">梁秀兰 · 最近一次血压 <span class="tag">演示</span></div>
+      <div class="bp">138 / 86 <small style="font-size:14px;color:var(--muted)">毫米汞柱</small></div>
+      <div class="sub">测量时间：2026-12-30 08:30:00</div>
+      <div class="med">模拟测量·演示数据·非医疗诊断</div>
+      <div class="btn">AI 语音助手 · 查血压</div>
+      <div class="btn alt">AI 健康摘要</div>
+      <div class="ai-card">
+        <div class="ai-title">AI 回答：</div>
+        <div>最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。</div>
+        <div class="ai-note">AI 生成说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据</div>
+        <div class="med">模拟测量·演示数据·非医疗诊断</div>
+      </div>
+    </div>
+    <div class="card"><div class="title">家属端</div><div class="btn" style="background:var(--brand)">服务预约</div><div class="btn" style="background:var(--brand)">订单列表</div></div>
+    <div class="foot">可编辑原型稿 · 数值为虚构演示数据 · 非实拍</div>
+  </div>
+</div>
+</body></html>

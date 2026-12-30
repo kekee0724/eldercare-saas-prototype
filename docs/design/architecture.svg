@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 820" width="1240" height="820" role="img" aria-label="智慧养老 SaaS 真实部署架构图">
+  <title>智慧养老 SaaS 真实部署架构图（按 architecture.mmd 渲染）</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0F766E"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2563EB"/>
+    </marker>
+    <marker id="arr-gray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#64748B"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .t { font-size: 17px; font-weight: 700; fill: #0F172A; }
+      .s { font-size: 13px; fill: #475569; }
+      .h { font-size: 15px; font-weight: 800; fill: #0B5A54; }
+      .layer { font-size: 13px; font-weight: 800; fill: #64748B; letter-spacing: 1px; }
+      .line { stroke: #0F766E; stroke-width: 2; fill: none; marker-end: url(#arr); }
+      .line-b { stroke: #2563EB; stroke-width: 2; fill: none; marker-end: url(#arr-blue); }
+      .line-g { stroke: #64748B; stroke-width: 2; stroke-dasharray: 7 5; fill: none; marker-end: url(#arr-gray); }
+      .card { fill: #FFFFFF; stroke: #DCE7E4; stroke-width: 1.5; rx: 12; }
+    </style>
+  </defs>
+
+  <rect width="1240" height="820" fill="#F4F7F6"/>
+  <text x="36" y="36" class="h" font-size="22">智慧养老 SaaS · 真实部署架构图</text>
+  <text x="36" y="58" class="s">公网 https://eldercare.0520888.xyz/ · 全部内部服务仅绑 127.0.0.1 · launchd + supervisor.sh 保活 · 渲染自 docs/design/architecture.mmd</text>
+
+  <!-- 层 1：多端客户端 -->
+  <text x="36" y="96" class="layer">01 多端客户端</text>
+  <rect x="36" y="108" width="1168" height="96" rx="14" fill="#E7F5F2" stroke="#0F766E" stroke-opacity=".25"/>
+  <g>
+    <rect class="card" x="56" y="126" width="250" height="60"/>
+    <text x="72" y="152" class="t">官网 /</text>
+    <text x="72" y="172" class="s">AI 能力区 · 设计原型区 · 实拍</text>
+
+    <rect class="card" x="322" y="126" width="250" height="60"/>
+    <text x="338" y="152" class="t">H5 家属与护理端 /app/</text>
+    <text x="338" y="172" class="s">AI 语音助手 · AI 回答卡</text>
+
+    <rect class="card" x="588" y="126" width="250" height="60"/>
+    <text x="604" y="152" class="t">机器人模拟器 /robot/</text>
+    <text x="604" y="172" class="s">AI 语音助手 · 大字与播报</text>
+
+    <rect class="card" x="854" y="126" width="332" height="60"/>
+    <text x="870" y="152" class="t">Android APK /download/</text>
+    <text x="870" y="172" class="s">AI 语音助手 · 选机构登录 · 离线缓存</text>
+  </g>
+
+  <!-- 层 2：公网入口与网关 -->
+  <text x="36" y="238" class="layer">02 公网入口与单入口网关</text>
+  <rect x="36" y="250" width="1168" height="84" rx="14" fill="#EFF6FF" stroke="#2563EB" stroke-opacity=".25"/>
+  <rect class="card" x="240" y="264" width="280" height="56" stroke="#2563EB"/>
+  <text x="258" y="288" class="t" fill="#1E40AF">Cloudflare Tunnel</text>
+  <text x="258" y="307" class="s">唯一公网域名入口</text>
+  <rect class="card" x="720" y="264" width="360" height="56" stroke="#2563EB"/>
+  <text x="738" y="288" class="t" fill="#1E40AF">Nginx · 127.0.0.1:18088</text>
+  <text x="738" y="307" class="s">限流 · CORS 白名单 · CSP · 同源静态与 API 路由</text>
+
+  <path class="line-b" d="M181 186 L181 230 L380 230 L380 264"/>
+  <path d="M447 186 L447 230 L380 230" stroke="#2563EB" stroke-width="2" fill="none"/>
+  <path d="M713 186 L713 230 L380 230" stroke="#2563EB" stroke-width="2" fill="none"/>
+  <path d="M1020 186 L1020 230 L380 230" stroke="#2563EB" stroke-width="2" fill="none"/>
+  <path class="line-b" d="M520 292 L720 292"/>
+
+  <!-- 层 3：业务与管理 -->
+  <text x="36" y="372" class="layer">03 业务服务 · 管理后台 · 设备模拟</text>
+  <rect x="36" y="384" width="1168" height="176" rx="14" fill="#ECFDF5" stroke="#0F766E" stroke-opacity=".25"/>
+  <rect class="card" x="56" y="402" width="520" height="140" stroke="#0F766E"/>
+  <text x="74" y="427" class="t" fill="#0B5A54">Spring Boot 3.5 · 127.0.0.1:8081</text>
+  <text x="74" y="446" class="s">Java 17 · MyBatis / MyBatis-Plus · 零 JPA</text>
+  <rect x="74" y="458" width="226" height="68" rx="9" fill="#E7F5F2" stroke="#14B8A6"/>
+  <text x="88" y="480" class="t" font-size="15">VoiceIntentService</text>
+  <text x="88" y="499" class="s">规则意图 · AI 回答卡 · AI 生成说明</text>
+  <text x="88" y="516" class="s">数值只读 MySQL，不让模型编造</text>
+  <rect x="316" y="458" width="244" height="68" rx="9" fill="#EFF6FF" stroke="#2563EB"/>
+  <text x="330" y="480" class="t" font-size="15" fill="#1E40AF">Spring AI ChatClient</text>
+  <text x="330" y="499" class="s">DeepSeekIntentClient（可选）</text>
+  <text x="330" y="516" class="s">仅意图枚举分类 · 失败降级规则引擎</text>
+
+  <rect class="card" x="612" y="402" width="286" height="140" stroke="#0F766E"/>
+  <text x="628" y="427" class="t" font-size="16" fill="#0B5A54">erupt 2.5.0 · 8083</text>
+  <text x="628" y="448" class="s">@AiToolbox ElderCareAiTools</text>
+  <text x="628" y="469" class="s">@Tool QUERY_LATEST_BP</text>
+  <text x="628" y="490" class="s">调用 8081 真实血压接口</text>
+  <text x="628" y="516" class="s">只读演示角色与管理员分权</text>
+
+  <rect class="card" x="926" y="402" width="262" height="140" stroke="#0F766E"/>
+  <text x="942" y="427" class="t" font-size="16" fill="#0B5A54">IoT 模拟服务 · 18090</text>
+  <text x="942" y="448" class="s">MQTT 1883 + /iot-api/</text>
+  <text x="942" y="469" class="s">血压计面板 /iot/</text>
+  <text x="942" y="490" class="s">上报测量 → 告警与语音播报</text>
+  <text x="942" y="516" class="s">设备心跳在线状态</text>
+
+  <path class="line" d="M880 320 L880 346 L280 346 L280 402"/>
+  <path class="line" d="M900 320 L900 346 L755 346 L755 402"/>
+  <path class="line" d="M920 320 L920 346 L1057 346 L1057 402"/>
+  <path class="line-b" d="M300 492 L316 492"/>
+  <path class="line" d="M612 472 L576 472"/>
+  <path class="line" d="M926 542 L926 570 L576 570 L576 542"/>
+
+  <!-- 层 4：真实数据存储 -->
+  <text x="36" y="596" class="layer">04 真实数据存储（回环绑定）</text>
+  <rect class="card" x="96" y="610" width="440" height="72" stroke="#B45309"/>
+  <text x="114" y="638" class="t" fill="#9A3412">MySQL 8 · 127.0.0.1:3307</text>
+  <text x="114" y="659" class="s">健康记录 / 预约订单 / 护理任务 / 多租户档案（真实读写）</text>
+  <rect class="card" x="704" y="610" width="440" height="72" stroke="#B45309"/>
+  <text x="722" y="638" class="t" fill="#9A3412">Redis · 127.0.0.1:6380</text>
+  <text x="722" y="659" class="s">短信验证码 / 幂等锁 / 最近血压缓存 / 设备心跳</text>
+
+  <path class="line" d="M200 542 L200 610"/>
+  <path class="line" d="M450 542 L316 610"/>
+
+  <!-- 层 5：可选外部模型 -->
+  <text x="36" y="722" class="layer">05 可选外部模型（诚实边界）</text>
+  <rect class="card" x="36" y="734" width="1168" height="62" stroke="#64748B" stroke-dasharray="6 4"/>
+  <text x="56" y="760" class="t" fill="#334155">DeepSeek · api.deepseek.com（Spring AI OpenAI 兼容协议）</text>
+  <text x="56" y="782" class="s">仅当进程环境变量 DEEPSEEK_API_KEY 存在时用于意图枚举分类；未配置、超时或鉴权失败自动降级规则引擎；绝不生成健康数值或诊断结论</text>
+  <path class="line-g" d="M520 526 L520 734"/>
+
+  <!-- 图例 -->
+  <text x="1170" y="760" class="s" text-anchor="end">实线：真实调用</text>
+  <text x="1170" y="782" class="s" text-anchor="end">虚线：可选 / 降级</text>
+</svg>

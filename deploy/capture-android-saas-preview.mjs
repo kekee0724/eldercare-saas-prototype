@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
- * 按 Android Compose / Material3 视觉令牌 1:1 渲染多租户登录预览稿并截 8 张图。
- * 数据来自公网真实接口；预览仅交小乐确认，不替换下载页 APK、不发布。
- * 标注：按视觉令牌渲染（非模拟器实拍）。
+ * 按 Android Compose / Material3 视觉令牌 1:1 渲染多租户登录与 AI 语音助手预览稿并截 9 张图。
+ * 数据来自公网真实接口；标注：按视觉令牌渲染（非模拟器实拍）。
  */
 import { spawn } from 'node:child_process'
 import { writeFileSync, mkdirSync, existsSync, cpSync } from 'node:fs'
@@ -30,7 +29,10 @@ async function api(path, options = {}) {
   }
   throw new Error('公网限流未恢复: ' + path)
 }
-const post = (p, body) => api(p, { method: 'POST', body: JSON.stringify(body) })
+const post = (p, body, token) => api(p, {
+  method: 'POST', body: JSON.stringify(body),
+  headers: token ? { Authorization: 'Bearer ' + token } : {}
+})
 const get = (p, token) => api(p, { headers: token ? { Authorization: 'Bearer ' + token } : {} })
 
 const types = (await get('/api/public/tenant-types')).json.data.items
@@ -41,6 +43,7 @@ const token1 = login1.accessToken
 const users1 = (await get('/api/users', token1)).json.data
 const bp1 = (await get('/api/health/elder/1/latest-blood-pressure', token1)).json.data
 const orders1 = (await get('/api/orders', token1)).json.data
+const voice1 = (await post('/api/voice/query', { text: '帮我查一下上次量的血压', elderUserId: 1, mode: 'rule' }, token1)).json.data
 
 const sms2 = (await post('/api/auth/sms-code', { tenantId: 'T-DEMO-002', phone: '13800000002' })).json.data
 const login2 = (await post('/api/auth/phone-login', { tenantId: 'T-DEMO-002', phone: '13800000002', code: DEMO_CODE })).json.data
@@ -143,7 +146,7 @@ const screens = {
     `<div class="section-label">常用功能</div>` +
     `<div class="card entry"><div class="ic amber">${icon('call', 32, '#B45309')}</div><div class="txt"><div class="t">亲情通话</div><div class="d">点击后需再确认一次，防止误触</div></div>${icon('chevron', 28, '#64748B')}</div>` +
     `<div class="card entry"><div class="ic teal">${icon('heart', 32, '#0F766E')}</div><div class="txt"><div class="t">健康记录</div><div class="d">查看最近血压与健康记录</div></div>${icon('chevron', 28, '#64748B')}</div>` +
-    `<div class="card entry"><div class="ic teal">${icon('mic', 32, '#0F766E')}</div><div class="txt"><div class="t">语音助手</div><div class="d">说出来或打字，查最近血压</div></div>${icon('chevron', 28, '#64748B')}</div>` +
+    `<div class="card entry"><div class="ic teal">${icon('mic', 32, '#0F766E')}</div><div class="txt"><div class="t">AI 语音助手</div><div class="d">AI 生成回答 · 查最近血压或健康摘要</div></div>${icon('chevron', 28, '#64748B')}</div>` +
     outBtn('切换机构（清缓存重登）') +
     `<div class="logout">退出登录</div>` +
     foot('模拟测量·演示数据·非医疗诊断 · 关键操作防误触')
@@ -162,6 +165,18 @@ const screens = {
     infoCard('此提示来自真实服务校验，未显示任何技术细节。') +
     bigBtn('重新选择机构') +
     foot('提示文案面向老人展示，不含地址、端口或技术栈信息。')
+  )),
+  voice: screen('voice', topbar('AI 语音助手') + body(
+    `<div class="muted small">说出「帮我查一下上次量的血压」或「健康摘要」，也可以直接打字查询</div>` +
+    infoCard('AI 生成说明：回答由规则与关键词解析生成，数值来自真实演示健康档案，非医疗诊断') +
+    `<div class="mic-circle">${icon('mic', 52, '#fff')}</div>` +
+    bigBtn('点我说话') +
+    `<div class="field"><div class="label">也可以直接输入查询内容</div><div class="value">帮我查一下上次量的血压</div></div>` +
+    `<div class="btn ai-dark">查询并播报</div>` +
+    `<div class="card ai-result"><div class="ai-title">AI 回答</div><div class="ai-answer">${esc(voice1.answer)}</div>` +
+    `<div class="ai-note">${esc(voice1.disclaimer || 'AI 生成说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据')}</div>` +
+    `<div class="ai-medical">模拟测量·演示数据·非医疗诊断</div></div>` +
+    foot('演示数据全部虚构，不含真实个人信息。')
   )),
 }
 
@@ -220,6 +235,11 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 .switch-mid{text-align:center;font-size:17px;font-weight:800;color:var(--brand);padding:2px}
 .warn-big{padding:24px;text-align:center;background:var(--warn-soft);border-color:var(--warn)}
 .warn-ico{margin-bottom:12px}.warn-title{font-size:27px;font-weight:800;line-height:1.4;color:var(--warn);margin-bottom:12px}.warn-big .d{font-size:20px;margin-bottom:6px}
+.mic-circle{width:104px;height:104px;border-radius:999px;background:var(--brand);display:grid;place-items:center;margin:4px auto}
+.btn.ai-dark{background:var(--brand-dark)}
+.ai-result{padding:18px;background:var(--soft);border-left:6px solid #2563EB}.ai-title{font-size:21px;font-weight:800;color:#1D4ED8;margin-bottom:8px}
+.ai-answer{font-size:20px;font-weight:600;line-height:1.5}.ai-note{margin-top:10px;padding:8px 10px;background:#EFF6FF;color:#1E40AF;border-radius:8px;font-size:16px;line-height:1.45;font-weight:600}
+.ai-medical{margin-top:8px;font-size:16px;color:var(--warn);font-weight:600}
 </style></head><body>
 <div class="phone"><div class="statusbar"><span>17:20</span><span>▮▮▮  ᯤ  86%</span></div>
 ${Object.values(screens).join('\n')}
@@ -244,6 +264,7 @@ const shots = [
   ['06-home-tenant', 'home'],
   ['07-switch-isolation', 'switch'],
   ['08-disabled-notice', 'disabled'],
+  ['09-ai-voice', 'voice'],
 ]
 for (const [file, key] of shots) {
   const png = resolve(OUT, `${file}.png`)

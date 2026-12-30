@@ -169,6 +169,44 @@ td:first-child { width: 46px; font-weight: 800; color: var(--brand); }
   .grid-3, .grid-2, .gallery { grid-template-columns: repeat(2, 1fr); }
   .hero-stats { grid-template-columns: repeat(2, 1fr); }
 }
+/* AI 能力多场景区 */
+.ai-section { background: linear-gradient(180deg, #f4f7f6, #eef4ff 45%, #f4f7f6); }
+.ai-pill {
+  display: inline-block; background: #2563EB; color: #fff; border-radius: 6px;
+  padding: 2px 9px; font-size: 13px; font-weight: 800; letter-spacing: .5px; flex: none;
+}
+.ai-scene-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.ai-scene-head h3 { margin: 0; font-size: 17px; color: var(--brand-dark); }
+.ai-scene > p { margin: 0 0 12px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+.ai-scene > small { display: block; margin-top: 10px; color: var(--brand); font-size: 12px; line-height: 1.5; }
+.ai-shot {
+  margin: 0; padding: 10px; background: #f8faf9; border: 1px solid var(--line);
+  border-radius: 10px; cursor: zoom-in;
+}
+.ai-shot img { display: block; width: 100%; height: 208px; object-fit: contain; border-radius: 6px; background: #fff; }
+.ai-shot figcaption { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--brand-dark); line-height: 1.45; }
+.ai-boundary { margin-top: 18px; border-left: 5px solid #2563EB; background: #f8fbff; }
+.ai-boundary strong { color: #1D4ED8; font-size: 15px; }
+.ai-boundary p { margin: 8px 0 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+
+/* 设计原型区 */
+.design-block h3 { margin: 0 0 12px; font-size: 18px; color: var(--brand-dark); }
+.design-points { margin: 0 0 12px; padding-left: 20px; color: var(--muted); font-size: 14px; }
+.design-points li { margin: 8px 0; line-height: 1.6; }
+.design-note { margin: 0 0 14px; font-size: 13px; color: var(--muted); background: var(--soft); padding: 10px 12px; border-radius: 8px; }
+.design-figure { margin: 0 0 14px; }
+.design-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+.design-figure figcaption { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+.design-links { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; }
+.design-links a {
+  display: inline-block; font-size: 13px; font-weight: 700; text-decoration: none;
+  background: var(--soft); color: var(--brand-dark); border: 1px solid #cbe6e1;
+  border-radius: 999px; padding: 6px 12px;
+}
+.design-links a:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
+.design-entries { margin-top: 18px; border-left: 5px solid var(--brand-2); }
+.design-entries strong { display: block; margin-bottom: 12px; font-size: 15px; color: var(--brand-dark); }
+
 @media (max-width: 600px) {
   .topbar-inner { padding: 10px 16px; }
   .brand { font-size: 15px; }

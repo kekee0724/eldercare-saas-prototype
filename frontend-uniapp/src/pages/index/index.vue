@@ -17,6 +17,8 @@ const checked = ref(false)
 const latestBp = ref<HealthRecord | null>(null)
 const orders = ref<any[]>([])
 const voiceAnswer = ref('')
+const voiceDisclaimer = ref('')
+const voiceTitle = ref('')
 const voiceLoading = ref(false)
 const elderName = ref('')
 const debug = isDebug()
@@ -59,15 +61,20 @@ async function requestPing(): Promise<boolean> {
   return res.statusCode === 200 && res.body?.code === 0 && res.body?.data?.mysql === 'UP'
 }
 
-async function askVoice() {
+async function askVoice(kind: 'bp' | 'summary' = 'bp') {
   if (voiceLoading.value || users.value.empty) return
   voiceLoading.value = true
   voiceAnswer.value = ''
+  voiceDisclaimer.value = ''
+  voiceTitle.value = kind === 'summary' ? t('home.askSummary') : t('home.voicePrefix')
   try {
-    const res = await api.voiceQuery(t('voice.query'), users.value.elderId)
+    // 规则意图引擎按中文关键词解析；统一发中文查询词，再由前端按当前语言本地化展示
+    const res = await api.voiceQuery(kind === 'summary' ? t('voice.summaryQuery') : t('voice.query'), users.value.elderId)
     voiceAnswer.value = voiceAnswerLocalized(res.answer, latestBp.value)
+    voiceDisclaimer.value = locale.value === 'zh' ? (res.disclaimer || t('home.aiNote')) : t('home.aiNote')
   } catch (e: any) {
     voiceAnswer.value = t('home.voiceFail')
+    voiceDisclaimer.value = t('home.aiNote')
   } finally {
     voiceLoading.value = false
   }
@@ -126,9 +133,14 @@ onMounted(load)
           </view>
           <text class="subtitle">{{ t('home.measuredAt') }}{{ latestBp?.measuredAt || '--' }}</text>
           <MedicalNote />
-          <view class="btn secondary" @click="askVoice">{{ voiceLoading ? t('home.asking') : t('home.askVoice') }}</view>
+          <view class="ai-actions">
+            <view class="btn ai-btn" @click="askVoice('bp')">{{ voiceLoading ? t('home.asking') : t('home.askVoice') }}</view>
+            <view class="btn ai-btn alt" @click="askVoice('summary')">{{ voiceLoading ? t('home.asking') : t('home.askSummary') }}</view>
+          </view>
           <view v-if="voiceAnswer" class="voice-result">
-            <text>{{ t('home.voicePrefix') }}{{ voiceAnswer }}</text>
+            <text class="ai-card-title">{{ voiceTitle }}</text>
+            <text class="ai-answer">{{ voiceAnswer }}</text>
+            <text class="ai-note">{{ voiceDisclaimer }}</text>
             <MedicalNote />
           </view>
         </view>
@@ -169,9 +181,22 @@ onMounted(load)
 .hero-title { display: block; font-size: var(--fs-title); font-weight: 800; }
 .hero-sub { display: block; font-size: var(--fs-small); opacity: .88; margin-top: 6px; }
 .section-title { display: block; font-size: var(--fs-body); font-weight: 700; margin: 16px 0 8px; color: var(--brand); }
+.ai-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.ai-actions .btn { flex: 1 1 150px; }
+.ai-btn {
+  background: linear-gradient(135deg, #0F766E, #2563EB);
+  border: 2px solid #0F766E; color: #fff; font-weight: 800;
+}
+.ai-btn.alt { background: linear-gradient(135deg, #1D4ED8, #0F766E); border-color: #1D4ED8; }
 .voice-result {
-  margin-top: 12px; background: #EAF6F3; border-left: 6px solid var(--brand);
+  margin-top: 12px; background: #EAF6F3; border-left: 6px solid #2563EB;
   padding: 12px; border-radius: 8px; font-size: var(--fs-body); line-height: 1.6;
+}
+.ai-card-title { display: block; font-weight: 800; color: #1D4ED8; font-size: var(--fs-body); margin-bottom: 6px; }
+.ai-answer { display: block; color: #142422; }
+.ai-note {
+  display: block; margin-top: 10px; padding: 8px 10px; border-radius: 6px;
+  background: #EFF6FF; color: #1E40AF; font-size: var(--fs-small); line-height: 1.5;
 }
 .order-mini { padding: 10px 0; border-top: 1px solid var(--border); }
 .order-mini:first-of-type { border-top: none; }

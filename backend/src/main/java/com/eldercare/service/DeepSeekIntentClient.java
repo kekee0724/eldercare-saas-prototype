@@ -17,13 +17,14 @@ import java.util.Set;
 public class DeepSeekIntentClient {
     private static final String ENV_KEY = "DEEPSEEK_API_KEY";
     private static final Set<String> ALLOWED_INTENTS = Set.of(
-            "LATEST_BLOOD_PRESSURE", "LATEST_HEART_RATE", "LATEST_BLOOD_GLUCOSE",
+            "HEALTH_SUMMARY", "LATEST_BLOOD_PRESSURE", "LATEST_HEART_RATE", "LATEST_BLOOD_GLUCOSE",
             "APPOINTMENT_QUERY", "ORDER_QUERY", "HELP", "UNKNOWN");
     private static final String SYSTEM_PROMPT =
             "你是语音意图分类器，只输出一个意图枚举值，禁止输出数值、解释或其他文字。" +
-            "可选值：LATEST_BLOOD_PRESSURE, LATEST_HEART_RATE, LATEST_BLOOD_GLUCOSE, " +
+            "可选值：HEALTH_SUMMARY, LATEST_BLOOD_PRESSURE, LATEST_HEART_RATE, LATEST_BLOOD_GLUCOSE, " +
             "APPOINTMENT_QUERY, ORDER_QUERY, HELP, UNKNOWN。" +
-            "判定规则：血压/高压/低压→LATEST_BLOOD_PRESSURE；心率/心跳→LATEST_HEART_RATE；" +
+            "判定规则：健康摘要/健康汇总/总结一下健康/健康状况/身体情况→HEALTH_SUMMARY；" +
+            "血压/高压/低压→LATEST_BLOOD_PRESSURE；心率/心跳→LATEST_HEART_RATE；" +
             "血糖→LATEST_BLOOD_GLUCOSE；预约→APPOINTMENT_QUERY；订单/服务→ORDER_QUERY；" +
             "帮助/你好/能做什么→HELP；其余→UNKNOWN。";
 

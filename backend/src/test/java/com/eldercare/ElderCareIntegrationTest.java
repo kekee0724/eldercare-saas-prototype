@@ -255,7 +255,27 @@ class ElderCareIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.intent").value("LATEST_BLOOD_PRESSURE"))
                 .andExpect(jsonPath("$.data.answer").value(org.hamcrest.Matchers.containsString(expected)))
-                .andExpect(jsonPath("$.data.engine").value("rule-keywords-prototype"));
+                .andExpect(jsonPath("$.data.engine").value("rule-keywords-prototype"))
+                .andExpect(jsonPath("$.data.disclaimer").value(org.hamcrest.Matchers.containsString("AI 生成说明")));
+    }
+
+    @Test
+    void voiceQueryReturnsHealthSummaryFromRealRecords() throws Exception {
+        String latest = req(get("/api/health/elder/1/latest-blood-pressure"))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        JsonNode bp = objectMapper.readTree(latest).path("data");
+        String expected = bp.path("systolic").asText() + " 比 " + bp.path("diastolic").asText();
+        req(post("/api/voice/query")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"text":"帮我生成健康摘要","elderUserId":1,"mode":"rule"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.intent").value("HEALTH_SUMMARY"))
+                .andExpect(jsonPath("$.data.answer").value(org.hamcrest.Matchers.containsString(expected)))
+                .andExpect(jsonPath("$.data.answer").value(org.hamcrest.Matchers.containsString("AI 健康摘要")))
+                .andExpect(jsonPath("$.data.disclaimer").value(org.hamcrest.Matchers.containsString("AI 生成说明")));
     }
 
     @Test
@@ -324,17 +344,25 @@ class ElderCareIntegrationTest {
         // BaseMapper 通用查询（MyBatis-Plus）
         assertThat(userMapper.selectById(1L).getName()).isEqualTo("梁秀兰");
         assertThat(userMapper.selectById(1L).getTenantId()).isEqualTo("T-DEMO-001");
-        // 手写 XML 复杂 SQL（动态 WHERE + 子查询）
-        assertThat(userMapper.list("ELDER", null)).hasSize(2);
-        assertThat(userMapper.findFamilyByElder(1L)).extracting("id").containsExactly(2L);
+        // 手写 XML 复杂 SQL（动态 WHERE + 子查询）；演示库扩充老人档案时不硬编码总行数
+        assertThat(userMapper.list("ELDER", null)).extracting("id").contains(1L);
+        assertThat(userMapper.list("ELDER", null)).allSatisfy(u -> {
+            assertThat(u.getRole()).isEqualTo("ELDER");
+            assertThat(u.getTenantId()).isEqualTo("T-DEMO-001");
+        });
+        assertThat(userMapper.findFamilyByElder(1L)).extracting("id").contains(2L);
     }
 
     @Test
     void tenantLineFilterBindsTenantToJwtAndRejectsHeaderOverride() throws Exception {
+        // 演示库档案数随 P0 更名扩充，改与真实 /api/users 返回数一致，不硬编码历史行数
+        int visibleUsers = objectMapper.readTree(
+                req(get("/api/users")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()
+        ).path("data").size();
         req(get("/api/system/tenant"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.tenantId").value("T-DEMO-001"))
-                .andExpect(jsonPath("$.data.visibleUserCount").value(5));
+                .andExpect(jsonPath("$.data.visibleUserCount").value(visibleUsers));
 
         // 生产级：客户端 X-Tenant-Id 不得覆盖 JWT 租户
         req(get("/api/system/tenant").header("X-Tenant-Id", "T-OTHER"))

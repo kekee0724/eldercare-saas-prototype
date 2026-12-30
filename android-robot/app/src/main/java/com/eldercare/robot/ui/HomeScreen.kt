@@ -260,8 +260,8 @@ fun HomeScreen(
 
                 EntryCard(
                     icon = Icons.Default.Mic,
-                    title = "语音助手",
-                    subtitle = "说出来或打字，查最近血压",
+                    title = "AI 语音助手",
+                    subtitle = "AI 生成回答 · 查最近血压或健康摘要",
                     iconTint = tokens.Brand,
                     iconBackground = tokens.Soft,
                     onClick = onOpenVoice,

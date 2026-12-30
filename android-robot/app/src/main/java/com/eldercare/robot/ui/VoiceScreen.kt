@@ -138,7 +138,7 @@ fun VoiceScreen(
         containerColor = tokens.Bg,
         topBar = {
             CenterAlignedTopAppBar(
-                title = { Text("语音助手", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) },
+                title = { Text("AI 语音助手", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold) },
                 navigationIcon = {
                     IconButton(onClick = onBack, modifier = Modifier.size(56.dp)) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "返回首页", modifier = Modifier.size(30.dp))
@@ -161,10 +161,22 @@ fun VoiceScreen(
             verticalArrangement = Arrangement.spacedBy(tokens.SectionGap),
         ) {
             Text(
-                "说出「帮我查一下上次量的血压」，或直接打字查询",
+                "说出「帮我查一下上次量的血压」或「健康摘要」，也可以直接打字查询",
                 style = MaterialTheme.typography.bodyMedium,
                 color = tokens.Muted,
             )
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(tokens.CardRadius),
+                colors = CardDefaults.cardColors(containerColor = tokens.Soft),
+            ) {
+                Text(
+                    "AI 生成说明：回答由规则与关键词解析生成，数值来自真实演示健康档案，非医疗诊断",
+                    modifier = Modifier.padding(tokens.CardPadding),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = tokens.BrandDark,
+                )
+            }
 
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                 Box(
@@ -226,15 +238,17 @@ fun VoiceScreen(
                 ),
             ) {
                 Column(Modifier.padding(tokens.CardPadding)) {
-                    Text("查询结果", style = MaterialTheme.typography.titleMedium, color = tokens.BrandDark)
+                    Text("AI 回答", style = MaterialTheme.typography.titleMedium, color = tokens.BrandDark)
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        state.answer.ifBlank { "查询结果会显示在这里，并为您读出声音" },
+                        state.answer.ifBlank { "AI 回答会显示在这里，并为您读出声音" },
                         style = MaterialTheme.typography.bodyLarge,
                         color = tokens.Ink,
                         fontWeight = FontWeight.SemiBold,
                     )
                     Spacer(Modifier.height(6.dp))
+                    Text("AI 生成说明：规则与关键词解析，数值来自真实演示档案，非医疗诊断", style = MaterialTheme.typography.labelMedium, color = tokens.BrandDark)
+                    Spacer(Modifier.height(4.dp))
                     Text("模拟测量·演示数据·非医疗诊断", style = MaterialTheme.typography.labelMedium, color = tokens.Warn)
                 }
             }

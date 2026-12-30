@@ -20,9 +20,9 @@ public class VoiceIntentService {
     private static final String ENGINE = "rule-keywords-prototype";
     private static final String ENGINE_DEEPSEEK = "deepseek-intent-classifier";
     private static final String ENGINE_DEEPSEEK_UNAVAILABLE = "deepseek-intent-unavailable";
-    private static final String DISCLAIMER = "原型说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据";
+    private static final String DISCLAIMER = "AI 生成说明：基于规则与关键词解析，演示数据全虚构，非医疗诊断依据";
     private static final String DISCLAIMER_DEEPSEEK =
-            "原型说明：DeepSeek 仅做意图分类，数值与播报来自本地 MySQL 真实记录，演示数据全虚构，非医疗诊断依据";
+            "AI 生成说明：DeepSeek 仅做意图分类，数值与播报来自本地 MySQL 真实记录，演示数据全虚构，非医疗诊断依据";
 
     private final HealthService healthService;
     private final AppointmentService appointmentService;
@@ -69,6 +69,8 @@ public class VoiceIntentService {
     }
 
     private String ruleDetect(String q) {
+        if (q.contains("健康摘要") || q.contains("健康汇总") || q.contains("总结一下健康")
+                || q.contains("健康状况") || q.contains("身体情况")) return "HEALTH_SUMMARY";
         if (q.contains("血压") || q.contains("高压") || q.contains("低压")) return "LATEST_BLOOD_PRESSURE";
         if (q.contains("心率") || q.contains("心跳")) return "LATEST_HEART_RATE";
         if (q.contains("血糖")) return "LATEST_BLOOD_GLUCOSE";
@@ -80,6 +82,30 @@ public class VoiceIntentService {
 
     private VoiceQueryResponse buildByIntent(String intent, Long elderId, String engine, String disclaimer) {
         switch (intent) {
+            case "HEALTH_SUMMARY": {
+                HealthRecord bp = healthService.latestBloodPressure(elderId);
+                HealthRecord hr = healthService.getLatest(elderId, "HEART_RATE");
+                HealthRecord gl = healthService.getLatest(elderId, "BLOOD_GLUCOSE");
+                StringBuilder sb = new StringBuilder("AI 健康摘要：");
+                sb.append(bp == null ? "暂无最近血压记录；"
+                        : String.format("最近一次血压 %d 比 %d 毫米汞柱（%s）；",
+                                bp.getSystolic(), bp.getDiastolic(), bp.getMeasuredAt().format(TIME_FMT)));
+                sb.append(hr == null ? "暂无心率记录；"
+                        : String.format("最近一次心率每分钟 %d 次（%s）；",
+                                hr.getHeartRate(), hr.getMeasuredAt().format(TIME_FMT)));
+                sb.append(gl == null ? "暂无血糖记录。"
+                        : String.format("最近一次血糖 %s 毫摩尔每升（%s）。",
+                                gl.getGlucoseValue(), gl.getMeasuredAt().format(TIME_FMT)));
+                java.util.Map<String, Object> data = new java.util.LinkedHashMap<>();
+                data.put("bloodPressure", bp == null ? null
+                        : java.util.Map.of("systolic", bp.getSystolic(), "diastolic", bp.getDiastolic(),
+                                "measuredAt", bp.getMeasuredAt().format(TIME_FMT)));
+                data.put("heartRate", hr == null ? null
+                        : java.util.Map.of("heartRate", hr.getHeartRate(), "measuredAt", hr.getMeasuredAt().format(TIME_FMT)));
+                data.put("bloodGlucose", gl == null ? null
+                        : java.util.Map.of("glucoseValue", gl.getGlucoseValue(), "measuredAt", gl.getMeasuredAt().format(TIME_FMT)));
+                return new VoiceQueryResponse(intent, sb.toString(), data, engine, disclaimer);
+            }
             case "LATEST_BLOOD_PRESSURE": {
                 HealthRecord bp = healthService.latestBloodPressure(elderId);
                 if (bp == null) {
@@ -133,11 +159,11 @@ public class VoiceIntentService {
             }
             case "HELP":
                 return new VoiceQueryResponse(intent,
-                        "我可以帮您查询最近一次血压、心率、血糖、预约和服务订单。例如说：帮我查一下上次量的血压。",
+                        "我是 AI 语音助手，可以帮您查询最近一次血压、心率、血糖、预约和服务订单，也可以说「健康摘要」汇总最近记录。例如说：帮我查一下上次量的血压。",
                         null, engine, disclaimer);
             default:
                 return new VoiceQueryResponse("UNKNOWN",
-                        "没有识别到该问题。您可以说：帮我查一下上次量的血压。", null, engine, disclaimer);
+                        "没有识别到该问题。您可以说：帮我查一下上次量的血压，或说「健康摘要」。", null, engine, disclaimer);
         }
     }
 

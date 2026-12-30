@@ -15,7 +15,8 @@ const COPY = {
     connecting: '正在连接服务…', connected: '演示服务正常', unavailable: '演示服务暂不可用，请稍后重试。',
     loadingHealth: '正在读取演示健康数据…', latestBp: '最近一次血压（语音查询目标）',
     measuredAt: '测量时间', source: '来源', unitBp: '毫米汞柱', unitBpm: '次/分', unitGlucose: '毫摩尔/升',
-    healthFail: '健康数据读取失败，请稍后重试。', speakPrefix: '播报：',
+    healthFail: '健康数据读取失败，请稍后重试。', speakPrefix: 'AI 回答：',
+    aiNote: 'AI 生成说明：基于规则与关键词解析，数值来自真实演示档案；可选 DeepSeek 仅做意图分类，失败自动降级规则；非医疗诊断',
     askEmpty: '请先输入或说出查询内容', asking: '正在查询…', voiceFail: '语音查询失败，请稍后重试。',
     voiceQuery: '帮我查一下上次量的血压',
     speechYes: '当前浏览器支持语音识别；不支持或拒绝麦克风时可直接点击「查询并播报」。',
@@ -28,7 +29,8 @@ const COPY = {
     connecting: 'Connecting to service…', connected: 'Demo service ready', unavailable: 'Demo service unavailable. Please try again later.',
     loadingHealth: 'Loading demo health records…', latestBp: 'Latest blood pressure (voice query target)',
     measuredAt: 'Measured at', source: 'Source', unitBp: 'mmHg', unitBpm: 'bpm', unitGlucose: 'mmol/L',
-    healthFail: 'Failed to load health records. Please try again.', speakPrefix: 'Spoken reply: ',
+    healthFail: 'Failed to load health records. Please try again.', speakPrefix: 'AI Reply: ',
+    aiNote: 'AI generation note: rule-based intent parsing; optional DeepSeek classification with rule fallback; values from real demo records, not medical diagnosis',
     askEmpty: 'Please enter or speak your question first', asking: 'Checking…', voiceFail: 'Voice query failed. Please try again.',
     voiceQuery: 'What was my last blood pressure reading?',
     speechYes: 'Voice recognition is available. You can also type your question and tap Check and Announce.',
@@ -155,7 +157,10 @@ function renderVoice() {
   if (lastVoice) {
     result.style.display = 'block'
     const answer = I18n.locVoice(lastVoice.answer, lastBp)
-    result.innerHTML = `${L('speakPrefix')}${answer} <span class="medical-note">${medicalNote()}</span>` + (I18n.isDebug() ? `<br><small>[intent=${lastVoice.intent} · engine=${lastVoice.engine}]</small>` : '')
+    const aiNote = I18n.getLocale() === 'zh' ? (lastVoice.disclaimer || L('aiNote')) : L('aiNote')
+    result.innerHTML = `<div class="ai-card-title">${L('speakPrefix')}</div><div>${answer}</div>` +
+      `<div class="ai-note">${aiNote}</div><span class="medical-note">${medicalNote()}</span>` +
+      (I18n.isDebug() ? `<br><small>[intent=${lastVoice.intent} · engine=${lastVoice.engine}]</small>` : '')
   } else if (result.style.display === 'block' && result.dataset.loading === '1') {
     result.textContent = L('asking')
   }
