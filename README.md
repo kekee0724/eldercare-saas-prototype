@@ -4,7 +4,7 @@
 
 - **产品官网与真实可写公网演示入口（Nginx 单入口 + Cloudflare Tunnel，Mac 本机回环隔离）**：https://eldercare.0520888.xyz/
   - `/` 产品官网（卖点 / 功能矩阵 / 界面实拍 / 岗位要求对照 / 一键进真实演示）· `/app/` H5 家属与护理端 · `/api/` 业务后端 · `/admin/` Erupt 管理后台 · `/iot/` IoT 血压计面板 · `/robot/` 机器人模拟器 · `/download/` APK 下载页
-  - 官网与业务界面均支持中英二选一、默认中文不混排、同源语言同步；点击官网「一键进入真实演示」即直达 `/app/` 真实可操作界面并连真实后端（非静态快照）。
+  - 官网与业务界面均支持中英二选一、默认中文不混排（技术专有名词保留原文）、同源语言同步；点击官网「一键进入真实演示」即直达 `/app/` 真实可操作界面并连真实后端（非静态快照）。
   - 演示租户业务账号：`demo` / `ElderDemo@2026`（H5 自动登录）；后台只读账号 `demo` / `ElderDemo@2026`；后端只读角色账号 `viewer` / `ElderView@2026`。演示数据每 6 小时自动重置，真实租户隔离不受影响。详见 §12。
   - 公网真操作验收（`/app/` 下单 / 语音查血压 / IoT 上报写库回读全通过）：`docs/public-live-evidence.txt`，截图 `docs/screenshots/11~13-public-live-*.png`；复现 `node deploy/verify-public-live.mjs`。
   - 官网逐页/逐区块中英截图与视觉规范验收：`docs/site-evidence.txt`、`docs/screenshots/site/`；复现 `node deploy/verify-site.mjs`。
@@ -494,7 +494,7 @@ docker compose up -d --build
 ### 14.1 切换机制与语言规则
 
 - **默认中文**：首次访问为中文；点击页面右上角「切换英文 / Switch to Chinese」切换，选择写入同源 `localStorage.eldercare_locale`，H5、机器人模拟器、语音页、IoT 面板、下载页共享同一语言状态，全站一致。
-- **绝不中英混排**：中文界面不含任何拉丁字母，计量单位本地化为「毫米汞柱 / 次/分 / 毫摩尔/升」；英文界面不含任何汉字，使用 `mmHg / bpm / mmol/L`。后端中文演示数据（服务类型、状态、姓名、地址、备注、告警标题与正文、语音播报文本）在前端按词条映射为单语展示，提交时还原规范中文值，不污染数据库。
+- **普通文案绝不中英混排，技术专有名词保留原文**：仅翻译普通文案，中文界面不含普通拉丁字母（计量单位本地化为「毫米汞柱 / 次/分 / 毫摩尔/升」），英文界面不含任何汉字（使用 `mmHg / bpm / mmol/L`）；`Java`、`Spring Boot`、`MyBatis`、`MySQL`、`Redis`、`Android`、`uni-app`、`API`、`IoT`、`JPA`、`Hibernate`、`MQTT`、`APK`、`MB`、`TTL`、`SETNX`、`XML SQL`、`BaseMapper` 等技术专有名词与技术名称在两种语言中均保留原文，不做「爪哇语言」「启动框架」「安卓」「兆字节」等生硬意译（补充十一）。后端中文演示数据（服务类型、状态、姓名、地址、备注、告警标题与正文、语音播报文本）在前端按词条映射为单语展示，提交时还原规范中文值，不污染数据库。
 - **语音页重点**：中文态仅展示「播报：最近一次血压为 … 毫米汞柱」，英文态由前端本地化模板生成 "Your latest blood pressure is … mmHg"，识别语言随 `zh-CN / en-US` 切换；英文输入映射为中文规则查询词后仍调用真实后端，不出现 `Web Speech API`、`TTS`、`/api/voice/query`、`intent`、`engine` 等字样。
 
 ### 14.2 技术字段 debug 门控
@@ -512,7 +512,7 @@ docker compose up -d --build
 - H5 词条与状态：`frontend-uniapp/src/i18n/index.ts`、`components/LangToggle.vue`、7 个页面组件；
 - 静态页共享模块：`deploy/www/shared/i18n.js`（由 `deploy/sync-www.sh` 同步，Nginx `/shared/` 提供，Docker 同步入镜像）；
 - 逐页验收脚本：`deploy/verify-i18n.mjs`（无头 Chrome 经 Nginx 单入口 `127.0.0.1:18088` 运行），中英两态共 **13 页 × 2 语言 = 26 个页面状态**（含官网 `/` 与 `/app/` 迁移后的 H5 全页）+ `?debug=1` 门控抽验；
-- 证据：`docs/i18n-evidence.txt` 与 `docs/screenshots/i18n/*.png`（26 张双语截图 + 1 张 debug 截图），自动检测「中文态拉丁字母、英文态汉字、技术字段黑名单」，结果 **0 违规、26/26 页面就绪**；针对真操作写入的动态中文数据，前端词条兜底避免英文态露汉字；
-- 官网视觉与逐区块验收：`deploy/verify-site.mjs` → `docs/site-evidence.txt` 与 `docs/screenshots/site/`（15 张，桌面/移动端中英全页 + 6 个区块 × 2 语言 + 一键进演示），校验品牌主色 `#0f766e`、卡片圆角 `16px`、零横向溢出、8 组双语截图随语言同步、跨页语言一致，结果 **PASS**。
+- 证据：`docs/i18n-evidence.txt` 与 `docs/screenshots/i18n/*.png`（26 张双语截图 + 1 张 debug 截图），自动检测「中文态普通文案拉丁字母（白名单放行技术专有名词）、技术名意译黑名单、英文态汉字、debug 技术字段黑名单」，结果 **0 违规、26/26 页面就绪**；针对真操作写入的动态中文数据，前端词条兜底避免英文态露汉字；
+- 官网视觉与逐区块验收：`deploy/verify-site.mjs` → `docs/site-evidence.txt` 与 `docs/screenshots/site/`（17 张，桌面/移动端中英全页 + 6 个区块 × 2 语言 + 一键进演示 + 双态放大），校验品牌主色 `#0f766e`、卡片圆角 `16px`、零横向溢出、8 组双语截图随语言同步、跨页语言一致，结果 **PASS**。
 
 **诚实边界**：`/admin/` 为第三方 Erupt 管理后台（技术管理界面，保持上游自带语言），Android APK 内置原生界面未做应用内双语；本节的「全站」指全部业务 Web 入口（H5 7 页、机器人首页/健康/语音、IoT 面板、下载页）。

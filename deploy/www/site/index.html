@@ -68,7 +68,7 @@
           <article class="card feature">
             <div class="icon-chip">03</div>
             <h3 data-i18n data-i18n-zh="大字适老与单语切换" data-i18n-en="Elder-Friendly & Single-Language">大字适老与单语切换</h3>
-            <p data-i18n data-i18n-zh="一键开启大字适老界面，亲情通话带防误触确认；全站中英二选一，默认中文，绝不中英混排，技术字段仅在调试态显示。" data-i18n-en="One-tap large-text elder mode and confirmation guards for family calls. Chinese or English across the whole site, defaulting to Chinese with never-mixed languages; technical fields appear only in debug mode.">一键开启大字适老界面，亲情通话带防误触确认；全站中英二选一，默认中文，绝不中英混排，技术字段仅在调试态显示。</p>
+            <p data-i18n data-i18n-zh="一键开启大字适老界面，亲情通话带防误触确认；全站中英二选一，默认中文，普通文案不混排，技术专有名词保留原文，技术字段仅在调试态显示。" data-i18n-en="One-tap large-text elder mode and confirmation guards for family calls. Chinese or English across the whole site, defaulting to Chinese; body copy is never mixed, technical proper nouns keep their original names, and technical fields appear only in debug mode.">一键开启大字适老界面，亲情通话带防误触确认；全站中英二选一，默认中文，普通文案不混排，技术专有名词保留原文，技术字段仅在调试态显示。</p>
           </article>
           <article class="card feature">
             <div class="icon-chip">04</div>
@@ -212,28 +212,28 @@
             <tbody>
               <tr>
                 <td>1</td>
-                <td data-i18n data-i18n-zh="后端栈：十七版爪哇语言、三点五版启动框架、持久层映射框架，配合八版关系数据库与缓存；业务后端不使用对象关系映射框架" data-i18n-en="Backend: Java 17, Spring Boot 3.5, MyBatis, relational database and cache; zero JPA/Hibernate in the business backend">后端栈：十七版爪哇语言、三点五版启动框架、持久层映射框架，配合八版关系数据库与缓存；业务后端不使用对象关系映射框架</td>
-                <td data-i18n data-i18n-zh="手写复杂结构化查询与基础映射并存；集成测试真连数据库与缓存，健康检查可现场查看" data-i18n-en="Hand-written XML SQL alongside BaseMapper; integration tests run against the real database and cache with live health checks">手写复杂结构化查询与基础映射并存；集成测试真连数据库与缓存，健康检查可现场查看</td>
+                <td data-i18n data-i18n-zh="后端栈：Java 17、Spring Boot 3.5、MyBatis，配合 MySQL 8 与 Redis；业务后端不使用 JPA/Hibernate" data-i18n-en="Backend: Java 17, Spring Boot 3.5, MyBatis, MySQL 8 and Redis; zero JPA/Hibernate in the business backend">后端栈：Java 17、Spring Boot 3.5、MyBatis，配合 MySQL 8 与 Redis；业务后端不使用 JPA/Hibernate</td>
+                <td data-i18n data-i18n-zh="手写复杂 XML SQL 与 BaseMapper 并存；集成测试真连 MySQL 与 Redis，健康检查可现场查看" data-i18n-en="Hand-written XML SQL alongside BaseMapper; integration tests run against the real MySQL and Redis instances with live health checks">手写复杂 XML SQL 与 BaseMapper 并存；集成测试真连 MySQL 与 Redis，健康检查可现场查看</td>
               </tr>
               <tr>
                 <td>2</td>
-                <td data-i18n data-i18n-zh="关系数据库与缓存：最新健康值缓存、预约防重复提交、设备心跳在线状态" data-i18n-en="Database & cache: latest health value cache, duplicate booking lock and device heartbeat presence">关系数据库与缓存：最新健康值缓存、预约防重复提交、设备心跳在线状态</td>
-                <td data-i18n data-i18n-zh="缓存键带过期时间，预约锁加唯一索引兜底；心跳超时自动离线，设备操作台实时显示" data-i18n-en="TTL-backed cache keys, SETNX lock with unique index fallback and heartbeat expiry shown live on the monitor console">缓存键带过期时间，预约锁加唯一索引兜底；心跳超时自动离线，设备操作台实时显示</td>
+                <td data-i18n data-i18n-zh="MySQL 与 Redis：最新健康值缓存、预约防重复提交、设备心跳在线状态" data-i18n-en="MySQL &amp; Redis: latest health value cache, duplicate booking lock and device heartbeat presence">MySQL 与 Redis：最新健康值缓存、预约防重复提交、设备心跳在线状态</td>
+                <td data-i18n data-i18n-zh="缓存键带 TTL，SETNX 预约锁加唯一索引兜底；心跳超时自动离线，设备操作台实时显示" data-i18n-en="TTL-backed cache keys, SETNX lock with unique index fallback and heartbeat expiry shown live on the monitor console">缓存键带 TTL，SETNX 预约锁加唯一索引兜底；心跳超时自动离线，设备操作台实时显示</td>
               </tr>
               <tr>
                 <td>3</td>
-                <td data-i18n data-i18n-zh="一套跨端框架覆盖微信小程序、支付宝小程序与网页端" data-i18n-en="One cross-platform codebase for WeChat Mini Program, Alipay Mini Program and Web App">一套跨端框架覆盖微信小程序、支付宝小程序与网页端</td>
+                <td data-i18n data-i18n-zh="uni-app 一套代码覆盖微信小程序、支付宝小程序与网页端" data-i18n-en="One uni-app codebase for WeChat Mini Program, Alipay Mini Program and Web App">uni-app 一套代码覆盖微信小程序、支付宝小程序与网页端</td>
                 <td data-i18n data-i18n-zh="三端构建全部通过；网页端即本入口的业务应用，支持大字适老模式" data-i18n-en="All three builds pass; the Web App is the operable business application with elder-friendly large text">三端构建全部通过；网页端即本入口的业务应用，支持大字适老模式</td>
               </tr>
               <tr>
                 <td>4</td>
-                <td data-i18n data-i18n-zh="原生安卓助老机器人，真编译出安装包并支持离线查看最近血压" data-i18n-en="Native Android companion robot with a real compiled Android package and offline latest-BP cache">原生安卓助老机器人，真编译出安装包并支持离线查看最近血压</td>
-                <td data-i18n data-i18n-zh="编译证据入仓；安装包装载页提供安装包直链与分步安装指引" data-i18n-en="Build evidence recorded in the repo; the download page provides a direct APK link and step-by-step guide">编译证据入仓；安装包装载页提供安装包直链与分步安装指引</td>
+                <td data-i18n data-i18n-zh="原生 Android 助老机器人，真编译出 APK 并支持离线查看最近血压" data-i18n-en="Native Android companion robot with a real compiled APK and offline latest-BP cache">原生 Android 助老机器人，真编译出 APK 并支持离线查看最近血压</td>
+                <td data-i18n data-i18n-zh="编译证据入仓；安装页提供 APK 直链与分步安装指引" data-i18n-en="Build evidence recorded in the repo; the download page provides a direct APK link and step-by-step guide">编译证据入仓；安装页提供 APK 直链与分步安装指引</td>
               </tr>
               <tr>
                 <td>5</td>
                 <td data-i18n data-i18n-zh="老人、家属、护理员三类角色档案的增删改查" data-i18n-en="CRUD for Senior, Family and Caregiver profiles">老人、家属、护理员三类角色档案的增删改查</td>
-                <td data-i18n data-i18n-zh="业务接口与管理后台共用档案表，只读演示角色与管理员权限分离" data-i18n-en="Business API and admin console share profile tables, with read-only demo and admin roles separated">业务接口与管理后台共用档案表，只读演示角色与管理员权限分离</td>
+                <td data-i18n data-i18n-zh="业务 API 与管理后台共用档案表，只读演示角色与管理员权限分离" data-i18n-en="Business API and admin console share profile tables, with read-only demo and admin roles separated">业务 API 与管理后台共用档案表，只读演示角色与管理员权限分离</td>
               </tr>
               <tr>
                 <td>6</td>
@@ -263,7 +263,7 @@
               <tr>
                 <td>11</td>
                 <td data-i18n data-i18n-zh="服务端设备模拟、血压计控制面板与租户数据隔离" data-i18n-en="Server-side device simulation, BP monitor console and tenant data isolation">服务端设备模拟、血压计控制面板与租户数据隔离</td>
-                <td data-i18n data-i18n-zh="最小无线消息代理加操作台告警闭环；租户行级过滤与越权拒绝均已测试" data-i18n-en="Minimal wireless message broker plus console alert loop; tenant row-level filtering and cross-tenant rejection are tested">最小无线消息代理加操作台告警闭环；租户行级过滤与越权拒绝均已测试</td>
+                <td data-i18n data-i18n-zh="MQTT 消息代理加操作台告警闭环；租户行级过滤与越权拒绝均已测试" data-i18n-en="Minimal MQTT message broker plus console alert loop; tenant row-level filtering and cross-tenant rejection are tested">MQTT 消息代理加操作台告警闭环；租户行级过滤与越权拒绝均已测试</td>
               </tr>
             </tbody>
           </table>
@@ -306,13 +306,13 @@
           </article>
           <article class="card entry-card">
             <h3 data-i18n data-i18n-zh="安装包装载页" data-i18n-en="App Download">安装包装载页</h3>
-            <p data-i18n data-i18n-zh="安卓助老机器人安装包直链与分步安装图文指引。" data-i18n-en="Direct Android package download with illustrated step-by-step installation guidance.">安卓助老机器人安装包直链与分步安装图文指引。</p>
+            <p data-i18n data-i18n-zh="Android 助老机器人 APK 直链与分步安装图文指引。" data-i18n-en="Direct Android APK download with illustrated step-by-step installation guidance.">Android 助老机器人 APK 直链与分步安装图文指引。</p>
             <small data-debug-only>/download/</small>
             <a class="btn-outline full" href="https://eldercare.0520888.xyz/download/" data-i18n data-i18n-zh="前往下载" data-i18n-en="Go to Download">前往下载</a>
           </article>
           <article class="card entry-card">
-            <h3 data-i18n data-i18n-zh="数据接口" data-i18n-en="Data API">数据接口</h3>
-            <p data-i18n data-i18n-zh="业务健康检查与接口文档入口，需携带有效令牌访问写操作。" data-i18n-en="Health check and API entry point; write operations require a valid bearer token.">业务健康检查与接口文档入口，需携带有效令牌访问写操作。</p>
+            <h3 data-i18n data-i18n-zh="数据 API" data-i18n-en="Data API">数据 API</h3>
+            <p data-i18n data-i18n-zh="业务健康检查与 API 文档入口，需携带有效令牌访问写操作。" data-i18n-en="Health check and API entry point; write operations require a valid bearer token.">业务健康检查与 API 文档入口，需携带有效令牌访问写操作。</p>
             <small data-debug-only>/api/</small>
             <a class="btn-outline full" href="https://eldercare.0520888.xyz/api/system/health" data-i18n data-i18n-zh="查看状态" data-i18n-en="Check Status">查看状态</a>
           </article>

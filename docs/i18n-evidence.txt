@@ -1,12 +1,12 @@
 # 国际化逐页截图与文本验收证据
 
 Base: http://127.0.0.1:18088
-时间: 2026-12-30T07:55:25.839Z
+时间: 2026-12-30T08:19:07.103Z
 
 ## 中文态（默认中文，切换后全站一致）
 
 - 00-site-home [zh] ready=true violations=NONE screenshot=00-site-home-zh.png
-  TEXT: 智慧养老照护平台 核心卖点 功能矩阵 界面实拍 岗位要求对照 演示入口 切换英文 真实可操作 · 全栈演示 让科技守护每一位长辈的日常照护 面向居家养老的一体化照护平台：家属预约下单、护理员任务协同、语音查血压、血压计联动告警，全部连接真实后端与真实数据库，打开即可动手操作。 一键进入真实演示 查看岗位要求对照 11 条岗位要求逐条落地 6 个真实可操作入口 3 端构建覆盖 六 小时演示数据定时重置 全部演示数据均为虚构，仅用于功能展示，不构成医疗诊断依据。 为什么值得看 核心卖点 不是静态原型或截图轮播：每个入口都连着真实服务，每次点击都会留下真实数据。 01 真实可写，拒绝快照 公网首页直达可操作业务界面，预约下单、订单流转、语音查询与设备上报均写入真实数据库并即时回读。 02 生产级多租户安全 令牌绑定租户、角色权限拦截、操作审计落库、日志脱敏、双层限流与精确来源白名单，演示租户与真实租户隔离。 03 大字适老与单语切换 一键开启大字适老界面，亲情通话带防误触确认；全站中英二选一，默认中文，绝不中英混排，技术字段仅在调试态显示。 04 语音查血压闭环 助老机器人支持语音识别与文字
+  TEXT: 智慧养老照护平台 核心卖点 功能矩阵 界面实拍 岗位要求对照 演示入口 切换英文 真实可操作 · 全栈演示 让科技守护每一位长辈的日常照护 面向居家养老的一体化照护平台：家属预约下单、护理员任务协同、语音查血压、血压计联动告警，全部连接真实后端与真实数据库，打开即可动手操作。 一键进入真实演示 查看岗位要求对照 11 条岗位要求逐条落地 6 个真实可操作入口 3 端构建覆盖 六 小时演示数据定时重置 全部演示数据均为虚构，仅用于功能展示，不构成医疗诊断依据。 为什么值得看 核心卖点 不是静态原型或截图轮播：每个入口都连着真实服务，每次点击都会留下真实数据。 01 真实可写，拒绝快照 公网首页直达可操作业务界面，预约下单、订单流转、语音查询与设备上报均写入真实数据库并即时回读。 02 生产级多租户安全 令牌绑定租户、角色权限拦截、操作审计落库、日志脱敏、双层限流与精确来源白名单，演示租户与真实租户隔离。 03 大字适老与单语切换 一键开启大字适老界面，亲情通话带防误触确认；全站中英二选一，默认中文，普通文案不混排，技术专有名词保留原文，技术字段仅在调试态显示。 04 语音查血压闭环 助老
 - 01-h5-home [zh] ready=true violations=NONE screenshot=01-h5-home-zh.png
   TEXT: 智慧养老 · 家属与护理端 全部演示数据均为虚构 切换英文 智慧养老 · 家属与护理端 全部演示数据均为虚构 大字适老模式 点击开启适老界面 服务状态 已连接 演示老人甲 · 最近一次血压 152 / 96 毫米汞柱 测量时间：2026-12-30 15:55:06 模拟语音查血压 家属端 服务预约 订单列表 健康数据 订单详情 护理员端 护理任务列表（3 笔订单） 最新订单 上门测血压 已接单 10:00-11:00 康复按摩 待接单 2026-12-31 09:00-10:00
 - 02-h5-appointment [zh] ready=true violations=NONE screenshot=02-h5-appointment-zh.png
@@ -22,15 +22,15 @@ Base: http://127.0.0.1:18088
 - 07-h5-task-record [zh] ready=true violations=NONE screenshot=07-h5-task-record-zh.png
   TEXT: 提交服务记录 全部演示数据均为虚构 切换英文 大字适老模式 点击开启适老界面 提交服务记录任务 2 · 上门测血压 服务记录文字 收缩压 舒张压 心率 血糖（毫摩尔/升） 确认提交服务记录
 - 08-robot-home [zh] ready=true violations=NONE screenshot=08-robot-home-zh.png
-  TEXT: 演示数据全虚构 切换英文 智慧养老助老机器人 15:55 服务已连接 亲情通话 演示防误触二次确认 → 健康记录 大字列表 · 真实演示数据 → 语音助手 查最近血压 · 语音播报 → 提示：长按「亲情通话」2 秒也可触发确认。
+  TEXT: 演示数据全虚构 切换英文 智慧养老助老机器人 16:19 服务已连接 亲情通话 演示防误触二次确认 → 健康记录 大字列表 · 真实演示数据 → 语音助手 查最近血压 · 语音播报 → 提示：长按「亲情通话」2 秒也可触发确认。
 - 09-robot-health [zh] ready=true violations=NONE screenshot=09-robot-health-zh.png
-  TEXT: 演示数据全虚构 切换英文 智慧养老助老机器人 15:56 服务已连接 ← 返回首页 健康记录（大字版） 最近一次血压（语音查询目标） 152 / 96 毫米汞柱 测量时间：2026-12-30 15:55:06 血压：152 / 96 毫米汞柱 测量时间：2026-12-30 15:55:06 血压：163 / 101 毫米汞柱 测量时间：2026-12-30 15:51:49 心率：76 次/分 测量时间：2026-12-30 08:32:00 血压：138 / 86 毫米汞柱 测量时间：2026-12-30 08:30:00 血糖：5.8 毫摩尔/升 测量时间：2026-12-30 07:40:00 血压：136 / 84 毫米汞柱 测量时间：2026-12-29 08:30:00 血压：132 / 82 毫米汞柱 测量时间：2026-12-28 08:30:00 刷新健康数据
+  TEXT: 演示数据全虚构 切换英文 智慧养老助老机器人 16:20 服务已连接 ← 返回首页 健康记录（大字版） 最近一次血压（语音查询目标） 152 / 96 毫米汞柱 测量时间：2026-12-30 15:55:06 血压：152 / 96 毫米汞柱 测量时间：2026-12-30 15:55:06 血压：163 / 101 毫米汞柱 测量时间：2026-12-30 15:51:49 心率：76 次/分 测量时间：2026-12-30 08:32:00 血压：138 / 86 毫米汞柱 测量时间：2026-12-30 08:30:00 血糖：5.8 毫摩尔/升 测量时间：2026-12-30 07:40:00 血压：136 / 84 毫米汞柱 测量时间：2026-12-29 08:30:00 血压：132 / 82 毫米汞柱 测量时间：2026-12-28 08:30:00 刷新健康数据
 - 10-robot-voice [zh] ready=true violations=NONE screenshot=10-robot-voice-zh.png
-  TEXT: 演示数据全虚构 切换英文 智慧养老助老机器人 15:56 服务已连接 ← 返回首页 语音助手 · 查最近血压 请说出或输入问题，播报内容来自演示健康档案。 🎙 点击说话 查询并播报 播报：最近一次血压为 152 比 96 毫米汞柱，测量时间 2026年12月30日 15:55。 当前浏览器支持语音识别；不支持或拒绝麦克风时可直接点击「查询并播报」。
+  TEXT: 演示数据全虚构 切换英文 智慧养老助老机器人 16:20 服务已连接 ← 返回首页 语音助手 · 查最近血压 请说出或输入问题，播报内容来自演示健康档案。 🎙 点击说话 查询并播报 播报：最近一次血压为 152 比 96 毫米汞柱，测量时间 2026年12月30日 15:55。 当前浏览器支持语音识别；不支持或拒绝麦克风时可直接点击「查询并播报」。
 - 11-iot-panel [zh] ready=true violations=NONE screenshot=11-iot-panel-zh.png
   TEXT: 血压计控制面板 选老人与设备 → 充气测量 → 上报 → 语音播报与家属通知（数据全虚构） 服务已连接 切换英文 血压计操作台 测量老人 演示老人甲 演示老人丁 血压计设备 演示血压计 001 演示血压计 002 上报通道 无线上报（推荐） 在线上报 上臂式电子血压计（演示） 待机 · 请按开始测量 收缩压 毫米汞柱 128 舒张压 毫米汞柱 82 心率 次/分 72 测量时间：等待开始 设备：演示血压计 001 袖带充气/放气示意 待机 · 袖带未充气 选择参数后点击「开始测量并上报」，模拟 5 秒充气与放气过程 袖带压力 0 毫米汞柱 倒计时 — 收缩压 毫米汞柱 舒张压 毫米汞柱 心率 次/分 正常 128/82/72 偏高 152/96/88 危急 182/112/112 偏低 85/55/60 ▶ 开始测量并上报 一键上报（跳过动画） 仅发送心跳 定时自动上报 每 10 秒 每 30 秒 每 60 秒 未开启 本次上报结果 状态 等待上报 老人与设备 — 上报血压 — 阈值提醒 — 语音播报文本将在上报后自动刷新 演示阈值：≥140/90 偏高，<90/60 偏低；提醒仅落家
 - 12-download [zh] ready=true violations=NONE screenshot=12-download-zh.png
-  TEXT: 切换英文 官方演示版 智慧养老助老机器人 语音查血压 · 服务下单 · 家属守护 · 护理任务协同 版本 1.0.0 大小 5.62 兆字节 系统要求 安卓 8.0 及以上 下载安装 立即下载安装包 手机扫码直达下载页面；本页不接入第三方短链或统计。 四步完成安装 1 下载安装包 点击上方按钮或扫码获取安装包；下载完成后在通知栏或「文件管理」中找到文件。 安装包 5.62 兆字节 2 允许安装未知来源应用 系统会提示「允许来自此来源的应用」，请仅对当前浏览器或文件管理器临时授权，安装后即可关闭。 安装未知应用 允许本次 仅授权可信包 3 完成安装并核对应用 安装完成后在桌面找到「智慧养老助老机器人」图标；如需核对安装包指纹，可在下方调试信息中查看校验值。 安装完成 校验通过 4 打开应用，体验演示链路 应用自动以演示账号登录；下单、语音查血压、血压计上报均为虚构演示数据。 语音查血压 · 下单 自动登录演示账号 演示账号与入口 应用与网页自动以演示账号登录，无需手动输入账号密码。 家属端网页 · 机器人模拟器 · 血压计面板 · 管理后台 安全提示：本页面仅分发本原型演示安装包，请勿安
+  TEXT: 切换英文 官方演示版 智慧养老助老机器人 语音查血压 · 服务下单 · 家属守护 · 护理任务协同 版本 1.0.0 大小 5.62 MB 系统要求 Android 8.0 及以上 下载安装 立即下载安装包 手机扫码直达下载页面；本页不接入第三方短链或统计。 四步完成安装 1 下载安装包 点击上方按钮或扫码获取安装包；下载完成后在通知栏或「文件管理」中找到文件。 安装包 5.62 MB 2 允许安装未知来源应用 系统会提示「允许来自此来源的应用」，请仅对当前浏览器或文件管理器临时授权，安装后即可关闭。 安装未知应用 允许本次 仅授权可信包 3 完成安装并核对应用 安装完成后在桌面找到「智慧养老助老机器人」图标；如需核对安装包指纹，可在下方调试信息中查看校验值。 安装完成 校验通过 4 打开应用，体验演示链路 应用自动以演示账号登录；下单、语音查血压、血压计上报均为虚构演示数据。 语音查血压 · 下单 自动登录演示账号 演示账号与入口 应用与网页自动以演示账号登录，无需手动输入账号密码。 家属端网页 · 机器人模拟器 · 血压计面板 · 管理后台 安全提示：本页面仅分发本原型演示安装包，
 
 ## 英文态（默认中文，切换后全站一致）
 
@@ -51,11 +51,11 @@ Base: http://127.0.0.1:18088
 - 07-h5-task-record [en] ready=true violations=NONE screenshot=07-h5-task-record-en.png
   TEXT: Submit Care Record All demo data is fictional Switch to Chinese Large Text Mode Tap to enable accessible view Submit Care RecordTask 2 · Home Blood Pressure Check Care Note Systolic Diastolic Heart Rate Glucose (mmol/L) Submit Care Record
 - 08-robot-home [en] ready=true violations=NONE screenshot=08-robot-home-en.png
-  TEXT: All demo data is fictional Switch to Chinese Elder Care Robot 03:57 PM Service connected Family Call Demo accidental-tap protection → Health Records Large print · Live demo records → Voice Assistant Latest blood pressure · Spoken reply → Tip: Press and hold Family Call for 2 seconds to confirm.
+  TEXT: All demo data is fictional Switch to Chinese Elder Care Robot 04:21 PM Service connected Family Call Demo accidental-tap protection → Health Records Large print · Live demo records → Voice Assistant Latest blood pressure · Spoken reply → Tip: Press and hold Family Call for 2 seconds to confirm.
 - 09-robot-health [en] ready=true violations=NONE screenshot=09-robot-health-en.png
-  TEXT: All demo data is fictional Switch to Chinese Elder Care Robot 03:57 PM Service connected ← Back to Home Health Records (Large Print) Latest blood pressure (voice query target) 152 / 96 mmHg Measured at：2026-12-30 15:55:06 · Monitor Reading Blood Pressure：152 / 96 mmHg Measured at：2026-12-30 15:55:06 · Monitor Reading Blood Pressure：163 / 101 mmHg Measured at：2026-12-30 15:51:49 · Monitor Reading Heart Rate：76 bpm Measured at：2026-12-30 08:32:00 · Demo Record Blood Pressure：138 / 86 mmHg Measured
+  TEXT: All demo data is fictional Switch to Chinese Elder Care Robot 04:21 PM Service connected ← Back to Home Health Records (Large Print) Latest blood pressure (voice query target) 152 / 96 mmHg Measured at：2026-12-30 15:55:06 · Monitor Reading Blood Pressure：152 / 96 mmHg Measured at：2026-12-30 15:55:06 · Monitor Reading Blood Pressure：163 / 101 mmHg Measured at：2026-12-30 15:51:49 · Monitor Reading Heart Rate：76 bpm Measured at：2026-12-30 08:32:00 · Demo Record Blood Pressure：138 / 86 mmHg Measured
 - 10-robot-voice [en] ready=true violations=NONE screenshot=10-robot-voice-en.png
-  TEXT: All demo data is fictional Switch to Chinese Elder Care Robot 03:57 PM Service connected ← Back to Home Voice Assistant · Latest Blood Pressure Speak or type your question. Replies come from the demo health records. 🎙 Tap to Speak Check and Announce Spoken reply: Your latest blood pressure is 152 over 96 mmHg. This is fictional demo data, not a medical diagnosis. Voice recognition is available. You can also type your question and tap Check and Announce.
+  TEXT: All demo data is fictional Switch to Chinese Elder Care Robot 04:21 PM Service connected ← Back to Home Voice Assistant · Latest Blood Pressure Speak or type your question. Replies come from the demo health records. 🎙 Tap to Speak Check and Announce Spoken reply: Your latest blood pressure is 152 over 96 mmHg. This is fictional demo data, not a medical diagnosis. Voice recognition is available. You can also type your question and tap Check and Announce.
 - 11-iot-panel [en] ready=true violations=NONE screenshot=11-iot-panel-en.png
   TEXT: Blood Pressure Monitor Select senior and device → Measure → Submit → Spoken reply and family alert (all fictional) Service connected Switch to Chinese Monitor Console Senior Demo Senior A Demo Senior D Monitor Device Demo Monitor 001 Demo Monitor 002 Reporting Channel Wireless (Recommended) Online Channel Upper-Arm Blood Pressure Monitor (Demo) Standby · Tap Start Measurement Systolic mmHg 128 Diastolic mmHg 82 Pulse bpm 72 Measured at: Awaiting start Device: Demo Monitor 001 Cuff inflation diag
 - 12-download [en] ready=true violations=NONE screenshot=12-download-en.png

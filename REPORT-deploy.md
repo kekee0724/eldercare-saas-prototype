@@ -158,10 +158,10 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 ## 13. 国际化与逐页验收（补充六）
 
 - **切换与默认**：全站业务界面默认中文，右上角「切换英文 / Switch to Chinese」一键切换；同源 `localStorage.eldercare_locale` 在 H5、机器人/语音页、IoT 面板、下载页之间同步，刷新与跨页保持。
-- **无混排**：中文态零拉丁字母（计量单位「毫米汞柱 / 次/分 / 毫摩尔/升」），英文态零汉字（`mmHg / bpm / mmol/L`）；后端中文演示数据与播报文本在前端按词条映射，语音页英文态由本地化模板生成播报，识别语言随 `zh-CN / en-US` 切换且仍调用真实后端。
+- **普通文案无混排 + 技术专有名词保留原文**：中文态普通文案零拉丁字母（计量单位「毫米汞柱 / 次/分 / 毫摩尔/升」），英文态零汉字（`mmHg / bpm / mmol/L`）；`Java`、`Spring Boot`、`MyBatis`、`MySQL`、`Redis`、`Android`、`uni-app`、`API`、`IoT` 等技术名称保留原文，不做生硬意译（补充十一，详见 §18）；后端中文演示数据与播报文本在前端按词条映射，语音页英文态由本地化模板生成播报，识别语言随 `zh-CN / en-US` 切换且仍调用真实后端。
 - **技术字段门控**：正常态隐藏 API 路径、端口、MySQL/Redis/MQTT 状态、`requestKey`、用户/订单/设备编号、`source`、`intent/engine`、事件流、SHA256、包名、versionCode、账号密码；仅 `?debug=1` 或 `localStorage.eldercare_debug=1` 显示。
 - **实现**：`frontend-uniapp/src/i18n/index.ts` + `components/LangToggle.vue` + 7 页；`deploy/www/shared/i18n.js`（Nginx `/shared/`、Docker 同步）；`deploy/nginx.conf`、`deploy/sync-www.sh`、`deploy/docker/*`；后端 `CORS_ALLOWED_ORIGINS` 增加回环同源以便本地验收（仍为精确白名单，无通配符）。
-- **验收证据**：公网入口运行 `deploy/verify-i18n.mjs`，**12 页 × 中英 2 态 = 24 个页面状态全部就绪，0 违规**（自动扫描中文态拉丁字母、英文态汉字、技术字段黑名单，含语音播报交互文本）；`?debug=1` 门控抽验通过。证据见 `docs/i18n-evidence.txt` 与 `docs/screenshots/i18n/`（25 张截图）。
+- **验收证据**：公网入口运行 `deploy/verify-i18n.mjs`，**13 页 × 中英 2 态 = 26 个页面状态全部就绪，0 违规**（自动扫描中文态普通文案拉丁字母、技术名意译黑名单、英文态汉字、debug 技术字段黑名单，含语音播报交互文本）；`?debug=1` 门控抽验通过。证据见 `docs/i18n-evidence.txt` 与 `docs/screenshots/i18n/`（27 张截图）。
 - **诚实边界**：`/admin/` 为第三方 Erupt 技术后台、Android APK 内置原生界面未做双语；「全站」指全部业务 Web 入口。
 
 ---
@@ -181,7 +181,7 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 
 ## 15. 产品官网与业务端路径迁移（补充八）
 
-- **官网首页 `/`**：`deploy/www/site/{index.html,site.css,site.js}` 实现产品介绍官网，含核心卖点 6 卡、功能矩阵 6 块、界面实拍 8 组（复用 `docs/screenshots/i18n/` 的中英双语截图，随语言切换）、岗位要求逐条对照 11 行、真实演示入口 6 张；复用 `/shared/i18n.js` 实现中英二选一、默认中文、绝不中英混排、技术路径仅 `?debug=1` 显示；视觉规范与下载页、机器人、血压计操作台统一（主色 `#0f766e`、卡片圆角 `16px`、背景 `#f4f7f6`）。
+- **官网首页 `/`**：`deploy/www/site/{index.html,site.css,site.js}` 实现产品介绍官网，含核心卖点 6 卡、功能矩阵 6 块、界面实拍 8 组（复用 `docs/screenshots/i18n/` 的中英双语截图，随语言切换）、岗位要求逐条对照 11 行、真实演示入口 6 张；复用 `/shared/i18n.js` 实现中英二选一、默认中文、普通文案不混排且技术专有名词保留原文、技术路径仅 `?debug=1` 显示；视觉规范与下载页、机器人、血压计操作台统一（主色 `#0f766e`、卡片圆角 `16px`、背景 `#f4f7f6`）。
 - **业务端迁移 `/app/`**：`frontend-uniapp/vite.config.ts` 增 `base: '/app/'`、`src/manifest.json` 中 `h5.router.base` 由 `./` 改为 `/app/`，重建产物资源路径全部为 `/app/assets/*`；`deploy/nginx.conf` 与 `deploy/docker/nginx-docker.conf` 中 `/` 指向官网、`/app/` 指向 H5，`/admin/`、`/iot/`、`/robot/`、`/download/`、`/api/` 保持不变；`deploy/sync-www.sh` 与 `Dockerfile.nginx` 同步官网与 16 张双语截图。
 - **真操作数据的单语兜底修复**：公网真操作写入的动态中文数据（如验收备注、通知正文）会破坏英文态单语与中文态无技术字段约束。已补齐 H5 与共享 i18n 词条，并对未登记中文值在英文态回退中性文案；IoT 面板通知正文改为从结构化数值本地化生成，并规范化 ISO 时间中的 `T` 分隔符，避免设备编号、协议名与原始中文正文露出。
 - **验收结果**：
@@ -224,7 +224,7 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 | 修 CI 红叉 | **已转绿**：GitHub Actions run `52706376805`（`6868ce3`）`backend` / `frontend` 双 job `success`。此前失败根因三项：① `schema.sql` 含 `CREATE DATABASE` 而 CI 用受限用户导入 MySQL 8.0 报权限错 → 改 `root` 导入；② runner 默认 UTC 使 `LocalDateTime.now()` 早于北京时间 seed 记录 → 后端统一 `Asia/Shanghai` 并设置 CI `TZ`/`user.timezone`；③ 测试硬编码 138/86 与任务初始状态、运行时数据耦合 → 动态读取数据源并在事务内重置任务状态 | GitHub Actions `52706376805`；`backend` 19/19 测试通过 |
 | 健康检查粘连 | `SystemController` 将 `mysql: "UP:26.10.0"` / `redis: "UP:PONG"` 拆分为 `mysql: UP`、`mysqlVersion: 26.10.0`、`redis: UP`、`redisPong: PONG` 与 `components` 结构化对象；`/api/system/health` 普通态不再暴露 `auth`/`tenantInterceptor` 技术字段（仅 `?debug=1` 输出）；前端 debug 展示同步分离 | `docs/mvp-loop-evidence.txt` §1、`ProductionSecurityTest#healthAndCorsWhitelistWork` |
 | 截图可放大 | 官网 8 组双语实拍新增点击放大层（支持按钮/Esc/遮罩关闭，语言切换同步中英图源与单语关闭按钮）；中英双态放大、单语与关闭均 PASS | `docs/site-evidence.txt` §5、`docs/screenshots/site/16-lightbox-en.png`、`17-lightbox-zh.png` |
-| 状态中文 | H5 订单/任务/状态筛选、语音播报、IoT 通知正文均本地化；中文态零拉丁字母、英文态零汉字，技术字段仅 debug 门控；验收批次 `26/26` 页面状态、0 违规（含 8 个验收写入的动态中文备注） | `docs/i18n-evidence.txt`、`docs/screenshots/i18n/` |
+| 状态中文 | H5 订单/任务/状态筛选、语音播报、IoT 通知正文均本地化；中文态普通文案零拉丁字母、英文态零汉字，技术专有名词保留原文、技术字段仅 debug 门控；验收批次 `26/26` 页面状态、0 违规（含 8 个验收写入的动态中文备注） | `docs/i18n-evidence.txt`、`docs/screenshots/i18n/` |
 
 ### 17.2 ChatGPT 真实 MVP 闭环逐条对照
 
@@ -256,3 +256,37 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 | 截图 | `docs/screenshots/mvp/01~04-mvp-*.png`、`docs/screenshots/site/`、`docs/screenshots/i18n/` | 同批采集 |
 
 复现命令：`bash deploy/reset-demo-data.sh` 后依次运行 `deploy/verify-mvp-loop.mjs`、`deploy/verify-site.mjs`、`deploy/verify-site-links.mjs`、`deploy/verify-public-live.mjs`、`deploy/verify-i18n.mjs`（Node 22）。
+
+---
+
+## 18. 技术专有名词保留原文与全页截图同步（补充十一）
+
+**规则调整**：此前为满足「中文态零拉丁字母」的硬校验，官网岗位要求把技术名逐字意译成中文，造成失真。现明确为「仅译普通文案」：中文态普通文案不夹带拉丁字母，英文态不含汉字；`Java`、`Spring Boot`、`MyBatis`、`MySQL`、`Redis`、`Android`、`uni-app`、`API`、`IoT`、`JPA`、`Hibernate`、`MQTT`、`APK`、`MB`、`TTL`、`SETNX`、`XML SQL`、`BaseMapper` 等技术专有名词在两种语言中均保留原文，技术字段与调试信息仍仅 `?debug=1` 显示。
+
+### 18.1 逐页修正清单
+
+| 页面 / 位置 | 修正前（生硬意译） | 修正后（保留原文） |
+| --- | --- | --- |
+| 官网 `#requirements` 第 1 条 | 十七版爪哇语言、三点五版启动框架、持久层映射框架，配合八版关系数据库与缓存；业务后端不使用对象关系映射框架 | Java 17、Spring Boot 3.5、MyBatis，配合 MySQL 8 与 Redis；业务后端不使用 JPA/Hibernate |
+| 官网 `#requirements` 第 1 条实现 | 手写复杂结构化查询与基础映射并存；集成测试真连数据库与缓存 | 手写复杂 XML SQL 与 BaseMapper 并存；集成测试真连 MySQL 与 Redis |
+| 官网 `#requirements` 第 2 条 | 关系数据库与缓存 / 缓存键带过期时间，预约锁加唯一索引兜底 | MySQL 与 Redis / 缓存键带 TTL，SETNX 预约锁加唯一索引兜底 |
+| 官网 `#requirements` 第 3 条 | 一套跨端框架覆盖微信小程序、支付宝小程序与网页端 | uni-app 一套代码覆盖微信小程序、支付宝小程序与网页端 |
+| 官网 `#requirements` 第 4 条及实现 | 原生安卓助老机器人，真编译出安装包 / 安装包装载页提供安装包直链 | 原生 Android 助老机器人，真编译出 APK / 安装页提供 APK 直链 |
+| 官网 `#requirements` 第 5 条实现 | 业务接口与管理后台共用档案表 | 业务 API 与管理后台共用档案表 |
+| 官网 `#requirements` 第 11 条实现 | 最小无线消息代理加操作台告警闭环 | MQTT 消息代理加操作台告警闭环 |
+| 官网 `#highlights` 03、`#demo` 下载卡片与 API 卡片 | 绝不中英混排 / 安卓助老机器人安装包直链 / 数据接口、接口文档 | 普通文案不混排，技术专有名词保留原文 / Android 助老机器人 APK 直链 / 数据 API、API 文档 |
+| `/download/` 元数据与 SVG 步骤图 | 5.62 兆字节 / 安卓 8.0 及以上 | 5.62 MB / Android 8.0 及以上（含中英词典与 SVG 文本同步） |
+| `/download/` 演示入口链接 | 「家属端网页」`href="/"`（指向官网首页） | `href="/app/"`（指向真实业务应用） |
+
+其余页面（H5 7 页、机器人首页/健康/语音、IoT 面板）中文态普通文案本就不含生硬意译，经逐页复检无需改动；`/admin/` 为第三方 Erupt 技术后台、Android APK 内置原生界面不做应用内双语的边界保持不变。
+
+### 18.2 验收规则升级与截图同步
+
+- `deploy/verify-i18n.mjs` 与 `deploy/verify-site.mjs` 同步升级：新增 `PROPER_NOUNS` 白名单（仅放行精确技术名）与 `TRANSLATED_TECH` 意译黑名单；中文态对白名单以外的拉丁字母仍判违规，英文态仍零汉字；`TECH` 调试字段黑名单移除 `MQTT/Redis/MySQL` 并补充 `IOT:MQTT`、`IOT:HTTP` 原始来源字段，确保 debug 门控不回退。
+- 重跑 `bash deploy/sync-www.sh` 同步最新 16 张双语实拍至官网画廊，随后重新采集全部截图与证据：
+
+| 验收 | 时间（UTC） | 结果 | 证据 |
+| --- | --- | --- | --- |
+| `deploy/verify-i18n.mjs` | `08:19:07Z` | PASS（26 态、0 违规、debug 门控通过） | `docs/i18n-evidence.txt`、`docs/screenshots/i18n/`（27 张） |
+| `deploy/verify-site.mjs` | `08:21:39Z` | PASS（官网中英/桌面移动端/逐区块/放大/语言同步全部通过，违规 NONE） | `docs/site-evidence.txt`、`docs/screenshots/site/`（17 张，含 `05-requirements-zh.png`、`11-requirements-en.png`） |
+| `deploy/verify-site-links.mjs` | `08:21:21Z` | PASS（18 个按钮地址合规、6 个唯一公网入口 200） | `docs/site-links-evidence.txt` |

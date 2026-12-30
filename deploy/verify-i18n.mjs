@@ -28,7 +28,26 @@ const PAGES = [
   { id: '12-download', path: '/download/', mobile: true, ready: '立即下载安装包', readyEn: 'Download App' }
 ]
 
-const TECH = ['/api/', 'HTTP ', 'MQTT', 'Redis', 'MySQL', 'SHA256', 'requestKey', 'T-DEMO', 'com.eldercare', 'versionCode', 'Web Speech', 'intent=', 'engine=', 'debug 演示']
+// 补充十一：技术专有名词保留原文，只译普通文案；中文态仍禁止普通拉丁字母与技术名意译
+const PROPER_NOUNS = ['Spring Boot', 'MyBatis', 'MySQL', 'Redis', 'Android', 'uni-app', 'Hibernate', 'BaseMapper', 'Java', 'API', 'IoT', 'JPA', 'MQTT', 'APK', 'TTL', 'SETNX', 'XML', 'SQL', 'MB', 'H5']
+const TRANSLATED_TECH = ['爪哇', '启动框架', '持久层映射', '对象关系映射', '安卓', '兆字节', '无线消息代理', '一套跨端框架', '关系数据库与缓存']
+const TECH = ['/api/', 'HTTP ', 'SHA256', 'requestKey', 'T-DEMO', 'com.eldercare', 'versionCode', 'Web Speech', 'intent=', 'engine=', 'debug 演示', 'IOT:MQTT', 'IOT:HTTP']
+
+function auditText(text, lang) {
+  const violations = []
+  if (lang === 'zh') {
+    const translated = TRANSLATED_TECH.filter(k => text.includes(k))
+    if (translated.length) violations.push('技术名被意译: ' + translated.join(','))
+    let rest = String(text)
+    for (const noun of PROPER_NOUNS) rest = rest.split(noun).join('')
+    if (/[A-Za-z]/.test(rest)) violations.push('中文态普通文案含拉丁字母: ' + [...new Set(rest.match(/[A-Za-z]+/g))].join(','))
+  } else if (lang === 'en') {
+    if (/[\u4e00-\u9fff]/.test(text)) violations.push('英文态含汉字: ' + [...new Set(text.match(/[\u4e00-\u9fff]+/g))].join(','))
+  }
+  const hits = TECH.filter(k => text.includes(k))
+  if (hits.length) violations.push('技术字段: ' + hits.join(','))
+  return violations
+}
 
 const chrome = spawn(CHROME, [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
@@ -134,11 +153,7 @@ try {
       const { data } = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true })
       fs.writeFileSync(path.join(OUT, file), Buffer.from(data, 'base64'))
 
-      const violations = []
-      if (lang === 'zh' && /[A-Za-z]/.test(text)) violations.push('中文态含拉丁字母: ' + [...new Set(text.match(/[A-Za-z]+/g))].join(','))
-      if (lang === 'en' && /[\u4e00-\u9fff]/.test(text)) violations.push('英文态含汉字: ' + [...new Set(text.match(/[\u4e00-\u9fff]+/g))].join(','))
-      const techHits = TECH.filter(k => text.includes(k))
-      if (techHits.length) violations.push('技术字段: ' + techHits.join(','))
+      const violations = auditText(text, lang)
       if (violations.length) issues++
       lines.push(`- ${p.id} [${lang}] ready=${ready} violations=${violations.length ? violations.join(' | ') : 'NONE'} screenshot=${file}`)
       lines.push('  TEXT: ' + text.replace(/\s+/g, ' ').slice(0, 500))

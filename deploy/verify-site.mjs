@@ -11,7 +11,10 @@ const OUT = path.resolve('docs/screenshots/site')
 const REPORT = path.resolve('docs/site-evidence.txt')
 fs.mkdirSync(OUT, { recursive: true })
 const sleep = ms => new Promise(r => setTimeout(r, ms))
-const TECH = ['/api/', 'HTTP ', 'MQTT', 'Redis', 'MySQL', 'SHA256', 'requestKey', 'T-DEMO', 'com.eldercare', 'versionCode', 'Web Speech', 'intent=', 'engine=', 'debug 演示']
+// 补充十一：技术专有名词保留原文，只译普通文案；中文态仍禁止普通拉丁字母与技术名意译
+const PROPER_NOUNS = ['Spring Boot', 'MyBatis', 'MySQL', 'Redis', 'Android', 'uni-app', 'Hibernate', 'BaseMapper', 'Java', 'API', 'IoT', 'JPA', 'MQTT', 'APK', 'TTL', 'SETNX', 'XML', 'SQL', 'MB', 'H5']
+const TRANSLATED_TECH = ['爪哇', '启动框架', '持久层映射', '对象关系映射', '安卓', '兆字节', '无线消息代理', '一套跨端框架', '关系数据库与缓存']
+const TECH = ['/api/', 'HTTP ', 'SHA256', 'requestKey', 'T-DEMO', 'com.eldercare', 'versionCode', 'Web Speech', 'intent=', 'engine=', 'debug 演示', 'IOT:MQTT', 'IOT:HTTP']
 
 const chrome = spawn(CHROME, [
   '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',
@@ -83,8 +86,15 @@ try {
       };
     })()`)
     const violations = []
-    if (lang === 'zh' && /[A-Za-z]/.test(info.text)) violations.push('中文态含拉丁字母: ' + [...new Set(info.text.match(/[A-Za-z]+/g))].join(','))
-    if (lang === 'en' && /[\u4e00-\u9fff]/.test(info.text)) violations.push('英文态含汉字: ' + [...new Set(info.text.match(/[\u4e00-\u9fff]+/g))].join(','))
+    if (lang === 'zh') {
+      const translated = TRANSLATED_TECH.filter(k => info.text.includes(k))
+      if (translated.length) violations.push('技术名被意译: ' + translated.join(','))
+      let rest = String(info.text)
+      for (const noun of PROPER_NOUNS) rest = rest.split(noun).join('')
+      if (/[A-Za-z]/.test(rest)) violations.push('中文态普通文案含拉丁字母: ' + [...new Set(rest.match(/[A-Za-z]+/g))].join(','))
+    } else if (lang === 'en') {
+      if (/[\u4e00-\u9fff]/.test(info.text)) violations.push('英文态含汉字: ' + [...new Set(info.text.match(/[\u4e00-\u9fff]+/g))].join(','))
+    }
     const hits = TECH.filter(k => info.text.includes(k))
     if (hits.length) violations.push('技术字段: ' + hits.join(','))
     if (info.lang !== (lang === 'zh' ? 'zh-CN' : 'en')) violations.push('html.lang 不一致: ' + info.lang)
@@ -204,7 +214,11 @@ try {
         && document.getElementById('lightboxTitle').innerText.length > 0;
     })()`, 12000)
     const text = await evalJs(`document.body.innerText`)
-    const monoOk = lang === 'zh' ? !/[A-Za-z]/.test(text) : !/[\u4e00-\u9fff]/.test(text)
+    let rest = String(text)
+    if (lang === 'zh') {
+      for (const noun of PROPER_NOUNS) rest = rest.split(noun).join('')
+    }
+    const monoOk = lang === 'zh' ? !/[A-Za-z]/.test(rest) && !TRANSLATED_TECH.some(k => text.includes(k)) : !/[\u4e00-\u9fff]/.test(text)
     const btnOk = await evalJs(`document.querySelector('.lightbox-close')?.innerText.trim() === '${closeText}'`)
     const shotName = `1${lang === 'en' ? '6' : '7'}-lightbox-${lang}.png`
     lines.push(`- ${lang === 'zh' ? '中文态' : '英文态'}放大: ${opened ? 'OK' : 'FAIL'} · 单语=${monoOk ? 'OK' : 'FAIL'} · 关闭按钮「${closeText}」=${btnOk ? 'OK' : 'FAIL'} · 截图 docs/screenshots/site/${shotName}`)
