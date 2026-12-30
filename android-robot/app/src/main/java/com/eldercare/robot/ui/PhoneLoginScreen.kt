@@ -30,7 +30,7 @@ import com.eldercare.robot.ui.theme.ElderCareTokens
 
 /** 安伴终端：仅手机号登录，机构和长辈由后台预绑定带入；无机构选择与微信入口。 */
 @Composable
-fun PhoneLoginScreen() {
+fun PhoneLoginScreen(onBack: () -> Unit = {}) {
     val login = sharedLoginViewModel()
     val state by login.ui.collectAsStateWithLifecycle()
     val tokens = ElderCareTokens
@@ -38,7 +38,7 @@ fun PhoneLoginScreen() {
 
     Scaffold(
         containerColor = tokens.Bg,
-        topBar = { LoginTopBar("安伴 · 手机号登录") },
+        topBar = { LoginTopBar("安伴 · 手机号登录", onBack = onBack) },
     ) { padding ->
         Column(
             modifier = Modifier

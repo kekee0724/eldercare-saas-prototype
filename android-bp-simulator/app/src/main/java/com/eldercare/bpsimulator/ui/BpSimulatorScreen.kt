@@ -58,7 +58,11 @@ import com.eldercare.bpsimulator.logic.BpSimulatorLogic.MeasurementPhase
 import com.eldercare.bpsimulator.logic.BpSimulatorLogic.Metric
 
 @Composable
-fun BpSimulatorScreen(viewModel: BpViewModel, onCheckUpdate: () -> Unit = {}) {
+fun BpSimulatorScreen(
+    viewModel: BpViewModel,
+    onCheckUpdate: () -> Unit = {},
+    onLogout: () -> Unit = {},
+) {
     val state by viewModel.state.collectAsState()
     val level = if (state.metric == Metric.BLOOD_PRESSURE
         && state.systolic in BpSimulatorLogic.SYSTOLIC_RANGE
@@ -74,7 +78,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel, onCheckUpdate: () -> Unit = {}) {
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        BrandHeader(onCheckUpdate)
+        BrandHeader(onCheckUpdate, onLogout)
 
         Text("选择测量指标", fontSize = 15.sp, fontWeight = FontWeight.Bold, color = AnbanColors.Text)
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
@@ -458,7 +462,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel, onCheckUpdate: () -> Unit = {}) {
 }
 
 @Composable
-private fun BrandHeader(onCheckUpdate: () -> Unit) {
+private fun BrandHeader(onCheckUpdate: () -> Unit, onLogout: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
         Image(
             painter = painterResource(R.drawable.anban_brand_mark),
@@ -484,9 +488,16 @@ private fun BrandHeader(onCheckUpdate: () -> Unit) {
         OutlinedButton(
             onClick = onCheckUpdate,
             modifier = Modifier.height(34.dp),
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 10.dp, vertical = 0.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp),
         ) {
             Text("检查更新", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        }
+        OutlinedButton(
+            onClick = onLogout,
+            modifier = Modifier.height(34.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+        ) {
+            Text("退出", fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

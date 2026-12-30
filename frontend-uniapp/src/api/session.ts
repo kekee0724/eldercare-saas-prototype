@@ -63,6 +63,26 @@ export interface TenantUsers {
 
 const SESSION_KEY = 'eldercare_session'
 const USERS_KEY = 'eldercare_tenant_users'
+const PENDING_KEY = 'eldercare_pending_action'
+
+export type PendingAction = 'appointment' | 'orders' | 'health' | 'voice' | 'tasks' | 'call' | 'home' | null
+
+/** 未登录点击关键功能时记住目标，登录成功后直达，不丢上下文。 */
+export function setPendingAction(action: Exclude<PendingAction, null>) {
+  try { uni.setStorageSync(PENDING_KEY, action) } catch (e) {}
+}
+
+export function takePendingAction(): PendingAction {
+  try {
+    const raw = uni.getStorageSync(PENDING_KEY)
+    uni.removeStorageSync(PENDING_KEY)
+    return (raw || null) as PendingAction
+  } catch (e) { return null }
+}
+
+export function clearPendingAction() {
+  try { uni.removeStorageSync(PENDING_KEY) } catch (e) {}
+}
 
 export function getSession(): SessionState | null {
   try {
@@ -89,6 +109,7 @@ export function clearSession() {
   try {
     uni.removeStorageSync(SESSION_KEY)
     uni.removeStorageSync(USERS_KEY)
+    uni.removeStorageSync(PENDING_KEY)
     const info = uni.getStorageInfoSync()
     for (const key of (info.keys || [])) {
       if (key.startsWith('eldercare_cache_') || key.startsWith('eldercare_page_')) {

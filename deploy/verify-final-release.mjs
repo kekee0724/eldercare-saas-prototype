@@ -16,7 +16,7 @@ const { ok, lines } = checker
 const TMP = mkdtempSync(resolve(tmpdir(), 'eldercare-verify-'))
 const curlGet = (path, outName) => curlGetCore(path, outName, TMP)
 
-lines.push('四 App 整批交付（安伴 2.0.4 / 安伴健康 1.1.0 / 安伴服务 1.0.2 / 安伴管家 1.0.0）公网复测证据（脱敏，2026-12-31）')
+lines.push('四 App 整批交付（安伴 2.0.5 / 安伴健康 1.1.1 / 安伴服务 1.0.3 / 安伴管家 1.0.1）公网复测证据（脱敏，2026-12-31）')
 lines.push(`Base: ${BASE}`)
 lines.push('')
 
@@ -36,7 +36,7 @@ for (const p of [
 }
 
 const versionsJson = JSON.parse(readFileSync(resolve(REPO, 'backend/src/main/resources/app-versions.json'), 'utf8'))
-const EXPECTED_HISTORY_COUNT = { anban: 4, health: 2, service: 3, admin: 1 }
+const EXPECTED_HISTORY_COUNT = { anban: 5, health: 3, service: 3, admin: 2 }
 const latestMap = {}
 for (const appKey of Object.keys(CURRENT)) {
   const lr = await get(`/api/app-versions/${appKey}/latest?currentVersion=${CURRENT[appKey]}`)
@@ -66,10 +66,10 @@ lines.push('--- 2. 旧别名兼容、分段比较、未知与非法版本 ---')
 const alias = await get('/api/app-versions/anban-family/latest?currentVersion=1.0.1')
 const aliasJ = JSON.parse(alias.buf.toString('utf8'))
 ok(alias.status === 200 && aliasJ?.data?.appKey === 'service' && aliasJ?.data?.hasUpdate === true,
-  '旧别名 anban-family 映射到 service 且 1.0.1 → 1.0.2 有更新')
+  '旧别名 anban-family 映射到 service 且 1.0.1 → 1.0.3 有更新')
 const seg = await get('/api/app-versions/service/latest?currentVersion=1.9.0')
 const segJ = JSON.parse(seg.buf.toString('utf8'))
-ok(seg.status === 200 && segJ?.data?.hasUpdate === false, '分段数值比较：1.0.2 不误判为高于 1.9.0')
+ok(seg.status === 200 && segJ?.data?.hasUpdate === false, '分段数值比较：1.0.3 不误判为高于 1.9.0')
 const unknown = await get('/api/app-versions/unknown-app/latest')
 ok(unknown.status === 404, '未知 appKey → 404')
 const badVer = await get('/api/app-versions/anban/latest?currentVersion=abc')
@@ -95,7 +95,7 @@ lines.push('--- 4. 下载页四卡、双语、旧名清零（仅历史曾用名�
 for (const needle of [
   'data-app="anban"', 'data-app="health"', 'data-app="service"', 'data-app="admin"',
   '安伴健康', '安伴服务', 'Anban Service', '安伴管家', 'Anban Manager',
-  '1.0.2', '2.0.4', '1.1.0',
+  '1.0.3', '2.0.5', '1.1.1', '1.0.1',
   '/download/anban-health-icon.png', '/download/anban-service-icon.png', '/download/anban-guanjia-icon.png',
   '/api/app-versions/', 'data-history="anban"', 'data-history="health"', 'data-history="service"', 'data-history="admin"'
 ]) {

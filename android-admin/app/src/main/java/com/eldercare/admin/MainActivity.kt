@@ -30,7 +30,8 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 /**
- * 安伴管家 Android 壳：加载公网管理后台 https://eldercare.0520888.xyz/admin/。
+ * 安伴管家 Android 壳：先浏览公开官网，点击「后台管理」提示登录并直达 /admin/。
+ * - 启动进入公开浏览主页，未登录不展示个人数据；
  * - 仅 eldercare 域内导航，外链交系统浏览器；
  * - JS / DOM / Cookie 持久化，文件上传与下载处理；
  * - 进度条、启动页、人话失败页与「重新加载」；
@@ -42,6 +43,9 @@ class MainActivity : ComponentActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var splashView: View
     private lateinit var errorView: View
+    private lateinit var browseBar: View
+    private lateinit var btnBrowse: Button
+    private lateinit var btnAdmin: Button
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private val http = OkHttpClient.Builder()
         .connectTimeout(8, TimeUnit.SECONDS).readTimeout(8, TimeUnit.SECONDS).build()
@@ -61,6 +65,14 @@ class MainActivity : ComponentActivity() {
         progressBar = findViewById(R.id.progressBar)
         splashView = findViewById(R.id.splashView)
         errorView = findViewById(R.id.errorView)
+        browseBar = findViewById(R.id.browseBar)
+        btnBrowse = findViewById(R.id.btnBrowse)
+        btnAdmin = findViewById(R.id.btnAdmin)
+        btnBrowse.setOnClickListener {
+            errorView.visibility = View.GONE
+            webView.loadUrl(BASE_URL)
+        }
+        btnAdmin.setOnClickListener { requestAdminLogin() }
         findViewById<Button>(R.id.retryButton).setOnClickListener {
             errorView.visibility = View.GONE
             splashView.visibility = View.VISIBLE
@@ -99,6 +111,10 @@ class MainActivity : ComponentActivity() {
                 splashView.visibility = View.GONE
                 progressBar.visibility = View.GONE
                 CookieManager.getInstance().flush()
+                val inAdmin = url.orEmpty().contains("/admin/")
+                browseBar.visibility = View.VISIBLE
+                btnAdmin.text = if (inAdmin) "后台管理 · 已进入" else "后台管理 · 需登录"
+                btnBrowse.text = if (inAdmin) "返回公开浏览" else "公开浏览"
             }
 
             override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
@@ -142,6 +158,24 @@ class MainActivity : ComponentActivity() {
 
         webView.loadUrl(BASE_URL)
         checkUpdateOnStartup()
+    }
+
+    /** 关键功能「后台管理」点击时先提示登录，确认后直达管理后台登录页，不丢当前上下文。 */
+    private fun requestAdminLogin() {
+        val current = webView.url.orEmpty()
+        if (current.contains("/admin/")) {
+            webView.loadUrl(ADMIN_URL)
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("登录后进入后台管理")
+            .setMessage("未登录时仅展示公开介绍与服务内容。登录完成后将直达管理后台，当前浏览位置不会丢失。")
+            .setPositiveButton("去登录") { _, _ ->
+                errorView.visibility = View.GONE
+                webView.loadUrl(ADMIN_URL)
+            }
+            .setNegativeButton("继续浏览", null)
+            .show()
     }
 
     private fun showError() {
@@ -291,6 +325,7 @@ class MainActivity : ComponentActivity() {
     companion object {
         private const val HOST = "eldercare.0520888.xyz"
         private const val ORIGIN = "https://$HOST"
-        private const val BASE_URL = "$ORIGIN/admin/"
+        private const val BASE_URL = "$ORIGIN/"
+        private const val ADMIN_URL = "$ORIGIN/admin/"
     }
 }

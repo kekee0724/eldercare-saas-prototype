@@ -344,3 +344,28 @@
    - 新增 `deploy/verify-multi-tenant-binding.mjs` → `docs/multi-tenant-binding-evidence-20261231.txt` **32 PASS / 0 FAIL**，覆盖公网真接口登录、切换前后 `138/86` → `122/76` 与语音/通话隔离、切回恢复、跨机构下单与 403/404 越权；验收订单保留在 `T-DEMO-002` 供回查，主链路 `T-DEMO-001` 血压基线不变。
    - 门禁：`deploy/verify-copy-clean.py`、`deploy/verify-icon-clean.py`、`deploy/verify-bp-screenshots.mjs`、`deploy/verify-final-release.mjs`、`deploy/verify-site-links.mjs` 均通过；H5 构建成功、安伴 Kotlin `compileDebugKotlin` 通过。
 5. **边界**：四 App 已发布 APK 字节未改，安伴原生多机构登录列表与首页切换待下次发版生效，H5 与官网已生效；`verify-site.mjs` 为历史严格脚本，对站点演进项存在既有不兼容，未作为本轮门禁；计费继续 Hy4.1 flash new 0.03x、未切更高、未绑卡；未读取 Cookie、钥匙串、密码管理器或凭证存储，未打印 key/token/验证码；2 个未跟踪 `.miora` 未动。
+
+## 22. 追加：四 App 与 H5 先浏览后登录（2026-12-31）
+
+1. **模式与统一契约**：四个 App 与 H5 参考 iPark H5 模式，启动进入可浏览公开主页（官网式介绍、服务内容、健康科普、下载说明）；未登录不请求、不展示任何个人数据；点击关键功能（下单/健康记录/语音查数据/亲情通话/上报/后台管理）弹出统一登录提示；登录后按 `pendingAction` 直达原功能，不丢上下文；登录过期自动恢复口径不变（401 → refresh 轮换 → 失效重登）。
+2. **各工程改动**：
+   - 安伴 `android-robot` `2.0.5`（code 7）：新增 `ui/BrowseScreen.kt`；`ui/AppNavigation.kt` 起点改 `browse` 并管理 `pendingAction` 与 `autoOpenCall`；`ui/PhoneLoginScreen.kt` 增加返回浏览；`ui/HomeScreen.kt` 支持登录后自动展开亲情通话列表；`AuthInterceptor.kt` 自动恢复链路未改。
+   - 安伴健康 `android-bp-simulator` `1.1.1`（code 3）：新增 `ui/BpBrowseScreen.kt`（公开浏览 + 登录提示 + 真实手机号验证码登录页）；`data/BpApi.kt` 补 `phone-binding / sms-code / elder-login / refresh`；`data/BpRepository.kt` 由静默 `demo-login` 改为真实手机号登录、内存会话与 401 refresh 轮换；`ui/BpViewModel.kt` 增加登录态与待执行目标，未登录不拉目录；`MainActivity.kt` 管理 `browse / login / work` 阶段；`ui/BpSimulatorScreen.kt` 增加退出入口。
+   - 安伴服务 `frontend-uniapp` `1.0.3`（code 4，含 H5）：`pages.json` 首页改为 `pages/index/index`；新增 `components/BrowseHome.vue`、`api/session.ts` 的 `setPendingAction / takePendingAction`、`i18n/index.ts` 的 `browse` 中英词条；`pages/index/index.vue` 未登录展示公开浏览并弹登录提示；`pages/tenant/phone.vue` 登录后按目标直达；`components/IdentityBar.vue` 退出回公开主页；`api/request.ts` 401 刷新失败保留回首页上下文。
+   - 安伴管家 `android-admin` `1.0.1`（code 2）：`activity_main.xml` 增加底部「公开浏览 / 后台管理 · 需登录」按钮栏；`MainActivity.kt` 启动加载公开官网 `$ORIGIN/`，点击后台管理弹登录提示后直达 `/admin/`（Erupt 自带登录）；域内导航与不硬编码凭据口径不变。
+3. **版本、SHA 与下载页同步**：
+   | 应用 | 版本 | 大小 | SHA-256 |
+   | --- | --- | --- | --- |
+   | 安伴 | `2.0.5` (code 7) | 18,804,258 字节 | `69dc5b944f6811a58001a0d5877ea820f7e10e246702e78588da8bb5248d6b37` |
+   | 安伴健康 | `1.1.1` (code 3) | 17,332,896 字节 | `ef22586478db90f13422b4eebad471bd2fc95d7ee2f52e123b214793694dfd32` |
+   | 安伴服务 | `1.0.3` (code 4) | 1,164,957 字节 | `05255fefdbb72309a0e0f7bc31029e39e7c0eeb19edfe916a6d735ee6dae8f04` |
+   | 安伴管家 | `1.0.1` (code 2) | 2,834,443 字节 | `f30ad5ac08da55ad5bc78ce784d32670e3ae9652c9f691dc2a90cd62e87d363a` |
+   `backend/src/main/resources/app-versions.json`、`deploy/download/index.html`、`deploy/sync-www.sh`、`deploy/nginx.conf`、`scripts/node/lib/check-core.mjs` 与 `deploy/verify-final-release.mjs` 同步版本清单与 SHA；Nginx 重载、后端重启后公网健康 `UP`。
+4. **测试与公网验收**：
+   - 后端 `mvn -B package` **43/43 PASS**；三个原生工程 `compileDebugKotlin` 与 `assembleDebug` 全绿，四 APK 构建成功；H5 `npm run build:h5` 通过。
+   - 新增 `deploy/verify-browse-login.mjs` → `docs/browse-login-evidence-20261231.txt`：公开只读接口与页面 200、未登录关键功能 6 项 401、登录后健康/家属/语音直达且主链路 `138/86` 未污染、四 App 版本与下载页/APK SHA 一致、H5 产物含先浏览与登录提示文案且入口 HTML 不露个人数据；**36 PASS / 0 FAIL**。
+   - 全量门禁：`deploy/verify-final-release.mjs` → `docs/final-release-public-evidence.txt` **223 PASS / 0 FAIL**；`deploy/verify-copy-clean.py` **72 PASS / 0 FAIL**；`deploy/verify-icon-clean.py` **82 PASS / 0 FAIL**；`deploy/verify-bp-screenshots.mjs` **52 PASS / 0 FAIL**。
+   - `SaasSchemaMigration.seedAppVersions()` 除幂等写入 `app-versions.json` 外，清理数据库 `app_version` 中不在清单中的失效历史行，修复发布总闸因残留 `service 1.0.2` 行失败的问题；后端重新打包并重启后公网健康 `UP`。
+5. **截图与验收数字**：`deploy/capture-browse-login-20261231.mjs` → `docs/screenshots/browse-login-20261231/` 20 张中英渲染示意（四 App + H5 × 未登录主页与登录提示，标注「渲染示意 · 非真机实拍 · 数据走公网真接口」，Gemini 定版横排屋檐图标）+ 1 张公网 H5 未登录主页实拍 `21-h5-public-home-live.png`（含启动版本更新弹窗，如实保留）；`deploy/verify-browse-login.mjs` → `docs/browse-login-evidence-20261231.txt` **36 PASS / 0 FAIL**。
+6. **历史包处置（诚实说明）**：`deploy/build-uniapp-apk.sh` 原硬编码输出名为 `anban-service-1.0.2.apk`，本轮构建将其覆盖为 `1.0.3` 字节，原 `1.0.2` 字节（`997b53cb...`）未能保留。已修正脚本输出名为 `anban-service-1.0.3.apk`，并从 `app-versions.json`、下载页历史、Nginx 直链与 `APK_FILES` 移除 `1.0.2` 条目，避免提供 SHA 与字节不符的历史包；不再展示不可校验的历史条目。
+7. **边界**：计费继续 Hy4.1 flash new 0.03x，未切更高、未绑卡；未读取 Cookie、钥匙串、密码管理器或凭证存储，未打印 key/token/验证码；本机无 `adb`/模拟器，真机安装、登录后直达与过期恢复待小乐实测；2 个未跟踪 `.miora` 未动。

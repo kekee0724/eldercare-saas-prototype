@@ -3,6 +3,7 @@ package com.eldercare.bpsimulator.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.eldercare.bpsimulator.data.BpRepository
+import com.eldercare.bpsimulator.data.BoundTenantDto
 import com.eldercare.bpsimulator.data.IotReadingRequest
 import com.eldercare.bpsimulator.data.IotReadingResult
 import com.eldercare.bpsimulator.data.ReadbackResult
@@ -56,6 +57,18 @@ data class BpUiState(
             metric, systolic, diastolic, heartRate, glucose, spo2, temperature, glucoseContext)
 }
 
+data class BpLoginUiState(
+    val phone: String = "13800000001",
+    val bound: Boolean = false,
+    val elderName: String? = null,
+    val tenants: List<BoundTenantDto> = emptyList(),
+    val selectedTenantId: String? = null,
+    val smsSent: Boolean = false,
+    val demoCodeHint: String? = null,
+    val loading: Boolean = false,
+    val error: String? = null,
+)
+
 class BpViewModel(
     private val repository: BpRepository,
     private val speak: (String) -> Unit,
@@ -64,11 +77,104 @@ class BpViewModel(
     private val _state = MutableStateFlow(BpUiState())
     val state: StateFlow<BpUiState> = _state.asStateFlow()
 
+    private val _authenticated = MutableStateFlow(repository.hasSession())
+    val authenticated: StateFlow<Boolean> = _authenticated.asStateFlow()
+
+    private val _login = MutableStateFlow(BpLoginUiState())
+    val login: StateFlow<BpLoginUiState> = _login.asStateFlow()
+
     private var measureJob: Job? = null
     private var autoReportJob: Job? = null
 
     init {
-        refreshCatalog()
+        if (repository.hasSession()) refreshCatalog()
+    }
+
+    fun setLoginPhone(value: String) {
+        val digits = value.filter { it.isDigit() }.take(11)
+        _login.value = BpLoginUiState(phone = digits)
+        if (digits.length == 11) checkBinding(digits)
+    }
+
+    fun selectLoginTenant(tenantId: String) {
+        _login.update { it.copy(selectedTenantId = tenantId, smsSent = false, demoCodeHint = null, error = null) }
+    }
+
+    private fun checkBinding(phone: String) {
+        viewModelScope.launch {
+            _login.update { it.copy(loading = true, error = null) }
+            try {
+                val data = repository.binding(phone)
+                val tenants = data.tenants.orEmpty()
+                _login.update {
+                    it.copy(
+                        loading = false,
+                        bound = data.bound,
+                        elderName = data.elderName,
+                        tenants = tenants,
+                        selectedTenantId = tenants.firstOrNull()?.tenantId ?: data.tenantId,
+                        error = if (data.bound) null else (data.message ?: "这个手机号还没有绑定长辈，请联系社区工作人员登记后再登录"),
+                    )
+                }
+            } catch (ex: Exception) {
+                _login.update { it.copy(loading = false, error = BpSimulatorLogic.friendlyError(ex)) }
+            }
+        }
+    }
+
+    fun sendLoginCode() {
+        val current = _login.value
+        val tenantId = current.selectedTenantId ?: current.tenants.firstOrNull()?.tenantId
+        if (!current.bound || tenantId.isNullOrBlank()) return
+        viewModelScope.launch {
+            _login.update { it.copy(loading = true, error = null) }
+            try {
+                val data = repository.sendCode(tenantId, current.phone)
+                _login.update { it.copy(loading = false, smsSent = true, demoCodeHint = data.demoCode) }
+            } catch (ex: Exception) {
+                _login.update { it.copy(loading = false, error = BpSimulatorLogic.friendlyError(ex)) }
+            }
+        }
+    }
+
+    fun submitLogin(code: String, onResult: (Boolean) -> Unit) {
+        val current = _login.value
+        val tenantId = current.selectedTenantId ?: current.tenants.firstOrNull()?.tenantId
+        if (!current.bound || tenantId.isNullOrBlank()) {
+            _login.update { it.copy(error = "请先选择已绑定机构") }
+            onResult(false)
+            return
+        }
+        viewModelScope.launch {
+            val ok = try {
+                _login.update { it.copy(loading = true, error = null) }
+                repository.login(tenantId, current.phone, code)
+                _login.update { it.copy(loading = false) }
+                _authenticated.value = true
+                refreshCatalog()
+                true
+            } catch (ex: Exception) {
+                _login.update { it.copy(loading = false, error = BpSimulatorLogic.friendlyError(ex)) }
+                false
+            }
+            onResult(ok)
+        }
+    }
+
+    fun logout() {
+        viewModelScope.launch {
+            measureJob?.cancel()
+            autoReportJob?.cancel()
+            repository.logout()
+            _authenticated.value = false
+            _state.update {
+                BpUiState(
+                    statusMessage = "已退出登录，可继续浏览公开内容",
+                    voiceEnabled = it.voiceEnabled,
+                )
+            }
+            _login.value = BpLoginUiState()
+        }
     }
 
     fun refreshCatalog() {
@@ -350,7 +456,14 @@ class BpViewModel(
                         statusMessage = "填写的数值已保留，可稍后重试上报",
                     )
                 }
+                handleAuthExpiry(ex)
             }
+        }
+    }
+
+    private fun handleAuthExpiry(ex: Exception) {
+        if (ex.message?.contains("登录已过期") == true) {
+            _authenticated.value = false
         }
     }
 
@@ -378,6 +491,7 @@ class BpViewModel(
                 _state.update {
                     it.copy(busy = false, error = BpSimulatorLogic.friendlyError(ex))
                 }
+                handleAuthExpiry(ex)
             }
         }
     }

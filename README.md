@@ -668,3 +668,21 @@ docker compose up -d --build
 - **界面同步**：安伴登录页显示已绑定机构列表并可选初始机构，首页身份卡增加切换入口（切换后刷新身份、健康与亲情通话）；H5 下单页增加下单机构选择，订单落目标机构并按机构隔离展示；官网中英同步能力与入口说明。
 - **证据与验收**：后端新增 `MultiTenantBindingTest`，`mvn -B package` **43/43 PASS**；公网 `node deploy/verify-multi-tenant-binding.mjs` → `docs/multi-tenant-binding-evidence-20261231.txt` **32 PASS / 0 FAIL**；渲染示意截图 `docs/screenshots/multi-tenant-20261231/` 6 张（中英各 3 张，非真机实拍，数据走公网真接口）；官网与双语截图按新文案重截同步，`verify-copy-clean.py`、`verify-icon-clean.py`、`verify-bp-screenshots.mjs`、`verify-final-release.mjs` 均通过。详见 `REPORT-batch-20261231.md` 第 21 节。
 - **边界**：四 App 已发布 APK 字节未改，安伴原生多机构界面改动待下次发版生效；`verify-site.mjs` 为历史严格脚本，对站点后续演进项存在既有不兼容，未作为本轮门禁。
+
+### 22. 四 App 与 H5 先浏览后登录（2026-12-31）
+
+- **统一交互契约**：参考 iPark H5 模式，四个 App 与 H5 打开均先进公开浏览主页（官网式介绍、服务内容、健康科普、下载说明），未登录不请求、不展示任何个人数据；点击关键功能（下单/健康记录/语音查数据/亲情通话/上报/后台管理）弹出统一登录提示，登录后按待执行目标直达原功能，不丢上下文；登录过期自动恢复口径不变（401 → refresh 轮换 → 失效重登）。
+- **安伴 `2.0.5`**：新增 `BrowseScreen.kt` 公开主页与登录提示弹窗；`AppNavigation` 起点改 `browse` 并记录 `pendingAction`，登录成功后直达健康记录、AI 语音或亲情通话；`PhoneLoginScreen` 增加返回浏览，`HomeScreen` 支持亲情通话列表自动展开。
+- **安伴健康 `1.1.1`**：新增 `BpBrowseScreen.kt` 与真实手机号验证码登录页 `BpPhoneLoginScreen`；`BpRepository` 由静默 `demo-login` 改为真实登录 + 内存会话 + 401 refresh 轮换，未登录不拉目录、不展示个人数据；登录成功后直达测量上报、AI 语音查血压或定时自动上报。
+- **安伴服务 `1.0.3`（含 H5）**：`pages.json` 首页改为 `pages/index/index`，新增 `BrowseHome.vue` 与 `browse` 中英词条；`session.ts` 增加 `pendingAction` 存取，`phone.vue` 登录成功后按目标直达对应页面或首页语音查询；`IdentityBar` 退出登录回公开主页；401 刷新失败保留回首页上下文。
+- **安伴管家 `1.0.1`**：启动加载公开官网，底部「后台管理 · 需登录」点击弹登录提示，确认后直达 `/admin/`（Erupt 自带登录），未登录不展示后台数据。
+- **本轮版本与 SHA**：
+  | 应用 | 版本 | 大小 | SHA-256 |
+  | --- | --- | --- | --- |
+  | 安伴 | `2.0.5` (code 7) | 18,804,258 字节 | `69dc5b944f6811a58001a0d5877ea820f7e10e246702e78588da8bb5248d6b37` |
+  | 安伴健康 | `1.1.1` (code 3) | 17,332,896 字节 | `ef22586478db90f13422b4eebad471bd2fc95d7ee2f52e123b214793694dfd32` |
+  | 安伴服务 | `1.0.3` (code 4) | 1,164,957 字节 | `05255fefdbb72309a0e0f7bc31029e39e7c0eeb19edfe916a6d735ee6dae8f04` |
+  | 安伴管家 | `1.0.1` (code 2) | 2,834,443 字节 | `f30ad5ac08da55ad5bc78ce784d32670e3ae9652c9f691dc2a90cd62e87d363a` |
+- **截图与证据**：`docs/screenshots/browse-login-20261231/` 20 张中英渲染示意（四 App + H5 × 未登录主页/登录提示，标注「渲染示意 · 非真机实拍 · 数据走公网真接口」，Gemini 定版图标）+ 1 张公网 H5 未登录主页实拍（含启动版本更新弹窗）；`deploy/verify-browse-login.mjs` → `docs/browse-login-evidence-20261231.txt` **36 PASS / 0 FAIL**。
+- **历史包处置（诚实说明）**：本轮修复 `deploy/build-uniapp-apk.sh` 输出文件名，避免再次覆盖历史版本包；此前构建脚本曾将 `1.0.3` 产物写入 `anban-service-1.0.2.apk`，原 `1.0.2` 字节（`997b53cb...`）未能保留，已从版本清单、下载页与 Nginx 直链移除该历史条目，统一由 `1.0.3` 提供，不再展示哈希不符的历史包。详见 `REPORT-batch-20261231.md` 第 22 节。
+- **门禁汇总**：`deploy/verify-final-release.mjs` → `docs/final-release-public-evidence.txt` **223 PASS / 0 FAIL**；`deploy/verify-copy-clean.py` **72 PASS / 0 FAIL**；`deploy/verify-icon-clean.py` **82 PASS / 0 FAIL**；`deploy/verify-bp-screenshots.mjs` **52 PASS / 0 FAIL**。`SaasSchemaMigration.seedAppVersions()` 同步清理 `app_version` 中不在 `app-versions.json` 的失效历史行，避免数据库残留导致发布总闸失败。

@@ -1,5 +1,5 @@
 import { rawRequest, ApiError, API_BASE } from './http'
-import { getSession, saveSession, clearSession } from './session'
+import { getSession, saveSession, clearSession, setPendingAction } from './session'
 
 export { ApiError, API_BASE }
 
@@ -8,6 +8,7 @@ export async function request<T>(path: string, method: 'GET' | 'POST' | 'PUT' | 
                                  data?: unknown): Promise<T> {
   const auth = getSession()
   if (!auth?.accessToken) {
+    setPendingAction('home')
     uni.reLaunch({ url: '/pages/tenant/type' })
     throw new ApiError(401, '请先选择机构并登录')
   }
@@ -26,10 +27,12 @@ export async function request<T>(path: string, method: 'GET' | 'POST' | 'PUT' | 
         res = await rawRequest<T>(path, method, data, refreshed.body.data.accessToken)
       } else {
         clearSession()
+        setPendingAction('home')
         uni.reLaunch({ url: '/pages/tenant/type' })
       }
     } catch (e) {
       clearSession()
+      setPendingAction('home')
       uni.reLaunch({ url: '/pages/tenant/type' })
     }
   }

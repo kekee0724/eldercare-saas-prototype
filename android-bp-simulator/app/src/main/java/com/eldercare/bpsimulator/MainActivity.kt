@@ -7,10 +7,18 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.eldercare.bpsimulator.data.BpRepository
 import com.eldercare.bpsimulator.ui.AnbanBpTheme
+import com.eldercare.bpsimulator.ui.BpBrowseScreen
+import com.eldercare.bpsimulator.ui.BpPhoneLoginScreen
 import com.eldercare.bpsimulator.ui.BpSimulatorScreen
 import com.eldercare.bpsimulator.ui.BpViewModel
 import java.util.Locale
@@ -39,8 +47,40 @@ class MainActivity : ComponentActivity() {
         }
         val viewModel = ViewModelProvider(this, factory)[BpViewModel::class.java]
         setContent {
+            val authenticated by viewModel.authenticated.collectAsState()
+            var stage by remember { mutableStateOf(if (authenticated) "work" else "browse") }
+            var pendingAction by remember { mutableStateOf<String?>(null) }
+            LaunchedEffect(authenticated) {
+                if (!authenticated) {
+                    stage = "browse"
+                    pendingAction = null
+                }
+            }
             AnbanBpTheme {
-                BpSimulatorScreen(viewModel, onCheckUpdate = { checkUpdate(manual = true) })
+                when (stage) {
+                    "browse" -> BpBrowseScreen(
+                        onRequestLogin = { action ->
+                            pendingAction = action
+                            stage = "login"
+                        },
+                        onCheckUpdate = { checkUpdate(manual = true) },
+                    )
+                    "login" -> BpPhoneLoginScreen(
+                        viewModel = viewModel,
+                        onBack = { stage = "browse" },
+                        onSuccess = { action ->
+                            if (action == "voice") viewModel.queryVoice()
+                            pendingAction = null
+                            stage = "work"
+                        },
+                        pendingAction = pendingAction,
+                    )
+                    else -> BpSimulatorScreen(
+                        viewModel = viewModel,
+                        onCheckUpdate = { checkUpdate(manual = true) },
+                        onLogout = { viewModel.logout() },
+                    )
+                }
             }
         }
         if (updateManager.shouldPromptOnStartup()) {

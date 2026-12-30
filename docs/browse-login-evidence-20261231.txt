@@ -1,0 +1,54 @@
+# 先浏览后登录公网真接口验收
+
+--- 1. 未登录公开浏览接口可用 ---
+
+[PASS] 公开接口 /api/public/tenant-types | HTTP 200
+[PASS] 公开接口 /api/public/tenants | HTTP 200
+[PASS] 公开接口 /api/app-versions/anban/latest | HTTP 200
+[PASS] 公开接口 /api/app-versions/health/latest | HTTP 200
+[PASS] 公开接口 /api/app-versions/service/latest | HTTP 200
+[PASS] 公开接口 /api/app-versions/admin/latest | HTTP 200
+[PASS] 公开接口 /api/system/ping | HTTP 200
+[PASS] 公开页面 /app/ | HTTP 200
+[PASS] 公开页面 /download/ | HTTP 200
+[PASS] 公开页面 / | HTTP 200
+
+--- 2. 未登录关键功能接口拒绝（不露个人数据） ---
+
+[PASS] 未登录拒绝 GET /api/health/elder/1/latest-blood-pressure | HTTP 401
+[PASS] 未登录拒绝 GET /api/orders | HTTP 401
+[PASS] 未登录拒绝 GET /api/family/contacts?elderUserId=1 | HTTP 401
+[PASS] 未登录拒绝 POST /api/voice/query | HTTP 401
+[PASS] 未登录拒绝 POST /api/iot/readings | HTTP 401
+[PASS] 未登录拒绝 GET /api/appointments | HTTP 401
+
+--- 3. 登录后直达原功能与数据归属 ---
+
+[PASS] 公开绑定查询返回已绑定机构 | 机构数=2
+[PASS] 真实发码接口返回演示验证码
+[PASS] 手机号登录成功并签发租户令牌
+[PASS] 登录后直达健康记录（主链路 138/86 未污染） | 138/86
+[PASS] 登录后直达亲情通话家属列表 | 3 位
+[PASS] 登录后直达语音查数据
+
+--- 4. 四 App 版本清单与下载页同步 ---
+
+[PASS] anban 最新版本接口 | -
+[PASS] anban 下载页版本与 SHA 一致
+[PASS] anban 安装包可下载 | HTTP 200
+[PASS] health 最新版本接口 | -
+[PASS] health 下载页版本与 SHA 一致
+[PASS] health 安装包可下载 | HTTP 200
+[PASS] service 最新版本接口 | -
+[PASS] service 下载页版本与 SHA 一致
+[PASS] service 安装包可下载 | HTTP 200
+[PASS] admin 最新版本接口 | -
+[PASS] admin 下载页版本与 SHA 一致
+[PASS] admin 安装包可下载 | HTTP 200
+
+--- 5. H5 公开浏览产物核查 ---
+
+[PASS] H5 构建产物包含先浏览与登录提示文案
+[PASS] H5 未登录入口 HTML 不露个人数据
+
+汇总: PASS（36 PASS / 0 FAIL）

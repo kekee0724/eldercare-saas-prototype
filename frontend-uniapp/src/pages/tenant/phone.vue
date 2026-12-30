@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
-import { publicTenants, sendSmsCode, phoneLogin, demoQuickLogin, TenantDirectoryItem } from '../../api/session'
+import { publicTenants, sendSmsCode, phoneLogin, demoQuickLogin, takePendingAction, TenantDirectoryItem } from '../../api/session'
 import { elderMode } from '../../api/elder-mode'
 import { locale, setNavTitle } from '../../i18n'
 import LangToggle from '../../components/LangToggle.vue'
@@ -51,13 +51,27 @@ async function getCode() {
   }
 }
 
+function afterLogin() {
+  const pending = takePendingAction()
+  const routes: Record<string, string> = {
+    appointment: '/pages/family/appointment',
+    orders: '/pages/family/orders',
+    health: '/pages/family/health',
+    voice: '/pages/index/index?voice=1',
+    tasks: '/pages/caregiver/tasks',
+    call: '/pages/index/index?call=1',
+    home: '/pages/index/index'
+  }
+  uni.reLaunch({ url: routes[pending || 'home'] || '/pages/index/index' })
+}
+
 async function login() {
   if (submitting.value || !tenant.value) return
   submitting.value = true
   error.value = ''
   try {
     await phoneLogin(tenant.value.tenantId, phone.value.trim(), code.value.trim())
-    uni.reLaunch({ url: '/pages/index/index' })
+    afterLogin()
   } catch (e: any) {
     error.value = e?.message || (locale.value === 'zh' ? '登录失败，请核对验证码' : 'Sign-in failed')
   } finally {
@@ -71,7 +85,7 @@ async function quickLogin() {
   error.value = ''
   try {
     await demoQuickLogin()
-    uni.reLaunch({ url: '/pages/index/index' })
+    afterLogin()
   } catch (e: any) {
     error.value = locale.value === 'zh' ? '演示快捷登录失败，请重试' : 'Demo sign-in failed'
   } finally {

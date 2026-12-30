@@ -17,7 +17,7 @@ function switchTenant() {
     success: (res) => {
       if (res.confirm) {
         clearSession()
-        uni.reLaunch({ url: '/pages/tenant/type' })
+        uni.reLaunch({ url: '/pages/index/index' })
       }
     }
   })

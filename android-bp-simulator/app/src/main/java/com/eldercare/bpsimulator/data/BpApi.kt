@@ -23,8 +23,38 @@ data class ApiEnvelope<T>(
 
 data class DemoLoginData(
     val accessToken: String? = null,
+    val refreshToken: String? = null,
     val tenantId: String? = null,
+    val tenantName: String? = null,
+    val role: String? = null,
+    val elderUserId: Long? = null,
+    val elderName: String? = null,
+    val identity: String? = null,
 )
+
+data class BoundTenantDto(
+    val tenantId: String? = null,
+    val tenantName: String? = null,
+    val tenantTypeName: String? = null,
+    val communityLabel: String? = null,
+    val lastUsed: Boolean = false,
+    val elderUserId: Long? = null,
+    val elderName: String? = null,
+)
+
+data class PhoneBindingDto(
+    val bound: Boolean = false,
+    val tenantId: String? = null,
+    val tenantName: String? = null,
+    val elderName: String? = null,
+    val tenants: List<BoundTenantDto>? = null,
+    val message: String? = null,
+)
+
+data class SmsCodeRequestDto(val tenantId: String, val phone: String)
+data class SmsCodeData(val demoCode: String? = null, val demoHint: String? = null, val productionBoundary: String? = null)
+data class ElderLoginRequestDto(val tenantId: String, val phone: String, val code: String)
+data class RefreshRequestDto(val refreshToken: String)
 
 data class UserDto(
     val id: Long? = null,
@@ -160,6 +190,18 @@ data class VoiceQueryData(
 interface BpApiService {
     @POST("api/auth/demo-login")
     suspend fun demoLogin(): ApiEnvelope<DemoLoginData>
+
+    @GET("api/public/phone-binding")
+    suspend fun phoneBinding(@Query("phone") phone: String): ApiEnvelope<PhoneBindingDto>
+
+    @POST("api/auth/sms-code")
+    suspend fun smsCode(@Body request: SmsCodeRequestDto): ApiEnvelope<SmsCodeData>
+
+    @POST("api/auth/elder-login")
+    suspend fun elderLogin(@Body request: ElderLoginRequestDto): ApiEnvelope<DemoLoginData>
+
+    @POST("api/auth/refresh")
+    suspend fun refresh(@Body request: RefreshRequestDto): ApiEnvelope<DemoLoginData>
 
     @GET("api/users")
     suspend fun users(

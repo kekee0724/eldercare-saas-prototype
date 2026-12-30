@@ -14,7 +14,7 @@
 --- 2. 其余页面与卡片重复声明清零 ---
 
 [PASS] deploy/download/index.html 重复声明清零 | zh=0 en=0
-[PASS] deploy/download/index.html 中英属性对应 | 100 组
+[PASS] deploy/download/index.html 中英属性对应 | 105 组
 [PASS] robot-simulator/index.html 重复声明清零 | zh=0 en=0
 [PASS] robot-simulator/index.html 中英属性对应 | 26 组
 [PASS] iot-simulator/panel.html 重复声明清零 | zh=0 en=0
@@ -48,7 +48,7 @@
 [PASS] 公网 / 中英属性对应 | 234 组
 [PASS] 公网 /download/ 统一说明数量 | zh=0 en=0（预期 0）
 [PASS] 公网 /download/ 虚构字样为 0
-[PASS] 公网 /download/ 中英属性对应 | 100 组
+[PASS] 公网 /download/ 中英属性对应 | 105 组
 [PASS] 公网 /robot/ 统一说明数量 | zh=0 en=0（预期 0）
 [PASS] 公网 /robot/ 虚构字样为 0
 [PASS] 公网 /robot/ 中英属性对应 | 26 组

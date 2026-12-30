@@ -46,6 +46,7 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -79,6 +80,8 @@ fun HomeScreen(
     onCheckUpdate: () -> Unit,
     onOpenHistory: () -> Unit,
     session: UserSession? = null,
+    autoOpenCall: Boolean = false,
+    onAutoCallConsumed: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.ui.collectAsStateWithLifecycle()
@@ -88,6 +91,13 @@ fun HomeScreen(
     var showTenantList by remember { mutableStateOf(false) }
     var selectedContact by remember { mutableStateOf<FamilyContactDto?>(null) }
     val tokens = ElderCareTokens
+
+    LaunchedEffect(autoOpenCall) {
+        if (autoOpenCall) {
+            showCallList = true
+            onAutoCallConsumed()
+        }
+    }
 
     Scaffold(containerColor = tokens.Bg) { padding ->
         Column(

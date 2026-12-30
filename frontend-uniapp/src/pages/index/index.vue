@@ -2,9 +2,10 @@
 import { ref, onMounted } from 'vue'
 import { onShow } from '@dcloudio/uni-app'
 import { api, HealthRecord } from '../../api/endpoints'
-import { requireSession, getTenantUsers } from '../../api/session'
+import { getSession, setPendingAction, getTenantUsers, type PendingAction } from '../../api/session'
 import { elderMode } from '../../api/elder-mode'
 import { t, locale, isDebug, mapValue, setNavTitle, voiceAnswerLocalized } from '../../i18n'
+import BrowseHome from '../../components/BrowseHome.vue'
 import ElderToggle from '../../components/ElderToggle.vue'
 import LangToggle from '../../components/LangToggle.vue'
 import IdentityBar from '../../components/IdentityBar.vue'
@@ -17,6 +18,7 @@ import {
   rememberUpdateLater
 } from '../../api/app-version'
 
+const signedIn = ref(false)
 const loading = ref(true)
 const error = ref('')
 const checked = ref(false)
@@ -31,7 +33,8 @@ const debug = isDebug()
 const users = ref(getTenantUsers())
 
 async function load() {
-  if (!requireSession()) return
+  signedIn.value = !!getSession()
+  if (!signedIn.value) return
   loading.value = true
   error.value = ''
   checked.value = false
@@ -67,8 +70,25 @@ async function requestPing(): Promise<boolean> {
   return res.statusCode === 200 && res.body?.code === 0 && res.body?.data?.mysql === 'UP'
 }
 
+function requestFeature(action: Exclude<PendingAction, null>, labelKey: string) {
+  const feature = t(labelKey)
+  uni.showModal({
+    title: t('browse.promptTitle'),
+    content: action === 'home' ? t('browse.promptSignInBody') : t('browse.promptBody', { feature }),
+    showCancel: true,
+    cancelText: t('browse.keepBrowsing'),
+    confirmText: t('browse.goSignIn'),
+    success: (res) => {
+      if (res.confirm) {
+        setPendingAction(action)
+        uni.reLaunch({ url: '/pages/tenant/type' })
+      }
+    }
+  })
+}
+
 async function askVoice(kind: 'bp' | 'summary' = 'bp') {
-  if (voiceLoading.value || users.value.empty) return
+  if (voiceLoading.value || !signedIn.value || users.value.empty) return
   voiceLoading.value = true
   voiceAnswer.value = ''
   voiceDisclaimer.value = ''
@@ -139,9 +159,16 @@ async function openVersionHistory() {
 }
 
 onShow(() => {
+  signedIn.value = !!getSession()
+  if (!signedIn.value) {
+    uni.setNavigationBarTitle({ title: locale.value === 'zh' ? '安伴服务 · 公开浏览' : 'Anban Service · Browse' })
+    return
+  }
   setNavTitle('nav.home')
-  if (!requireSession()) return
   load()
+  const pages = getCurrentPages()
+  const current = pages[pages.length - 1] as any
+  if (current?.options?.voice === '1') askVoice('bp')
 })
 onMounted(load)
 </script>
@@ -149,8 +176,10 @@ onMounted(load)
 <template>
   <view :class="['page-wrap', { 'elder-mode': elderMode.enabled }]">
     <LangToggle />
-    <IdentityBar />
-    <view class="hero">
+    <IdentityBar v-if="signedIn" />
+    <ElderToggle />
+    <BrowseHome v-if="!signedIn" @request="requestFeature" />
+    <view v-if="signedIn" class="hero">
       <view class="brand-row">
         <image class="brand-icon" src="/static/anban-icon.png" mode="aspectFit" />
         <view class="brand-text">
@@ -161,15 +190,13 @@ onMounted(load)
       <text class="hero-demo">{{ t('common.demoNotice') }}</text>
     </view>
 
-    <ElderToggle />
-
-    <view v-if="loading" class="card loading-box">{{ t('common.connecting') }}</view>
-    <view v-if="error" class="card error-box">
+    <view v-if="signedIn && loading" class="card loading-box">{{ t('common.connecting') }}</view>
+    <view v-if="signedIn && error" class="card error-box">
       <text>{{ error }}</text>
       <view class="btn" @click="load">{{ t('common.retry') }}</view>
     </view>
 
-    <block v-if="!loading && !error">
+    <block v-else-if="signedIn && !loading && !error">
       <view v-if="checked" class="card">
         <view class="row">
           <text class="title" style="margin:0">{{ t('home.serviceStatus') }}</text>

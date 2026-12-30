@@ -5,6 +5,9 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -237,6 +240,7 @@ public class SaasSchemaMigration implements ApplicationRunner {
         try (var in = getClass().getResourceAsStream("/app-versions.json")) {
             if (in == null) return;
             com.fasterxml.jackson.databind.JsonNode root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(in);
+            Map<String, List<String>> keep = new LinkedHashMap<>();
             for (com.fasterxml.jackson.databind.JsonNode n : root) {
                 jdbc.update("""
                         INSERT INTO app_version
@@ -253,6 +257,16 @@ public class SaasSchemaMigration implements ApplicationRunner {
                         n.path("releaseDate").asText(), n.path("forceUpdate").asBoolean() ? 1 : 0,
                         n.path("minSupportedVersion").asText(), n.path("downloadUrl").asText(),
                         n.path("sha256").asText(), n.path("fileSize").asLong(), n.path("changelog").asText());
+                keep.computeIfAbsent(n.path("appKey").asText(), k -> new ArrayList<>())
+                        .add(n.path("versionName").asText());
+            }
+            // 版本表与 app-versions.json 严格同源：清除已失效的历史条目，避免下载页与接口出现哈希不符的旧包
+            for (Map.Entry<String, List<String>> entry : keep.entrySet()) {
+                String marks = String.join(",", Collections.nCopies(entry.getValue().size(), "?"));
+                Object[] args = new Object[entry.getValue().size() + 1];
+                args[0] = entry.getKey();
+                System.arraycopy(entry.getValue().toArray(), 0, args, 1, entry.getValue().size());
+                jdbc.update("DELETE FROM app_version WHERE app_key = ? AND version_name NOT IN (" + marks + ")", args);
             }
         } catch (Exception ex) {
             throw new IllegalStateException("无法读取 app-versions.json", ex);

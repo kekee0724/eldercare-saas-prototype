@@ -21,39 +21,80 @@ data class ReadbackResult(
     val text: String,
 )
 
-/** 演示会话仅保存在内存中，不读取或写入任何本机凭证存储。 */
+/** 登录会话仅保存在内存中，不读取或写入任何本机凭证存储；未登录不发起个人数据请求。 */
+data class BpSession(
+    val accessToken: String,
+    val refreshToken: String?,
+    val tenantId: String,
+    val loginPhone: String,
+    val elderName: String? = null,
+)
+
 class BpRepository(private val api: BpApiService) {
 
     @Volatile
-    private var session: DemoLoginData? = null
+    private var session: BpSession? = null
     private val sessionLock = Mutex()
 
-    private suspend fun ensureSession(): DemoLoginData {
-        session?.let { return it }
-        return sessionLock.withLock {
-            session?.let { return@withLock it }
-            val response = api.demoLogin()
-            val data = response.data
-                ?: throw IllegalStateException(response.message ?: "暂时无法进入演示服务，请稍后再试。")
-            if (data.accessToken.isNullOrBlank() || data.tenantId.isNullOrBlank()) {
-                throw IllegalStateException("暂时无法进入演示服务，请稍后再试。")
-            }
-            session = data
-            data
+    fun hasSession(): Boolean = session != null
+    fun currentSession(): BpSession? = session
+
+    private suspend fun ensureSession(): BpSession =
+        session ?: throw IllegalStateException("请先登录后继续使用此功能")
+
+    /** 真实手机号验证码登录：机构与长辈由后台预绑定带入；不打印令牌与验证码。 */
+    suspend fun binding(phone: String): PhoneBindingDto =
+        unwrap(api.phoneBinding(phone.trim()))
+
+    suspend fun sendCode(tenantId: String, phone: String): SmsCodeData =
+        unwrap(api.smsCode(SmsCodeRequestDto(tenantId, phone.trim())))
+
+    suspend fun login(tenantId: String, phone: String, code: String): BpSession {
+        val data = unwrap(api.elderLogin(ElderLoginRequestDto(tenantId, phone.trim(), code.trim())))
+        val access = data.accessToken.orEmpty()
+        val activeTenant = data.tenantId.orEmpty().ifBlank { tenantId }
+        if (access.isBlank() || activeTenant.isBlank()) {
+            throw IllegalStateException("服务返回异常，请稍后重试")
         }
+        val next = BpSession(
+            accessToken = access,
+            refreshToken = data.refreshToken,
+            tenantId = activeTenant,
+            loginPhone = phone.trim(),
+            elderName = data.elderName,
+        )
+        sessionLock.withLock { session = next }
+        return next
     }
 
+    suspend fun logout() {
+        sessionLock.withLock { session = null }
+    }
+
+    /** 登录过期自动恢复：401 时先用 refreshToken 轮换并重放，失败则清会话要求重新登录。 */
     private suspend fun <T> withSession(block: suspend (String, String) -> T): T {
         val current = ensureSession()
-        val auth = "Bearer " + current.accessToken
-        val tenant = current.tenantId.orEmpty()
         return try {
-            block(auth, tenant)
+            block("Bearer " + current.accessToken, current.tenantId)
         } catch (ex: HttpException) {
             if (ex.code() != 401) throw ex
-            sessionLock.withLock { session = null }
-            val refreshed = ensureSession()
-            block("Bearer " + refreshed.accessToken, refreshed.tenantId.orEmpty())
+            val rotated = sessionLock.withLock {
+                val refresh = session?.refreshToken ?: return@withLock null
+                val data = runCatching { unwrap(api.refresh(RefreshRequestDto(refresh))) }.getOrNull()
+                val access = data?.accessToken?.takeIf { it.isNotBlank() } ?: return@withLock null
+                val next = session!!.copy(
+                    accessToken = access,
+                    refreshToken = data.refreshToken ?: session!!.refreshToken,
+                    tenantId = data.tenantId ?: session!!.tenantId,
+                )
+                session = next
+                next
+            }
+            if (rotated == null) {
+                sessionLock.withLock { session = null }
+                throw IllegalStateException("登录已过期，请重新登录后再继续使用")
+            }
+            block("Bearer " + rotated.accessToken, rotated.tenantId)
         }
     }
 
