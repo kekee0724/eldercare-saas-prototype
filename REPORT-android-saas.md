@@ -89,7 +89,7 @@
 - **绝不发布/替换下载页 APK**：线上 APK 哈希未变；本地新编译 APK 仅留在 `android-robot/app/build/outputs/apk/debug/`。
 - **不 push 未确认界面**：本轮改动仅做本地 commit 攒批（commit hash 见下方），`main` 远端未 push，等待小乐确认后再决定 push、发布 APK 与界面定稿。
 - **后端可先上线**：已按批准上线并公网复测，未破坏现有演示。
-- **本地 commit hash**：见文末「本地提交」小节（提交后填入）。
+- **本地提交（未 push）**：`5ecff2ba011e3be4ce758124f314355384b01d75`（`feat(saas): real multi-tenant backend, Android tenant sign-in preview and 3-end copy alignment`）；本报告回填 hash 的后续本地提交亦未 push。远端 `main` 仍停在 `b42e79e`。
 
 ---
 
