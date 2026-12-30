@@ -114,6 +114,8 @@ Cloudflare Tunnel `mac-mini` 新增 1 条 Public Hostname：`eldercare.0520888.x
 5. `d676140` docs: MIT license, third-party notices and source attribution
 6. `ae8fcc2` / `d1ab75b` / `eb63f52` feat(i18n): bilingual UI, per-page screenshots and localized download page
 7. `f3b31b6` feat(live): verify public live operations and replace static snapshot links
+8. `edbcf97` docs(deploy): update commit list with i18n and live verification
+9. `3acc24f` feat(site): product landing page at / and migrate H5 to /app/ with bilingual parity
 
 双仓 push 核实：执行 `git push origin main` 与 `git push gitee main` 一次攒批推送后，以 `git ls-remote --heads git@github.com:kekee0724/eldercare-saas-prototype.git main` 与 `git ls-remote --heads git@gitee.com:kekeeTop/eldercare-saas-prototype.git main` 核实，两条远端 main 与本地 HEAD 一致（具体输出见最终回复）。
 
