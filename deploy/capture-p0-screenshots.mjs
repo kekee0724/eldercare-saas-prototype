@@ -115,19 +115,19 @@ try {
   console.log('captured 04-h5-identity-bar.png')
 
   // 5. H5 健康医疗标注（实拍）
-  await shot('05-h5-health-medical.png', BASE + '/app/#/pages/family/health', 390, 844, true, '测量时间：2026-12-30 08:30:00')
+  await shot('05-h5-health-medical.png', BASE + '/app/#/pages/family/health', 390, 844, true, '非医疗诊断')
 
   // 6. H5 预约/下单表单（实拍）
   await shot('06-h5-booking-form.png', BASE + '/app/#/pages/family/appointment', 390, 844, true, '上门预约')
 
   // 7. IoT 医疗标注与健康状态依据（实拍）
-  await shot('07-iot-medical.png', BASE + '/iot/', 1440, 900, false, '模拟测量·演示数据·非医疗诊断')
+  await shot('07-iot-medical.png', BASE + '/iot/', 1440, 900, false, '非医疗诊断')
 
   // 8. 下载页（实拍）
-  await shot('08-download-apk.png', BASE + '/download/', 390, 844, true, '2.0.0')
+  await shot('08-download-apk.png', BASE + '/download/', 390, 844, true, '官方安装包')
 
   // 9. 微信绑定预览页（渲染：按 Android Compose 视觉令牌 1:1 渲染，非模拟器实拍）
-  await shot('09-wechat-preview.png', 'file://' + path.join(REPO, 'docs/android-preview/saas-preview.html') + '?screen=wechat', 412, 915, false, '演示绑定流程')
+  await shot('09-wechat-preview.png', 'file://' + path.join(REPO, 'docs/android-preview/saas-preview.html') + '?screen=wechat', 412, 915, false, '绑定流程预览')
 
   ws.close()
 } finally {

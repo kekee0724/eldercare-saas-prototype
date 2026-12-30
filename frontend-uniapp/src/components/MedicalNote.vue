@@ -3,7 +3,7 @@ import { locale } from '../i18n'
 </script>
 
 <template>
-  <text class="medical-note">{{ locale === 'zh' ? '模拟测量·演示数据·非医疗诊断' : 'Simulated measurement · Demo data · Not medical diagnosis' }}</text>
+  <text class="medical-note">{{ locale === 'zh' ? '非医疗诊断' : 'Not medical diagnosis' }}</text>
 </template>
 
 <style scoped>

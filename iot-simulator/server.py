@@ -324,7 +324,7 @@ class Handler(BaseHTTPRequestHandler):
                     "thresholds": {"highSystolic": ALERT_HIGH_SYS, "highDiastolic": ALERT_HIGH_DIA},
                     "defaultDeviceId": DEVICE_ID, "defaultElderUserId": ELDER_USER_ID,
                     "onlineDeviceIds": sorted(online_ids),
-                    "honestNote": "老人与设备目录均为演示数据；充气动画与定时上报为浏览器端演示，告警仅落站内通知记录。",
+                    "honestNote": "充气动画与定时上报为浏览器端模拟，告警仅落站内通知记录。",
                 })
             elif path == "/api/device/status":
                 qs = self.path.split("?", 1)[1] if "?" in self.path else ""

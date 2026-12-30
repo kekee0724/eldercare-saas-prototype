@@ -594,7 +594,7 @@ fun VoiceScreen(
                     Spacer(Modifier.height(6.dp))
                     Text("AI 生成说明：DeepSeek 负责意图理解与回答组织，数值来自${elderName}的真实演示档案，非医疗诊断，不可用时降级规则引擎", style = MaterialTheme.typography.labelMedium, color = tokens.BrandDark)
                     Spacer(Modifier.height(4.dp))
-                    Text("模拟测量·演示数据·非医疗诊断", style = MaterialTheme.typography.labelMedium, color = tokens.Warn)
+                    Text("非医疗诊断", style = MaterialTheme.typography.labelMedium, color = tokens.Warn)
                 }
             }
         }

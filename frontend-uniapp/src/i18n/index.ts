@@ -20,9 +20,9 @@ const messages: Record<Locale, Record<string, any>> = {
       cancel: '取消',
       none: '无',
       empty: '暂无记录',
-      demoNotice: '全部为演示数据，不含真实个人信息',
+      demoNotice: '中英双语 · 适老界面',
       retryFailed: '加载失败，请稍后重试',
-      medicalDisclaimer: '模拟测量·演示数据·非医疗诊断',
+      medicalDisclaimer: '非医疗诊断',
       confirmCancel: '确认取消',
       keepIt: '先不取消',
       cancelConfirmTitle: '确认取消',
@@ -56,7 +56,7 @@ const messages: Record<Locale, Record<string, any>> = {
       heroTitle: '安伴服务',
       heroSub: '智慧养老服务',
       serviceStatus: '服务状态',
-      connected: '演示服务正常',
+      connected: '服务正常',
       latestBp: '梁秀兰的最近一次血压',
       measuredAt: '测量时间：',
       source: '来源：',
@@ -64,7 +64,7 @@ const messages: Record<Locale, Record<string, any>> = {
       askSummary: 'AI 健康摘要 · 梁秀兰',
       asking: 'AI 查询中…',
       voicePrefix: '梁秀兰的 AI 回答：',
-      aiNote: 'AI 生成说明：DeepSeek 负责意图理解与回答组织，数值来自梁秀兰的真实演示档案，非医疗诊断，不可用时降级规则引擎',
+      aiNote: 'AI 生成说明：DeepSeek 负责意图理解与回答组织，数值来自梁秀兰的健康档案，非医疗诊断，不可用时降级规则引擎',
       voiceFail: 'AI 语音查询失败',
       familySection: '家属端',
       caregiverSection: '护理员端',
@@ -77,13 +77,13 @@ const messages: Record<Locale, Record<string, any>> = {
       loadError: '服务数据加载失败',
       unitBp: '毫米汞柱',
       sourceApp: '手机上报',
-      sourceDemo: '演示数据',
+      sourceDemo: '档案记录',
       sourceMonitor: '血压计上报',
-      familyCallNote: '安伴亲情通话：从梁秀兰的 3 位演示家属（儿子、女儿、孙女）中列表点选，确认后再拨打（演示入口占位，RTC 未接通，通话记录落库可查）'
+      familyCallNote: '安伴亲情通话：从梁秀兰的 3 位家属（儿子、女儿、孙女）中列表点选，确认后再拨打（通话入口占位，RTC 未接通，通话记录落库可查）'
     },
     appointment: {
       title: '家属上门服务预约',
-      subtitle: '全部为演示数据，不含真实个人信息',
+      subtitle: '服务与档案信息',
       serviceType: '服务类型',
       serviceDate: '服务日期',
       serviceSlot: '服务时段',
@@ -131,7 +131,7 @@ const messages: Record<Locale, Record<string, any>> = {
       subtitle: '梁秀兰的血压、心率、血糖，按测量时间倒序',
       recordTime: '测量时间：{time}',
       sourceApp: '手机上报',
-      sourceDemo: '演示数据',
+      sourceDemo: '档案记录',
       sourceMonitor: '血压计上报',
       quickReport: '快捷上报血压',
       systolic: '收缩压（毫米汞柱）',
@@ -197,7 +197,7 @@ const messages: Record<Locale, Record<string, any>> = {
       },
       recordTypes: { BLOOD_PRESSURE: '血压', HEART_RATE: '心率', BLOOD_GLUCOSE: '血糖' },
       sources: {
-        H5_DEMO: '手机上报', DEMO: '演示数据',
+        H5_DEMO: '手机上报', DEMO: '档案记录',
         'IOT:MQTT:BP-DEMO-001': '血压计上报', 'IOT:MQTT:BP-DEMO-002': '血压计上报',
         'IOT:HTTP:BP-DEMO-001': '血压计上报', 'IOT:HTTP:BP-DEMO-002': '血压计上报'
       },
@@ -217,7 +217,7 @@ const messages: Record<Locale, Record<string, any>> = {
         '松和长者颐养中心': '松和长者颐养中心'
       },
       notes: {
-        '演示数据': '演示数据', '演示订单': '演示订单', '演示预约': '演示预约',
+        '档案记录': '档案记录', '演示订单': '演示订单', '演示预约': '演示预约',
         '已完成上门护理，测量生命体征并叮嘱按时用药': '已完成上门护理，测量生命体征并叮嘱按时用药'
       }
     }
@@ -237,9 +237,9 @@ const messages: Record<Locale, Record<string, any>> = {
       cancel: 'Cancel',
       none: 'None',
       empty: 'No records yet',
-      demoNotice: 'Demo data only, no real personal information',
+      demoNotice: 'Bilingual · Senior-friendly',
       retryFailed: 'Failed to load. Please try again.',
-      medicalDisclaimer: 'Simulated measurement · Demo data · Not medical diagnosis',
+      medicalDisclaimer: 'Not medical diagnosis',
       confirmCancel: 'Confirm cancel',
       keepIt: 'Keep it',
       cancelConfirmTitle: 'Confirm cancellation',
@@ -273,7 +273,7 @@ const messages: Record<Locale, Record<string, any>> = {
       heroTitle: 'Anban Service',
       heroSub: 'Smart Elder Care Service',
       serviceStatus: 'Service Status',
-      connected: 'Demo service ready',
+      connected: 'Service ready',
       latestBp: 'Liang Xiulan’s Latest Blood Pressure',
       measuredAt: 'Measured at: ',
       source: 'Source: ',
@@ -281,7 +281,7 @@ const messages: Record<Locale, Record<string, any>> = {
       askSummary: 'AI Health Summary · Liang Xiulan',
       asking: 'AI Checking…',
       voicePrefix: 'Liang Xiulan’s AI Reply: ',
-      aiNote: 'AI generation note: DeepSeek understands intent and composes the reply; values come from Liang Xiulan’s real demo records, not medical diagnosis, with rule fallback when unavailable',
+      aiNote: 'AI generation note: DeepSeek understands intent and composes the reply; values come from Liang Xiulan’s health records, not medical diagnosis, with rule fallback when unavailable',
       voiceFail: 'AI voice query failed',
       familySection: 'Family',
       caregiverSection: 'Care Staff',
@@ -294,13 +294,13 @@ const messages: Record<Locale, Record<string, any>> = {
       loadError: 'Failed to load service data',
       unitBp: 'mmHg',
       sourceApp: 'App Submission',
-      sourceDemo: 'Demo Record',
+      sourceDemo: 'Profile Record',
       sourceMonitor: 'Monitor Reading',
-      familyCallNote: 'Anban family calls: choose from Liang Xiulan’s 3 demo family members (Son, Daughter, Granddaughter), then confirm to call (demo entry placeholder, RTC not connected, call records persisted and queryable)'
+      familyCallNote: 'Anban family calls: choose from Liang Xiulan’s 3 family members (Son, Daughter, Granddaughter), then confirm to call (call entry placeholder, RTC not connected, call records persisted and queryable)'
     },
     appointment: {
       title: 'Book a Home Visit',
-      subtitle: 'Demo data only, no real personal information',
+      subtitle: 'Service and profile information',
       serviceType: 'Service Type',
       serviceDate: 'Service Date',
       serviceSlot: 'Time Slot',
@@ -348,7 +348,7 @@ const messages: Record<Locale, Record<string, any>> = {
       subtitle: 'Liang Xiulan’s blood pressure, heart rate and glucose, newest first',
       recordTime: 'Measured at: {time}',
       sourceApp: 'App Submission',
-      sourceDemo: 'Demo Record',
+      sourceDemo: 'Profile Record',
       sourceMonitor: 'Monitor Reading',
       quickReport: 'Quick Blood Pressure Entry',
       systolic: 'Systolic (mmHg)',
@@ -416,7 +416,7 @@ const messages: Record<Locale, Record<string, any>> = {
       },
       recordTypes: { BLOOD_PRESSURE: 'Blood Pressure', HEART_RATE: 'Heart Rate', BLOOD_GLUCOSE: 'Blood Glucose' },
       sources: {
-        H5_DEMO: 'App Submission', DEMO: 'Demo Record',
+        H5_DEMO: 'App Submission', DEMO: 'Profile Record',
         'IOT:MQTT:BP-DEMO-001': 'Monitor Reading', 'IOT:MQTT:BP-DEMO-002': 'Monitor Reading',
         'IOT:HTTP:BP-DEMO-001': 'Monitor Reading', 'IOT:HTTP:BP-DEMO-002': 'Monitor Reading'
       },
@@ -436,7 +436,7 @@ const messages: Record<Locale, Record<string, any>> = {
         '松和长者颐养中心': 'Songhe Senior Care Centre'
       },
       notes: {
-        '演示数据': 'Demo data', '演示订单': 'Demo order', '演示预约': 'Demo booking',
+        '档案记录': 'Profile record', '演示订单': 'Demo order', '演示预约': 'Demo booking',
         '已完成上门护理，测量生命体征并叮嘱按时用药': 'Home care completed; vital signs checked and medication reminders given',
         '待接单': 'Awaiting acceptance', '待提交服务记录': 'Pending care record', '公网真实下单验收': 'Public live order verification'
       }
@@ -505,7 +505,7 @@ export function t(path: string, params?: Record<string, string | number>): strin
 
 export function canonicalNote(value: string): string {
   const enToZh: Record<string, string> = {
-    'Demo data': '演示数据',
+    'Profile record': '档案记录',
     'Demo order': '演示订单',
     'Demo booking': '演示预约',
     'Home care completed; vital signs checked and medication reminders given': '已完成上门护理，测量生命体征并叮嘱按时用药'
@@ -518,8 +518,8 @@ export function mapValue(group: 'services' | 'statuses' | 'recordTypes' | 'sourc
   const table = messages[locale.value].map[group] || {}
   const mapped = table[value]
   if (mapped) return mapped
-  // 英文态遇到未登记的中文演示数据时回退中性文案，避免界面中英混排
-  if (locale.value === 'en' && /[\u4e00-\u9fff]/.test(value)) return 'Demo record'
+  // 英文态遇到未登记的中文业务词条时回退中性文案，避免界面中英混排
+  if (locale.value === 'en' && /[\u4e00-\u9fff]/.test(value)) return 'Profile record'
   return value
 }
 

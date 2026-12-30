@@ -83,7 +83,7 @@ fun HomeScreen(
 ) {
     val state by viewModel.ui.collectAsStateWithLifecycle()
     val activeSession = session ?: state.session
-    val elderName = activeSession?.elderName.orEmpty().ifBlank { "演示长辈" }
+    val elderName = activeSession?.elderName.orEmpty().ifBlank { "长辈" }
     var showCallList by remember { mutableStateOf(false) }
     var selectedContact by remember { mutableStateOf<FamilyContactDto?>(null) }
     val tokens = ElderCareTokens
@@ -235,7 +235,7 @@ fun HomeScreen(
                             Spacer(Modifier.height(6.dp))
                             Text("所属机构：${activeSession.tenantName}", style = MaterialTheme.typography.bodyLarge, color = tokens.Ink)
                             Spacer(Modifier.height(4.dp))
-                            Text("老人本人使用 · 演示数据", style = MaterialTheme.typography.bodyMedium, color = tokens.BrandDark)
+                            Text("老人本人使用", style = MaterialTheme.typography.bodyMedium, color = tokens.BrandDark)
                             Spacer(Modifier.height(6.dp))
                             Text("以上信息来自真实登录返回", style = MaterialTheme.typography.labelMedium, color = tokens.Brand)
                         }
@@ -255,7 +255,7 @@ fun HomeScreen(
                 EntryCard(
                     icon = Icons.Filled.Call,
                     title = "亲情通话 · 选家属",
-                    subtitle = "${elderName}的${state.familyContacts.size}位演示家属 · 点选后确认拨打，防止误触",
+                    subtitle = "${elderName}的${state.familyContacts.size}位家属 · 点选后确认拨打，防止误触",
                     iconTint = tokens.Warn,
                     iconBackground = tokens.WarnSoft,
                 ) { showCallList = true }
@@ -301,11 +301,11 @@ fun HomeScreen(
                         colors = CardDefaults.cardColors(containerColor = tokens.Card),
                     ) {
                         Column(Modifier.padding(tokens.CardPadding)) {
-                            Text("最近亲情通话记录（演示）", style = MaterialTheme.typography.titleMedium, color = tokens.BrandDark)
+                            Text("最近亲情通话记录", style = MaterialTheme.typography.titleMedium, color = tokens.BrandDark)
                             Spacer(Modifier.height(8.dp))
                             state.callHistory.take(3).forEach { record ->
                                 Text(
-                                    "${record.familyName}（${record.relation}）· ${UserFacingError.friendlyTime(record.createdAt)} · 演示入口占位",
+                                    "${record.familyName}（${record.relation}）· ${UserFacingError.friendlyTime(record.createdAt)} · 通话入口占位",
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = tokens.Ink,
                                 )
@@ -341,7 +341,7 @@ fun HomeScreen(
                     ) { Text("版本记录", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = tokens.BrandDark) }
                 }
                 Text(
-                    "模拟测量·演示数据·非医疗诊断 · 关键操作防误触",
+                    "非医疗诊断 · 关键操作防误触",
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp),
                     textAlign = TextAlign.Center,
                     color = tokens.Muted,
@@ -372,7 +372,7 @@ fun HomeScreen(
                     )
                     if (state.familyContacts.isEmpty()) {
                         Text(
-                            "暂时没有可选择的演示家属，请稍后再试。",
+                            "暂时没有可选择的家属，请稍后再试。",
                             style = MaterialTheme.typography.bodyLarge,
                             color = tokens.Warn,
                         )
@@ -431,7 +431,7 @@ fun HomeScreen(
                         }
                     }
                     Text(
-                        "亲情通话为演示入口占位，RTC 未接通，不会真的拨通电话；确认后仅写入演示通话记录。",
+                        "亲情通话为通话入口占位，RTC 未接通，不会真的拨通电话；确认后仅写入通话记录。",
                         style = MaterialTheme.typography.labelMedium,
                         color = tokens.Warn,
                     )
@@ -458,7 +458,7 @@ fun HomeScreen(
             },
             text = {
                 Text(
-                    "这是打给${activeContact.name}的演示入口占位，RTC 未接通，不会真的拨通电话。确认后写入演示通话记录，可在首页查询。",
+                    "这是打给${activeContact.name}的通话入口占位，RTC 未接通，不会真的拨通电话。确认后写入通话记录，可在首页查询。",
                     style = MaterialTheme.typography.bodyLarge,
                 )
             },

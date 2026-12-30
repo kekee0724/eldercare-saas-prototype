@@ -100,8 +100,8 @@ function evidenceHtml(lang) {
   }).join('')
   const title = zh ? '全业务流程真实测试证据总览' : 'End-to-End Business Flow Evidence Overview'
   const note = zh
-    ? '渲染图，非实拍；数值、状态码与订单号来自公网真接口，证据不含令牌、验证码或 Cookie。模拟测量·演示数据·非医疗诊断。'
-    : 'Rendered overview, not a device photo; values, status codes and order numbers come from live public APIs, with no tokens, codes or cookies. Simulated measurement, demo data, not medical diagnosis.'
+    ? '渲染图，非实拍；数值、状态码与订单号来自公网真接口，证据不含令牌、验证码或 Cookie。非医疗诊断。'
+    : 'Rendered overview, not a device photo; values, status codes and order numbers come from live public APIs, with no tokens, codes or cookies. Not medical diagnosis.'
   const foot = zh
     ? `订单号 ${esc(SUMMARY.orderNo)} · 结果 ${SUMMARY.passed} PASS / ${SUMMARY.failed} FAIL · 测试租户已停用清零 · 主链路血压基线 138/86 未覆盖`
     : `Order ${esc(SUMMARY.orderNo)} · ${SUMMARY.passed} PASS / ${SUMMARY.failed} FAIL · Test tenant disabled and purged · Main BP baseline 138/86 preserved`

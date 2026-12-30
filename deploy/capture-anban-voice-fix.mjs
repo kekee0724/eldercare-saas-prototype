@@ -59,7 +59,7 @@ const waveBars = [10, 16, 24, 34, 46, 58, 42, 28, 52, 66, 48, 30, 62, 70, 54, 36
 const screens = {
   '12-android-recording-wave.png': head('录音波形计时取消') + `<div class="body">
   <div class="lead">说出「帮我查一下上次量的血压」或「健康摘要」，也可以直接打字查询</div>
-  <div class="card soft"><div class="note">AI 生成说明：回答由规则与关键词解析生成，数值来自真实演示健康档案，非医疗诊断</div></div>
+  <div class="card soft"><div class="note">AI 生成说明：回答由规则与关键词解析生成，数值来自健康档案，非医疗诊断</div></div>
   <div class="card">
     <div class="rec">
       <div class="status">正在录音</div>
@@ -78,7 +78,7 @@ const screens = {
 
   '13-android-permission-fallback.png': head('权限与兜底提示') + `<div class="body">
   <div class="lead">说出「帮我查一下上次量的血压」或「健康摘要」，也可以直接打字查询</div>
-  <div class="card soft"><div class="note">AI 生成说明：回答由规则与关键词解析生成，数值来自真实演示健康档案，非医疗诊断</div></div>
+  <div class="card soft"><div class="note">AI 生成说明：回答由规则与关键词解析生成，数值来自健康档案，非医疗诊断</div></div>
   <div class="card">
     <div class="status" style="color:var(--brand-dark)">麦克风权限未开启</div>
     <div class="rec" style="margin-top:10px">
@@ -101,7 +101,7 @@ const screens = {
 
   '14-android-text-fallback.png': head('文字输入兜底') + `<div class="body">
   <div class="lead">说出「帮我查一下上次量的血压」或「健康摘要」，也可以直接打字查询</div>
-  <div class="card soft"><div class="note">AI 生成说明：回答由规则与关键词解析生成，数值来自真实演示健康档案，非医疗诊断</div></div>
+  <div class="card soft"><div class="note">AI 生成说明：回答由规则与关键词解析生成，数值来自健康档案，非医疗诊断</div></div>
   <div class="card warn">
     <div class="card-title warn">语音识别提示</div>
     <div class="answer" style="font-size:16px;margin:6px 0">当前设备不支持语音识别，可打字输入</div>
@@ -115,8 +115,8 @@ const screens = {
   <div class="card soft">
     <div class="card-title">AI 回答</div>
     <div class="answer">最近一次血压为 138 比 86 毫米汞柱，测量时间 2026年12月30日 08:30。</div>
-    <div class="ai-note">AI 生成说明：规则与关键词解析，数值来自真实演示档案，非医疗诊断</div>
-    <div class="med">模拟测量·演示数据·非医疗诊断</div>
+    <div class="ai-note">AI 生成说明：规则与关键词解析，数值来自健康档案，非医疗诊断</div>
+    <div class="med">非医疗诊断</div>
   </div>
 </div></body></html>`,
 }

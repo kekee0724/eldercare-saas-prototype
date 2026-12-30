@@ -330,13 +330,13 @@ class BpViewModel(
                         readback = readback,
                         voiceAnswer = readback.voiceAnswer ?: it.voiceAnswer,
                         voiceDisclaimer = readback.voiceAnswer?.let {
-                            "AI 生成说明：基于规则与关键词解析，数值来自数据库真实演示记录，非医疗诊断依据"
+                            "AI 生成说明：基于规则与关键词解析，数值来自数据库数据库真实演示记录，非医疗诊断依据"
                         } ?: it.voiceDisclaimer,
                         statusMessage = "模拟测量已上报（${result.alert?.title ?: "正常范围"}）",
                     )
                 }
                 if (snapshot.voiceEnabled) {
-                    speak("本次模拟${metric.label}测量为 $expected ${metric.unit}。演示数据，非医疗诊断依据。")
+                    speak("本次模拟${metric.label}测量为 $expected ${metric.unit}。非医疗诊断依据。")
                 }
             } catch (ex: Exception) {
                 _state.update {
@@ -362,7 +362,8 @@ class BpViewModel(
             try {
                 val data = repository.queryVoice(snapshot.elderId, BpSimulatorLogic.voiceQuestion(snapshot.metric))
                 val disclaimer = data.disclaimer?.takeIf { it.isNotBlank() }
-                    ?: "AI 生成说明：基于规则与关键词解析，数值来自数据库真实演示记录，非医疗诊断依据"
+                    ?.replace("数据库真实演示记录", "数据库记录")
+                    ?: "AI 生成说明：基于规则与关键词解析，数值来自数据库记录，非医疗诊断依据"
                 _state.update {
                     it.copy(
                         busy = false,

@@ -131,7 +131,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel, onCheckUpdate: () -> Unit = {}) {
             InfoCard(message = message)
         }
 
-        SectionCard(title = "演示对象与设备") {
+        SectionCard(title = "测量对象与设备") {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Box(
                     modifier = Modifier
@@ -178,7 +178,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel, onCheckUpdate: () -> Unit = {}) {
                 }
             }
             Spacer(Modifier.height(10.dp))
-            Text("演示健康设备", fontSize = 15.sp, color = AnbanColors.Muted)
+            Text("健康设备", fontSize = 15.sp, color = AnbanColors.Muted)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 state.devices.forEach { device ->
                     ChoiceButton(
@@ -290,7 +290,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel, onCheckUpdate: () -> Unit = {}) {
             }
             Spacer(Modifier.height(6.dp))
             Text(
-                "模拟测量 · 演示数值 · 非医疗诊断；各指标独立校验，越界或格式错误会提示且不能上报。",
+                "非医疗诊断；各指标独立校验，越界或格式错误会提示且不能上报。",
                 fontSize = 12.sp,
                 color = AnbanColors.Muted,
             )
@@ -345,7 +345,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel, onCheckUpdate: () -> Unit = {}) {
                     )
                     Spacer(Modifier.width(8.dp))
                     Text(
-                        text = alert?.title ?: "已记录，未触发演示阈值提醒",
+                        text = alert?.title ?: "已记录，未触发阈值提醒",
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold,
                         color = if (alert == null) AnbanColors.Normal else AnbanColors.High,
@@ -369,10 +369,10 @@ fun BpSimulatorScreen(viewModel: BpViewModel, onCheckUpdate: () -> Unit = {}) {
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = if (notified) {
-                        val levelTip = if (level == BpLevel.CRITICAL) "显著高于演示阈值 · " else ""
-                        "${levelTip}已通知家属（演示）：家属站内通知记录 ${alert!!.notificationIds!!.size} 条，仅站内记录，非真实推送"
+                        val levelTip = if (level == BpLevel.CRITICAL) "显著高于阈值 · " else ""
+                        "${levelTip}已通知家属：家属站内通知记录 ${alert!!.notificationIds!!.size} 条，仅站内记录，非真实推送"
                     } else {
-                        "未触发家属通知（演示阈值规则：血压 140/90、血糖空腹 7.0/餐后 10.0、血氧 95%、体温 37.5℃、心率 100 次/分）"
+                        "未触发家属通知（阈值规则：血压 140/90、血糖空腹 7.0/餐后 10.0、血氧 95%、体温 37.5℃、心率 100 次/分）"
                     },
                     fontSize = 14.sp,
                     color = if (notified) AnbanColors.High else AnbanColors.Muted,
@@ -402,7 +402,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel, onCheckUpdate: () -> Unit = {}) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text("测量完成自动语音播报", fontSize = 15.sp, color = AnbanColors.Text)
-                    Text("使用设备语音合成朗读演示结果", fontSize = 13.sp, color = AnbanColors.Muted)
+                    Text("使用设备语音合成朗读测量结果", fontSize = 13.sp, color = AnbanColors.Muted)
                 }
                 Switch(checked = state.voiceEnabled, onCheckedChange = viewModel::setVoiceEnabled)
             }
@@ -432,7 +432,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel, onCheckUpdate: () -> Unit = {}) {
                         HorizontalDivider(color = Color(0xFFC7E3DE))
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            state.voiceDisclaimer ?: "AI 生成说明：演示数据，非医疗诊断依据",
+                            state.voiceDisclaimer ?: "AI 生成说明：数值来自数据库查询，非医疗诊断依据",
                             fontSize = 13.sp,
                             color = AnbanColors.Muted,
                         )
@@ -447,7 +447,7 @@ fun BpSimulatorScreen(viewModel: BpViewModel, onCheckUpdate: () -> Unit = {}) {
             colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7E6)),
         ) {
             Text(
-                "演示边界：老人、设备与数值均为演示数据；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。",
+                "边界说明：充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。",
                 fontSize = 13.sp,
                 color = Color(0xFF8A5A00),
                 modifier = Modifier.padding(14.dp),
@@ -470,7 +470,7 @@ private fun BrandHeader(onCheckUpdate: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text("安伴健康", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = AnbanColors.PrimaryDark)
-            Text("智慧养老服务 · 演示设备", fontSize = 13.sp, color = AnbanColors.Muted)
+            Text("智慧养老服务", fontSize = 13.sp, color = AnbanColors.Muted)
         }
         Box(
             modifier = Modifier
@@ -478,7 +478,7 @@ private fun BrandHeader(onCheckUpdate: () -> Unit) {
                 .background(Color(0xFFE6F4F1))
                 .padding(horizontal = 10.dp, vertical = 5.dp),
         ) {
-            Text("演示模式", fontSize = 12.sp, color = AnbanColors.PrimaryDark, fontWeight = FontWeight.Bold)
+            Text("模拟模式", fontSize = 12.sp, color = AnbanColors.PrimaryDark, fontWeight = FontWeight.Bold)
         }
         Spacer(Modifier.width(8.dp))
         OutlinedButton(
@@ -554,10 +554,10 @@ private fun LcdCard(state: BpUiState, level: BpLevel) {
                 Text(
                     if (state.metric == Metric.BLOOD_PRESSURE)
                         "心率 ${BpSimulatorLogic.displayOf(state.heartRate).ifEmpty { "--" }} 次/分"
-                    else "绑定长辈：${state.elders.firstOrNull { it.id == state.elderId }?.name ?: "演示长辈"}",
+                    else "绑定长辈：${state.elders.firstOrNull { it.id == state.elderId }?.name ?: "长辈"}",
                     fontSize = 16.sp, color = AnbanColors.LcdText,
                 )
-                Text(if (state.metric == Metric.BLOOD_PRESSURE) level.label else "演示指标",
+                Text(if (state.metric == Metric.BLOOD_PRESSURE) level.label else "测量指标",
                     fontSize = 14.sp, fontWeight = FontWeight.Bold, color = levelColor(level))
             }
             Spacer(Modifier.height(12.dp))

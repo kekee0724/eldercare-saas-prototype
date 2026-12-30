@@ -1,5 +1,5 @@
 旧图标清零与官网截图公网复测
-时间：2026-12-31T04:37:37
+时间：2026-12-31T05:11:43
 Base: https://eldercare.0520888.xyz
 
 [PASS 001] 历史 Grok 竖排旧图标哈希确认（仅历史比对，不落仓） | 3f0a608de6e6f430aacc7979701ddd71a79db0c2133ae94a1f546f65284ff3b2
@@ -30,25 +30,25 @@ Base: https://eldercare.0520888.xyz
 --- 3. 公网官网 /shots/ 截图无 Grok 竖排旧图标 ---
 
 [PASS 019] 官网静态引用与双语画廊截图清单齐备 | 28 张（静态引用 6 张）
-[PASS 020] 公网截图无旧图标 /shots/01-h5-home-en.png | old_mae=45.9 new_mae=53.7 gold=0
-[PASS 021] 公网截图无旧图标 /shots/01-h5-home-zh.png | old_mae=45.9 new_mae=53.4 gold=0
-[PASS 022] 公网截图无旧图标 /shots/02-h5-appointment-en.png | old_mae=999.0 new_mae=999.0 gold=0
-[PASS 023] 公网截图无旧图标 /shots/02-h5-appointment-zh.png | old_mae=71.2 new_mae=77.1 gold=0
-[PASS 024] 公网截图无旧图标 /shots/03-h5-orders-en.png | old_mae=65.7 new_mae=76.6 gold=0
-[PASS 025] 公网截图无旧图标 /shots/03-h5-orders-zh.png | old_mae=66.1 new_mae=75.1 gold=0
-[PASS 026] 公网截图无旧图标 /shots/06-h5-tasks-en.png | old_mae=999.0 new_mae=999.0 gold=0
-[PASS 027] 公网截图无旧图标 /shots/06-h5-tasks-zh.png | old_mae=999.0 new_mae=999.0 gold=0
-[PASS 028] 公网截图无旧图标 /shots/08-robot-home-en.png | old_mae=71.1 new_mae=77.4 gold=0
+[PASS 020] 公网截图无旧图标 /shots/01-h5-home-en.png | old_mae=58.7 new_mae=67.9 gold=0
+[PASS 021] 公网截图无旧图标 /shots/01-h5-home-zh.png | old_mae=60.6 new_mae=66.6 gold=0
+[PASS 022] 公网截图无旧图标 /shots/02-h5-appointment-en.png | old_mae=58.7 new_mae=67.9 gold=0
+[PASS 023] 公网截图无旧图标 /shots/02-h5-appointment-zh.png | old_mae=60.6 new_mae=66.6 gold=0
+[PASS 024] 公网截图无旧图标 /shots/03-h5-orders-en.png | old_mae=58.7 new_mae=67.9 gold=0
+[PASS 025] 公网截图无旧图标 /shots/03-h5-orders-zh.png | old_mae=60.6 new_mae=66.6 gold=0
+[PASS 026] 公网截图无旧图标 /shots/06-h5-tasks-en.png | old_mae=58.7 new_mae=67.9 gold=0
+[PASS 027] 公网截图无旧图标 /shots/06-h5-tasks-zh.png | old_mae=60.6 new_mae=66.6 gold=0
+[PASS 028] 公网截图无旧图标 /shots/08-robot-home-en.png | old_mae=72.2 new_mae=77.4 gold=0
 [PASS 029] 公网截图无旧图标 /shots/08-robot-home-zh.png | old_mae=76.0 new_mae=79.2 gold=0
-[PASS 030] 公网截图无旧图标 /shots/10-robot-voice-en.png | old_mae=89.0 new_mae=93.2 gold=0
-[PASS 031] 公网截图无旧图标 /shots/10-robot-voice-zh.png | old_mae=77.0 new_mae=79.6 gold=0
+[PASS 030] 公网截图无旧图标 /shots/10-robot-voice-en.png | old_mae=72.2 new_mae=77.4 gold=0
+[PASS 031] 公网截图无旧图标 /shots/10-robot-voice-zh.png | old_mae=76.0 new_mae=79.2 gold=0
 [PASS 032] 公网截图无旧图标 /shots/11-iot-panel-en.png | old_mae=999.0 new_mae=999.0 gold=0
 [PASS 033] 公网截图无旧图标 /shots/11-iot-panel-zh.png | old_mae=999.0 new_mae=999.0 gold=0
-[PASS 034] 公网截图无旧图标 /shots/12-download-en.png | old_mae=39.0 new_mae=33.3 gold=0
-[PASS 035] 公网截图无旧图标 /shots/12-download-zh.png | old_mae=39.3 new_mae=33.3 gold=0
-[PASS 036] 公网截图无旧图标 /shots/ai-health-summary-en.png | old_mae=999.0 new_mae=999.0 gold=0
+[PASS 034] 公网截图无旧图标 /shots/12-download-en.png | old_mae=35.7 new_mae=33.8 gold=0
+[PASS 035] 公网截图无旧图标 /shots/12-download-zh.png | old_mae=35.7 new_mae=33.9 gold=0
+[PASS 036] 公网截图无旧图标 /shots/ai-health-summary-en.png | old_mae=88.5 new_mae=88.0 gold=0
 [PASS 037] 公网截图无旧图标 /shots/ai-health-summary-zh.png | old_mae=73.3 new_mae=75.9 gold=0
-[PASS 038] 公网截图无旧图标 /shots/ai-voice-bp-en.png | old_mae=999.0 new_mae=999.0 gold=0
+[PASS 038] 公网截图无旧图标 /shots/ai-voice-bp-en.png | old_mae=88.5 new_mae=88.0 gold=0
 [PASS 039] 公网截图无旧图标 /shots/ai-voice-bp-zh.png | old_mae=67.9 new_mae=72.8 gold=0
 [PASS 040] 公网截图无旧图标 /shots/dev-tooling-en.png | old_mae=91.5 new_mae=90.7 gold=0
 [PASS 041] 公网截图无旧图标 /shots/dev-tooling-zh.png | old_mae=89.7 new_mae=89.5 gold=0
@@ -61,10 +61,10 @@ Base: https://eldercare.0520888.xyz
 
 --- 4. 仓内重截截图无 Grok 竖排旧图标 ---
 
-[PASS 048] 仓内截图无旧图标 docs/screenshots/site/01-site-home-zh-desktop.png | old_mae=39.1 new_mae=38.6 gold=295
+[PASS 048] 仓内截图无旧图标 docs/screenshots/site/01-site-home-zh-desktop.png | old_mae=39.2 new_mae=38.6 gold=295
 [PASS 049] 仓内截图无旧图标 docs/screenshots/site/02-highlights-zh.png | old_mae=49.5 new_mae=37.6 gold=0
 [PASS 050] 仓内截图无旧图标 docs/screenshots/site/03-features-zh.png | old_mae=50.5 new_mae=38.6 gold=0
-[PASS 051] 仓内截图无旧图标 docs/screenshots/site/04-gallery-zh.png | old_mae=44.1 new_mae=38.6 gold=0
+[PASS 051] 仓内截图无旧图标 docs/screenshots/site/04-gallery-zh.png | old_mae=46.5 new_mae=38.6 gold=0
 [PASS 052] 仓内截图无旧图标 docs/screenshots/site/05-requirements-zh.png | old_mae=50.5 new_mae=38.6 gold=0
 [PASS 053] 仓内截图无旧图标 docs/screenshots/site/06-demo-zh.png | old_mae=50.5 new_mae=38.6 gold=0
 [PASS 054] 仓内截图无旧图标 docs/screenshots/site/07-site-home-en-desktop.png | old_mae=37.5 new_mae=36.8 gold=434

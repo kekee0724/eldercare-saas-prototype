@@ -1,0 +1,92 @@
+# 全站演示文案去重验收
+
+唯一说明位置：官网首屏 hero-note
+
+--- 1. 官网唯一统一说明 ---
+
+[PASS] 中文统一说明含三要素 | 演示数据：老人、家属、机构与健康数值均为演示数据，不含真实个人信息；AI 基于演示数据库真实查询回答，不编造数值；非医疗诊断。
+[PASS] 英文统一说明含三要素 | Demo data: seniors, family members, organisations and health values are simulated with no real personal information; AI answers from real demo-database queries and never fabricates values; not medical diagnosis.
+[PASS] 官网中文可见属性仅 1 处统一说明 | 命中=1
+[PASS] 官网英文可见属性仅 1 处统一说明 | 命中=1
+[PASS] 官网虚构字样为 0
+[PASS] 官网中英属性一一对应 | 234 组
+
+--- 2. 其余页面与卡片重复声明清零 ---
+
+[PASS] deploy/download/index.html 重复声明清零 | zh=0 en=0
+[PASS] deploy/download/index.html 中英属性对应 | 100 组
+[PASS] robot-simulator/index.html 重复声明清零 | zh=0 en=0
+[PASS] robot-simulator/index.html 中英属性对应 | 26 组
+[PASS] iot-simulator/panel.html 重复声明清零 | zh=0 en=0
+[PASS] iot-simulator/panel.html 中英属性对应 | 45 组
+[PASS] demo-public/index.html 重复声明清零 | zh=0 en=0
+[PASS] demo-public/index.html 中英属性对应 | 0 组
+[PASS] docs/design/prototype-robot.html 重复声明清零 | zh=0 en=0
+[PASS] docs/design/prototype-robot.html 中英属性对应 | 0 组
+[PASS] docs/design/prototype-h5.html 重复声明清零 | zh=0 en=0
+[PASS] docs/design/prototype-h5.html 中英属性对应 | 0 组
+[PASS] docs/design/prototype-iot.html 重复声明清零 | zh=0 en=0
+[PASS] docs/design/prototype-iot.html 中英属性对应 | 0 组
+[PASS] H5 i18n 用户可见词条重复声明清零
+[PASS] H5 健康数值旁仅保留非医疗诊断标注
+[PASS] 共享 i18n 健康数值旁仅保留非医疗诊断标注
+
+--- 3. 保留项：老人名旁演示胶囊 + 健康数值旁非医疗诊断 ---
+
+[PASS] 安伴首页老人名旁演示胶囊保留
+[PASS] H5 老人名旁演示胶囊保留
+[PASS] 身份绑定截图老人名旁演示胶囊保留
+[PASS] 亲情通话截图老人名旁演示胶囊保留
+[PASS] H5 健康数值旁非医疗诊断标注保留
+[PASS] 安伴健康界面非医疗诊断标注保留
+[PASS] 模拟器健康数值旁非医疗诊断标注保留
+
+--- 4. 公网页面复测 ---
+
+[PASS] 公网 / 统一说明数量 | zh=1 en=1（预期 1）
+[PASS] 公网 / 虚构字样为 0
+[PASS] 公网 / 中英属性对应 | 234 组
+[PASS] 公网 /download/ 统一说明数量 | zh=0 en=0（预期 0）
+[PASS] 公网 /download/ 虚构字样为 0
+[PASS] 公网 /download/ 中英属性对应 | 100 组
+[PASS] 公网 /robot/ 统一说明数量 | zh=0 en=0（预期 0）
+[PASS] 公网 /robot/ 虚构字样为 0
+[PASS] 公网 /robot/ 中英属性对应 | 26 组
+[PASS] 公网 /iot/ 统一说明数量 | zh=0 en=0（预期 0）
+[PASS] 公网 /iot/ 虚构字样为 0
+[PASS] 公网 /iot/ 中英属性对应 | 45 组
+
+--- 5. 公网截图同步 ---
+
+[PASS] 官网双语截图总数 | 28
+[PASS] 截图 01-h5-home-en.png 公网与仓内一致
+[PASS] 截图 01-h5-home-zh.png 公网与仓内一致
+[PASS] 截图 02-h5-appointment-en.png 公网与仓内一致
+[PASS] 截图 02-h5-appointment-zh.png 公网与仓内一致
+[PASS] 截图 03-h5-orders-en.png 公网与仓内一致
+[PASS] 截图 03-h5-orders-zh.png 公网与仓内一致
+[PASS] 截图 06-h5-tasks-en.png 公网与仓内一致
+[PASS] 截图 06-h5-tasks-zh.png 公网与仓内一致
+[PASS] 截图 08-robot-home-en.png 公网与仓内一致
+[PASS] 截图 08-robot-home-zh.png 公网与仓内一致
+[PASS] 截图 10-robot-voice-en.png 公网与仓内一致
+[PASS] 截图 10-robot-voice-zh.png 公网与仓内一致
+[PASS] 截图 11-iot-panel-en.png 公网与仓内一致
+[PASS] 截图 11-iot-panel-zh.png 公网与仓内一致
+[PASS] 截图 12-download-en.png 公网与仓内一致
+[PASS] 截图 12-download-zh.png 公网与仓内一致
+[PASS] 截图 ai-health-summary-en.png 公网与仓内一致
+[PASS] 截图 ai-health-summary-zh.png 公网与仓内一致
+[PASS] 截图 ai-voice-bp-en.png 公网与仓内一致
+[PASS] 截图 ai-voice-bp-zh.png 公网与仓内一致
+[PASS] 截图 dev-tooling-en.png 公网与仓内一致
+[PASS] 截图 dev-tooling-zh.png 公网与仓内一致
+[PASS] 截图 family-call-confirm-en.png 公网与仓内一致
+[PASS] 截图 family-call-confirm-zh.png 公网与仓内一致
+[PASS] 截图 family-call-list-en.png 公网与仓内一致
+[PASS] 截图 family-call-list-zh.png 公网与仓内一致
+[PASS] 截图 full-flow-en.png 公网与仓内一致
+[PASS] 截图 full-flow-zh.png 公网与仓内一致
+[PASS] 官网全页与区块截图数 | 19
+
+汇总: PASS（72 PASS / 0 FAIL）

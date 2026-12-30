@@ -38,7 +38,7 @@ const voice = (await api('/api/voice/query', {
 })).data
 
 const friendlyTime = s => (s || '').trim().replace('T', ' ').slice(0, 16)
-const friendlySource = s => s?.startsWith('IOT:') ? '血压计' : s === 'DEMO' ? '演示记录' : '健康设备'
+const friendlySource = s => s?.startsWith('IOT:') ? '血压计' : s === 'DEMO' ? '档案记录' : '健康设备'
 const titleOf = t => ({ BLOOD_PRESSURE: '血压', HEART_RATE: '心率', BLOOD_GLUCOSE: '血糖' }[t] || '健康记录')
 const valueOf = r => r.recordType === 'BLOOD_PRESSURE'
   ? `${r.systolic} / ${r.diastolic} mmHg`
@@ -157,10 +157,10 @@ body.capture .toolbar{display:none}body.capture .phone{margin:0;box-shadow:none}
     <div class="card entry"><div class="ic amber">${ico('call', 32, '#B45309')}</div><div class="txt"><div class="t">亲情通话</div><div class="d">点击后需再确认一次，防止误触</div></div>${ico('chevron', 28, '#64748B')}</div>
     <div class="card entry"><div class="ic teal">${ico('heart', 32, '#0F766E')}</div><div class="txt"><div class="t">健康记录</div><div class="d">查看最近血压与健康记录</div></div>${ico('chevron', 28, '#64748B')}</div>
     <div class="card entry"><div class="ic teal">${ico('mic', 32, '#0F766E')}</div><div class="txt"><div class="t">语音助手</div><div class="d">说出来或打字，查最近血压</div></div>${ico('chevron', 28, '#64748B')}</div>
-    <div class="foot">演示数据 · 关键操作防误触</div>
+    <div class="foot">关键操作防误触</div>
   </div>
   <div class="overlay ${previewScreen === 'dialog' ? 'show' : ''}">
-    <div class="dialog"><h2>要给家人打电话吗？</h2><p>这是演示入口，不会真的拨通电话。确认后仅展示防误触提示。</p>
+    <div class="dialog"><h2>要给家人打电话吗？</h2><p>这是通话入口占位，不会真的拨通电话。确认后仅展示防误触提示。</p>
     <div class="actions"><button class="btn-out">先不打了</button><button class="btn-warn">确认拨打</button></div></div>
   </div>
 </div>

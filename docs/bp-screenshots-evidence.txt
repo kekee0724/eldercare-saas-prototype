@@ -1,4 +1,4 @@
-模拟血压计截图目录静态验收 · 2026-12-30T20:35:26.142Z
+模拟血压计截图目录静态验收 · 2026-12-30T21:13:10.413Z
 目录: docs/screenshots/bp-simulator-20261230/ | PNG: 7 张 + 清单 README.md
 标注: 5 张渲染（含 1 张渲染+真接口联调、1 张图标对照）+ 2 张公网实拍；无模拟器/真机实拍；已统一 Gemini 定版横排屋檐安伴图标
 PASS | 清单包含实拍/渲染总声明
@@ -9,7 +9,7 @@ PASS | 截图存在 01-main-sliders-presets.png
 PASS | 尺寸匹配 01-main-sliders-presets.png | 500×1800
 PASS | 清单标注 01-main-sliders-presets.png | 渲染
 PASS | 逐行实拍/渲染标注 01-main-sliders-presets.png
-PASS | 与既有截图副本哈希一致 01-main-sliders-presets.png | 0a1925f9310b28e8
+PASS | 与既有截图副本哈希一致 01-main-sliders-presets.png | 310a8500e374393a
 PASS | 镜像同步 01-main-sliders-presets.png
 PASS | 截图存在 02-inflating-countdown.png
 PASS | 尺寸匹配 02-inflating-countdown.png | 500×1320
@@ -25,7 +25,7 @@ PASS | 截图存在 04-report-success-result.png
 PASS | 尺寸匹配 04-report-success-result.png | 500×1800
 PASS | 清单标注 04-report-success-result.png | 渲染 + 真接口联调
 PASS | 逐行实拍/渲染标注 04-report-success-result.png
-PASS | 与既有截图副本哈希一致 04-report-success-result.png | 7e18b39ca0d5f43a
+PASS | 与既有截图副本哈希一致 04-report-success-result.png | 9bae0f85665a553c
 PASS | 镜像同步 04-report-success-result.png
 PASS | 截图存在 05-download-bp-card.png
 PASS | 尺寸匹配 05-download-bp-card.png | 430×1200
@@ -37,7 +37,7 @@ PASS | 截图存在 06-site-demo-entry.png
 PASS | 尺寸匹配 06-site-demo-entry.png | 1440×900
 PASS | 清单标注 06-site-demo-entry.png | 公网实拍
 PASS | 逐行实拍/渲染标注 06-site-demo-entry.png
-PASS | 与既有截图副本哈希一致 06-site-demo-entry.png | fe77be9ac54f2ca2
+PASS | 与既有截图副本哈希一致 06-site-demo-entry.png | 829557972dee8deb
 PASS | 镜像同步 06-site-demo-entry.png
 PASS | 截图存在 07-icon-preview.png
 PASS | 尺寸匹配 07-icon-preview.png | 1180×760

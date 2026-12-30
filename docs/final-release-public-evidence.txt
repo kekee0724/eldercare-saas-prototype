@@ -2,22 +2,22 @@
 Base: https://eldercare.0520888.xyz
 
 --- 1. 页面、静态资源与公开版本接口 200 ---
-[PASS 01] GET / → 200 | 90026 bytes
+[PASS 01] GET / → 200 | 86465 bytes
 [PASS 02] GET /app/ → 200 | 666 bytes
 [PASS 03] GET /admin/ → 200 | 49257 bytes
-[PASS 04] GET /iot/ → 200 | 39819 bytes
-[PASS 05] GET /robot/ → 200 | 11943 bytes
-[PASS 06] GET /download/ → 200 | 40680 bytes
+[PASS 04] GET /iot/ → 200 | 39151 bytes
+[PASS 05] GET /robot/ → 200 | 11675 bytes
+[PASS 06] GET /download/ → 200 | 40475 bytes
 [PASS 07] GET /api/system/health → 200 | 152 bytes
 [PASS 08] GET /favicon.ico → 200 | 781 bytes
 [PASS 09] GET /favicon.png → 200 | 33838 bytes
 [PASS 10] GET /app/static/anban-icon.png → 200 | 33838 bytes
-[PASS 11] GET /shared/i18n.js → 200 | 9066 bytes
+[PASS 11] GET /shared/i18n.js → 200 | 8970 bytes
 [PASS 12] GET /site.css → 200 | 13676 bytes
 [PASS 13] GET /shots/dev-tooling-zh.png → 200 | 126180 bytes
 [PASS 14] GET /shots/dev-tooling-en.png → 200 | 81502 bytes
-[PASS 15] GET /shots/full-flow-zh.png → 200 | 454285 bytes
-[PASS 16] GET /shots/full-flow-en.png → 200 | 338932 bytes
+[PASS 15] GET /shots/full-flow-zh.png → 200 | 452526 bytes
+[PASS 16] GET /shots/full-flow-en.png → 200 | 338080 bytes
 [PASS 17] GET /download/anban-icon.png → 200 | 33838 bytes
 [PASS 18] GET /download/anban-health-icon.png → 200 | 35126 bytes
 [PASS 19] GET /download/anban-service-icon.png → 200 | 28958 bytes

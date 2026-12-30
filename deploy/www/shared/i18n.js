@@ -61,7 +61,7 @@
         ASSIGNED: '待接单', BOOKED: '已预约'
       },
       recordTypes: { BLOOD_PRESSURE: '血压', HEART_RATE: '心率', BLOOD_GLUCOSE: '血糖' },
-      sources: { 'H5_DEMO': '手机上报', 'DEMO': '演示数据', 'IOT:MQTT:BP-DEMO-001': '血压计上报', 'IOT:MQTT:BP-DEMO-002': '血压计上报', 'IOT:HTTP:BP-DEMO-001': '血压计上报', 'IOT:HTTP:BP-DEMO-002': '血压计上报' },
+      sources: { 'H5_DEMO': '手机上报', 'DEMO': '档案记录', 'IOT:MQTT:BP-DEMO-001': '血压计上报', 'IOT:MQTT:BP-DEMO-002': '血压计上报', 'IOT:HTTP:BP-DEMO-001': '血压计上报', 'IOT:HTTP:BP-DEMO-002': '血压计上报' },
       names: {
         '梁秀兰': '梁秀兰', '梁志远': '梁志远', '陈素琴': '陈素琴',
         '郑瑞昌': '郑瑞昌', '郑海燕': '郑海燕', '邱国安': '邱国安', '邱文静': '邱文静',
@@ -74,9 +74,9 @@
         '松和院区 1 号楼 101': '松和院区 1 号楼 101', '松和院区 2 号楼 202': '松和院区 2 号楼 202',
         '松和长者颐养中心': '松和长者颐养中心'
       },
-      medicalDisclaimer: '模拟测量·演示数据·非医疗诊断',
+      medicalDisclaimer: '非医疗诊断',
       notes: {
-        '演示数据': '演示数据', '演示订单': '演示订单', '演示预约': '演示预约',
+        '档案记录': '档案记录', '演示订单': '演示订单', '演示预约': '演示预约',
         '已完成上门护理，测量生命体征并叮嘱按时用药': '已完成上门护理，测量生命体征并叮嘱按时用药',
         '待接单': '待接单', '待提交服务记录': '待提交服务记录', '公网真实下单验收': '公网真实下单验收'
       },
@@ -95,7 +95,7 @@
         ASSIGNED: 'Awaiting Acceptance', BOOKED: 'Booked'
       },
       recordTypes: { BLOOD_PRESSURE: 'Blood Pressure', HEART_RATE: 'Heart Rate', BLOOD_GLUCOSE: 'Blood Glucose' },
-      sources: { 'H5_DEMO': 'App Submission', 'DEMO': 'Demo Record', 'IOT:MQTT:BP-DEMO-001': 'Monitor Reading', 'IOT:MQTT:BP-DEMO-002': 'Monitor Reading', 'IOT:HTTP:BP-DEMO-001': 'Monitor Reading', 'IOT:HTTP:BP-DEMO-002': 'Monitor Reading' },
+      sources: { 'H5_DEMO': 'App Submission', 'DEMO': 'Profile Record', 'IOT:MQTT:BP-DEMO-001': 'Monitor Reading', 'IOT:MQTT:BP-DEMO-002': 'Monitor Reading', 'IOT:HTTP:BP-DEMO-001': 'Monitor Reading', 'IOT:HTTP:BP-DEMO-002': 'Monitor Reading' },
       names: {
         '梁秀兰': 'Liang Xiulan', '梁志远': 'Liang Zhiyuan', '陈素琴': 'Chen Suqin',
         '郑瑞昌': 'Zheng Ruichang', '郑海燕': 'Zheng Haiyan', '邱国安': 'Qiu Guoan', '邱文静': 'Qiu Wenjing',
@@ -111,9 +111,9 @@
         '松和院区 2 号楼 202': 'Songhe Campus, Bldg 2, Unit 202',
         '松和长者颐养中心': 'Songhe Senior Care Centre'
       },
-      medicalDisclaimer: 'Simulated measurement · Demo data · Not medical diagnosis',
+      medicalDisclaimer: 'Not medical diagnosis',
       notes: {
-        '演示数据': 'Demo data', '演示订单': 'Demo order', '演示预约': 'Demo booking',
+        '档案记录': 'Profile record', '演示订单': 'Demo order', '演示预约': 'Demo booking',
         '已完成上门护理，测量生命体征并叮嘱按时用药': 'Home care completed; vital signs checked and medication reminders given',
         '待接单': 'Awaiting acceptance', '待提交服务记录': 'Pending care record', '公网真实下单验收': 'Public live order verification'
       },
@@ -127,15 +127,15 @@
     const d = DICT[getLocale()];
     const mapped = d[key] && d[key][value];
     if (mapped) return mapped;
-    if (getLocale() === 'en' && /[\u4e00-\u9fff]/.test(String(value || ''))) return 'Demo record';
+    if (getLocale() === 'en' && /[\u4e00-\u9fff]/.test(String(value || ''))) return 'Profile record';
     return value || '';
   }
   function locVoice(answer, bp) {
     if (getLocale() === 'zh') return answer || '';
     const m = String(answer || '').match(/(\d+)\s*比\s*(\d+)\s*毫米汞柱/);
-    if (m) return 'Your latest blood pressure is ' + m[1] + ' over ' + m[2] + ' mmHg. This is demo data, not a medical diagnosis.';
-    if (bp && bp.systolic) return 'Your latest blood pressure is ' + bp.systolic + ' over ' + bp.diastolic + ' mmHg. This is demo data, not a medical diagnosis.';
-    return 'No recent blood pressure reading was found. This is demo data.';
+    if (m) return 'Your latest blood pressure is ' + m[1] + ' over ' + m[2] + ' mmHg. This is not a medical diagnosis.';
+    if (bp && bp.systolic) return 'Your latest blood pressure is ' + bp.systolic + ' over ' + bp.diastolic + ' mmHg. This is not a medical diagnosis.';
+    return 'No recent blood pressure reading was found.';
   }
   function init(container) {
     apply();

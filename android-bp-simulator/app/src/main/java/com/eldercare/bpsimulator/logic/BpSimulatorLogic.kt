@@ -155,7 +155,7 @@ object BpSimulatorLogic {
 
     fun speechText(systolic: Int, diastolic: Int, heartRate: Int, level: BpLevel): String =
         "本次模拟测量为 $systolic 比 $diastolic 毫米汞柱，心率 $heartRate 次每分，${level.label}。" +
-            "演示数据，非医疗诊断依据。"
+            "非医疗诊断依据。"
 
     /** 当前指标预设：均为演示数值，覆盖正常与异常场景。 */
     fun presetsOf(metric: Metric): List<Triple<String, Int, Int>> = when (metric) {

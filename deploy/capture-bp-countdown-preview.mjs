@@ -72,10 +72,10 @@ const screens = {
 
 function screenHtml(key, cfg) {
   return `<section class="screen" data-key="${key}">
-  <div class="row"><img class="brand" src="${iconUri}"><div><div class="brand-title">安伴 · 模拟血压计</div><div class="brand-sub">智慧养老服务 · 演示设备</div></div><span class="badge">演示模式</span></div>
+  <div class="row"><img class="brand" src="${iconUri}"><div><div class="brand-title">安伴 · 模拟血压计</div><div class="brand-sub">智慧养老服务</div></div><span class="badge">模拟模式</span></div>
   <div class="lcd"><div class="lcd-top"><span>血压计读数</span><span class="st" style="color:${cfg.lcdTagColor}">${cfg.lcdTag}</span></div>
     <div class="lcd-num"><b>152</b><span>/</span><b>96</b><small>毫米汞柱</small></div>
-    <div class="lcd-meta"><span>心率 88 次/分</span><span style="color:#FBBF24;font-weight:800">高于演示阈值</span></div>
+    <div class="lcd-meta"><span>心率 88 次/分</span><span style="color:#FBBF24;font-weight:800">高于阈值</span></div>
     <div class="cuff"><div class="ring" style="--deg:${cfg.ringDeg}deg;--ring:${cfg.ringColor}"></div></div>
     <div class="bar" style="background:rgba(230,255,250,.16)"><i style="background:${cfg.ringColor};width:${Math.round(cfg.progress * 100)}%"></i></div>
     <div class="cuff-txt" style="margin-top:6px">${cfg.phaseLabel} · ${cfg.phasePercent}%</div>
@@ -84,17 +84,17 @@ function screenHtml(key, cfg) {
   <div class="btn busy">${cfg.status} · 剩余约 ${cfg.remain} 秒</div>
   <div class="btn outline">取消</div>
   <div class="note" style="text-align:center;margin-top:8px">测量中不可重复点击，数值与老人/设备选择已锁定</div>
-  <div class="card"><h3>演示对象与设备</h3>
+  <div class="card"><h3>测量对象与设备</h3>
     <div class="row"><span class="catalog-source">${esc(sourceBadge)}</span><span class="refresh" style="opacity:.6">刷新目录（锁定）</span></div>
     <div class="lab">测量老人</div><div class="chips">${elderChips}</div>
-    <div class="lab">演示血压计</div><div class="chips">${deviceChips}</div>
+    <div class="lab">血压计</div><div class="chips">${deviceChips}</div>
     <div class="lab">上报模式（先心跳，再上报）</div><div class="chips"><div class="chip on">MQTT（默认·网关）</div><div class="chip" style="opacity:.6">HTTP（直连）</div></div>
   </div>
   <div class="card"><h3>测量数值（预设 / 滑块 / 步进 / 数字输入）</h3>
     <div class="chips" style="opacity:.7"><div class="chip">正常<br>128/82</div><div class="chip on">偏高<br>152/96</div><div class="chip">危急<br>182/112</div><div class="chip">偏低<br>85/55</div></div>
-    <div class="note">展示「偏高 152/96/88」预设进入两段动画的瞬间；数值为模拟演示输入，非真实袖带测量。</div>
+    <div class="note">展示「偏高 152/96/88」预设进入两段动画的瞬间；数值为预设模拟输入，非真实袖带测量。</div>
   </div>
-  <div class="boundary">演示边界：老人、设备与数值均为演示数据；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
+  <div class="boundary">边界说明：充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
   <div class="render-tag">按 Compose / Material3 视觉令牌渲染 · 非模拟器实拍 · Gemini 定版横排屋檐安伴图标</div>
 </section>`
 }

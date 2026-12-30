@@ -299,3 +299,27 @@
 5. **边界与红线**
    - 本轮不改动四 App APK 字节与后端业务代码；官网截图画廊与 README 展示图按现行页面真接口重截，历史阶段报告原文保留；中英不混排，技术专有名词保留原文。
    - 计费继续 Hy4.1 flash new 0.03x、未切更高、未绑卡；界面不可见具体积分余额如实说明；未读取 Cookie、钥匙串、密码管理器或凭证存储，未打印 key/token/验证码；2 个未跟踪 `.miora` 未动。
+
+## 20. 追加：演示文案去重与截图同步（单列）
+
+1. **唯一统一说明（仅一处）**：置于官网首屏 `.hero-note`（中英各一处），同时覆盖三要素：
+   - 中文：「演示数据：老人、家属、机构与健康数值均为演示数据，不含真实个人信息；AI 基于演示数据库真实查询回答，不编造数值；非医疗诊断。」
+   - 英文：「Demo data: seniors, family members, organisations and health values are simulated with no real personal information; AI answers from real demo-database queries and never fabricates values; not medical diagnosis.」
+   - 官网页脚改为品牌名；官网其余中文可见属性与英文可见属性中「演示数据 / 虚构 / 不编造 / 不造假 / 不伪造 / demo data / fictional / fabricated」命中均为 0（227 组中英属性一一对应）。
+2. **保留项（按约束）**：
+   - 老人名旁「演示」身份胶囊：H5 手机号登录页 `demo-pill`、安伴首页 `HomeScreen.kt` 的 `Text("演示")`、身份绑定与亲情通话截图中的 `demo-pill` / `elderDemo: '演示'`，以及家属列表胶囊与翻译映射。
+   - 健康数值旁「非医疗诊断」安全标注：H5 `MedicalNote.vue`（中/英）、`deploy/www/shared/i18n.js`、`iot-simulator/panel.html`、`robot-simulator/index.html`、`android-robot` 健康/语音页、`android-bp-simulator` 结果卡与边界说明、血压计渲染预览页；仅保留安全提示，不再拼接「模拟测量·演示数据」。
+3. **逐处清理范围**：
+   - 官网 `deploy/www/site/index.html`（原 33 处命中 → 仅首屏唯一说明，其余改为功能入口/环境重置/真实数据库查询表述）、下载页 `deploy/download/index.html`、共享 `deploy/www/shared/i18n.js`。
+   - H5 `frontend-uniapp/src/i18n/index.ts`、`MedicalNote.vue`、`pages/index/index.vue`、`pages/tenant/type.vue`（展示层将 API 免责声明中的「数据库真实演示记录」归一为「数据库记录」，不改后端 API 与证据）；H5 重新构建并同步公网。
+   - Android `android-robot`（`HomeScreen.kt`、`HealthScreen.kt`、`VoiceScreen.kt`、`LoginUiParts.kt`、`PhoneLoginScreen.kt`）与 `android-bp-simulator`（`BpSimulatorScreen.kt`、`BpViewModel.kt`、`BpSimulatorLogic.kt`）；Gradle `compileDebugKotlin` 两模块均通过，已发布 APK 字节未改。
+   - 模拟器与原型稿：`iot-simulator/panel.html`、`iot-simulator/server.py`、`robot-simulator/index.html`、`demo-public/index.html`、`docs/design/prototype-{robot,h5,iot,android,overview}.html`。
+   - 截图生成脚本：`deploy/capture-{android-preview,android-saas-preview,identity-bind-screenshots,family-call-screenshots,anban-voice-fix,bp-simulator-preview,bp-countdown-preview,bp-download-card,full-flow-screenshots,p0-screenshots,ai-label-screenshots,deploy}.mjs`、`deploy/verify-bp-simulator.mjs` 的等待文本与断言同步；README 顶部口径改为指向官网首屏唯一说明。
+   - 历史阶段报告与历史证据文件按既有口径保留当时记录，不改写；后端接口种子与离线快照数据（含数据字段备注）不属界面文案，保持不变。
+4. **重截与同步清单（按新文案重生成，数据走真接口、渲染图标注「渲染，非实拍」）**：
+   - 官网 `docs/screenshots/site/` 19 张、`docs/screenshots/i18n/` 35 张（含 24 张同步公网 `/shots/`）、`docs/screenshots/ai-label-20261230/` 10 张、`docs/screenshots/p0-20261230/` 9 张、`docs/screenshots/full-flow-20261231/` 6 张、`docs/screenshots/` 根目录 5 张。
+   - 身份绑定 `docs/screenshots/identity-bind-20261230/` 4 张、亲情通话 `docs/screenshots/i18n/family-call-*` 4 张、Android 预览 `docs/screenshots/android-preview/` 4 张与 `android-saas-preview/` 9 张、血压计 `docs/screenshots/bp-simulator/` 4 张与归档 `bp-simulator-20261230/` 6 张；归档副本与 `~/workspace/eldercare/screenshots/` 镜像同步。
+5. **公网复测与门禁**：
+   - 新增 `deploy/verify-copy-clean.py` → `docs/copy-clean-evidence-20261231.txt`：**72 PASS / 0 FAIL**（唯一说明 1 处、其余页面/卡片 0 处、保留项齐全、中英属性对应、公网 4 页与 28 张双语截图哈希一致）。
+   - `deploy/verify-icon-clean.py` **82 PASS / 0 FAIL**，`deploy/verify-bp-screenshots.mjs` **52/52 PASS**，`deploy/verify-site-links.mjs` **PASS**，`deploy/verify-final-release.mjs` **210/210 PASS**；主链路老人 #1 最新血压仍为 `138/86`。
+6. **边界与红线**：四 App APK 字节与后端业务代码未改动；原生新文案待下次发版随新 APK 生效；计费继续 Hy4.1 flash new 0.03x、未切更高、未绑卡；未读取 Cookie、钥匙串、密码管理器或凭证存储，未打印 key/token/验证码；2 个未跟踪 `.miora` 未动。

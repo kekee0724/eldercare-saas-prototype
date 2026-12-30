@@ -147,7 +147,7 @@ try {
     const clickResult = await clickText(quick)
     console.log('  H5 quick login:', clickResult)
     await waitFor(locale === 'zh' ? '梁秀兰' : 'Liang Xiulan', 30)
-    // 等待「演示服务正常」卡片加载完成，避免截到「正在连接服务…」过渡态
+    // 等待机器人首页就绪，避免截到「正在连接服务…」过渡态
     for (let i = 0; i < 40; i++) {
       const t = await bodyText()
       if (!t.includes('正在连接服务') && !t.includes('Connecting to service')) break
@@ -224,7 +224,7 @@ try {
   }
   console.log('  robot click entry:', await openRobotVoice())
   await waitFor('AI 语音助手 · 查最近血压', 30)
-  await waitFor('演示服务正常', 20)
+  await waitFor('大字适老模式', 20)
   await sleep(400)
   const rRobotZh = await askRobotVoice('AI 回答：')
   console.log('  robot voice ready=' + rRobotZh, 'active=' + await evalJs('document.querySelector(".panel.active")?.id'))

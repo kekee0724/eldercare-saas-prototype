@@ -49,9 +49,9 @@ const users = await api('/api/users', { headers })
 const devices = await api('/api/iot/devices', { headers })
 const bp = latest.json.data
 const answer = voice.json.data.answer
-const disclaimer = voice.json.data.disclaimer
+const disclaimer = voice.json.data.disclaimer.replace('数据库真实演示记录', '数据库记录')
 const mqttTopic = gwReport.json.mqttTopic
-const alertTitle = gwReport.json.alert?.title || '血压偏高阈值提醒（演示）'
+const alertTitle = (gwReport.json.alert?.title || '血压偏高阈值提醒').replace('（演示）', '')
 const alertCount = gwReport.json.alert?.notificationIds?.length || 0
 const readbackOk = bp.systolic === 152 && bp.diastolic === 96 && answer.includes('152 比 96')
 const readbackText = readbackOk
@@ -134,7 +134,7 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 .render-tag{text-align:center;font-size:12px;color:var(--muted);padding:10px}
 </style></head><body><div class="phone"><div class="statusbar"><span>22:30</span><span>▮▮▮  ᯤ  86%</span></div>
 <section class="screen active" data-key="main">
-  <div class="row"><img class="brand" src="${iconUri}"><div><div class="brand-title">安伴 · 模拟血压计</div><div class="brand-sub">智慧养老服务 · 演示设备</div></div><span class="badge">演示模式</span></div>
+  <div class="row"><img class="brand" src="${iconUri}"><div><div class="brand-title">安伴 · 模拟血压计</div><div class="brand-sub">智慧养老服务</div></div><span class="badge">模拟模式</span></div>
   <div class="lcd"><div class="lcd-top"><span>血压计读数</span><span class="st">待测量</span></div>
     <div class="lcd-num"><b>128</b><span>/</span><b>82</b><small>毫米汞柱</small></div>
     <div class="lcd-meta"><span>心率 72 次/分</span><span style="color:#34D399;font-weight:800">正常范围</span></div>
@@ -144,10 +144,10 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
     <div class="cuff-txt" style="margin-top:6px">选择预设或调整数值后，点「一键测量并上报」</div>
   </div>
   <div class="btn">一键测量并上报</div>
-  <div class="card"><h3>演示对象与设备</h3>
+  <div class="card"><h3>测量对象与设备</h3>
     <div class="row"><span class="catalog-source">${esc(sourceBadge)}</span><span class="refresh">刷新目录</span></div>
     <div class="lab">测量老人</div><div class="chips">${elderChips}</div>
-    <div class="lab">演示血压计</div><div class="chips">${deviceChips}</div>
+    <div class="lab">血压计</div><div class="chips">${deviceChips}</div>
     <div class="lab">上报模式（先心跳，再上报）</div><div class="chips"><div class="chip on">MQTT（默认·网关）</div><div class="chip">HTTP（直连）</div></div>
     <div class="note">MQTT 模式：手机先发设备心跳，再由网关接口把读数交给服务端发布到 MQTT 主题并入库；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP。</div>
   </div>
@@ -159,14 +159,14 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
     <div class="note">范围：收缩压 60–260，舒张压 40–160，心率 40–180，且收缩压须大于舒张压；越界会提示且不能上报。</div>
   </div>
   ${autoCard}
-  <div class="boundary">演示边界：老人、设备与数值均为演示数据；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
+  <div class="boundary">边界说明：充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
   <div class="render-tag">按 Compose / Material3 视觉令牌渲染 · 非模拟器实拍 · Gemini 定版横排屋檐安伴图标</div>
 </section>
 <section class="screen" data-key="result">
-  <div class="row"><img class="brand" src="${iconUri}"><div><div class="brand-title">安伴 · 模拟血压计</div><div class="brand-sub">智慧养老服务 · 演示设备</div></div><span class="badge">演示模式</span></div>
+  <div class="row"><img class="brand" src="${iconUri}"><div><div class="brand-title">安伴 · 模拟血压计</div><div class="brand-sub">智慧养老服务</div></div><span class="badge">模拟模式</span></div>
   <div class="lcd"><div class="lcd-top"><span>血压计读数</span><span class="st" style="color:#34D399">测量完成</span></div>
     <div class="lcd-num"><b>${esc(bp.systolic)}</b><span>/</span><b>${esc(bp.diastolic)}</b><small>毫米汞柱</small></div>
-    <div class="lcd-meta"><span>心率 ${esc(bp.heartRate)} 次/分</span><span style="color:#FBBF24;font-weight:800">高于演示阈值</span></div>
+    <div class="lcd-meta"><span>心率 ${esc(bp.heartRate)} 次/分</span><span style="color:#FBBF24;font-weight:800">高于阈值</span></div>
     <div class="cuff"><div class="ring"></div></div>
     <div class="bar" style="background:rgba(230,255,250,.16)"><i style="background:#34D399;width:100%"></i></div>
     <div class="cuff-txt" style="margin-top:6px">两段测量完成 · 100%</div>
@@ -177,16 +177,16 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
     <div class="result"><div class="rt">⚠ ${esc(alertTitle)}</div>
       <div class="rb">数据来源：血压计 · 上报数值 ${esc(bp.systolic)}/${esc(bp.diastolic)} 毫米汞柱，心率 ${esc(bp.heartRate)} 次/分</div>
       <div class="rb" style="color:var(--muted);font-size:13px">投递路径：公网网关 → 服务端 MQTT 主题 → 服务端入库 · 记录标记 ${esc(bp.source)}<br>主题：${esc(mqttTopic)}</div>
-      <div class="rb" style="color:var(--warn);font-size:14px;font-weight:800">已通知家属（演示）：家属站内通知记录 ${alertCount} 条，仅站内记录，非真实推送</div></div>
+      <div class="rb" style="color:var(--warn);font-size:14px;font-weight:800">已通知家属：家属站内通知记录 ${alertCount} 条，仅站内记录，非真实推送</div></div>
     <div style="margin-top:10px;background:var(--soft);border-radius:10px;padding:10px;font-size:14px;color:var(--brand-dark);line-height:1.45">${esc(readbackText)}</div>
   </div>
   ${autoCard}
   <div class="card"><h3>AI 语音查血压</h3>
-    <div class="row" style="justify-content:space-between"><div><div style="font-size:15px">测量完成自动语音播报</div><div class="note">使用设备语音合成朗读演示结果</div></div><div style="width:52px;height:30px;border-radius:999px;background:var(--brand);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;margin-left:auto">开</div></div>
+    <div class="row" style="justify-content:space-between"><div><div style="font-size:15px">测量完成自动语音播报</div><div class="note">使用设备语音合成朗读测量结果</div></div><div style="width:52px;height:30px;border-radius:999px;background:var(--brand);color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center;margin-left:auto">开</div></div>
     <div class="btn outline" style="margin-top:10px">AI 语音查血压</div>
     <div class="ai"><div class="at">AI 回答</div><div class="ab">${esc(answer)}</div><div class="ad">${esc(disclaimer)}</div></div>
   </div>
-  <div class="boundary">演示边界：老人、设备与数值均为演示数据；充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
+  <div class="boundary">边界说明：充气加压与放气测量动画为手机端模拟；公网 MQTT Broker 只绑回环，手机不直连 MQTT TCP；告警仅落家属站内通知记录，非真实推送，非医疗诊断依据。</div>
   <div class="render-tag">按 Compose / Material3 视觉令牌渲染 · 非模拟器实拍 · Gemini 定版横排屋檐安伴图标</div>
 </section>
 </div><script>

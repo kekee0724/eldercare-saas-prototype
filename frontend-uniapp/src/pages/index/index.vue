@@ -77,7 +77,7 @@ async function askVoice(kind: 'bp' | 'summary' = 'bp') {
     // 后端 DeepSeek 负责意图理解与回答组织（不可用时降级关键词规则引擎）；统一发中文查询词，再由前端按当前语言本地化展示
     const res = await api.voiceQuery(kind === 'summary' ? t('voice.summaryQuery') : t('voice.query'), users.value.elderId)
     voiceAnswer.value = voiceAnswerLocalized(res.answer, latestBp.value)
-    voiceDisclaimer.value = locale.value === 'zh' ? (res.disclaimer || t('home.aiNote')) : t('home.aiNote')
+    voiceDisclaimer.value = locale.value === 'zh' ? (res.disclaimer || t('home.aiNote')).replace('数据库真实演示记录', '数据库记录') : t('home.aiNote')
   } catch (e: any) {
     voiceAnswer.value = t('home.voiceFail')
     voiceDisclaimer.value = t('home.aiNote')
@@ -182,7 +182,7 @@ onMounted(load)
       </view>
 
       <view v-if="users.empty" class="card empty-box">
-        {{ locale === 'zh' ? '当前机构暂无演示长辈档案，可切换机构继续体验。' : 'No demo senior profiles in this organisation. Switch organisations to continue.' }}
+        {{ locale === 'zh' ? '当前机构暂无长辈档案，可切换机构继续体验。' : 'No senior profiles in this organisation. Switch organisations to continue.' }}
       </view>
 
       <block v-else>

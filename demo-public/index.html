@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>智慧养老 SaaS · 岗位 JD 定制原型（只读演示）</title>
+<title>智慧养老 SaaS · 岗位 JD 定制原型（只读快照）</title>
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <style>
   :root{
@@ -78,8 +78,7 @@
   <p>面向「智慧养老 SaaS 全栈/移动端」岗位 JD 逐条定制的可展示原型：Java 17 + Spring Boot 3.5 + MyBatis（业务后端零 JPA）+ MySQL 8 + Redis，uni-app 一套代码覆盖微信小程序 / 支付宝小程序 / H5，Android 原生 Kotlin 助老机器人 + Web 语音模拟器，独立 Erupt 2.5.0 管理后台。</p>
   <div class="badges">
     <span class="badge ro">只读公开演示 · 不接受写操作</span>
-    <span class="badge">全部为演示数据</span>
-    <span class="badge">快照源自真跑 MySQL + Redis</span>
+        <span class="badge">快照源自真跑 MySQL + Redis</span>
     <span class="badge" id="genAt">—</span>
   </div>
   <div class="toplinks">
@@ -91,7 +90,7 @@
 </header>
 
 <div class="notice" id="notice">
-  <strong>只读演示说明：</strong>本公开链接为纯静态只读快照，数据由真跑的 Spring Boot 3.5 + MySQL + Redis 后端导出（演示数据），<strong>不连接数据库、不提供任何新增/修改/删除接口</strong>，防止公开链接被写滥用。完整可写链路请按 README 本地启动。血压等数值仅为演示，不构成医疗诊断依据。
+  <strong>只读演示说明：</strong>本公开链接为纯静态只读快照，数据由真跑的 Spring Boot 3.5 + MySQL + Redis 后端导出，<strong>不连接数据库、不提供任何新增/修改/删除接口</strong>，防止公开链接被写滥用。完整可写链路请按 README 本地启动。
 </div>
 
 <div class="toolbar">
@@ -111,7 +110,7 @@
 <!-- 家属端 -->
 <section class="panel active" id="tab-family">
   <div class="grid">
-    <div class="stat"><div class="v">138 / 86</div><div class="k">演示老人甲 · 最近血压 mmHg（2026-12-30 08:30）</div></div>
+    <div class="stat"><div class="v">138 / 86</div><div class="k">长辈甲 · 最近血压 mmHg（2026-12-30 08:30）</div></div>
     <div class="stat"><div class="v" id="orderCount">—</div><div class="k">上门服务订单（只读快照）</div></div>
     <div class="stat"><div class="v" id="apptCount">—</div><div class="k">已预约上门服务（Redis SETNX 防重）</div></div>
   </div>
@@ -140,7 +139,7 @@
 <!-- 护理员端 -->
 <section class="panel" id="tab-caregiver">
   <div class="card">
-    <h2>护理员任务列表（演示护理员丙，只读）</h2>
+    <h2>护理员任务列表（护理员丙，只读）</h2>
     <p class="muted">护理员端页面：<code>frontend-uniapp/src/pages/caregiver/tasks.vue</code>、<code>task-record.vue</code>；接单与服务记录提交在本地完整后端可用。</p>
     <div id="taskList"></div>
   </div>
@@ -174,7 +173,7 @@
     <ul>
       <li>防误触：关键操作点击二次确认 + <code>setOnLongClickListener</code> 长按 2 秒触发确认，触摸抬起取消计时。</li>
       <li>语音查血压：Android <code>SpeechRecognizer</code> + <code>TextToSpeech</code>；Web 模拟器用 Web Speech API + <code>speechSynthesis</code>，无麦克风时文本兜底。</li>
-      <li>数值来源：接口返回的测量时间与血压值来自本地 MySQL，不由模型编造。</li>
+      <li>数值来源：接口返回的测量时间与血压值来自本地 MySQL。</li>
     </ul>
   </div>
 </section>
@@ -208,7 +207,7 @@
       <figure><img src="screenshots/02-caregiver-h5.png" alt="护理员端 H5"><figcaption>2. 护理员端 H5（真实任务列表、接单/提交记录入口）</figcaption></figure>
       <figure><img src="screenshots/03-robot-simulator.png" alt="机器人模拟器首页"><figcaption>3. 机器人 Web 模拟器首页（大字三入口、防误触提示）</figcaption></figure>
       <figure><img src="screenshots/04-voice-bp-result.png" alt="语音查血压结果"><figcaption>4. 语音查血压结果（Web Speech / 文本兜底 → 后端 → TTS 播报）</figcaption></figure>
-      <figure><img src="screenshots/05-erupt-admin.png" alt="Erupt 管理后台"><figcaption>5. Erupt 2.5.0 管理后台（UPMS 权限菜单 + 演示档案 CRUD）</figcaption></figure>
+      <figure><img src="screenshots/05-erupt-admin.png" alt="Erupt 管理后台"><figcaption>5. Erupt 2.5.0 管理后台（UPMS 权限菜单 + 档案 CRUD）</figcaption></figure>
     </div>
   </div>
 </section>
@@ -224,7 +223,7 @@
         <tr><td>2</td><td>MySQL 8 + Redis（最新值缓存 / 预约防重，写清用途）</td><td><code>docker-compose.yml</code>、<code>HealthService.java</code>、<code>AppointmentService.java</code></td><td>缓存 TTL 1800s + SETNX TTL 600s；重复预约 HTTP 409</td></tr>
         <tr><td>3</td><td>uni-app（Vue3+Vite）一套代码三端，H5 可运行</td><td><code>frontend-uniapp/src/manifest.json</code>、<code>package.json</code></td><td>build:h5 / mp-weixin / mp-alipay 三项全通过</td></tr>
         <tr><td>4</td><td>机器人 Android 原生 Kotlin（Gradle 骨架）</td><td><code>android-robot/app/src/main/...</code></td><td>Gradle 8.9 Wrapper 可运行；本机缺 SDK 35 未编译 APK</td></tr>
-        <tr><td>5</td><td>老人/家属/护理员三角色 CRUD</td><td><code>UserController.java</code>、<code>UserMapper.xml</code>、Erupt 演示档案</td><td><code>/api/users?role=...</code> 与 Erupt 同表 CRUD</td></tr>
+        <tr><td>5</td><td>老人/家属/护理员三角色 CRUD</td><td><code>UserController.java</code>、<code>UserMapper.xml</code>、Erupt 业务档案</td><td><code>/api/users?role=...</code> 与 Erupt 同表 CRUD</td></tr>
         <tr><td>6</td><td>订单创建 / 状态流转 / 查询</td><td><code>OrderService.java</code> 状态机</td><td>PENDING→ACCEPTED→IN_SERVICE→COMPLETED，非法跃迁 409</td></tr>
         <tr><td>7</td><td>血压/心率/血糖上报查询、最近一次血压</td><td><code>HealthController.java</code>、<code>HealthService.java</code></td><td><code>/api/health/elder/1/latest-blood-pressure</code> → 138/86</td></tr>
         <tr><td>8</td><td>家属预约，Redis 防重复提交</td><td><code>AppointmentService.java</code>（SETNX + DB 唯一索引）</td><td>同 <code>requestKey</code> 第二次提交 HTTP 409</td></tr>
@@ -250,16 +249,16 @@
       <li><strong>语音意图</strong>：默认是规则 + 关键词匹配，不是大模型；DeepSeek 可选模式也仅做 7 类意图枚举分类，不生成医疗数值或诊断结论。</li>
       <li><strong>亲情通话</strong>：仅为入口占位，未接真实通话；生产需另接 RTC（声网 / 腾讯云 TRTC / WebRTC）。</li>
       <li><strong>多租户与角色隔离</strong>：架构预留，Erupt UPMS 权限仅属管理后台；业务侧未实现完整多租户数据隔离与登录鉴权。</li>
-      <li><strong>健康数据合规</strong>：真实上线涉及《个人信息保护法》《数据安全法》，需单独同意、传输/存储加密、审计日志与脱敏，当前仅为演示数据。</li>
+      <li><strong>健康数据合规</strong>：真实上线涉及《个人信息保护法》《数据安全法》，需单独同意、传输/存储加密、审计日志与脱敏，当前为静态快照。</li>
       <li><strong>Android SDK 35 缺失</strong>：本机无法编译 APK，源码、Manifest、布局与 Gradle Wrapper 完整，需在有 SDK 环境编译。</li>
-      <li><strong>小程序真机</strong>：微信/支付宝三端构建通过，未在各自开发者工具真机运行；H5 为完整可运行演示端。</li>
+      <li><strong>小程序真机</strong>：微信/支付宝三端构建通过，未在各自开发者工具真机运行；H5 为完整可运行网页端。</li>
       <li><strong>MySQL 版本差异</strong>：docker-compose 按 JD 使用 <code>mysql:8.0</code>；本机 Docker daemon 未运行，真跑验证采用本机 MySQL 26.10.0 与 Redis 8.12.0（3307/6380 隔离）。</li>
       <li><strong>公开演示入口（已更新）</strong>：本页为历史离线快照，已不作为公开入口；真实可操作并连真实后端的公网入口为 https://eldercare.0520888.xyz/ ，详见 README 顶部与 §12。</li>
     </ol>
   </div>
 </section>
 
-<footer>智慧养老 JD 定制原型 · 演示数据 · 公开只读快照生成于 <span id="footAt">—</span></footer>
+<footer>智慧养老 JD 定制原型 · 公开只读快照生成于 <span id="footAt">—</span></footer>
 </div>
 <div class="toast" id="toast"></div>
 

@@ -112,7 +112,7 @@ assert(logic.includes('公网 MQTT Broker 只绑回环') && logic.includes('手�
   screen.includes('公网 MQTT Broker 只绑回环'),
 'MQTT/HTTP 模式选择与诚实路径说明齐备', '不假装手机直连 MQTT TCP')
 assert(repo.includes('suspend fun verifyReadback') && vm.includes('repository.verifyReadback') &&
-  screen.includes('回读验证：') && screen.includes('已通知家属（演示）') &&
+  screen.includes('回读验证：') && screen.includes('已通知家属：') &&
   screen.includes('投递路径：') && screen.includes('非医疗诊断依据') &&
   screen.includes('重试上报') && logic.includes('填写的数值已保留'),
 '上报回读验证、告警家属通知状态、医疗边界与失败保留重试齐备')

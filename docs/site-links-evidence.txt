@@ -1,7 +1,7 @@
 # 官网演示按钮公网真实地址逐项可达性验收
 
 入口: https://eldercare.0520888.xyz/
-时间: 2026-12-30T20:30:58.221Z
+时间: 2026-12-30T20:47:44.512Z
 浏览器实测按钮: 中文态 11 个 / 英文态 11 个
 区块截图: docs/screenshots/site/14-demo-links-zh.png、docs/screenshots/site/15-demo-links-en.png
 
@@ -35,7 +35,7 @@
 ### /app/
 - 按钮文案: 中文「一键进入真实演示 / 立即进入」 / 英文「Launch Live Demo / Open Now」
 - 实际请求: https://eldercare.0520888.xyz/app/
-- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/app/ · 耗时: 1536ms
+- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/app/ · 耗时: 1245ms
 - 响应类型: text/html · 响应大小: 666 字节
 - 内容断言: PASS（真实页面关键标识匹配）
 - 结论: PASS（公网可达且返回真实部署内容）
@@ -43,7 +43,7 @@
 ### /app/
 - 按钮文案: 中文「选择机构登录」 / 英文「Choose Organisation」
 - 实际请求: https://eldercare.0520888.xyz/app/#/pages/tenant/type
-- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/app/#/pages/tenant/type · 耗时: 1017ms
+- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/app/#/pages/tenant/type · 耗时: 1005ms
 - 响应类型: text/html · 响应大小: 666 字节
 - 内容断言: PASS（真实页面关键标识匹配）
 - 结论: PASS（公网可达且返回真实部署内容）
@@ -51,7 +51,7 @@
 ### /admin/
 - 按钮文案: 中文「打开后台」 / 英文「Open Console」
 - 实际请求: https://eldercare.0520888.xyz/admin/
-- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/admin/ · 耗时: 1062ms
+- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/admin/ · 耗时: 1348ms
 - 响应类型: text/html;charset=utf-8 · 响应大小: 49257 字节
 - 内容断言: PASS（真实页面关键标识匹配）
 - 结论: PASS（公网可达且返回真实部署内容）
@@ -59,31 +59,31 @@
 ### /iot/
 - 按钮文案: 中文「打开操作台」 / 英文「Open Console」
 - 实际请求: https://eldercare.0520888.xyz/iot/
-- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/iot/ · 耗时: 1276ms
-- 响应类型: text/html · 响应大小: 39819 字节
+- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/iot/ · 耗时: 997ms
+- 响应类型: text/html · 响应大小: 39151 字节
 - 内容断言: PASS（真实页面关键标识匹配）
 - 结论: PASS（公网可达且返回真实部署内容）
 
 ### /robot/
 - 按钮文案: 中文「打开模拟器」 / 英文「Open Simulator」
 - 实际请求: https://eldercare.0520888.xyz/robot/
-- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/robot/ · 耗时: 965ms
-- 响应类型: text/html · 响应大小: 11943 字节
+- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/robot/ · 耗时: 882ms
+- 响应类型: text/html · 响应大小: 11675 字节
 - 内容断言: PASS（真实页面关键标识匹配）
 - 结论: PASS（公网可达且返回真实部署内容）
 
 ### /download/
 - 按钮文案: 中文「前往下载 / 下载安装」 / 英文「Go to Download / Download」
 - 实际请求: https://eldercare.0520888.xyz/download/
-- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/download/ · 耗时: 984ms
-- 响应类型: text/html · 响应大小: 40680 字节
+- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/download/ · 耗时: 1040ms
+- 响应类型: text/html · 响应大小: 40475 字节
 - 内容断言: PASS（真实页面关键标识匹配）
 - 结论: PASS（公网可达且返回真实部署内容）
 
 ### /api/system/health
 - 按钮文案: 中文「查看状态」 / 英文「Check Status」
 - 实际请求: https://eldercare.0520888.xyz/api/system/health
-- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/api/system/health · 耗时: 1542ms
+- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/api/system/health · 耗时: 942ms
 - 响应类型: application/json;charset=UTF-8 · 响应大小: 152 字节
 - 内容断言: PASS（JSON code=0 且 status/mysql/redis 均 UP）
 - 结论: PASS（公网可达且返回真实部署内容）
@@ -91,8 +91,8 @@
 ### /download/
 - 按钮文案: 中文「下载安伴健康 APK」 / 英文「Download Anban Health APK」
 - 实际请求: https://eldercare.0520888.xyz/download/#app-health
-- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/download/#app-health · 耗时: 1815ms
-- 响应类型: text/html · 响应大小: 40680 字节
+- HTTP 状态: 200 · 最终地址: https://eldercare.0520888.xyz/download/#app-health · 耗时: 1647ms
+- 响应类型: text/html · 响应大小: 40475 字节
 - 内容断言: PASS（真实页面关键标识匹配）
 - 结论: PASS（公网可达且返回真实部署内容）
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>血压计控制面板 · 演示</title>
+<title>血压计控制面板</title>
 <style>
 :root{
   --bg:#eef3f9; --card:#ffffff; --ink:#16243a; --muted:#64748b; --line:#d9e2ef;
@@ -102,15 +102,15 @@ pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;margin:0;ov
 .compat button{font-size:13px;padding:9px 12px}
 </style>
 </head>
-<body data-title-zh="血压计控制面板 · 演示" data-title-en="Blood Pressure Monitor · Demo">
+<body data-title-zh="血压计控制面板" data-title-en="Blood Pressure Monitor">
 <div class="wrap">
   <div class="topbar">
     <div>
       <h1 data-i18n data-i18n-zh="血压计控制面板" data-i18n-en="Blood Pressure Monitor">血压计控制面板</h1>
-      <div class="sub" data-i18n data-i18n-zh="选老人与设备 → 充气测量 → 上报 → 语音播报与家属通知（演示数据）" data-i18n-en="Select senior and device → Measure → Submit → Spoken reply and family alert (demo data)">选老人与设备 → 充气测量 → 上报 → 语音播报与家属通知（演示数据）</div>
+      <div class="sub" data-i18n data-i18n-zh="选老人与设备 → 充气测量 → 上报 → 语音播报与家属通知" data-i18n-en="Select senior and device → Measure → Submit → Spoken reply and family alert">选老人与设备 → 充气测量 → 上报 → 语音播报与家属通知</div>
     </div>
     <div class="pills">
-      <span class="pill ok" id="pillBackend">演示服务正常</span>
+      <span class="pill ok" id="pillBackend">服务正常</span>
       <span class="pill gray" data-debug-only id="pillMqtt">MQTT</span>
       <span class="pill gray" data-debug-only data-i18n data-i18n-zh="纯标准库实现" data-i18n-en="Standard library only">纯标准库实现</span>
       <button class="lang-btn" data-lang-toggle data-i18n data-i18n-zh="切换英文" data-i18n-en="Switch to Chinese">切换英文</button>
@@ -120,7 +120,7 @@ pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;margin:0;ov
   <div class="layout">
     <div>
       <div class="card">
-        <h2><span data-i18n data-i18n-zh="血压计操作台" data-i18n-en="Monitor Console">血压计操作台</span><small data-debug-only>DEMO-BP · 演示设备</small></h2>
+        <h2><span data-i18n data-i18n-zh="血压计操作台" data-i18n-en="Monitor Console">血压计操作台</span><small data-debug-only>DEMO-BP · 模拟设备</small></h2>
         <div class="selectors">
           <div class="field"><label data-i18n data-i18n-zh="测量老人" data-i18n-en="Senior">测量老人</label><select id="elderSelect"></select></div>
           <div class="field"><label data-i18n data-i18n-zh="血压计设备" data-i18n-en="Monitor Device">血压计设备</label><select id="deviceSelect"></select></div>
@@ -132,7 +132,7 @@ pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;margin:0;ov
 
         <div class="lcd">
           <div class="lcd-head">
-            <span data-i18n data-i18n-zh="上臂式电子血压计（演示）" data-i18n-en="Upper-Arm Blood Pressure Monitor (Demo)">上臂式电子血压计（演示）</span>
+            <span data-i18n data-i18n-zh="上臂式电子血压计" data-i18n-en="Upper-Arm Blood Pressure Monitor">上臂式电子血压计</span>
             <span class="live" id="lcdLive"><i></i><span id="lcdState" data-i18n data-i18n-zh="待机 · 请按开始测量" data-i18n-en="Standby · Tap Start Measurement">待机 · 请按开始测量</span></span>
           </div>
           <div class="lcd-values">
@@ -140,7 +140,7 @@ pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;margin:0;ov
             <div class="lcd-cell"><div class="lcd-label"><span data-i18n data-i18n-zh="舒张压" data-i18n-en="Diastolic">舒张压</span><span id="unitBpLcd2">毫米汞柱</span></div><div class="lcd-num" id="lcdDia">82</div></div>
             <div class="lcd-cell"><div class="lcd-label"><span data-i18n data-i18n-zh="心率" data-i18n-en="Pulse">心率</span><span id="unitBpmLcd">次/分</span></div><div class="lcd-num" id="lcdPulse">72</div></div>
           </div>
-          <div class="lcd-foot"><span id="lcdTime">测量时间：等待开始</span><span id="lcdDevice">设备：演示血压计 1</span></div>
+          <div class="lcd-foot"><span id="lcdTime">测量时间：等待开始</span><span id="lcdDevice">设备：血压计 1</span></div>
         </div>
 
         <div class="cuff-row">
@@ -190,16 +190,16 @@ pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;margin:0;ov
           <div class="line"><span data-i18n data-i18n-zh="阈值提醒" data-i18n-en="Threshold Alert">阈值提醒</span><strong id="resAlert">—</strong></div>
           <div class="line" data-debug-only><span>数据来源</span><strong id="resSource">—</strong></div>
           <div class="voice-line" id="resVoice" data-i18n data-i18n-zh="语音播报文本将在上报后自动刷新" data-i18n-en="Spoken reply will appear after submission">语音播报文本将在上报后自动刷新</div>
-          <div class="line"><span data-i18n data-i18n-zh="医疗边界" data-i18n-en="Medical boundary">医疗边界</span><span class="medical-note" data-i18n data-i18n-zh="模拟测量·演示数据·非医疗诊断" data-i18n-en="Simulated measurement · Demo data · Not medical diagnosis">模拟测量·演示数据·非医疗诊断</span></div>
+          <div class="line"><span data-i18n data-i18n-zh="医疗边界" data-i18n-en="Medical boundary">医疗边界</span><span class="medical-note" data-i18n data-i18n-zh="非医疗诊断" data-i18n-en="Not medical diagnosis">非医疗诊断</span></div>
         </div>
-        <div class="muted" data-i18n data-i18n-zh="演示阈值：≥140/90 偏高，<90/60 偏低；提醒仅落家属站内通知，非真实推送。" data-i18n-en="Demo thresholds: ≥140/90 elevated, <90/60 low; alerts are saved as in-app family notifications only.">演示阈值：≥140/90 偏高，&lt;90/60 偏低；提醒仅落家属站内通知，非真实推送。</div>
+        <div class="muted" data-i18n data-i18n-zh="阈值：≥140/90 偏高，<90/60 偏低；提醒仅落家属站内通知，非真实推送。" data-i18n-en="Thresholds: ≥140/90 elevated, <90/60 low; alerts are saved as in-app family notifications only.">阈值：≥140/90 偏高，&lt;90/60 偏低；提醒仅落家属站内通知，非真实推送。</div>
       </div>
 
       <div class="card">
         <h2><span data-i18n data-i18n-zh="设备在线状态与家属站内通知" data-i18n-en="Device Status & Family Notifications">设备在线状态与家属站内通知</span><small data-debug-only>心跳与站内通知</small></h2>
         <div class="status-list" id="deviceStatus"></div>
         <div style="font-weight:700;font-size:13px;margin:10px 0 6px" data-i18n data-i18n-zh="家属站内通知（最近 5 条）" data-i18n-en="Family In-App Notifications (Latest 5)">家属站内通知（最近 5 条）</div>
-        <span class="medical-note" data-i18n data-i18n-zh="模拟测量·演示数据·非医疗诊断" data-i18n-en="Simulated measurement · Demo data · Not medical diagnosis">模拟测量·演示数据·非医疗诊断</span>
+        <span class="medical-note" data-i18n data-i18n-zh="非医疗诊断" data-i18n-en="Not medical diagnosis">非医疗诊断</span>
         <pre id="notifications">加载中…</pre>
       </div>
 
@@ -214,7 +214,7 @@ pre{background:#0f172a;color:#e2e8f0;border-radius:10px;padding:12px;margin:0;ov
           <button class="btn-sub" id="oneClick" data-i18n data-i18n-zh="一键演示（偏高提醒 + 语音）" data-i18n-en="One-Click Demo (Elevated + Voice)">一键演示（偏高提醒 + 语音）</button>
           <button class="btn-gray" id="normalReport" data-i18n data-i18n-zh="正常读数上报" data-i18n-en="Submit Normal Reading">正常读数上报</button>
         </div>
-        <div class="note" data-i18n data-i18n-zh="定时自动上报为页面演示定时器，关闭页面即停止；所有测量值与老人、设备编号均为演示数据，不构成医疗诊断依据。" data-i18n-en="Automatic reporting is a browser demo timer and stops when the page closes. All readings, senior names and device identifiers are demo data and are not medical advice.">定时自动上报为页面演示定时器，关闭页面即停止；所有测量值与老人、设备编号均为演示数据，不构成医疗诊断依据。</div>
+        <div class="note" data-i18n data-i18n-zh="定时自动上报为页面演示定时器，关闭页面即停止；非医疗诊断依据。" data-i18n-en="Automatic reporting is a browser demo timer and stops when the page closes. Not medical advice.">定时自动上报为页面演示定时器，关闭页面即停止；非医疗诊断依据。</div>
       </div>
     </div>
   </div>
@@ -232,10 +232,10 @@ const COPY = {
     bp: '毫米汞柱', bpm: '次/分', online: '在线', offline: '离线', noDevice: '尚无设备心跳记录',
     noNotif: '暂无告警通知', loading: '加载中…', refreshFail: '刷新失败',
     statusWait: '等待上报', statusSubmitting: '上报中…', statusOk: '上报成功', statusFail: '上报失败',
-    statusHeartbeat: '心跳已发送', statusOneClick: '一键演示完成',
-    normalRange: '正常范围（无告警）', elevated: '血压偏高阈值提醒（演示）', low: '血压偏低阈值提醒（演示）',
+    statusHeartbeat: '心跳已发送', statusOneClick: '一键操作完成',
+    normalRange: '正常范围（无告警）', elevated: '血压偏高阈值提醒', low: '血压偏低阈值提醒',
     target: (name, dev) => name + ' · ' + dev,
-    deviceLabel: (i) => '演示血压计 ' + i,
+    deviceLabel: (i) => '血压计 ' + i,
     submitted: (sys, dia, hr) => `${sys}/${dia} 毫米汞柱 · 心率 ${hr} 次/分`,
     measuredAt: '测量时间', device: '设备', countdown: '倒计时', countdownNone: '倒计时 —',
     cuffPressure: (p) => '袖带压力 ' + p + ' 毫米汞柱', cuffSvg: '袖带充气/放气示意',
@@ -317,7 +317,7 @@ function deviceLabel(deviceId){
 }
 function elderLabel(id){
   const e = PANEL.elders.find(x => String(x.id) === String(id));
-  return e ? I18n.loc('names', e.name) : (I18n.getLocale() === 'zh' ? '演示老人' : 'Demo Senior');
+  return e ? I18n.loc('names', e.name) : (I18n.getLocale() === 'zh' ? '长辈' : 'Senior');
 }
 function alertLabel(title){
   return I18n.loc('alerts', title) || title;
@@ -330,9 +330,9 @@ function notifContent(n){
   const dev = I18n.isDebug() ? n.content.match(/设备 ([^（]+)/)?.[1] : deviceLabel(n.content.match(/设备 ([^（]+)/)?.[1] || '');
   const when = String(m[5]).replace('T', ' ');
   if (I18n.getLocale() === 'zh') {
-    return `设备 ${dev} 上报血压 ${m[1]}/${m[2]} 毫米汞柱，${high ? '超过' : '低于'}演示阈值 ${m[3]}/${m[4]}；测量时间 ${when}。模拟测量·演示数据·非医疗诊断。`;
+    return `设备 ${dev} 上报血压 ${m[1]}/${m[2]} 毫米汞柱，${high ? '超过' : '低于'}阈值 ${m[3]}/${m[4]}；测量时间 ${when}。非医疗诊断。`;
   }
-  return `Demo Monitor ${dev.replace(/\D/g, '') || '1'} reported ${m[1]}/${m[2]} mmHg, ${high ? 'above' : 'below'} the demo threshold ${m[3]}/${m[4]}. Measured at ${when}. Simulated measurement · Demo data · Not medical diagnosis.`;
+  return `Demo Monitor ${dev.replace(/\D/g, '') || '1'} reported ${m[1]}/${m[2]} mmHg, ${high ? 'above' : 'below'} the threshold ${m[3]}/${m[4]}. Measured at ${when}. Not medical diagnosis.`;
 }
 
 function refresh(){
@@ -489,8 +489,8 @@ function applyLocale(){
   if (backendHealthy !== null) {
     $('pillBackend').textContent = I18n.isDebug()
       ? ('后端 8081 · ' + (backendHealthy ? 'UP' : 'DOWN'))
-      : (backendHealthy ? (I18n.getLocale()==='zh' ? '演示服务正常' : 'Demo service ready')
-                        : (I18n.getLocale()==='zh' ? '演示服务暂不可用' : 'Demo service unavailable'));
+      : (backendHealthy ? (I18n.getLocale()==='zh' ? '服务正常' : 'Service ready')
+                        : (I18n.getLocale()==='zh' ? '服务暂不可用' : 'Service unavailable'));
     $('pillBackend').className = 'pill ' + (backendHealthy ? 'ok' : 'warn');
   }
   $('unitBpLcd').textContent = c.bp; $('unitBpLcd2').textContent = c.bp;

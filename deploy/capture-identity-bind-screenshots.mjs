@@ -71,7 +71,7 @@ const icon = (name, size = 30, color = '#0F766E') => {
 const APP_ICON = 'data:image/png;base64,' + readFileSync(resolve('docs/design/anban-icon-192.png')).toString('base64')
 const fmtTime = s => String(s || '').replace('T', ' ').slice(0, 16)
 const topbar = title => `<div class="topbar"><div class="tb-btn">${icon('back', 30, '#0F766E')}</div><div class="title">${esc(title)}</div><div class="tb-btn"></div></div>`
-const note = '模拟测量·演示数据·非医疗诊断 · 关键操作防误触'
+const note = '非医疗诊断 · 关键操作防误触'
 
 const css = `
 * { box-sizing: border-box; }
@@ -132,12 +132,12 @@ const pages = [
         <div class="large-pill"><span>大字模式</span><span>已开启</span></div>
       </div>
       <div class="body">
-        <div class="card soft"><div class="status">${icon('check', 26, '#0F766E')} 演示服务正常</div></div>
+        <div class="card soft"><div class="status">${icon('check', 26, '#0F766E')} 服务正常</div></div>
         <div class="card">
           <div class="identity-title">我的身份</div>
           <div class="identity-name-row"><span class="identity-name">${esc(elderName)}</span><span class="demo-pill">演示</span></div>
           <div class="identity-org">所属机构：${esc(tenantName)}</div>
-          <div class="identity-sub">老人本人使用 · 演示数据</div>
+          <div class="identity-sub">老人本人使用</div>
           <div class="identity-src">以上信息来自真实登录返回</div>
         </div>
         <div class="section-head">常用功能</div>
@@ -158,14 +158,14 @@ const pages = [
           <div class="identity-title">${esc(elderName)}的最近一次血压</div>
           <div><span class="big-value">${latest.systolic} / ${latest.diastolic}</span><span class="unit">mmHg</span></div>
           <div class="meta">测量时间：${esc(fmtTime(latest.measuredAt))}</div>
-          <div class="small">来源：演示数据</div>
-          <div class="warn-text">模拟测量·演示数据·非医疗诊断</div>
+          <div class="small">来源：健康档案</div>
+          <div class="warn-text">非医疗诊断</div>
         </div>
         <div class="section-head">${esc(elderName)}的历史记录</div>
         ${records.slice(0, 4).map(r => `<div class="card">
           <div class="identity-title">血压 · ${esc(fmtTime(r.measuredAt))}</div>
           <div style="font-size:22px;font-weight:700;color:#0F4C46">${r.systolic} / ${r.diastolic} mmHg</div>
-          <div class="warn-text">模拟测量·演示数据·非医疗诊断</div>
+          <div class="warn-text">非医疗诊断</div>
         </div>`).join('')}
       </div>
       <div class="footer">${note}<br>渲染示意 · 非真机实拍 · 数据走真接口</div>
@@ -177,18 +177,18 @@ const pages = [
     html: `<div class="phone">
       ${topbar('首页 · 亲情通话')}
       <div class="body">
-        <div class="card soft"><div class="status">${icon('check', 26, '#0F766E')} 演示服务正常</div></div>
+        <div class="card soft"><div class="status">${icon('check', 26, '#0F766E')} 服务正常</div></div>
         <div class="card">
           <div class="identity-title">我的身份</div>
           <div class="identity-name-row"><span class="identity-name">${esc(elderName)}</span><span class="demo-pill">演示</span></div>
           <div class="identity-org">所属机构：${esc(tenantName)}</div>
-          <div class="identity-sub">老人本人使用 · 演示数据</div>
+          <div class="identity-sub">老人本人使用</div>
         </div>
         <div class="card entry"><div class="ic warn">${icon('call', 32, '#D97706')}</div><div class="txt"><div class="t">打给家属${esc(familyName)}</div><div class="d">亲情通话 · 点击后需再确认一次，防止误触</div></div></div>
       </div>
       <div class="dialog-mask"><div class="dialog">
         <h3>要打给家属${esc(familyName)}吗？</h3>
-        <p>这是打给家属${esc(familyName)}的演示入口，不会真的拨通电话。确认后仅展示防误触提示。</p>
+        <p>这是打给家属${esc(familyName)}的通话入口占位，不会真的拨通电话。确认后仅展示防误触提示。</p>
         <div class="row"><div class="btn cancel">先不打了</div><div class="btn ok">确认拨打</div></div>
       </div></div>
       <div class="footer">${note}<br>渲染示意 · 非真机实拍 · 数据走真接口</div>
@@ -202,14 +202,14 @@ const pages = [
       <div class="body">
         <div class="card soft">这里查的是${esc(elderName)}的健康数据：说出「帮我查一下上次量的血压」或「健康摘要」，也可以直接打字查询</div>
         <div class="card">
-          <div class="identity-title">AI 生成说明：回答由规则与关键词解析生成，数值来自${esc(elderName)}的真实演示健康档案，非医疗诊断</div>
+          <div class="identity-title">AI 生成说明：回答由规则与关键词解析生成，数值来自${esc(elderName)}的健康档案，非医疗诊断</div>
           <div style="text-align:center;padding:10px 0 4px"><div style="width:96px;height:96px;border-radius:50%;background:#1FA88C;color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto">${icon('mic', 48, '#FFFFFF')}</div><div class="meta" style="text-align:center">点按开始 · 最长 30 秒</div></div>
         </div>
         <div class="card">
           <div class="identity-title">${esc(elderName)}的 AI 回答</div>
           <div style="font-size:18px;font-weight:600;line-height:1.6">${esc(voice.answer)}</div>
-          <div class="small">AI 生成说明：规则与关键词解析，数值来自${esc(elderName)}的真实演示档案，非医疗诊断</div>
-          <div class="warn-text">模拟测量·演示数据·非医疗诊断</div>
+          <div class="small">AI 生成说明：规则与关键词解析，数值来自${esc(elderName)}的健康档案，非医疗诊断</div>
+          <div class="warn-text">非医疗诊断</div>
         </div>
       </div>
       <div class="footer">${note}<br>渲染示意 · 非真机实拍 · 数据走真接口</div>
