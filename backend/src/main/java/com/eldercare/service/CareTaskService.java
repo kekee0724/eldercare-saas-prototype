@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -69,7 +70,7 @@ public class CareTaskService {
         if (!"ACCEPTED".equals(task.getStatus())) {
             throw BusinessException.conflict("仅已接单任务可提交服务记录，当前状态=" + task.getStatus());
         }
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Shanghai"));
         if (req.systolic() != null && req.diastolic() != null) {
             if (req.systolic() <= req.diastolic()) throw BusinessException.badRequest("收缩压必须大于舒张压");
             healthService.insertMeasured(task.getElderUserId(), HealthService.BLOOD_PRESSURE,

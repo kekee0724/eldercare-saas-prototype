@@ -81,7 +81,7 @@ const requestKey = 'MVP-' + Date.now()
 const apptBody = {
   requestKey, elderUserId: 1, familyUserId: 2, serviceType: '上门测血压',
   serviceDate: '2026-12-31', timeSlot: '10:00-11:00',
-  address: '演示小区 1 号楼 101', remark: 'MVP闭环验收'
+  address: '演示小区 1 号楼 101', remark: '闭环验收'
 }
 const appt = step('首次预约写库', 'POST', '/api/appointments', apptBody, token2, {}, 200, d => !!d.data?.id)
 await sleep(750)
@@ -95,7 +95,7 @@ lines.push(`  Redis 锁键 eldercare:appointment:lock:${requestKey} EXISTS=${loc
 lines.push('', '## 4. 订单创建与接单状态流转（写库回读）', '')
 await sleep(750)
 const order = step('创建服务订单', 'POST', '/api/orders',
-  { familyUserId: 2, elderUserId: 1, serviceType: '上门测血压', timeSlot: '10:00-11:00', address: '演示小区 1 号楼 101', remark: 'MVP闭环验收' },
+  { familyUserId: 2, elderUserId: 1, serviceType: '上门测血压', timeSlot: '10:00-11:00', address: '演示小区 1 号楼 101', remark: '闭环验收' },
   token2, {}, 200, d => !!d.data?.id)
 const orderId = order.data?.data?.id
 await sleep(750)
@@ -119,19 +119,20 @@ if (needAccept) {
   step('护理员接单', 'POST', `/api/care-tasks/${taskId}/accept?caregiverUserId=3`, null, token2, {}, 200,
     d => d.data?.status === 'ACCEPTED')
 }
+const taskDetail = step('读取任务归属老人', 'GET', `/api/care-tasks/${taskId}`, null, token2, {}, 200, d => !!d.data?.elderUserId)
+const elderId = taskDetail.data?.data?.elderUserId || 1
 await sleep(750)
 step('提交服务记录（血压 158/98 写 care_task + health_record）', 'POST', `/api/care-tasks/${taskId}/record?caregiverUserId=3`,
-  { serviceNote: 'MVP闭环验收：上门测血压并叮嘱按时用药', systolic: 158, diastolic: 98, heartRate: 86 },
+  { serviceNote: '闭环验收：上门测血压并叮嘱按时用药', systolic: 158, diastolic: 98, heartRate: 86 },
   token2, {}, 200, d => d.data?.status === 'COMPLETED')
 step('任务详情回读服务记录', 'GET', `/api/care-tasks/${taskId}`, null, token2, {}, 200,
   d => d.data?.status === 'COMPLETED' && d.data?.systolic === 158 && d.data?.diastolic === 98)
-const bp1 = step('最新血压回读 158/98', 'GET', '/api/health/elder/1/latest-blood-pressure', null, token2, {}, 200,
+step(`最新血压回读 158/98（老人 ${elderId}）`, 'GET', `/api/health/elder/${elderId}/latest-blood-pressure`, null, token2, {}, 200,
   d => d.data?.systolic === 158 && d.data?.diastolic === 98)
 await sleep(750)
-step('语音查询同一数据源（158 比 98）', 'POST', '/api/voice/query',
-  { text: '帮我查一下上次量的血压', elderUserId: 1, mode: 'rule' }, token2, {}, 200,
+step(`语音查询同一数据源 158 比 98（老人 ${elderId}）`, 'POST', '/api/voice/query',
+  { text: '帮我查一下上次量的血压', elderUserId: elderId, mode: 'rule' }, token2, {}, 200,
   d => (d.data?.answer || '').includes('158 比 98'))
-lines.push(`  语音回执: ${bp1.data?.data ? '与最新血压记录同源' : ''}`)
 
 // 5. IoT 上报触发跨端状态变化
 lines.push('', '## 6. IoT 上报与跨端状态变化（163/101）', '')

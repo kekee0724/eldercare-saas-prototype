@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -79,7 +80,7 @@ public class IotService {
     /** Redis 用途 3：设备心跳在线状态，TTL 90s；过期即视为离线。MySQL 记录最后心跳时间。 */
     @Transactional
     public IotDevice heartbeat(RequestDtos.IotHeartbeat req) {
-        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime now = LocalDateTime.now(ZoneId.of("Asia/Shanghai"));
         String type = req.deviceType() == null || req.deviceType().isBlank()
                 ? "BLOOD_PRESSURE_MONITOR" : req.deviceType();
         iotDeviceMapper.upsertHeartbeat(req.deviceId(), req.elderUserId(), type, req.model(), now);

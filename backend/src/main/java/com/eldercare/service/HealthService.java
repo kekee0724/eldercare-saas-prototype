@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -87,7 +88,7 @@ public class HealthService {
         record.setDiastolic(req.diastolic());
         record.setHeartRate(req.heartRate());
         record.setGlucoseValue(req.glucoseValue());
-        record.setMeasuredAt(req.measuredAt() == null ? LocalDateTime.now() : req.measuredAt());
+        record.setMeasuredAt(req.measuredAt() == null ? LocalDateTime.now(ZoneId.of("Asia/Shanghai")) : req.measuredAt());
         record.setSource(req.source() == null || req.source().isBlank() ? "DEMO" : req.source());
         healthRecordMapper.insert(record);
 

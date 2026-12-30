@@ -56,7 +56,8 @@ jobs:
           MYSQL_PASSWORD: ci_only_pass
           REDIS_HOST: 127.0.0.1
           REDIS_PORT: 6379
-        run: mvn -f backend/pom.xml -B test
+          TZ: Asia/Shanghai
+        run: mvn -f backend/pom.xml -B test -Duser.timezone=Asia/Shanghai
       - name: Publish surefire diagnostics on failure
         if: failure()
         run: |
@@ -64,7 +65,7 @@ jobs:
           for f in backend/target/surefire-reports/*.txt; do
             [ -f "$f" ] || continue
             head -n 40 "$f" >> "$GITHUB_STEP_SUMMARY"
-            head -n 20 "$f" | while IFS= read -r line; do
+            head -n 60 "$f" | while IFS= read -r line; do
               printf '::error::%s\n' "$(printf '%s' "$line" | cut -c1-400)"
             done
           done
