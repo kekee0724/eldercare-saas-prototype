@@ -23,7 +23,7 @@ UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/
 
 OLD_HASH = '3f0a608de6e6f430aacc7979701ddd71a79db0c2133ae94a1f546f65284ff3b2'
 NEW_SOURCE_SHA = '79e39db50e277a5244b83e96a8d7c48a3abf27e3fafb3223df7dc79313ac7a40'
-NEW_DERIVED_SHA = '1e35e2b4c5b8a225fa8fac15878855f6ab034eacbbd9c76f8a67f7509a86edae'
+NEW_DERIVED_SHA = '0ebd8747deea121fdad5a4ab08887bb27a9de4408b941c3bc7c3af6d042704e9'
 
 lines = ['旧图标清零与官网截图公网复测', f'时间：{__import__("datetime").datetime.now().isoformat(timespec="seconds")}', f'Base: {BASE}', '']
 passed = 0

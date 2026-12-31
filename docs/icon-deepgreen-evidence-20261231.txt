@@ -1,0 +1,200 @@
+图标修复本地校验（深绿底 #0B6E60 + 高对比白色前景 + 自适应图标 + 官网/下载页 192 + APK）
+时间：2026-12-31T14:45:23
+Base: http://127.0.0.1:18088（本地回环 Nginx，仅本机校验）
+
+--- 1. 根因基线：旧资源缺陷证据（git HEAD 历史快照，不在现行文件）---
+[PASS 001] 基线：健康 mipmap-anydpi-v26 为空目录（HEAD 无 ic_launcher.xml）
+[PASS 002] 基线：管家无 anydpi 自适应图标目录
+[PASS 003] 基线：安伴自适应背景为亮青绿 #14A288 而非深绿 #0B6E60
+[PASS 004] 基线：旧渲染脚本把白色像素替换为背景色（抹掉白色字形） | deploy/render-gemini-icons.py
+
+--- 2. 设计母版（源 >= 512px / 深绿底白）---
+[PASS 005] 安伴使用 Gemini 横排屋檐定版原图（原图字节未改动） | 79e39db50e277a52
+[PASS 006] 旧 Grok 竖排女伴版源图不存在（禁用）
+[PASS 007] 预览页引用横排屋檐定版
+[PASS 008] 安伴 深绿母版 >= 512px | anban-icon-deepgreen-1024.png 1024x1024
+[PASS 009] 安伴 母版底色为深绿 #0B6E60 | modal_bg=(8, 104, 96)
+[PASS 010] 安伴 母版含高占比白色前景 | white_ratio=17.04%
+[PASS 011] 安伴 白字/深绿理论对比度达标 | 6.15:1
+[PASS 012] 安伴健康 深绿母版 >= 512px | anban-health-icon-deepgreen-1024.png 1024x1024
+[PASS 013] 安伴健康 母版底色为深绿 #0B6E60 | modal_bg=(8, 104, 96)
+[PASS 014] 安伴健康 母版含高占比白色前景 | white_ratio=16.74%
+[PASS 015] 安伴健康 白字/深绿理论对比度达标 | 6.15:1
+[PASS 016] 安伴管家 深绿母版 >= 512px | anban-guanjia-icon-deepgreen-1024.png 1024x1024
+[PASS 017] 安伴管家 母版底色为深绿 #0B6E60 | modal_bg=(8, 104, 96)
+[PASS 018] 安伴管家 母版含高占比白色前景 | white_ratio=14.94%
+[PASS 019] 安伴管家 白字/深绿理论对比度达标 | 6.15:1
+[PASS 020] 安伴服务参考母版 1024px | anban-service-icon-contrast-1024.png
+
+--- 3. 四端 Android 资源：mipmap / 自适应前景(>=512) / 背景 #0B6E60 / XML ---
+[PASS 021] 安伴 mipmap-mdpi 尺寸 48 | 48x48
+[PASS 022] 安伴 mipmap-mdpi 深绿底 | (8, 104, 96)
+[PASS 023] 安伴 mipmap-hdpi 尺寸 72 | 72x72
+[PASS 024] 安伴 mipmap-hdpi 深绿底 | (8, 104, 96)
+[PASS 025] 安伴 mipmap-xhdpi 尺寸 96 | 96x96
+[PASS 026] 安伴 mipmap-xhdpi 深绿底 | (8, 104, 96)
+[PASS 027] 安伴 mipmap-xxhdpi 尺寸 144 | 144x144
+[PASS 028] 安伴 mipmap-xxhdpi 深绿底 | (8, 104, 96)
+[PASS 029] 安伴 mipmap-xxxhdpi 尺寸 192 | 192x192
+[PASS 030] 安伴 mipmap-xxxhdpi 深绿底 | (8, 104, 96)
+[PASS 031] 安伴 存在 adaptive-icon XML（mipmap-anydpi-v26）
+[PASS 032] 安伴 adaptive-icon 引用背景/前景
+[PASS 033] 安伴 自适应背景色 #0B6E60
+[PASS 034] 安伴 自适应前景为 bitmap drawable
+[PASS 035] 安伴 自适应前景 >= 512px | 1024x1024
+[PASS 036] 安伴 自适应前景白色字形可见（高对比） | white_ratio=16.77%
+[PASS 037] 安伴 品牌图深绿底 | (8, 104, 96)
+
+[PASS 038] 安伴健康 mipmap-mdpi 尺寸 48 | 48x48
+[PASS 039] 安伴健康 mipmap-mdpi 深绿底 | (8, 104, 96)
+[PASS 040] 安伴健康 mipmap-hdpi 尺寸 72 | 72x72
+[PASS 041] 安伴健康 mipmap-hdpi 深绿底 | (8, 104, 96)
+[PASS 042] 安伴健康 mipmap-xhdpi 尺寸 96 | 96x96
+[PASS 043] 安伴健康 mipmap-xhdpi 深绿底 | (8, 104, 96)
+[PASS 044] 安伴健康 mipmap-xxhdpi 尺寸 144 | 144x144
+[PASS 045] 安伴健康 mipmap-xxhdpi 深绿底 | (8, 104, 96)
+[PASS 046] 安伴健康 mipmap-xxxhdpi 尺寸 192 | 192x192
+[PASS 047] 安伴健康 mipmap-xxxhdpi 深绿底 | (8, 104, 96)
+[PASS 048] 安伴健康 存在 adaptive-icon XML（mipmap-anydpi-v26）
+[PASS 049] 安伴健康 adaptive-icon 引用背景/前景
+[PASS 050] 安伴健康 自适应背景色 #0B6E60
+[PASS 051] 安伴健康 自适应前景为 bitmap drawable
+[PASS 052] 安伴健康 自适应前景 >= 512px | 1024x1024
+[PASS 053] 安伴健康 自适应前景白色字形可见（高对比） | white_ratio=16.47%
+[PASS 054] 安伴健康 品牌图深绿底 | (8, 104, 96)
+
+[PASS 055] 安伴管家 mipmap-mdpi 尺寸 48 | 48x48
+[PASS 056] 安伴管家 mipmap-mdpi 深绿底 | (8, 104, 96)
+[PASS 057] 安伴管家 mipmap-hdpi 尺寸 72 | 72x72
+[PASS 058] 安伴管家 mipmap-hdpi 深绿底 | (8, 104, 96)
+[PASS 059] 安伴管家 mipmap-xhdpi 尺寸 96 | 96x96
+[PASS 060] 安伴管家 mipmap-xhdpi 深绿底 | (8, 104, 96)
+[PASS 061] 安伴管家 mipmap-xxhdpi 尺寸 144 | 144x144
+[PASS 062] 安伴管家 mipmap-xxhdpi 深绿底 | (8, 104, 96)
+[PASS 063] 安伴管家 mipmap-xxxhdpi 尺寸 192 | 192x192
+[PASS 064] 安伴管家 mipmap-xxxhdpi 深绿底 | (8, 104, 96)
+[PASS 065] 安伴管家 存在 adaptive-icon XML（mipmap-anydpi-v26）
+[PASS 066] 安伴管家 adaptive-icon 引用背景/前景
+[PASS 067] 安伴管家 自适应背景色 #0B6E60
+[PASS 068] 安伴管家 自适应前景为 bitmap drawable
+[PASS 069] 安伴管家 自适应前景 >= 512px | 1024x1024
+[PASS 070] 安伴管家 自适应前景白色字形可见（高对比） | white_ratio=14.77%
+[PASS 071] 安伴管家 品牌图深绿底 | (8, 104, 96)
+
+[PASS 072] 安伴服务 mipmap-mdpi 尺寸 48 | 48x48
+[PASS 073] 安伴服务 mipmap-mdpi 深绿底 | (8, 104, 96)
+[PASS 074] 安伴服务 mipmap-hdpi 尺寸 72 | 72x72
+[PASS 075] 安伴服务 mipmap-hdpi 深绿底 | (8, 104, 96)
+[PASS 076] 安伴服务 mipmap-xhdpi 尺寸 96 | 96x96
+[PASS 077] 安伴服务 mipmap-xhdpi 深绿底 | (8, 104, 96)
+[PASS 078] 安伴服务 mipmap-xxhdpi 尺寸 144 | 144x144
+[PASS 079] 安伴服务 mipmap-xxhdpi 深绿底 | (8, 104, 96)
+[PASS 080] 安伴服务 mipmap-xxxhdpi 尺寸 192 | 192x192
+[PASS 081] 安伴服务 mipmap-xxxhdpi 深绿底 | (8, 104, 96)
+[PASS 082] 安伴服务 存在 adaptive-icon XML（mipmap-anydpi-v26）
+[PASS 083] 安伴服务 adaptive-icon 引用背景/前景
+[PASS 084] 安伴服务 自适应背景色 #0B6E60
+[PASS 085] 安伴服务 自适应前景为 bitmap drawable
+[PASS 086] 安伴服务 自适应前景为标准 432px（108dp@xxxhdpi，源自 1024px 母版） | 432x432
+[PASS 087] 安伴服务 自适应前景白色字形可见（高对比） | white_ratio=23.79%
+
+--- 4. 官网 / 下载页 192 图标（深底高清）与本地服务一致 ---
+[PASS 088] deploy/www/site/favicon.png 尺寸 192 | 192x192
+[PASS 089] deploy/www/site/favicon.png 深绿底 | (8, 104, 96)
+[PASS 090] 本地服务 /favicon.png 与仓内 192 图标字节一致 | 0ebd8747deea121f
+[PASS 091] deploy/download/anban-icon.png 尺寸 192 | 192x192
+[PASS 092] deploy/download/anban-icon.png 深绿底 | (8, 104, 96)
+[PASS 093] 本地服务 /download/anban-icon.png 与仓内 192 图标字节一致 | 0ebd8747deea121f
+[PASS 094] deploy/download/anban-health-icon.png 尺寸 192 | 192x192
+[PASS 095] deploy/download/anban-health-icon.png 深绿底 | (8, 104, 96)
+[PASS 096] 本地服务 /download/anban-health-icon.png 与仓内 192 图标字节一致 | a5b661ab94181cc5
+[PASS 097] deploy/download/anban-service-icon.png 尺寸 192 | 192x192
+[PASS 098] deploy/download/anban-service-icon.png 深绿底 | (8, 104, 96)
+[PASS 099] 本地服务 /download/anban-service-icon.png 与仓内 192 图标字节一致 | d31ad3f41520a33d
+[PASS 100] deploy/download/anban-guanjia-icon.png 尺寸 192 | 192x192
+[PASS 101] deploy/download/anban-guanjia-icon.png 深绿底 | (8, 104, 96)
+[PASS 102] 本地服务 /download/anban-guanjia-icon.png 与仓内 192 图标字节一致 | fa5232b930e737d2
+[PASS 103] frontend-uniapp/src/static/anban-icon.png 尺寸 192 | 192x192
+[PASS 104] frontend-uniapp/src/static/anban-icon.png 深绿底 | (8, 104, 96)
+[PASS 105] 本地服务 /app/static/anban-icon.png 与仓内 192 图标字节一致 | 0ebd8747deea121f
+[PASS 106] 下载页四 App 图标哈希互不相同 | 0ebd8747 / a5b661ab / d31ad3f4 / fa5232b9
+[PASS 107] 官网 favicon.ico 已同步 | 22966 bytes
+
+--- 5. 版本递增、app-versions.json、下载页 / 官网标注同源 ---
+[PASS 108] 安伴 版本递增至 2.0.11 (13) | 2.0.11/13
+[PASS 109] 安伴 APK 存在 | .runtime/apks/anban-2.0.11.apk
+[PASS 110] 安伴 版本清单 SHA256/字节数与 APK 一致 | cedc70f1f59d0eeb
+[PASS 111] 本地接口 anban latest 与清单一致 | 2.0.11/13
+[PASS 112] 本地下载直链 /download/anban-2.0.11.apk 200 且哈希一致 | 18815291 bytes
+[PASS 113] 下载直链带附件头 anban-2.0.11.apk
+[PASS 114] 安伴健康 版本递增至 1.1.6 (8) | 1.1.6/8
+[PASS 115] 安伴健康 APK 存在 | .runtime/apks/anban-health-1.1.6.apk
+[PASS 116] 安伴健康 版本清单 SHA256/字节数与 APK 一致 | 66fa4d0538403f47
+[PASS 117] 本地接口 health latest 与清单一致 | 1.1.6/8
+[PASS 118] 本地下载直链 /download/anban-health-1.1.6.apk 200 且哈希一致 | 17456543 bytes
+[PASS 119] 下载直链带附件头 anban-health-1.1.6.apk
+[PASS 120] 安伴管家 版本递增至 1.0.7 (8) | 1.0.7/8
+[PASS 121] 安伴管家 APK 存在 | .runtime/apks/anban-guanjia-1.0.7.apk
+[PASS 122] 安伴管家 版本清单 SHA256/字节数与 APK 一致 | 61d6343975e7a612
+[PASS 123] 本地接口 admin latest 与清单一致 | 1.0.7/8
+[PASS 124] 本地下载直链 /download/anban-guanjia-1.0.7.apk 200 且哈希一致 | 2915556 bytes
+[PASS 125] 下载直链带附件头 anban-guanjia-1.0.7.apk
+[PASS 126] 下载页包含 2.0.11
+[PASS 127] 下载页包含 1.1.6
+[PASS 128] 下载页包含 1.0.7
+[PASS 129] 下载页包含 1.0.8
+[PASS 130] 下载页包含 cedc70f1f59d0eeb
+[PASS 131] 下载页包含 66fa4d0538403f47
+[PASS 132] 下载页包含 61d6343975e7a612
+[PASS 133] 下载页包含 深绿底 #0B6E60
+[PASS 134] 下载页包含 anban-2.0.11.apk
+[PASS 135] 下载页包含 anban-health-1.1.6.apk
+[PASS 136] 下载页包含 anban-guanjia-1.0.7.apk
+[PASS 137] 下载页包含 anban: '2.0.11', health: '1.1.6'
+[PASS 138] 官网标注包含 当前版本：安伴 2.0.11 · 安伴健康 1.1.6 · 安伴服务 1.0.8 · 安伴管家 1.0.7
+[PASS 139] 官网标注包含 Anban 2.0.11
+[PASS 140] 官网标注包含 Anban Health 1.1.6
+[PASS 141] 官网标注包含 Anban Manager 1.0.7
+
+--- 6. APK 实物校验（版本 / 自适应图标 / 前景 PNG 与仓内一致）---
+[PASS 142] 安伴 APK badging 版本 2.0.11 (13)
+[PASS 143] 安伴 APK 480dpi 指向自适应图标 XML
+[PASS 144] 安伴 APK 内含 res/mipmap-anydpi-v26/ic_launcher.xml
+[PASS 145] 安伴 APK 内含 res/drawable/ic_launcher_background.xml
+[PASS 146] 安伴 APK 内含 res/drawable/ic_launcher_foreground.xml
+[PASS 147] 安伴 APK 内含 res/drawable-nodpi-v4/anban_icon_foreground.png
+[PASS 148] 安伴 APK 前景 PNG 像素与仓内 1024px 深绿前景一致
+[PASS 149] 安伴 APK 含传统图标 res/mipmap-xxxhdpi-v4/ic_launcher.png
+[PASS 150] 安伴 APK 含传统图标 res/mipmap-hdpi-v4/ic_launcher.png
+[PASS 151] 安伴 APK 含传统图标 res/mipmap-mdpi-v4/ic_launcher.png
+
+[PASS 152] 安伴健康 APK badging 版本 1.1.6 (8)
+[PASS 153] 安伴健康 APK 480dpi 指向自适应图标 XML
+[PASS 154] 安伴健康 APK 内含 res/mipmap-anydpi-v26/ic_launcher.xml
+[PASS 155] 安伴健康 APK 内含 res/drawable/ic_launcher_background.xml
+[PASS 156] 安伴健康 APK 内含 res/drawable/ic_launcher_foreground.xml
+[PASS 157] 安伴健康 APK 内含 res/drawable-nodpi-v4/anban_icon_foreground.png
+[PASS 158] 安伴健康 APK 前景 PNG 像素与仓内 1024px 深绿前景一致
+[PASS 159] 安伴健康 APK 含传统图标 res/mipmap-xxxhdpi-v4/ic_launcher.png
+[PASS 160] 安伴健康 APK 含传统图标 res/mipmap-hdpi-v4/ic_launcher.png
+[PASS 161] 安伴健康 APK 含传统图标 res/mipmap-mdpi-v4/ic_launcher.png
+
+[PASS 162] 安伴管家 APK badging 版本 1.0.7 (8)
+[PASS 163] 安伴管家 APK 480dpi 指向自适应图标 XML
+[PASS 164] 安伴管家 APK 内含 res/mipmap-anydpi-v26/ic_launcher.xml
+[PASS 165] 安伴管家 APK 内含 res/drawable/ic_launcher_background.xml
+[PASS 166] 安伴管家 APK 内含 res/drawable/ic_launcher_foreground.xml
+[PASS 167] 安伴管家 APK 内含 res/drawable-nodpi-v4/anban_icon_foreground.png
+[PASS 168] 安伴管家 APK 前景 PNG 像素与仓内 1024px 深绿前景一致
+[PASS 169] 安伴管家 APK 含传统图标 res/mipmap-xxxhdpi-v4/ic_launcher.png
+[PASS 170] 安伴管家 APK 含传统图标 res/mipmap-hdpi-v4/ic_launcher.png
+[PASS 171] 安伴管家 APK 含传统图标 res/mipmap-mdpi-v4/ic_launcher.png
+
+--- 7. 构建与截图证据文件 ---
+[PASS 172] 证据文件存在 docs/screenshots/icon-deepgreen-20261231/01-download-page-zh.png | 616585 bytes
+[PASS 173] 证据文件存在 docs/screenshots/icon-deepgreen-20261231/03-adaptive-composite-vs-web.png | 184832 bytes
+[PASS 174] 证据文件存在 docs/icon-deepgreen-preview.html | 11089 bytes
+[PASS 175] adaptive 合成对照截图尺寸有效 | 1480x860
+[PASS 176] 下载页截图尺寸有效 | 760x3861
+
+汇总：176 PASS / 0 FAIL

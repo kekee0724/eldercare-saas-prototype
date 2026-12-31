@@ -18,7 +18,7 @@ const { ok, lines } = checker
 const TMP = mkdtempSync(resolve(tmpdir(), 'eldercare-verify-'))
 const curlGet = (path, outName) => curlGetCore(path, outName, TMP)
 
-lines.push('四 App 整批交付（安伴 2.0.10 / 安伴健康 1.1.5 / 安伴服务 1.0.8 / 安伴管家 1.0.6）公网复测证据（脱敏，2026-12-31）')
+lines.push('四 App 整批交付（安伴 2.0.11 / 安伴健康 1.1.6 / 安伴服务 1.0.8 / 安伴管家 1.0.7）公网复测证据（脱敏，2026-12-31）')
 lines.push(`Base: ${BASE}`)
 lines.push('')
 
@@ -38,7 +38,7 @@ for (const p of [
 }
 
 const versionsJson = JSON.parse(readFileSync(resolve(REPO, 'backend/src/main/resources/app-versions.json'), 'utf8'))
-const EXPECTED_HISTORY_COUNT = { anban: 10, health: 7, service: 7, admin: 7 }
+const EXPECTED_HISTORY_COUNT = { anban: 11, health: 8, service: 7, admin: 8 }
 const latestMap = {}
 for (const appKey of Object.keys(CURRENT)) {
   const lr = await get(`/api/app-versions/${appKey}/latest?currentVersion=${CURRENT[appKey]}`, BASE, APP_HDR)
@@ -97,7 +97,7 @@ lines.push('--- 4. 下载页四卡、双语、旧名清零（仅历史曾用名�
 for (const needle of [
   'data-app="anban"', 'data-app="health"', 'data-app="service"', 'data-app="admin"',
   '安伴健康', '安伴服务', 'Anban Service', '安伴管家', 'Anban Manager',
-  '1.0.8', '2.0.10', '1.1.5', '1.0.6', '1.0.7', '2.0.9', '1.1.4', '1.0.5', '1.0.4', '1.0.6', '2.0.8', '1.1.3', '1.0.3', '1.0.5', '2.0.7', '1.1.2', '1.0.2',
+  '1.0.8', '2.0.11', '1.1.6', '1.0.7', '2.0.10', '1.1.5', '1.0.6', '1.0.7', '2.0.9', '1.1.4', '1.0.5', '1.0.4', '1.0.6', '2.0.8', '1.1.3', '1.0.3', '1.0.5', '2.0.7', '1.1.2', '1.0.2',
   '/download/anban-health-icon.png', '/download/anban-service-icon.png', '/download/anban-guanjia-icon.png',
   '/api/app-versions/', 'data-history="anban"', 'data-history="health"', 'data-history="service"', 'data-history="admin"'
 ]) {

@@ -1,6 +1,19 @@
 [
   {
     "appKey": "anban",
+    "versionName": "2.0.11",
+    "versionCode": 13,
+    "releaseDate": "2026-12-31",
+    "forceUpdate": false,
+    "minSupportedVersion": "1.0.0",
+    "minSupportedVersionCode": 1,
+    "downloadUrl": "/download/anban-2.0.11.apk",
+    "sha256": "cedc70f1f59d0eeb37ec5ad43743f560af582a0d0e8a9a934988e16a1c2349c7",
+    "fileSize": 18815291,
+    "changelog": "图标修复：深绿底 #0B6E60 + 白色高对比前景（Gemini 横排屋檐定版），自适应图标前景与背景同步重制"
+  },
+  {
+    "appKey": "anban",
     "versionName": "2.0.10",
     "versionCode": 12,
     "releaseDate": "2026-12-31",
@@ -128,6 +141,19 @@
     "fileSize": 18732654,
     "changelog": "老人本人身份演示版（历史发布，字节未改动）",
     "minSupportedVersionCode": 3
+  },
+  {
+    "appKey": "health",
+    "versionName": "1.1.6",
+    "versionCode": 8,
+    "releaseDate": "2026-12-31",
+    "forceUpdate": false,
+    "minSupportedVersion": "1.0.0",
+    "minSupportedVersionCode": 1,
+    "downloadUrl": "/download/anban-health-1.1.6.apk",
+    "sha256": "66fa4d0538403f47951e8ce34795c47f861f066123e9c3218ff56a3e11375a29",
+    "fileSize": 17456543,
+    "changelog": "图标修复：深绿底 #0B6E60 + 白色高对比前景，补齐 Android 8+ 自适应图标"
   },
   {
     "appKey": "health",
@@ -310,6 +336,19 @@
     "fileSize": 1315540,
     "changelog": "曾用名「安伴家属 / Anban Family」，原创「安家」图标初始版（历史发布，字节未改动）",
     "minSupportedVersionCode": 1
+  },
+  {
+    "appKey": "admin",
+    "versionName": "1.0.7",
+    "versionCode": 8,
+    "releaseDate": "2026-12-31",
+    "forceUpdate": false,
+    "minSupportedVersion": "1.0.0",
+    "minSupportedVersionCode": 1,
+    "downloadUrl": "/download/anban-guanjia-1.0.7.apk",
+    "sha256": "61d6343975e7a612f51038493a660f8dcfe0532ed7bee2d2253bfc46799b9342",
+    "fileSize": 2915556,
+    "changelog": "图标修复：深绿底 #0B6E60 + 白色高对比前景，补齐 Android 8+ 自适应图标"
   },
   {
     "appKey": "admin",

@@ -1,0 +1,27 @@
+Node 辅助校验工具运行证据（脱敏，2026-12-31）
+Base: http://127.0.0.1:18088
+定位: 辅助校验工具，复用主系统真实公网接口；不代替 deploy/verify-final-release.mjs 全量发布闸。
+
+--- 1. 公网健康 ---
+[PASS 01] GET /api/system/health → UP | mysql=UP redis=UP
+
+--- 2. 四 App 版本接口 latest / history ---
+[PASS 02] anban latest 2.0.11 与 app-versions.json 一致 | sha256=cedc70f1f59d0eeb37ec5ad43743f560af582a0d0e8a9a934988e16a1c2349c7
+[PASS 03] anban history 真实可读 | 11 条
+[PASS 04] health latest 1.1.6 与 app-versions.json 一致 | sha256=66fa4d0538403f47951e8ce34795c47f861f066123e9c3218ff56a3e11375a29
+[PASS 05] health history 真实可读 | 8 条
+[PASS 06] service latest 1.0.8 与 app-versions.json 一致 | sha256=a5e2d4df4fcf5453fbfeaa9b12ad8fef1384d496270572b0441f48979b9a9955
+[PASS 07] service history 真实可读 | 7 条
+[PASS 08] admin latest 1.0.7 与 app-versions.json 一致 | sha256=61d6343975e7a612f51038493a660f8dcfe0532ed7bee2d2253bfc46799b9342
+[PASS 09] admin history 真实可读 | 8 条
+[PASS 10] 分段数值比较：1.0.2 不误判为高于 1.9.0
+[PASS 11] 未知 appKey → 404
+[PASS 12] 非法版本号 → 400
+
+--- 3. 当前四 APK 直链字节数与 SHA-256 ---
+[PASS 13] anban-2.0.11.apk 远端 / 本地 / 下载页三方一致 | 18815291 bytes sha256=cedc70f1f59d0eeb37ec5ad43743f560af582a0d0e8a9a934988e16a1c2349c7
+[PASS 14] anban-health-1.1.6.apk 远端 / 本地 / 下载页三方一致 | 17456543 bytes sha256=66fa4d0538403f47951e8ce34795c47f861f066123e9c3218ff56a3e11375a29
+[PASS 15] anban-service-1.0.8.apk 远端 / 本地 / 下载页三方一致 | 1318213 bytes sha256=a5e2d4df4fcf5453fbfeaa9b12ad8fef1384d496270572b0441f48979b9a9955
+[PASS 16] anban-guanjia-1.0.7.apk 远端 / 本地 / 下载页三方一致 | 2915556 bytes sha256=61d6343975e7a612f51038493a660f8dcfe0532ed7bee2d2253bfc46799b9342
+
+结论: PASS — 16 项精简校验全部通过（不含令牌/验证码/Cookie）。

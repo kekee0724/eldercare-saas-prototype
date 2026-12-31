@@ -89,7 +89,7 @@ log('\n--- 4. APK 与图标哈希一致性（红线） ---')
 const bpSrc = 'android-bp-simulator/app/build/outputs/apk/debug/app-debug.apk'
 const bpDl = 'deploy/download/anban-bp-simulator-1.0.0.apk'
 assert(sha(bpSrc) === sha(bpDl), '血压计源 APK 与下载页副本 SHA 一致', sha(bpDl))
-assert(sha('deploy/download/anban-icon.png') === '1e35e2b4c5b8a225fa8fac15878855f6ab034eacbbd9c76f8a67f7509a86edae', '安伴机器人图标未替换为横排屋檐字形版（红线）')
+assert(sha('deploy/download/anban-icon.png') === '0ebd8747deea121fdad5a4ab08887bb27a9de4408b941c3bc7c3af6d042704e9', '安伴机器人图标未替换为深绿横排屋檐定版（红线）')
 
 log(`\n结论: PASS — ${passed} 项本地静态验证全部通过。`)
 log('说明: H5 产物本轮未改动；后端源码自 2db75eb 以来零改动，避免重跑集成测试写演示库。')
