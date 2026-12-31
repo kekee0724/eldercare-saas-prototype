@@ -21,6 +21,53 @@
 
 ---
 
+## 设计思路：为什么这样设计（Design Rationale）
+
+> 这个项目大量使用 AI 辅助编码，但**产品判断、架构选型、边界划分、代码审查与测试验收由我负责**。AI 能把代码写快，写不出"为什么这样取舍"——下面每一条都是我先定方向、再让 AI 落地、最后用测试和真机/公网证据验收的决策。功能清单在第 2 节，这里只讲取舍与理由。
+
+### 1. 多租户隔离先行，而不是先做功能再补权限
+养老 SaaS 的第一性问题不是页面多少，而是**机构之间绝不能串数据**：老人档案、健康记录、订单都属于某个机构（租户）。所以我把租户上下文放在数据访问层统一过滤，业务表带租户标识，越权访问返回 403/404 并写进测试，而不是靠前端隐藏菜单。取舍：前期每张表、每个接口都要多想一层，开发慢一点；换来的是后面加任何功能都不用回头补隔离，这也是 SaaS 和单机演示的本质区别。
+
+### 2. 先手机号验证码、再选机构，而不是先选机构再登录
+一个老人/家属可能同时绑定多家机构（社区站 + 颐养中心）。如果先选机构，用户还没证明自己是谁，就要先在一堆机构里找自己——既难用，也会把机构列表暴露给未验证的人。我的顺序是：**先用手机号验证码确认身份 → 系统只列出你已绑定的机构 → 默认上次/最近一家、可切换并显示距离**。老人端更进一步：只输手机号，自动带出绑定机构，不让老人理解"租户"这个概念。取舍：多一次绑定关系查询；换来的是登录流程符合真实使用顺序，且未授权者看不到任何机构信息。
+
+### 3. 老人端原生大字体防误触，而不是一套 H5 打天下
+老人端（安伴）是给长辈在机器人/平板上用的：视力、手指精度、误触率和年轻人完全不同。所以老人端用**原生 Android（Kotlin）**：大字体、高对比、入口少而大、亲情通话二次确认+长按防误触、语音查血压。取舍：多维护一个原生工程；换来的是系统级 TTS/录音能力、桌面图标与更新体验可控，也避免 WebView 在低端设备上的卡顿和字体缩放失控。家属和护理员是年轻人，才适合跨端方案（见下一条）——**按用户分端，不按技术喜好分端**。
+
+### 4. 家属与护理员共用一个 uni-app，而不是拆两个 App
+家属（预约下单、看健康记录）和护理员（接任务、填服务记录）看的是**同一批订单和任务的两面**，数据模型同源，拆两个 App 只会让状态同步和版本维护翻倍。所以安伴服务用 uni-app 一套代码出 H5/Android/小程序，登录后按角色切换界面，家属可自注册、护理员由机构添加不自注册（护理员身份必须由机构背书，这是业务规则不是技术限制）。取舍：角色切换的界面复杂度上升；换来的是订单状态机只有一处实现，家属下单、护理员接单天然一致。
+
+### 5. 健康五指标独立上报，而不是一张大表塞所有数值
+血压、血糖、血氧、体温、心率来自不同设备、不同频率、不同单位和异常阈值。塞进一张宽表会出现大量空字段，且"上次量的血压"这类查询要在一堆空值里捞。我的设计是**每项指标独立记录、独立上报通道（MQTT+HTTP）、独立异常判断**，最新值进 Redis 缓存供语音查询快速读取。取舍：记录条数更多、查询要按指标过滤；换来的是加新设备/新指标不用改表结构，异常告警也能按指标定阈值。安伴健康就是按这个思路做的多指标模拟上报端。
+
+### 6. AI 语音只做意图理解，数值永远查库，并可降级
+"帮我查一下上次量的血压"——大模型擅长听懂人话，不擅长记住数值，更不能编造健康数据。我的链路是：**语音/文字 → erupt-ai（基于 langchain4j）+ Spring AI 理解意图 → 数值从 MySQL 健康记录查出形成事实 → 模型只负责组织口语回答 → 数字守卫校验回答里的数值与库中一致 → TTS 播报**。模型不可用时自动降级关键词规则引擎，照样能查；设备语音识别不可用时保留打字输入兜底。取舍：多一层校验和降级逻辑；换来的是 AI 再聪明也改不了血压值——健康场景里，可信比聪明重要。
+
+### 7. 版本更新只在 App 弹、网页不弹
+四 App 有版本检查与更新提醒，但网页版打开就弹"下载新版"是骚扰：网页永远是最新版，根本不存在更新。我的设计是**运行时环境判定**：原生 App 才检查 versionCode 并提示更新（附历史版本与 SHA-256 校验），网页环境直接判定为不适用、永不弹窗。取舍：要维护环境判定与版本比较逻辑（还修过一次版本比较 bug 并写了回归测试）；换来的是用户在任何入口都不会被无意义的弹窗打断。
+
+### 8. 公网只开一个入口，数据库与缓存只在内网
+演示要公网可达，但 MySQL、Redis、后台进程绝不能裸奔。部署上用 **Nginx 单入口 + Cloudflare Tunnel** 对外，后端、Erupt 后台、IoT 面板全部绑回环地址，MySQL 与 Redis 只在内网/回环可达，密钥只进本机环境变量文件（0600）不进仓库。取舍：多一层反代配置、排查链路长一点；换来的是公网攻击面只有一个入口，演示数据每 6 小时重置也不影响隔离。诚实边界：亲情通话 RTC、正式短信、微信 OAuth 未接通，页面上明确标注，不假装已实现。
+
+### 9. AI 辅助开发，但把关不外包
+开发方式上我用 AI 辅助编码提速（Vibe Coding），但**架构选型、模块边界、代码审查、测试设计与上线验收由我负责**：后端测试、全流程脚本（建租户→下单→接单→五指标上报→语音查询，含 401/403/409 异常路径）、发布门禁与截图查重都在仓库里可复现。我的判断是：AI 时代工程师的价值不在打字速度，而在**知道该做什么、不该做什么、做到什么程度算对**——这个仓库的每一处取舍，就是我交的答卷。
+
+### Design Rationale (English summary)
+
+This project was built with heavy AI coding assistance, but **product judgment, architecture choices, boundary decisions, code review and test acceptance are mine**. AI writes code fast; it does not decide *why*. Key trade-offs:
+
+1. **Multi-tenancy first** — institution isolation is enforced in the data layer with 403/404 tests, not by hiding menus in the UI. Slower up front, but no feature added later can leak data across institutions.
+2. **Phone verification before institution selection** — verify identity first, then list only the institutions already bound to you (default: last/nearest, switchable with distance). Elders just enter a phone number; they never see the word "tenant".
+3. **Native elder app, cross-platform for everyone else** — the elder-facing app is native Android (Kotlin) with large type, high contrast and anti-mistouch confirmation, because elders' vision and motor precision differ. Family/caregiver flows use uni-app. Split by user, not by tech preference.
+4. **One uni-app for family + caregiver** — they are two sides of the same orders/tasks; one codebase keeps the order state machine in exactly one place. Caregivers are added by institutions, never self-registered — identity must be vouched for.
+5. **Five health metrics reported independently** — blood pressure, glucose, SpO2, temperature and heart rate come from different devices at different rates; independent records/channels/thresholds beat one wide table full of nulls.
+6. **AI understands intent, the database owns the numbers** — erupt-ai (built on langchain4j) + Spring AI parse the request, values are read from MySQL, the model only phrases the answer, a numeric guard verifies it, and a rule engine takes over when the model is unavailable. In health care, trustworthy beats clever.
+7. **Update prompts only inside native apps** — runtime-environment detection means the web build (always current) never shows an update popup; native apps check versionCode with SHA-256-verified downloads.
+8. **One public entry point, data services loopback-only** — Nginx + Cloudflare Tunnel in front; MySQL/Redis/backend bind to loopback, secrets live in a local 0600 env file, never in the repo. RTC calls, production SMS and WeChat OAuth are honestly labelled as not yet connected.
+9. **AI-assisted, human-accountable** — architecture, review, test design and release gates (backend tests, full-flow scripts including 401/403/409 paths, screenshot de-duplication) are mine and reproducible in this repo. The value is knowing what to build, what not to build, and what "correct" means.
+
+---
+
 ## 1. 真实截图（后端 + MySQL + Redis + Erupt + IoT 模拟器真跑，无头浏览器采集）
 
 ### 家属端 H5（大字适老模式开启，真实后端状态与最近血压）
