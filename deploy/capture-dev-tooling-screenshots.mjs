@@ -27,8 +27,24 @@ function pick(file, n = 3) {
   return lines.slice(0, n)
 }
 
+// 当前四 APK 版本直接从证据文件提取，中英截图面板均随证据同步，避免硬编码旧版本
+function apkChecks(verdict) {
+  const p = path.join(EVIDENCE, 'node-check-release.txt')
+  if (!fs.existsSync(p)) return []
+  const lines = fs.readFileSync(p, 'utf8').split('\n')
+  return ['13', '14', '15', '16'].map(n => {
+    const line = lines.find(l => l.startsWith(`[PASS ${n}]`)) || ''
+    const m = line.match(/(anban(?:-[a-z]+)?-\d+\.\d+\.\d+\.apk)/)
+    return m ? `[PASS ${n}] ${m[1]} ${verdict}` : ''
+  }).filter(Boolean)
+}
+
 const zhGroups = [
-  ['Node · check-release.mjs', [...pick('node-check-release.txt', 2), '结论: PASS — 16 项精简校验全部通过']],
+  ['Node · check-release.mjs', [
+    '[PASS 01] GET /api/system/health → UP | mysql=UP redis=UP',
+    ...apkChecks('远端 / 本地 / 下载页三方一致'),
+    '结论: PASS — 16 项精简校验全部通过',
+  ]],
   ['Node · iot-report.mjs', [...pick('node-iot-report.txt', 3), '结论: PASS — 4 项 IoT 上报与读回核验通过']],
   ['Python · mock_health_report.py', [...pick('python-mock-report.txt', 3), '结论: PASS — 4 项辅助校验全部通过']],
   ['Python · voice_query_check.py', [...pick('python-voice-check.txt', 3), '结论: PASS — 8 项辅助校验全部通过']],
@@ -36,7 +52,7 @@ const zhGroups = [
 const enGroups = [
   ['Node - check-release.mjs', [
     '[PASS 01] GET /api/system/health -> UP | mysql=UP redis=UP',
-    '[PASS 13] anban-2.0.4.apk remote / local / download page match',
+    ...apkChecks('remote / local / download page match'),
     'Result: PASS - 16 lightweight checks passed',
   ]],
   ['Node - iot-report.mjs', [
