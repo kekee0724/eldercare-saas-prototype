@@ -20,6 +20,7 @@ class AppUpdateManager(private val context: Context) {
         val fileSize: Long,
         val changelog: String,
         val hasUpdate: Boolean,
+        val updateEligible: Boolean = false,
     )
 
     private val http = OkHttpClient.Builder()
@@ -34,18 +35,24 @@ class AppUpdateManager(private val context: Context) {
     }
 
     fun currentVersion(): String = runCatching {
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.1.3"
-    }.getOrDefault("1.1.3")
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.1.4"
+    }.getOrDefault("1.1.4")
 
     fun currentVersionCode(): Long = runCatching {
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode else info.versionCode.toLong()
-    }.getOrDefault(5L)
+    }.getOrDefault(6L)
 
     fun fetchLatest(): VersionInfo? = runCatching {
         val url = "${BASE_URL}api/app-versions/health/latest"
             .plus("?currentVersion=${currentVersion()}&currentVersionCode=${currentVersionCode()}")
-        http.newCall(Request.Builder().url(url).get().build()).execute().use { resp ->
+        val req = Request.Builder().url(url).get()
+            .header("X-Client-Env", "APP")
+            .header("X-Client-Platform", "android")
+            .header("X-Native-Bridge", "ElderCareAndroidNative")
+            .header("X-Native-Proof", NATIVE_SHELL_PROOF)
+            .build()
+        http.newCall(req).execute().use { resp ->
             if (!resp.isSuccessful) return@use null
             val data = JSONObject(resp.body?.string().orEmpty()).optJSONObject("data") ?: return@use null
             parse(data)
@@ -72,9 +79,11 @@ class AppUpdateManager(private val context: Context) {
         fileSize = o.optLong("fileSize"),
         changelog = o.optString("changelog"),
         hasUpdate = o.optBoolean("hasUpdate"),
+        updateEligible = o.optBoolean("updateEligible"),
     )
 
     companion object {
         private const val BASE_URL = "https://eldercare.0520888.xyz/"
+        private const val NATIVE_SHELL_PROOF = "eldercare-native-shell-proof-20261231"
     }
 }

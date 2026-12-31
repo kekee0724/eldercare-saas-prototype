@@ -19,11 +19,13 @@ export const API_BASE = ENV_BASE || '/api'
 
 export function rawRequest<T>(path: string, method: 'GET' | 'POST' | 'PUT' | 'DELETE' = 'GET',
                               data?: unknown, token?: string,
-                              verifyToken?: string): Promise<{ statusCode: number; body: ApiEnvelope<T> }> {
+                              verifyToken?: string,
+                              extraHeaders?: Record<string, string>): Promise<{ statusCode: number; body: ApiEnvelope<T> }> {
   return new Promise((resolve, reject) => {
     const header: Record<string, string> = { 'Content-Type': 'application/json' }
     if (token) header.Authorization = `Bearer ${token}`
     if (verifyToken) header['X-Phone-Verify-Token'] = verifyToken
+    if (extraHeaders) Object.assign(header, extraHeaders)
     uni.request({
       url: `${API_BASE}${path}`,
       method,

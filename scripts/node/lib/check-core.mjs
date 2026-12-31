@@ -12,8 +12,12 @@ import { resolve } from 'node:path'
 
 export const BASE = process.env.ELDERCARE_BASE || 'https://eldercare.0520888.xyz'
 export const REPO = process.cwd()
-export const CURRENT_APPS = { anban: '2.0.8', health: '1.1.3', service: '1.0.6', admin: '1.0.3' }
+export const CURRENT_APPS = { anban: '2.0.9', health: '1.1.4', service: '1.0.7', admin: '1.0.4' }
 export const APK_FILES = [
+  ['/download/anban-2.0.9.apk', '.runtime/apks/anban-2.0.9.apk', 'anban-2.0.9.apk'],
+  ['/download/anban-health-1.1.4.apk', '.runtime/apks/anban-health-1.1.4.apk', 'anban-health-1.1.4.apk'],
+  ['/download/anban-service-1.0.7.apk', '.runtime/apks/anban-service-1.0.7.apk', 'anban-service-1.0.7.apk'],
+  ['/download/anban-guanjia-1.0.4.apk', '.runtime/apks/anban-guanjia-1.0.4.apk', 'anban-guanjia-1.0.4.apk'],
   ['/download/anban-2.0.8.apk', '.runtime/apks/anban-2.0.8.apk', 'anban-2.0.8.apk'],
   ['/download/anban-health-1.1.3.apk', '.runtime/apks/anban-health-1.1.3.apk', 'anban-health-1.1.3.apk'],
   ['/download/anban-service-1.0.6.apk', '.runtime/apks/anban-service-1.0.6.apk', 'anban-service-1.0.6.apk'],
@@ -58,11 +62,11 @@ export function createChecker() {
   return { ok, lines, get passed() { return passed } }
 }
 
-export async function get(path, base = BASE) {
+export async function get(path, base = BASE, headers = {}) {
   let lastErr
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
-      const res = await fetch(base + path, { redirect: 'manual', signal: AbortSignal.timeout(30000) })
+      const res = await fetch(base + path, { redirect: 'manual', headers, signal: AbortSignal.timeout(30000) })
       return { status: res.status, headers: res.headers, buf: Buffer.from(await res.arrayBuffer()) }
     } catch (err) {
       lastErr = err

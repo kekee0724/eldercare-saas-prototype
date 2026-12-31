@@ -1,4 +1,5 @@
 import { rawRequest } from './http'
+import { appUpdateHeaders, detectAppRuntime } from './runtime-env'
 
 export interface AppVersion {
   appKey: string
@@ -13,11 +14,14 @@ export interface AppVersion {
   fileSize: number
   changelog: string
   hasUpdate?: boolean
+  runtimeEnv?: string
+  updateEligible?: boolean
+  updatePromptAllowed?: boolean
   history?: AppVersion[]
 }
 
-export const CURRENT_APP_VERSION = '1.0.6'
-export const CURRENT_APP_VERSION_CODE = 7
+export const CURRENT_APP_VERSION = '1.0.7'
+export const CURRENT_APP_VERSION_CODE = 8
 const APP_KEY = 'service'
 const LATER_KEY = 'anban_service_update_later'
 
@@ -46,14 +50,20 @@ export function rememberUpdateLater(): void {
   try { uni.setStorageSync(LATER_KEY, Date.now()) } catch { /* 忽略存储不可用 */ }
 }
 
+export { detectAppRuntime }
+
 export async function fetchLatestVersion(currentVersion?: string, currentVersionCode?: number): Promise<AppVersion | null> {
   const installed = installedVersion()
   const ver = currentVersion ?? installed.version
   const code = currentVersionCode ?? installed.code
   try {
     const res = await rawRequest<AppVersion>(
-      `/app-versions/${APP_KEY}/latest?currentVersion=${ver}&currentVersionCode=${code}`)
-    return res.statusCode === 200 && res.body.code === 0 ? res.body.data : null
+      `/app-versions/${APP_KEY}/latest?currentVersion=${ver}&currentVersionCode=${code}`,
+      'GET', undefined, undefined, undefined, appUpdateHeaders())
+    if (res.statusCode !== 200 || res.body.code !== 0) return null
+    const data = res.body.data
+    // 双保险：网页环境（含伪装 UA）后端返回 updateEligible=false，端侧也不允许弹窗
+    return data.updateEligible === true && detectAppRuntime() ? data : null
   } catch {
     return null // 离线静默
   }

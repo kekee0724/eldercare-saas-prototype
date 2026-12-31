@@ -24,19 +24,24 @@ class AppUpdateManager @Inject constructor(@dagger.hilt.android.qualifiers.Appli
     }
 
     fun currentVersion(): String = runCatching {
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.0.8"
-    }.getOrDefault("2.0.8")
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "2.0.9"
+    }.getOrDefault("2.0.9")
 
     fun currentVersionCode(): Long = runCatching {
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode else info.versionCode.toLong()
-    }.getOrDefault(10L)
+    }.getOrDefault(11L)
 
     fun fetchLatest(appKey: String = "anban"): AppVersionData? {
         val url = "${ApiConstants.BASE_URL}api/app-versions/$appKey/latest"
             .plus("?currentVersion=${currentVersion()}&currentVersionCode=${currentVersionCode()}")
         return runCatching {
-            val req = Request.Builder().url(url).get().build()
+            val req = Request.Builder().url(url).get()
+                .header("X-Client-Env", "APP")
+                .header("X-Client-Platform", "android")
+                .header("X-Native-Bridge", "ElderCareAndroidNative")
+                .header("X-Native-Proof", NATIVE_SHELL_PROOF)
+                .build()
             http.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@use null
                 val data = JSONObject(resp.body?.string().orEmpty()).optJSONObject("data") ?: return@use null
@@ -74,5 +79,8 @@ class AppUpdateManager @Inject constructor(@dagger.hilt.android.qualifiers.Appli
         fileSize = o.optLong("fileSize"),
         changelog = o.optString("changelog"),
         hasUpdate = o.optBoolean("hasUpdate"),
+        updateEligible = o.optBoolean("updateEligible"),
     )
 }
+
+private const val NATIVE_SHELL_PROOF = "eldercare-native-shell-proof-20261231"

@@ -734,3 +734,17 @@ docker compose up -d --build
   | 安伴服务 | `1.0.6` (code 7) | 1,178,975 字节 | `68d83ebe7e5fccb077f2461fc2eb5b6ff18554cdcd6b3f5bbdcba151e73edc5d` |
   | 安伴管家 | `1.0.3` (code 4) | 2,834,871 字节 | `a4f490b6b82a11b27a239df2722aa19fba10e1ba0e29d0e44a9e12639fe970b9` |
 - **门禁与边界**：`verify-final-release.mjs` **265 PASS / 0 FAIL**、`verify-login-order.mjs` **25 PASS**、`verify-browse-login.mjs` **36 PASS**、`verify-ipark-org-switch.mjs` **32 PASS**、`verify-multi-tenant-binding.mjs` **33 PASS**、`verify-site-shots-20261231.mjs` **57 PASS**、`verify-version-compare.mjs` **36 PASS**、`verify-copy-clean.py` **72 PASS**、`verify-icon-clean.py` **102 PASS**、`scripts/node/check-release.mjs` **16 PASS**；Nginx 重载与后端重启后公网健康 `UP`，主链路血压 `138/86` 未污染。真机安装、启动更新提示、401 过期恢复与定位权限弹窗仍需小乐真机实测；计费继续 Hy4.1 flash new 0.03x，不切更高、不绑卡；未读取 Cookie/钥匙串/密码管理器/凭证存储，不打印 key/token/验证码。
+
+### 26. 运行环境判定：网页不弹更新、仅 App 弹（与版本比较修复合并验收，2026-12-31）
+
+- **后端契约**：新增 `RuntimeEnvironmentService`，`GET /api/app-versions/{appKey}/latest` 仅在同时满足 `X-Client-Env: APP`、`X-Client-Platform ∈ {android, ios}`、`X-Native-Bridge ∈ {ElderCareAndroidNative, ElderCareUniAppShell}`、`X-Native-Proof` 与原生壳协议凭证一致时判定为 `runtimeEnv = APP` 且 `updateEligible = true`；否则一律 `WEB`、`updateEligible = false`、`updatePromptAllowed = false`，并将 `hasUpdate`/`forceUpdate` 强制为 `false`。User-Agent 仅为弱信号，网页伪装 UA 不弹；响应仍保留 `latestVersion`/`sha256`/`downloadUrl`/`history`，供下载页展示版本公告。协议凭证支持 `APP_SHELL_PROOF` 环境变量覆盖，不写日志、不打印到证据文本；该机制用于环境区分，不是用户认证或防逆向加密。
+- **端侧多重校验**：`frontend-uniapp/src/api/runtime-env.ts` 检查 `uni.getSystemInfoSync().uniPlatform === 'app'` 且 `plus.runtime` 存在，或「原生壳注入标识 `__ELDERCARE_NATIVE_APP__` + 桥接对象 `__ELDERCARE_NATIVE_BRIDGE__`/`eldercareNativeBridge` + 原生壳 UA 弱信号」同时成立；`App.vue` 启动检查与首页手动检查均受运行环境守卫，网页隐藏「检查更新」入口，且仅 `updateEligible === true` 才允许弹窗。`android-shell/MainActivity.kt` 通过 `addJavascriptInterface` 与 `evaluateJavascript` 注入标识与桥接对象。三原生 App（`android-robot` / `android-bp-simulator` / `android-admin`）更新请求携带多重环境头，弹窗前校验 `updateEligible`。官网/H5/下载页/管理后台/IoT 面板均无 App 更新弹窗逻辑，下载页与官网中英说明同步。
+- **四类核心场景验收**：`deploy/verify-runtime-env.mjs` → `docs/runtime-env-evidence-20261231.txt` **63 PASS / 0 FAIL**，覆盖网页不弹（含伪装 UA、仅环境头、非法桥接/平台/凭证）、App 等于最新版不弹、App 低于最新版才弹、低于 `minSupportedVersionCode` 强制弹、uni-app 壳桥接环境、端侧与全站静态门禁；`deploy/verify-version-compare.mjs` 改为 App 头并合并网页不弹断言。后端新增 `RuntimeEnvironmentVersionTest.java` 3 项测试，全量 `mvn -o -q package` **50/50 PASS**。
+- **本轮四 App 版本与 SHA（下载页 / 版本接口 / Nginx / 校验内核同源）**：
+  | 应用 | 版本 | 大小 | SHA-256 |
+  | --- | --- | --- | --- |
+  | 安伴 | `2.0.9` (code 11) | 18,820,678 字节 | `09f5c323c5662604b2c0963fa7db9014b95e14a98fdd589bce48e9c3154ef57e` |
+  | 安伴健康 | `1.1.4` (code 6) | 17,332,896 字节 | `67d92f6c2bdb20d4fb4b1ef4e7670cef18e56bde833440316bf52f495cf37b9c` |
+  | 安伴服务 | `1.0.7` (code 8) | 1,316,299 字节 | `07a8e5991da9fb5a837703e2dd8c6e269194dcf519f2f0352cd761388e88733e` |
+  | 安伴管家 | `1.0.4` (code 5) | 2,835,139 字节 | `92bc774efd686d92d148dc6ccfdcf4eef02bd0bf972bffec460430d4646563ff` |
+- **截图与边界**：全站 22 组 × 中英 = **44 张**重截，官网说明与下载页版本号同步，哈希查重 **0 重复**；主链路血压 `138/86` 未污染。网页环境判定为协议级防误判，不替代防逆向安全边界；真机安装、启动更新提示与原生壳注入效果仍需小乐真机实测；计费继续 Hy4.1 flash new 0.03x，不切更高、不绑卡；未读取 Cookie/钥匙串/密码管理器，未打印 key/token/验证码。

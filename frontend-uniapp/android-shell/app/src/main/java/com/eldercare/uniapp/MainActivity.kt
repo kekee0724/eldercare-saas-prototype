@@ -3,6 +3,7 @@ package com.eldercare.uniapp
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.os.Bundle
+import android.webkit.JavascriptInterface
 import android.webkit.MimeTypeMap
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -35,7 +36,16 @@ class MainActivity : Activity() {
                 cacheMode = WebSettings.LOAD_DEFAULT
                 userAgentString = "$userAgentString ElderCareUniApp/1.0.0"
             }
+            // 原生壳桥接对象：与注入标识、UA 共同构成 App 运行环境多重校验，网页端无法具备
+            addJavascriptInterface(object {
+                @JavascriptInterface
+                fun platform(): String = "android"
+            }, "eldercareNativeBridge")
             webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    view?.evaluateJavascript(NATIVE_SHELL_INJECT, null)
+                }
+
                 override fun shouldInterceptRequest(
                     view: WebView,
                     request: android.webkit.WebResourceRequest
@@ -70,6 +80,7 @@ class MainActivity : Activity() {
         setContentView(webView)
         val indexHtml = assets.open("app/index.html").bufferedReader(Charsets.UTF_8).use { it.readText() }
         webView.loadDataWithBaseURL(BASE_URL, indexHtml, "text/html", "UTF-8", BASE_URL)
+        webView.evaluateJavascript(NATIVE_SHELL_INJECT, null)
     }
 
     override fun onBackPressed() {
@@ -83,5 +94,7 @@ class MainActivity : Activity() {
 
     companion object {
         private const val BASE_URL = "https://eldercare.0520888.xyz/app/"
+        private const val NATIVE_SHELL_INJECT =
+            "window.__ELDERCARE_NATIVE_APP__=true;window.__ELDERCARE_NATIVE_BRIDGE__='ElderCareUniAppShell';"
     }
 }

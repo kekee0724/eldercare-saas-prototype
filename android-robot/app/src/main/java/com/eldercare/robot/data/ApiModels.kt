@@ -192,6 +192,7 @@ data class AppVersionData(
     val fileSize: Long = 0,
     val changelog: String? = null,
     val hasUpdate: Boolean = false,
+    val updateEligible: Boolean = false,
     val history: List<AppVersionData> = emptyList(),
 )
 

@@ -2,6 +2,8 @@ package com.eldercare.controller;
 
 import com.eldercare.common.ApiResponse;
 import com.eldercare.service.AppVersionService;
+import com.eldercare.service.RuntimeEnvironmentService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -16,16 +18,20 @@ import java.util.Map;
 @RequestMapping("/api/app-versions")
 public class AppVersionController {
     private final AppVersionService service;
+    private final RuntimeEnvironmentService runtimeEnvironment;
 
-    public AppVersionController(AppVersionService service) {
+    public AppVersionController(AppVersionService service, RuntimeEnvironmentService runtimeEnvironment) {
         this.service = service;
+        this.runtimeEnvironment = runtimeEnvironment;
     }
 
     @GetMapping("/{appKey}/latest")
     public ApiResponse<Map<String, Object>> latest(@PathVariable String appKey,
                                                    @RequestParam(required = false) String currentVersion,
-                                                   @RequestParam(required = false) Integer currentVersionCode) {
-        return ApiResponse.ok(service.latest(appKey, currentVersion, currentVersionCode));
+                                                   @RequestParam(required = false) Integer currentVersionCode,
+                                                   HttpServletRequest request) {
+        return ApiResponse.ok(service.latest(appKey, currentVersion, currentVersionCode,
+                runtimeEnvironment.isAppRequest(request)));
     }
 
     @GetMapping("/{appKey}/history")

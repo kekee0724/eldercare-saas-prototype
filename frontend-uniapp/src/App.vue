@@ -2,12 +2,14 @@
 import { onLaunch } from '@dcloudio/uni-app'
 import { initElderMode } from './api/elder-mode'
 import { initI18n, locale, t } from './i18n'
-import { fetchLatestVersion, rememberUpdateLater, shouldPromptUpdate } from './api/app-version'
+import { detectAppRuntime, fetchLatestVersion, rememberUpdateLater, shouldPromptUpdate } from './api/app-version'
 
 onLaunch(() => {
   initElderMode()
   initI18n()
-  // 始终读取版本公告再决定是否提示：强制更新（低于最低支持版）不受 24h「稍后再说」抑制
+  // 网页环境（官网/H5/管理后台/IoT 面板）一律不检查 App 更新、不弹下载提示
+  if (!detectAppRuntime()) return
+  // 仅原生 App 读取版本公告再决定是否提示：强制更新（低于最低支持版）不受 24h「稍后再说」抑制
   fetchLatestVersion().then((info) => {
     if (!info || !info.hasUpdate) return
     if (!info.forceUpdate && !shouldPromptUpdate()) return

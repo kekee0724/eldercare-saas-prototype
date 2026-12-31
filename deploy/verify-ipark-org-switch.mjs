@@ -140,8 +140,8 @@ const dlHtml = await dl.text()
 ok(dl.status === 200 && dlHtml.includes(CURRENT_APPS.anban) && dlHtml.includes(CURRENT_APPS.service),
   '下载页包含本轮最新版本', `anban=${CURRENT_APPS.anban}, service=${CURRENT_APPS.service}`)
 for (const [url, name] of [
-  ['/download/anban-2.0.8.apk', 'anban-2.0.8.apk'],
-  ['/download/anban-service-1.0.6.apk', 'anban-service-1.0.6.apk'],
+  ['/download/anban-2.0.9.apk', 'anban-2.0.9.apk'],
+  ['/download/anban-service-1.0.7.apk', 'anban-service-1.0.7.apk'],
 ]) {
   const r = await fetch(BASE + url, { method: 'HEAD' })
   ok(r.status === 200, `新版 APK 直链可下载 | ${name}`)

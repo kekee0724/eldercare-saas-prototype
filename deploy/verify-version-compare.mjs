@@ -6,6 +6,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { BASE, CURRENT_APPS } from '../scripts/node/lib/check-core.mjs'
+import { appUpdateHeaders } from '../scripts/node/lib/runtime-env.mjs'
 
 const LINES = []
 let pass = 0
@@ -14,8 +15,8 @@ function ok(cond, label, detail = '') {
   if (cond) { pass++; LINES.push(`[PASS ${pass}] ${label}${detail ? ' | ' + detail : ''}`) }
   else { fail++; LINES.push(`[FAIL ${fail}] ${label}${detail ? ' | ' + detail : ''}`) }
 }
-async function api(path) {
-  const r = await fetch(BASE + path)
+async function api(path, headers = appUpdateHeaders()) {
+  const r = await fetch(BASE + path, { headers })
   const text = await r.text()
   let json = null
   try { json = JSON.parse(text) } catch { /* ignore */ }
@@ -71,10 +72,18 @@ for (const [appKey, expectedVersion] of Object.entries(CURRENT_APPS)) {
   ok(badCode.status === 400, `${appKey} 非法 currentVersionCode=0 → 400`)
 }
 
-// 跨大版本 2.0.10 vs 2.0.9：两者均高于当前 anban 2.0.8，按数值比较不得误报更新
+// 跨大版本 2.0.10 vs 2.0.9：两者均高于当前 anban 2.0.9，按数值比较不得误报更新
 for (const v of ['2.0.9', '2.0.10']) {
   const r = await api(`/api/app-versions/anban/latest?currentVersion=${v}`)
   ok(r.status === 200 && r.json?.data?.hasUpdate === false, `跨大版本数值比较 currentVersion=${v} 不误报更新`)
+}
+
+// 与运行环境判定合并验收：浏览器网页即使传极低版本码，一律不弹更新
+for (const appKey of Object.keys(CURRENT_APPS)) {
+  const web = await api(`/api/app-versions/${appKey}/latest?currentVersionCode=1`, {})
+  ok(web.status === 200 && web.json?.data?.runtimeEnv === 'WEB'
+    && web.json?.data?.hasUpdate === false && web.json?.data?.forceUpdate === false,
+    `${appKey} 浏览器网页环境不弹 App 更新`)
 }
 
 // H5 产物不再写死 1.0.2

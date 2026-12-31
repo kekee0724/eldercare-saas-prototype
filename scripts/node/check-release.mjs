@@ -12,6 +12,7 @@ import {
   BASE, CURRENT_APPS, APK_FILES,
   sha, local, get, curlGet, createChecker,
 } from './lib/check-core.mjs'
+import { appUpdateHeaders } from './lib/runtime-env.mjs'
 
 const OUTPUT = process.argv[2] || 'docs/evidence/scripts-tooling-20261231/node-check-release.txt'
 const checker = createChecker()
@@ -34,7 +35,7 @@ lines.push('')
 lines.push('--- 2. 四 App 版本接口 latest / history ---')
 for (const appKey of Object.keys(CURRENT_APPS)) {
   const ver = CURRENT_APPS[appKey]
-  const r = await get(`/api/app-versions/${appKey}/latest?currentVersion=${ver}`)
+  const r = await get(`/api/app-versions/${appKey}/latest?currentVersion=${ver}`, BASE, appUpdateHeaders())
   const j = JSON.parse(r.buf.toString('utf8'))
   const d = j?.data || {}
   const expected = versionsJson.find(v => v.appKey === appKey && v.versionName === ver)

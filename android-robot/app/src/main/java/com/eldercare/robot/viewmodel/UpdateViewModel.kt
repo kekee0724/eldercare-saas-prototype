@@ -38,7 +38,7 @@ class UpdateViewModel @Inject constructor(
                 if (manual) _ui.value = UiState(message = "暂时连不上服务，请检查网络后稍后再试。")
                 return@launch
             }
-            if (info.hasUpdate && (info.forceUpdate || manager.shouldPromptOnStartup())) {
+            if (info.updateEligible && info.hasUpdate && (info.forceUpdate || manager.shouldPromptOnStartup())) {
                 _ui.value = UiState(update = info)
             } else if (manual) {
                 _ui.value = UiState(message = "当前已是最新版本（${manager.currentVersion()}），无需更新。")

@@ -61,12 +61,20 @@ public class AppVersionService {
      * 版本判定统一以 versionCode 数值为准（兼容仅传 versionName 的旧调用方，按分段数值比较）：
      * 当前码 >= 最新码 → hasUpdate=false；低于最新码 → hasUpdate=true；
      * 强制更新仅在低于最低支持版本码（minSupportedVersionCode）时触发，不受 latest.forceUpdate 标志直接影响。
+     *
+     * 运行环境判定：网页环境（含伪装 UA）一律 hasUpdate=false、forceUpdate=false，
+     * 只返回版本公告元数据供下载页展示；仅原生 App / uni-app 打包 App 环境才允许更新判定与弹窗。
      */
     public Map<String, Object> latest(String appKey, String currentVersion) {
-        return latest(appKey, currentVersion, null);
+        return latest(appKey, currentVersion, null, false);
     }
 
     public Map<String, Object> latest(String appKey, String currentVersion, Integer currentVersionCode) {
+        return latest(appKey, currentVersion, currentVersionCode, false);
+    }
+
+    public Map<String, Object> latest(String appKey, String currentVersion,
+                                      Integer currentVersionCode, boolean updateEligible) {
         String key = canonicalKey(appKey);
         List<Map<String, Object>> rows = jdbc.queryForList(
                 "SELECT * FROM app_version WHERE app_key = ? ORDER BY version_code DESC, id DESC", key);
@@ -82,18 +90,21 @@ public class AppVersionService {
         int latestCode = ((Number) latest.get("versionCode")).intValue();
         int minCode = latest.get("minSupportedVersionCode") instanceof Number n
                 ? n.intValue() : Math.max(1, latestCode);
-        boolean hasUpdate;
-        boolean forceUpdate;
-        if (currentVersionCode != null) {
-            hasUpdate = currentVersionCode < latestCode;
-            forceUpdate = currentVersionCode < minCode;
-        } else if (currentVersion != null && !currentVersion.isBlank()) {
-            hasUpdate = compare(latestVersion, currentVersion) > 0;
-            forceUpdate = compare((String) latest.get("minSupportedVersion"), currentVersion) > 0;
-        } else {
-            hasUpdate = false;
-            forceUpdate = false;
+        boolean hasUpdate = false;
+        boolean forceUpdate = false;
+        if (updateEligible) {
+            if (currentVersionCode != null) {
+                hasUpdate = currentVersionCode < latestCode;
+                forceUpdate = currentVersionCode < minCode;
+            } else if (currentVersion != null && !currentVersion.isBlank()) {
+                hasUpdate = compare(latestVersion, currentVersion) > 0;
+                forceUpdate = compare((String) latest.get("minSupportedVersion"), currentVersion) > 0;
+            }
         }
+        String runtimeEnv = updateEligible ? "APP" : "WEB";
+        latest.put("runtimeEnv", runtimeEnv);
+        latest.put("updateEligible", updateEligible);
+        latest.put("updatePromptAllowed", updateEligible);
         latest.put("hasUpdate", hasUpdate);
         latest.put("forceUpdate", forceUpdate);
         latest.put("history", history(key));

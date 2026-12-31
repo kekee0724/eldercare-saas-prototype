@@ -243,7 +243,12 @@ class MainActivity : ComponentActivity() {
     private fun fetchLatest(manual: Boolean) {
         val req = Request.Builder()
             .url("$ORIGIN/api/app-versions/admin/latest?currentVersion=$currentVersion&currentVersionCode=$currentVersionCode")
-            .get().build()
+            .get()
+            .header("X-Client-Env", "APP")
+            .header("X-Client-Platform", "android")
+            .header("X-Native-Bridge", "ElderCareAndroidNative")
+            .header("X-Native-Proof", NATIVE_SHELL_PROOF)
+            .build()
         val json = runCatching {
             http.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) return@use null
@@ -255,6 +260,7 @@ class MainActivity : ComponentActivity() {
                 if (manual) friendlyDialog(getString(R.string.error_title), getString(R.string.error_body))
                 return@runOnUiThread // 离线静默，不打扰
             }
+            val eligible = json.optBoolean("updateEligible")
             val hasUpdate = json.optBoolean("hasUpdate")
             val force = json.optBoolean("forceUpdate")
             val version = json.optString("latestVersion")
@@ -262,7 +268,7 @@ class MainActivity : ComponentActivity() {
             val url = json.optString("downloadUrl")
             val last = prefs().getLong("later_dismiss_ms", 0L)
             val within24h = System.currentTimeMillis() - last < 24L * 60 * 60 * 1000
-            if (!hasUpdate || (!manual && !force && within24h)) {
+            if (!eligible || !hasUpdate || (!manual && !force && within24h)) {
                 if (manual && !hasUpdate) friendlyDialog(getString(R.string.no_update), getString(R.string.no_update_body))
                 return@runOnUiThread
             }
@@ -320,20 +326,21 @@ class MainActivity : ComponentActivity() {
     }
 
     private val currentVersion: String
-        get() = runCatching { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.3" }
-            .getOrDefault("1.0.3")
+        get() = runCatching { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.4" }
+            .getOrDefault("1.0.4")
 
     private val currentVersionCode: Long
         get() = runCatching {
             val info = packageManager.getPackageInfo(packageName, 0)
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) info.longVersionCode
             else info.versionCode.toLong()
-        }.getOrDefault(4L)
+        }.getOrDefault(5L)
 
     companion object {
         private const val HOST = "eldercare.0520888.xyz"
         private const val ORIGIN = "https://$HOST"
         private const val BASE_URL = "$ORIGIN/"
         private const val ADMIN_URL = "$ORIGIN/admin/"
+        private const val NATIVE_SHELL_PROOF = "eldercare-native-shell-proof-20261231"
     }
 }

@@ -10,13 +10,15 @@ import {
   BASE, REPO, CURRENT_APPS as CURRENT, APK_FILES as APKS,
   sha, local, get, postJson, curlGet as curlGetCore, createChecker,
 } from '../scripts/node/lib/check-core.mjs'
+import { appUpdateHeaders } from '../scripts/node/lib/runtime-env.mjs'
 
+const APP_HDR = appUpdateHeaders()
 const checker = createChecker()
 const { ok, lines } = checker
 const TMP = mkdtempSync(resolve(tmpdir(), 'eldercare-verify-'))
 const curlGet = (path, outName) => curlGetCore(path, outName, TMP)
 
-lines.push('四 App 整批交付（安伴 2.0.8 / 安伴健康 1.1.3 / 安伴服务 1.0.6 / 安伴管家 1.0.3）公网复测证据（脱敏，2026-12-31）')
+lines.push('四 App 整批交付（安伴 2.0.9 / 安伴健康 1.1.4 / 安伴服务 1.0.7 / 安伴管家 1.0.4）公网复测证据（脱敏，2026-12-31）')
 lines.push(`Base: ${BASE}`)
 lines.push('')
 
@@ -36,10 +38,10 @@ for (const p of [
 }
 
 const versionsJson = JSON.parse(readFileSync(resolve(REPO, 'backend/src/main/resources/app-versions.json'), 'utf8'))
-const EXPECTED_HISTORY_COUNT = { anban: 8, health: 5, service: 5, admin: 4 }
+const EXPECTED_HISTORY_COUNT = { anban: 9, health: 6, service: 6, admin: 5 }
 const latestMap = {}
 for (const appKey of Object.keys(CURRENT)) {
-  const lr = await get(`/api/app-versions/${appKey}/latest?currentVersion=${CURRENT[appKey]}`)
+  const lr = await get(`/api/app-versions/${appKey}/latest?currentVersion=${CURRENT[appKey]}`, BASE, APP_HDR)
   const lj = JSON.parse(lr.buf.toString('utf8'))
   ok(lr.status === 200 && lj?.code === 0, `GET /api/app-versions/${appKey}/latest → 200`)
   const d = lj?.data || {}
@@ -63,13 +65,13 @@ for (const appKey of Object.keys(CURRENT)) {
 
 lines.push('')
 lines.push('--- 2. 旧别名兼容、分段比较、未知与非法版本 ---')
-const alias = await get('/api/app-versions/anban-family/latest?currentVersion=1.0.1')
+const alias = await get('/api/app-versions/anban-family/latest?currentVersion=1.0.1', BASE, APP_HDR)
 const aliasJ = JSON.parse(alias.buf.toString('utf8'))
 ok(alias.status === 200 && aliasJ?.data?.appKey === 'service' && aliasJ?.data?.hasUpdate === true,
-  '旧别名 anban-family 映射到 service 且 1.0.1 → 1.0.6 有更新')
-const seg = await get('/api/app-versions/service/latest?currentVersion=1.9.0')
+  '旧别名 anban-family 映射到 service 且 1.0.1 → 1.0.7 有更新')
+const seg = await get('/api/app-versions/service/latest?currentVersion=1.9.0', BASE, APP_HDR)
 const segJ = JSON.parse(seg.buf.toString('utf8'))
-ok(seg.status === 200 && segJ?.data?.hasUpdate === false, '分段数值比较：1.0.6 不误判为高于 1.9.0')
+ok(seg.status === 200 && segJ?.data?.hasUpdate === false, '分段数值比较：1.0.7 不误判为高于 1.9.0')
 const unknown = await get('/api/app-versions/unknown-app/latest')
 ok(unknown.status === 404, '未知 appKey → 404')
 const badVer = await get('/api/app-versions/anban/latest?currentVersion=abc')
@@ -95,7 +97,7 @@ lines.push('--- 4. 下载页四卡、双语、旧名清零（仅历史曾用名�
 for (const needle of [
   'data-app="anban"', 'data-app="health"', 'data-app="service"', 'data-app="admin"',
   '安伴健康', '安伴服务', 'Anban Service', '安伴管家', 'Anban Manager',
-  '1.0.6', '2.0.8', '1.1.3', '1.0.3', '1.0.5', '2.0.7', '1.1.2', '1.0.2',
+  '1.0.7', '2.0.9', '1.1.4', '1.0.4', '1.0.6', '2.0.8', '1.1.3', '1.0.3', '1.0.5', '2.0.7', '1.1.2', '1.0.2',
   '/download/anban-health-icon.png', '/download/anban-service-icon.png', '/download/anban-guanjia-icon.png',
   '/api/app-versions/', 'data-history="anban"', 'data-history="health"', 'data-history="service"', 'data-history="admin"'
 ]) {

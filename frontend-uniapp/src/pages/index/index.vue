@@ -13,10 +13,13 @@ import DemoName from '../../components/DemoName.vue'
 import MedicalNote from '../../components/MedicalNote.vue'
 import {
   CURRENT_APP_VERSION,
+  detectAppRuntime,
   fetchLatestVersion,
   fetchVersionHistory,
   rememberUpdateLater
 } from '../../api/app-version'
+
+const appUpdateRuntime = detectAppRuntime()
 
 const signedIn = ref(false)
 const loading = ref(true)
@@ -111,6 +114,7 @@ function navigate(url: string) {
 }
 
 async function manualCheckUpdate() {
+  if (!appUpdateRuntime) return
   const info = await fetchLatestVersion()
   if (!info) {
     uni.showToast({ title: t('common.updateOffline'), icon: 'none' })
@@ -249,7 +253,7 @@ onMounted(load)
 
         <text class="section-title">{{ t('common.currentVersion') }} {{ CURRENT_APP_VERSION }}</text>
         <view class="grid">
-          <view class="btn secondary" @click="manualCheckUpdate">{{ t('common.checkUpdate') }}</view>
+          <view v-if="appUpdateRuntime" class="btn secondary" @click="manualCheckUpdate">{{ t('common.checkUpdate') }}</view>
           <view class="btn secondary" @click="openVersionHistory">{{ t('common.versionHistory') }}</view>
         </view>
 

@@ -102,7 +102,7 @@ class MainActivity : ComponentActivity() {
                     }
                     return@runOnUiThread
                 }
-                if (info.hasUpdate && (info.forceUpdate || manual || updateManager.shouldPromptOnStartup())) {
+                if (info.updateEligible && info.hasUpdate && (info.forceUpdate || manual || updateManager.shouldPromptOnStartup())) {
                     val msg = buildString {
                         append("当前版本 ").append(updateManager.currentVersion())
                         append("，最新版本 ").append(info.latestVersion).append('\n')

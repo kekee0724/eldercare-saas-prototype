@@ -1,6 +1,19 @@
 [
   {
     "appKey": "anban",
+    "versionName": "2.0.9",
+    "versionCode": 11,
+    "releaseDate": "2026-12-31",
+    "forceUpdate": false,
+    "minSupportedVersion": "2.0.0",
+    "minSupportedVersionCode": 3,
+    "downloadUrl": "/download/anban-2.0.9.apk",
+    "sha256": "09f5c323c5662604b2c0963fa7db9014b95e14a98fdd589bce48e9c3154ef57e",
+    "fileSize": 18820678,
+    "changelog": "运行环境判定：官网/H5/下载页/管理后台/IoT 面板等网页环境不弹 App 更新、不提示下载新版；仅原生 App 与 uni-app 打包 App 经多重环境校验后才检查更新，与 versionCode 数值比较修复合并验收"
+  },
+  {
+    "appKey": "anban",
     "versionName": "2.0.8",
     "versionCode": 10,
     "releaseDate": "2026-12-31",
@@ -105,6 +118,19 @@
   },
   {
     "appKey": "health",
+    "versionName": "1.1.4",
+    "versionCode": 6,
+    "releaseDate": "2026-12-31",
+    "forceUpdate": false,
+    "minSupportedVersion": "1.0.0",
+    "minSupportedVersionCode": 1,
+    "downloadUrl": "/download/anban-health-1.1.4.apk",
+    "sha256": "67d92f6c2bdb20d4fb4b1ef4e7670cef18e56bde833440316bf52f495cf37b9c",
+    "fileSize": 17332896,
+    "changelog": "运行环境判定：仅原生 App 环境检查更新并弹窗，网页伪装 UA 也不弹；仅低于最新版时提示、低于最低支持版才强制更新"
+  },
+  {
+    "appKey": "health",
     "versionName": "1.1.3",
     "versionCode": 5,
     "releaseDate": "2026-12-31",
@@ -170,6 +196,19 @@
   },
   {
     "appKey": "service",
+    "versionName": "1.0.7",
+    "versionCode": 8,
+    "releaseDate": "2026-12-31",
+    "forceUpdate": false,
+    "minSupportedVersion": "1.0.0",
+    "minSupportedVersionCode": 1,
+    "downloadUrl": "/download/anban-service-1.0.7.apk",
+    "sha256": "07a8e5991da9fb5a837703e2dd8c6e269194dcf519f2f0352cd761388e88733e",
+    "fileSize": 1316299,
+    "changelog": "运行环境判定：原生壳注入标识 + 桥接对象 + uni-app 平台 + UA 多重校验；H5 与官网等浏览器网页不弹 App 更新、不提示下载新版"
+  },
+  {
+    "appKey": "service",
     "versionName": "1.0.6",
     "versionCode": 7,
     "releaseDate": "2026-12-31",
@@ -232,6 +271,19 @@
     "fileSize": 1315540,
     "changelog": "曾用名「安伴家属 / Anban Family」，原创「安家」图标初始版（历史发布，字节未改动）",
     "minSupportedVersionCode": 1
+  },
+  {
+    "appKey": "admin",
+    "versionName": "1.0.4",
+    "versionCode": 5,
+    "releaseDate": "2026-12-31",
+    "forceUpdate": false,
+    "minSupportedVersion": "1.0.0",
+    "minSupportedVersionCode": 1,
+    "downloadUrl": "/download/anban-guanjia-1.0.4.apk",
+    "sha256": "92bc774efd686d92d148dc6ccfdcf4eef02bd0bf972bffec460430d4646563ff",
+    "fileSize": 2835139,
+    "changelog": "运行环境判定：仅安伴管家原生 App 执行版本检查与更新弹窗，浏览器网页不弹 App 更新与下载提示"
   },
   {
     "appKey": "admin",
