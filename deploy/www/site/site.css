@@ -64,6 +64,7 @@ a { color: var(--brand); }
 .hero h1 { font-size: clamp(30px, 4.4vw, 52px); line-height: 1.22; margin: 20px 0 14px; letter-spacing: -.5px; }
 .hero-sub { font-size: clamp(15px, 1.6vw, 18px); max-width: 780px; opacity: .94; margin: 0 0 18px; }
 .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+.hero-actions .btn-primary { min-width: 268px; }
 .hero-actions small { display: block; font-size: 12px; font-weight: 500; opacity: .88; line-height: 1.4; margin-top: 3px; }
 .hero-versions { margin: 12px 0 0; font-size: 13px; opacity: .92; }
 .btn-primary, .btn-ghost, .btn-outline {
@@ -250,6 +251,7 @@ td:first-child { width: 46px; font-weight: 800; color: var(--brand); }
   .brand { font-size: 15px; }
   .hero { padding: 28px 18px 40px; }
   .hero-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .hero-actions .btn-primary { grid-column: 1 / -1; min-width: 0; }
   .hero-actions a { padding: 10px 10px; font-size: 14px; }
   .hero-actions small { font-size: 11px; }
   .hero-versions { font-size: 12px; }
