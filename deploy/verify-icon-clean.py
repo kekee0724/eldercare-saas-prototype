@@ -47,16 +47,16 @@ def sha(p):
 def http_get(path, extra_headers=None):
     import time
     last = None
-    headers = {'User-Agent': UA, 'Accept-Encoding': 'identity', **(extra_headers or {})}
-    for attempt in range(3):
+    headers = {'User-Agent': UA, 'Accept-Encoding': 'identity', 'Connection': 'close', **(extra_headers or {})}
+    for attempt in range(6):
         try:
             req = urllib.request.Request(BASE + path, headers=headers)
             with urllib.request.urlopen(req, timeout=30) as resp:
                 return resp.status, resp.read()
         except Exception as e:
             last = e
-            time.sleep(0.6)
-    raise last
+            time.sleep(0.8 * (attempt + 1))
+    raise RuntimeError(f'{path}: {last}')
 
 
 def http_post(path, data, extra_headers=None):

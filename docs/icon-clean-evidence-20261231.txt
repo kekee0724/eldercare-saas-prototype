@@ -1,5 +1,5 @@
 旧图标清零与官网截图公网复测
-时间：2026-12-31T07:35:25
+时间：2026-12-31T11:05:04
 Base: https://eldercare.0520888.xyz
 
 [PASS 001] 历史 Grok 竖排旧图标哈希确认（仅历史比对，不落仓） | 3f0a608de6e6f430aacc7979701ddd71a79db0c2133ae94a1f546f65284ff3b2
@@ -30,13 +30,13 @@ Base: https://eldercare.0520888.xyz
 --- 3. 公网官网 /shots/ 截图无 Grok 竖排旧图标 ---
 
 [PASS 019] 官网静态引用与双语画廊截图清单齐备 | 48 张（静态引用 6 张）
-[PASS 020] 公网截图无旧图标 /shots/00-site-home-en.png | old_mae=37.1 new_mae=36.8 gold=93
-[PASS 021] 公网截图无旧图标 /shots/00-site-home-zh.png | old_mae=34.2 new_mae=38.6 gold=156
-[PASS 022] 公网截图无旧图标 /shots/01-h5-home-en.png | old_mae=56.9 new_mae=65.5 gold=0
-[PASS 023] 公网截图无旧图标 /shots/01-h5-home-zh.png | old_mae=57.0 new_mae=65.6 gold=0
+[PASS 020] 公网截图无旧图标 /shots/00-site-home-en.png | old_mae=48.4 new_mae=37.6 gold=87
+[PASS 021] 公网截图无旧图标 /shots/00-site-home-zh.png | old_mae=49.1 new_mae=39.3 gold=190
+[PASS 022] 公网截图无旧图标 /shots/01-h5-home-en.png | old_mae=57.8 new_mae=67.4 gold=0
+[PASS 023] 公网截图无旧图标 /shots/01-h5-home-zh.png | old_mae=53.4 new_mae=62.7 gold=0
 [PASS 024] 公网截图无旧图标 /shots/02-h5-appointment-en.png | old_mae=999.0 new_mae=999.0 gold=0
 [PASS 025] 公网截图无旧图标 /shots/02-h5-appointment-zh.png | old_mae=999.0 new_mae=999.0 gold=0
-[PASS 026] 公网截图无旧图标 /shots/03-h5-orders-en.png | old_mae=62.4 new_mae=73.9 gold=0
+[PASS 026] 公网截图无旧图标 /shots/03-h5-orders-en.png | old_mae=999.0 new_mae=999.0 gold=0
 [PASS 027] 公网截图无旧图标 /shots/03-h5-orders-zh.png | old_mae=999.0 new_mae=999.0 gold=0
 [PASS 028] 公网截图无旧图标 /shots/04-h5-order-detail-en.png | old_mae=999.0 new_mae=999.0 gold=0
 [PASS 029] 公网截图无旧图标 /shots/04-h5-order-detail-zh.png | old_mae=999.0 new_mae=999.0 gold=0
@@ -53,23 +53,23 @@ Base: https://eldercare.0520888.xyz
 [PASS 040] 公网截图无旧图标 /shots/10-robot-voice-en.png | old_mae=46.8 new_mae=57.2 gold=0
 [PASS 041] 公网截图无旧图标 /shots/10-robot-voice-zh.png | old_mae=48.6 new_mae=60.2 gold=0
 [PASS 042] 公网截图无旧图标 /shots/11-iot-panel-en.png | old_mae=999.0 new_mae=999.0 gold=0
-[PASS 043] 公网截图无旧图标 /shots/11-iot-panel-zh.png | old_mae=999.0 new_mae=999.0 gold=0
-[PASS 044] 公网截图无旧图标 /shots/12-download-en.png | old_mae=39.8 new_mae=33.4 gold=0
-[PASS 045] 公网截图无旧图标 /shots/12-download-zh.png | old_mae=36.8 new_mae=33.9 gold=0
-[PASS 046] 公网截图无旧图标 /shots/13-admin-login-en.png | old_mae=999.0 new_mae=999.0 gold=0
+[PASS 043] 公网截图无旧图标 /shots/11-iot-panel-zh.png | old_mae=58.4 new_mae=68.0 gold=0
+[PASS 044] 公网截图无旧图标 /shots/12-download-en.png | old_mae=43.1 new_mae=24.5 gold=0
+[PASS 045] 公网截图无旧图标 /shots/12-download-zh.png | old_mae=35.6 new_mae=24.4 gold=0
+[PASS 046] 公网截图无旧图标 /shots/13-admin-login-en.png | old_mae=54.1 new_mae=61.4 gold=0
 [PASS 047] 公网截图无旧图标 /shots/13-admin-login-zh.png | old_mae=999.0 new_mae=999.0 gold=0
-[PASS 048] 公网截图无旧图标 /shots/13-download-debug-en.png | old_mae=35.7 new_mae=33.4 gold=0
-[PASS 049] 公网截图无旧图标 /shots/13-download-debug-zh.png | old_mae=35.6 new_mae=33.9 gold=0
-[PASS 050] 公网截图无旧图标 /shots/14-h5-browse-home-en.png | old_mae=65.4 new_mae=68.8 gold=0
-[PASS 051] 公网截图无旧图标 /shots/14-h5-browse-home-zh.png | old_mae=65.0 new_mae=65.8 gold=0
-[PASS 052] 公网截图无旧图标 /shots/15-h5-phone-verify-en.png | old_mae=58.6 new_mae=69.6 gold=0
-[PASS 053] 公网截图无旧图标 /shots/15-h5-phone-verify-zh.png | old_mae=59.8 new_mae=66.5 gold=0
-[PASS 054] 公网截图无旧图标 /shots/16-h5-org-choice-en.png | old_mae=58.6 new_mae=69.6 gold=0
-[PASS 055] 公网截图无旧图标 /shots/16-h5-org-choice-zh.png | old_mae=59.8 new_mae=66.5 gold=0
-[PASS 056] 公网截图无旧图标 /shots/ai-health-summary-en.png | old_mae=56.9 new_mae=65.5 gold=0
-[PASS 057] 公网截图无旧图标 /shots/ai-health-summary-zh.png | old_mae=57.0 new_mae=65.6 gold=0
-[PASS 058] 公网截图无旧图标 /shots/ai-voice-bp-en.png | old_mae=56.9 new_mae=65.5 gold=0
-[PASS 059] 公网截图无旧图标 /shots/ai-voice-bp-zh.png | old_mae=57.0 new_mae=65.6 gold=0
+[PASS 048] 公网截图无旧图标 /shots/13-download-debug-en.png | old_mae=34.5 new_mae=24.5 gold=0
+[PASS 049] 公网截图无旧图标 /shots/13-download-debug-zh.png | old_mae=34.5 new_mae=24.4 gold=0
+[PASS 050] 公网截图无旧图标 /shots/14-h5-browse-home-en.png | old_mae=64.8 new_mae=70.8 gold=0
+[PASS 051] 公网截图无旧图标 /shots/14-h5-browse-home-zh.png | old_mae=64.4 new_mae=67.8 gold=0
+[PASS 052] 公网截图无旧图标 /shots/15-h5-phone-verify-en.png | old_mae=59.7 new_mae=71.5 gold=0
+[PASS 053] 公网截图无旧图标 /shots/15-h5-phone-verify-zh.png | old_mae=60.4 new_mae=68.2 gold=0
+[PASS 054] 公网截图无旧图标 /shots/16-h5-org-choice-en.png | old_mae=59.7 new_mae=71.5 gold=0
+[PASS 055] 公网截图无旧图标 /shots/16-h5-org-choice-zh.png | old_mae=53.7 new_mae=61.7 gold=0
+[PASS 056] 公网截图无旧图标 /shots/ai-health-summary-en.png | old_mae=57.8 new_mae=67.4 gold=0
+[PASS 057] 公网截图无旧图标 /shots/ai-health-summary-zh.png | old_mae=50.0 new_mae=56.8 gold=0
+[PASS 058] 公网截图无旧图标 /shots/ai-voice-bp-en.png | old_mae=57.8 new_mae=67.4 gold=0
+[PASS 059] 公网截图无旧图标 /shots/ai-voice-bp-zh.png | old_mae=53.7 new_mae=62.5 gold=0
 [PASS 060] 公网截图无旧图标 /shots/dev-tooling-en.png | old_mae=91.5 new_mae=90.7 gold=0
 [PASS 061] 公网截图无旧图标 /shots/dev-tooling-zh.png | old_mae=89.7 new_mae=89.5 gold=0
 [PASS 062] 公网截图无旧图标 /shots/family-call-confirm-en.png | old_mae=46.8 new_mae=57.2 gold=0

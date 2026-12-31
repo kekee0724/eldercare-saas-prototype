@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
+import android.view.Menu
+import android.view.MenuItem
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.LaunchedEffect
@@ -16,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import com.eldercare.bpsimulator.data.BpRepository
+import com.eldercare.bpsimulator.data.ThemeManager
 import com.eldercare.bpsimulator.ui.AnbanBpTheme
 import com.eldercare.bpsimulator.ui.BpBrowseScreen
 import com.eldercare.bpsimulator.ui.BpPhoneLoginScreen
@@ -29,9 +32,12 @@ class MainActivity : ComponentActivity() {
     private var ttsReady = false
     private lateinit var updateManager: AppUpdateManager
     private val network = Executors.newSingleThreadExecutor()
+    private var darkTheme = mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ThemeManager.applySystemUi(this)
+        darkTheme.value = ThemeManager.isDark(this)
         tts = TextToSpeech(this) { status ->
             ttsReady = status == TextToSpeech.SUCCESS
             if (ttsReady) {
@@ -56,7 +62,7 @@ class MainActivity : ComponentActivity() {
                     pendingAction = null
                 }
             }
-            AnbanBpTheme {
+            AnbanBpTheme(dark = darkTheme.value) {
                 when (stage) {
                     "browse" -> BpBrowseScreen(
                         onRequestLogin = { action ->
@@ -163,6 +169,25 @@ class MainActivity : ComponentActivity() {
         if (ttsReady) {
             tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "anban-bp-demo")
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ThemeManager.applySystemUi(this)
+        darkTheme.value = ThemeManager.isDark(this)
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.theme_menu, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
+        R.id.menu_theme -> {
+            ThemeManager.showChooser(this) { darkTheme.value = ThemeManager.isDark(this) }
+            true
+        }
+        else -> super.onOptionsItemSelected(item)
     }
 
     override fun onDestroy() {

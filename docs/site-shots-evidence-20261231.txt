@@ -3,34 +3,34 @@ Base: https://eldercare.0520888.xyz
 
 [PASS 1] 官网画廊 12 组 + AI 场景 2 组截图引用齐全 | total=14 gallery=14 ai=2
 [PASS 2] 官网展示统一登录顺序两步实拍截图（先手机号验证再选机构）
-[PASS 3] 公网与本地一致 /shots/ai-voice-bp-zh.png | 8c817b525267
-[PASS 4] 公网与本地一致 /shots/ai-voice-bp-en.png | 44573f4d33ff
-[PASS 5] 公网与本地一致 /shots/ai-health-summary-zh.png | 6222c853e187
-[PASS 6] 公网与本地一致 /shots/ai-health-summary-en.png | 6136daf59603
-[PASS 7] 公网与本地一致 /shots/14-h5-browse-home-zh.png | f8df69b6c9c6
-[PASS 8] 公网与本地一致 /shots/14-h5-browse-home-en.png | 6b938194f0f8
-[PASS 9] 公网与本地一致 /shots/15-h5-phone-verify-zh.png | b0db2920183e
-[PASS 10] 公网与本地一致 /shots/15-h5-phone-verify-en.png | bda999bf9451
-[PASS 11] 公网与本地一致 /shots/16-h5-org-choice-zh.png | 18a6f3fc32c5
-[PASS 12] 公网与本地一致 /shots/16-h5-org-choice-en.png | 7eac73db43f9
-[PASS 13] 公网与本地一致 /shots/01-h5-home-zh.png | 1d39e3cee16f
-[PASS 14] 公网与本地一致 /shots/01-h5-home-en.png | a7e3b46c9c26
-[PASS 15] 公网与本地一致 /shots/02-h5-appointment-zh.png | cd4fe5ccf578
-[PASS 16] 公网与本地一致 /shots/02-h5-appointment-en.png | 3e876d897afd
-[PASS 17] 公网与本地一致 /shots/03-h5-orders-zh.png | 3c52d91e53f1
-[PASS 18] 公网与本地一致 /shots/03-h5-orders-en.png | cc1876632636
-[PASS 19] 公网与本地一致 /shots/06-h5-tasks-zh.png | 3c4c05ff4c1a
-[PASS 20] 公网与本地一致 /shots/06-h5-tasks-en.png | 80a7af07e577
-[PASS 21] 公网与本地一致 /shots/10-robot-voice-zh.png | 7f4756959292
-[PASS 22] 公网与本地一致 /shots/10-robot-voice-en.png | e94518a88a5c
-[PASS 23] 公网与本地一致 /shots/11-iot-panel-zh.png | 9c1614aa1c91
-[PASS 24] 公网与本地一致 /shots/11-iot-panel-en.png | 1640eb037b7e
-[PASS 25] 公网与本地一致 /shots/08-robot-home-zh.png | af0af847f5dc
-[PASS 26] 公网与本地一致 /shots/08-robot-home-en.png | e3dd6a0a6df6
-[PASS 27] 公网与本地一致 /shots/family-call-list-zh.png | 60b04096ce53
-[PASS 28] 公网与本地一致 /shots/family-call-list-en.png | b451076753ef
-[PASS 29] 公网与本地一致 /shots/12-download-zh.png | 43d3b8d8604b
-[PASS 30] 公网与本地一致 /shots/12-download-en.png | da8c40b8692c
+[PASS 3] 公网与本地一致 /shots/ai-voice-bp-zh.png | 790bdf311820
+[PASS 4] 公网与本地一致 /shots/ai-voice-bp-en.png | 5f8068d049d1
+[PASS 5] 公网与本地一致 /shots/ai-health-summary-zh.png | 43feae9a6c61
+[PASS 6] 公网与本地一致 /shots/ai-health-summary-en.png | 643beec35c50
+[PASS 7] 公网与本地一致 /shots/14-h5-browse-home-zh.png | 219f7535dc5d
+[PASS 8] 公网与本地一致 /shots/14-h5-browse-home-en.png | c152bcd71942
+[PASS 9] 公网与本地一致 /shots/15-h5-phone-verify-zh.png | 2cc4bc01a229
+[PASS 10] 公网与本地一致 /shots/15-h5-phone-verify-en.png | 6047b12ce525
+[PASS 11] 公网与本地一致 /shots/16-h5-org-choice-zh.png | a2ad5ace13b6
+[PASS 12] 公网与本地一致 /shots/16-h5-org-choice-en.png | 9e92c23a1add
+[PASS 13] 公网与本地一致 /shots/01-h5-home-zh.png | b37151330b57
+[PASS 14] 公网与本地一致 /shots/01-h5-home-en.png | 654d45bd6edb
+[PASS 15] 公网与本地一致 /shots/02-h5-appointment-zh.png | 3f6d91089ebf
+[PASS 16] 公网与本地一致 /shots/02-h5-appointment-en.png | 27027064b344
+[PASS 17] 公网与本地一致 /shots/03-h5-orders-zh.png | b0fd55af240c
+[PASS 18] 公网与本地一致 /shots/03-h5-orders-en.png | fce679ed900c
+[PASS 19] 公网与本地一致 /shots/06-h5-tasks-zh.png | b355d485811c
+[PASS 20] 公网与本地一致 /shots/06-h5-tasks-en.png | 68684099593e
+[PASS 21] 公网与本地一致 /shots/10-robot-voice-zh.png | b9414c4906ec
+[PASS 22] 公网与本地一致 /shots/10-robot-voice-en.png | ac307db9513e
+[PASS 23] 公网与本地一致 /shots/11-iot-panel-zh.png | 7469e0603566
+[PASS 24] 公网与本地一致 /shots/11-iot-panel-en.png | 26c7737fe8d2
+[PASS 25] 公网与本地一致 /shots/08-robot-home-zh.png | 6abf6a51494f
+[PASS 26] 公网与本地一致 /shots/08-robot-home-en.png | c85a448c4814
+[PASS 27] 公网与本地一致 /shots/family-call-list-zh.png | 9298ae3b5979
+[PASS 28] 公网与本地一致 /shots/family-call-list-en.png | 8df38962d768
+[PASS 29] 公网与本地一致 /shots/12-download-zh.png | 605acae10419
+[PASS 30] 公网与本地一致 /shots/12-download-en.png | 6de15c9b76d2
 [PASS 31] 官网所引中英截图 SHA-256 全部唯一（无重复图） | dup=0
 [PASS 32] docs/screenshots/i18n 全目录 44 张图哈希查重无重复 | dup=0
 [PASS 33] 官网图注如实标注 ai-voice-bp | AI 语音助手回答卡 · 公网实拍
@@ -47,10 +47,10 @@ Base: https://eldercare.0520888.xyz
 [PASS 44] 官网图注如实标注 08-robot-home | 助老机器人首页 · 老人本人梁秀兰、多位家属列表、查梁秀兰数据 · 渲染示意
 [PASS 45] 官网图注如实标注 family-call-list | 亲情通话列表 · 3 位家属点选与防误触确认 · 渲染示意
 [PASS 46] 官网图注如实标注 12-download | 安装包装载页 · 直链与分步指引 · 公网实拍
-[PASS 47] 下载页当前版本 anban=2.0.9
-[PASS 48] 下载页当前版本 health=1.1.4
-[PASS 49] 下载页当前版本 service=1.0.7
-[PASS 50] 下载页当前版本 admin=1.0.4
+[PASS 47] 下载页当前版本 anban=2.0.10
+[PASS 48] 下载页当前版本 health=1.1.5
+[PASS 49] 下载页当前版本 service=1.0.8
+[PASS 50] 下载页当前版本 admin=1.0.6
 [PASS 51] 官网与下载页无旧「当前版本 1.0.2」口径
 [PASS 52] 安伴服务图标已更新为加深对比版（与旧版哈希不同） | d67e5c9fc7ce
 [PASS 53] 公网下载页安伴服务图标与本地一致

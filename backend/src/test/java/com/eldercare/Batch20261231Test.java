@@ -272,8 +272,13 @@ class Batch20261231Test {
                 assertThat(belowMin.path("forceUpdate").asBoolean()).isTrue();
             }
         }
-        // 跨大版本 versionName 比较：2.0.10 > 2.0.9（高于当前 2.0.7），均不应误报更新
-        for (String v : new String[]{"2.0.9", "2.0.10"}) {
+        // 跨大版本 versionName 比较：按当前最新版本号动态构造更高补丁号（如 2.0.10 → 2.0.11 / 2.0.12），不得误报更新
+        JsonNode anbanLatest = mapper.readTree(mockMvc.perform(appGet("/api/app-versions/anban/latest"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");
+        String[] seg = anbanLatest.path("latestVersion").asText().split("\\.");
+        int patch = Integer.parseInt(seg[seg.length - 1]);
+        for (int delta : new int[]{1, 2}) {
+            String v = seg[0] + "." + seg[1] + "." + (patch + delta);
             JsonNode r = mapper.readTree(mockMvc.perform(appGet("/api/app-versions/anban/latest")
                             .param("currentVersion", v))
                     .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("data");

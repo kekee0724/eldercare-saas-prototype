@@ -4,6 +4,7 @@ import { onShow } from '@dcloudio/uni-app'
 import { api, HealthRecord } from '../../api/endpoints'
 import { getSession, setPendingAction, getTenantUsers, type PendingAction } from '../../api/session'
 import { elderMode } from '../../api/elder-mode'
+import { getThemeMode, setThemeMode, type ThemeMode } from '../../api/theme'
 import { t, locale, isDebug, mapValue, setNavTitle, voiceAnswerLocalized } from '../../i18n'
 import BrowseHome from '../../components/BrowseHome.vue'
 import ElderToggle from '../../components/ElderToggle.vue'
@@ -20,6 +21,11 @@ import {
 } from '../../api/app-version'
 
 const appUpdateRuntime = detectAppRuntime()
+const themeMode = ref<ThemeMode>(getThemeMode())
+function chooseTheme(mode: ThemeMode) {
+  themeMode.value = mode
+  setThemeMode(mode)
+}
 
 const signedIn = ref(false)
 const loading = ref(true)
@@ -250,6 +256,15 @@ onMounted(load)
 
         <text class="section-title">{{ t('home.caregiverSection') }}</text>
         <view class="btn accent" @click="navigate('/pages/caregiver/tasks')">{{ t('home.taskList', { n: orders.length }) }}</view>
+
+        <text class="section-title">{{ t('common.themeTitle') }}</text>
+        <view class="grid theme-grid">
+          <view v-for="m in (['system','light','dark'] as ThemeMode[])" :key="m"
+                :class="['btn', 'secondary', { active: themeMode === m }]"
+                @click="chooseTheme(m)">
+            {{ m === 'system' ? t('common.themeSystem') : m === 'light' ? t('common.themeLight') : t('common.themeDark') }}
+          </view>
+        </view>
 
         <text class="section-title">{{ t('common.currentVersion') }} {{ CURRENT_APP_VERSION }}</text>
         <view class="grid">

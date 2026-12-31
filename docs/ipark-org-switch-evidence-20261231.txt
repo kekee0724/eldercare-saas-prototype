@@ -1,6 +1,6 @@
 # 参考 iPark 交互：登录后默认机构 + 切换列表距离 · 公网真接口脱敏证据
 Base: https://eldercare.0520888.xyz
-时间: 2026-12-31T00:13:30.605Z
+时间: 2026-12-31T02:10:56.929Z
 安全：仅记录机构、距离与状态码，不含令牌、验证码、手机号或 Cookie。
 参考边界：仅借鉴 iPark React 登录→取可用单位→默认单位→我的页切换入口→按当前单位过滤数据的流程；未复制 iPark 代码、组件或素材。
 
@@ -36,9 +36,9 @@ Base: https://eldercare.0520888.xyz
 [PASS] 演练后切回 T-DEMO-001，保持主链路基线 138/86 不污染
 
 --- 5. 版本清单、H5 产物与截图资产 ---
-[PASS] 下载页包含本轮最新版本 | anban=2.0.9, service=1.0.7
-[PASS] 新版 APK 直链可下载 | anban-2.0.9.apk
-[PASS] 新版 APK 直链可下载 | anban-service-1.0.7.apk
+[PASS] 下载页包含本轮最新版本 | anban=2.0.10, service=1.0.8
+[PASS] 新版 APK 直链可下载 | anban-2.0.10.apk
+[PASS] 新版 APK 直链可下载 | anban-service-1.0.8.apk
 [PASS] H5 构建产物包含定位权限拒绝标注
 [PASS] H5 构建产物包含默认最近机构文案
 [PASS] H5 构建产物包含机构距离与提示字段

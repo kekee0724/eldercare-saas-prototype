@@ -110,7 +110,9 @@ ok(uniLower.data?.hasUpdate === true && uniLower.data?.forceUpdate === false,
   'uni-app 打包 App 低于最新版才弹更新')
 
 // 4) 与版本比较修复合并：versionCode 数值比较、跨大版本不误报，仅在 APP 环境生效
-for (const v of ['2.0.9', '2.0.10']) {
+const anbanLatest = (await version('/api/app-versions/anban/latest', appUpdateHeaders())).data.latestVersion
+const seg = anbanLatest.split('.')
+for (const v of [1, 2].map(d => `${seg[0]}.${seg[1]}.${Number(seg[2]) + d}`)) {
   const r = await version(`/api/app-versions/anban/latest?currentVersion=${v}`, appUpdateHeaders())
   ok(r.data?.hasUpdate === false, `APP 环境跨大版本数值比较 currentVersion=${v} 不误报更新`)
 }

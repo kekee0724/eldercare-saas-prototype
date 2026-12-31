@@ -1,0 +1,67 @@
+自动日夜模式与状态栏颜色衔接证据（脱敏，2026-12-31）
+网页截图：公网实拍（Chrome prefers-color-scheme 明暗模拟）；四 App：源码静态门禁，真机效果待实测
+[PASS 1] 共享网页暗色样式可访问且含 prefers-color-scheme
+[PASS 2] 暗色背景为深青灰（不刺眼、非纯黑）
+[PASS 3] 官网首页 light 态截图已生成 · 01-site-light.png
+[PASS 4] 官网首页 light 态 viewport-fit=cover
+[PASS 5] 官网首页 亮态状态栏 theme-color 与顶栏同色 · #0F766E
+[PASS 6] 官网首页 dark 态截图已生成 · 01-site-dark.png
+[PASS 7] 官网首页 dark 态 viewport-fit=cover
+[PASS 8] 官网首页 暗态状态栏 theme-color 与顶栏同色 · #0B2E2C
+[PASS 9] 官网首页 暗态正文对比度 ≥ 4.5:1 · 15.74:1 bg=rgb(14, 26, 25) text=rgb(230, 244, 241)
+[PASS 10] 官网首页 明暗双态背景色实际切换 · rgb(244, 247, 246) → rgb(14, 26, 25)
+[PASS 11] 下载页 light 态截图已生成 · 02-download-light.png
+[PASS 12] 下载页 light 态 viewport-fit=cover
+[PASS 13] 下载页 亮态状态栏 theme-color 与顶栏同色 · #0F766E
+[PASS 14] 下载页 dark 态截图已生成 · 02-download-dark.png
+[PASS 15] 下载页 dark 态 viewport-fit=cover
+[PASS 16] 下载页 暗态状态栏 theme-color 与顶栏同色 · #0B2E2C
+[PASS 17] 下载页 暗态正文对比度 ≥ 4.5:1 · 15.74:1 bg=rgb(14, 26, 25) text=rgb(230, 244, 241)
+[PASS 18] 下载页 明暗双态背景色实际切换 · rgb(244, 247, 246) → rgb(14, 26, 25)
+[PASS 19] H5 light 态截图已生成 · 03-h5-light.png
+[PASS 20] H5 light 态 viewport-fit=cover
+[PASS 21] H5 亮态状态栏 theme-color 与顶栏同色 · #0F766E
+[PASS 22] H5 dark 态截图已生成 · 03-h5-dark.png
+[PASS 23] H5 dark 态 viewport-fit=cover
+[PASS 24] H5 暗态状态栏 theme-color 与顶栏同色 · #0B2E2C
+[PASS 25] H5 暗态正文对比度 ≥ 4.5:1 · 15.74:1 bg=rgb(14, 26, 25) text=rgb(230, 244, 241)
+[PASS 26] H5 明暗双态背景色实际切换 · rgb(244, 247, 246) → rgb(14, 26, 25)
+[PASS 27] IoT 面板 light 态截图已生成 · 04-iot-light.png
+[PASS 28] IoT 面板 light 态 viewport-fit=cover
+[PASS 29] IoT 面板 亮态状态栏 theme-color 与顶栏同色 · #0F766E
+[PASS 30] IoT 面板 dark 态截图已生成 · 04-iot-dark.png
+[PASS 31] IoT 面板 dark 态 viewport-fit=cover
+[PASS 32] IoT 面板 暗态状态栏 theme-color 与顶栏同色 · #0B2E2C
+[PASS 33] IoT 面板 暗态正文对比度 ≥ 4.5:1 · 15.74:1 bg=rgb(14, 26, 25) text=rgb(230, 244, 241)
+[PASS 34] IoT 面板 明暗双态背景色实际切换 · rgb(238, 243, 249) → rgb(14, 26, 25)
+[PASS 35] 管理后台 light 态截图已生成 · 05-admin-light.png
+[PASS 36] 管理后台 light 态 viewport-fit=cover
+[PASS 37] 管理后台 light 态状态栏 theme-color 与页面顶栏背景衔接 · theme=rgb(255, 255, 255) bg=rgb(245, 247, 250)
+[PASS 38] 管理后台 dark 态截图已生成 · 05-admin-dark.png
+[PASS 39] 管理后台 dark 态 viewport-fit=cover
+[PASS 40] 管理后台 dark 态状态栏 theme-color 与页面顶栏背景衔接 · theme=rgb(14, 26, 25) bg=rgb(14, 26, 25)
+[PASS 41] 管理后台 明暗双态背景色实际切换 · rgb(245, 247, 250) → rgb(14, 26, 25)
+[PASS 42] 安伴 默认跟随系统深色判定
+[PASS 43] 安伴 手动浅/深/跟随选择持久化
+[PASS 44] 安伴 状态栏与导航栏颜色随主题衔接（浅色深字/深色浅字）
+[PASS 45] 安伴 提供外观主题三选一菜单
+[PASS 46] 安伴健康 默认跟随系统深色判定
+[PASS 47] 安伴健康 手动浅/深/跟随选择持久化
+[PASS 48] 安伴健康 状态栏与导航栏颜色随主题衔接（浅色深字/深色浅字）
+[PASS 49] 安伴健康 提供外观主题三选一菜单
+[PASS 50] 安伴管家 默认跟随系统深色判定
+[PASS 51] 安伴管家 手动浅/深/跟随选择持久化
+[PASS 52] 安伴管家 状态栏与导航栏颜色随主题衔接（浅色深字/深色浅字）
+[PASS 53] 安伴管家 提供外观主题三选一菜单
+[PASS 54] 安伴服务壳 默认跟随系统深色判定
+[PASS 55] 安伴服务壳 手动浅/深/跟随选择持久化
+[PASS 56] 安伴服务壳 状态栏与导航栏颜色随主题衔接（浅色深字/深色浅字）
+[PASS 57] 安伴服务壳 提供外观主题三选一菜单
+[PASS 58] 安伴夜间高对比主题保留大字比例与图表/卡片/弹窗/输入框可读
+[PASS 59] 安伴健康夜间高对比主题
+[PASS 60] 安伴管家安全区顶栏与状态栏颜色同步，无白条/黑条断层
+[PASS 61] H5/uni-app 与 prefers-color-scheme、原生壳主题及导航栏同步
+[PASS 62] H5 深色变量与大字适老夜间保持（字号不缩水）
+[PASS 63] H5 外观主题三选一入口与记忆
+
+结论：63 PASS / 0 FAIL

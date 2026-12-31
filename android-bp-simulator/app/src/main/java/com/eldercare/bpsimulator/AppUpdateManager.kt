@@ -35,13 +35,13 @@ class AppUpdateManager(private val context: Context) {
     }
 
     fun currentVersion(): String = runCatching {
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.1.4"
-    }.getOrDefault("1.1.4")
+        context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "1.1.5"
+    }.getOrDefault("1.1.5")
 
     fun currentVersionCode(): Long = runCatching {
         val info = context.packageManager.getPackageInfo(context.packageName, 0)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) info.longVersionCode else info.versionCode.toLong()
-    }.getOrDefault(6L)
+    }.getOrDefault(7L)
 
     fun fetchLatest(): VersionInfo? = runCatching {
         val url = "${BASE_URL}api/app-versions/health/latest"

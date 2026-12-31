@@ -44,6 +44,6 @@ cd "$SHELL"
 
 APK="$SHELL/app/build/outputs/apk/debug/app-debug.apk"
 mkdir -p "$REPO/.runtime/apks"
-cp "$APK" "$REPO/.runtime/apks/anban-service-1.0.7.apk"
+cp "$APK" "$REPO/.runtime/apks/anban-service-1.0.8.apk"
 echo "uni-app APK: $APK"
 shasum -a 256 "$APK"

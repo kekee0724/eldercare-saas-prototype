@@ -1,6 +1,7 @@
 package com.eldercare.bpsimulator.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -21,15 +22,25 @@ object AnbanColors {
 }
 
 @Composable
-fun AnbanBpTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = lightColorScheme(
-            primary = AnbanColors.Primary,
-            onPrimary = Color.White,
-            background = AnbanColors.Background,
-            surface = AnbanColors.Card,
-            onSurface = AnbanColors.Text,
-        ),
-        content = content,
+fun AnbanBpTheme(dark: Boolean = false, content: @Composable () -> Unit) {
+    val scheme = if (dark) darkColorScheme(
+        primary = Color(0xFF2DD4BF),
+        onPrimary = Color(0xFF0B2E2C),
+        background = Color(0xFF0E1A19),
+        surface = Color(0xFF172A28),
+        onSurface = Color(0xFFE6F4F1),
+        onBackground = Color(0xFFE6F4F1),
+        surfaceVariant = Color(0xFF1C3532),
+        onSurfaceVariant = Color(0xFFA9C6C1),
+        secondary = Color(0xFF5EEAD4),
+        onSecondary = Color(0xFF0B2E2C),
+        error = Color(0xFFFCA5A5),
+    ) else lightColorScheme(
+        primary = AnbanColors.Primary,
+        onPrimary = Color.White,
+        background = AnbanColors.Background,
+        surface = AnbanColors.Card,
+        onSurface = AnbanColors.Text,
     )
+    MaterialTheme(colorScheme = scheme, content = content)
 }

@@ -748,3 +748,15 @@ docker compose up -d --build
   | 安伴服务 | `1.0.7` (code 8) | 1,316,299 字节 | `07a8e5991da9fb5a837703e2dd8c6e269194dcf519f2f0352cd761388e88733e` |
   | 安伴管家 | `1.0.4` (code 5) | 2,835,139 字节 | `92bc774efd686d92d148dc6ccfdcf4eef02bd0bf972bffec460430d4646563ff` |
 - **截图与边界**：全站 22 组 × 中英 = **44 张**重截，官网说明与下载页版本号同步，哈希查重 **0 重复**；主链路血压 `138/86` 未污染。网页环境判定为协议级防误判，不替代防逆向安全边界；真机安装、启动更新提示与原生壳注入效果仍需小乐真机实测；计费继续 Hy4.1 flash new 0.03x，不切更高、不绑卡；未读取 Cookie/钥匙串/密码管理器，未打印 key/token/验证码。
+
+### 27. 安伴管家后台安全区适配（2026-12-31）
+
+- **原生壳与 shim**：`android-admin/MainActivity.kt` 使用边缘到边缘布局与 `WindowInsets` 实测状态栏、刘海、导航条；`safeTopBar` 绘制与状态栏同色安全区，底部操作栏避让手势条，横竖屏旋转实时重算；`onPageFinished` 注入 `assets/safe-area-shim.js` 与 `window.__ELDERCARE_SAFE_AREA_NATIVE__`。共享 `deploy/www/shared/safe-area-shim.js` 补 `viewport-fit=cover`，以 `max(env(safe-area-inset-*), 原生 insets)` 写入 `--ec-safe-*`，后台页 `html` 顶底左右留白，固定顶栏/侧栏 `z-index ≥ 30`、`pointer-events: auto`，`.cdk-overlay-container` 与 `.preloader-hidden` 不拦截点击。
+- **网页与 Nginx**：`deploy/www/shared/safe-area.css` 供官网/下载页/IoT 面板使用 `env(safe-area-inset-*)`；Nginx `/admin/` 通过 `sub_filter` 注入同一 shim，浏览器后台同样避让刘海与手势条。
+- **证据与版本**：`deploy/verify-safe-area.mjs` → `docs/safe-area-evidence-20261231.txt` **58 PASS / 0 FAIL**，竖屏（状态栏 44px / 手势条 34px）与横屏刘海（左右 44px / 底部 24px）双态截图 `docs/screenshots/safe-area-20261231/`，逐项真实鼠标点击 6 个侧边菜单项与真实后台导航按钮均命中；安伴管家 `1.0.5` (code 6) / `2,841,261` 字节 / `16f72232659e463cb52d8daf4fe11f54b310443cdf5dadb0103202a265cf3705`，提交 `f8871f3` 双仓一致。
+
+### 28. 四 App 自动日夜模式与状态栏颜色衔接（2026-12-31）
+
+- **四 App 原生主题**：四个工程各新增 `ThemeManager.kt`（默认 `Mode.SYSTEM` 跟随系统 `UI_MODE_NIGHT_YES`，可手动浅色/深色/跟随系统并持久化到 `eldercare_theme`），菜单 `theme_menu.xml` 提供三选一弹窗；`applySystemUi()` 同步 `statusBarColor`/`navigationBarColor` 与 `SYSTEM_UI_FLAG_LIGHT_STATUS_BAR`/`WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS`，浅色深字、深色浅字，状态栏与顶栏同色无白条/黑条断层。安伴 `ElderCareTheme` 与安伴健康 `AnbanBpTheme` 新增 `darkColorScheme` 夜间高对比低刺激配色，保留 `typography(largeText)` 大字比例；安伴管家 `applyThemeChrome()` 同步 `safeTopBar` 与底部操作栏颜色；uni-app 壳同步注入 `__ELDERCARE_THEME__` 与 `data-ec-theme`。
+- **网页同步**：`frontend-uniapp/src/api/theme.ts` 与 `App.vue` 用 `prefers-color-scheme` / `data-ec-theme` 同步，首页提供三选一主题按钮并记住；大字 + 夜间高对比变量并存，卡片/图表/AI 回答/输入框/弹窗深色可读；`deploy/www/shared/theme.css` 供官网/下载页/IoT 面板，`<meta name="theme-color">` 亮 `#0F766E`、暗 `#0B2E2C`；后台网页经 `safe-area-shim.js` 同步 `prefers-color-scheme` 与状态栏色。
+- **证据与版本**：`deploy/verify-dark-mode.mjs` → `docs/dark-mode-evidence-20261231.txt` **63 PASS / 0 FAIL**，官网/下载页/H5/IoT/后台明暗双态截图 `docs/screenshots/dark-mode-20261231/`（公网实拍 · prefers-color-scheme 模拟），正文对比度 ≥ 4.5:1、状态栏色与顶栏衔接；四 App 安伴 `2.0.10` (code 12)、安伴健康 `1.1.5` (code 7)、安伴服务 `1.0.8` (code 9)、安伴管家 `1.0.6` (code 7)，清单/下载页/Nginx/校验内核同源。真机系统深色切换、状态栏实色与主题选择菜单仍需小乐真机实测。

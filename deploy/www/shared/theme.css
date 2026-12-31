@@ -1,0 +1,38 @@
+/* 浏览器网页自动日夜模式（2026-12-31）：prefers-color-scheme 同步；状态栏 theme-color 与顶栏同色 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brand: #2dd4bf;
+    --brand-2: #5eead4;
+    --brand-dark: #0b2e2c;
+    --ink: #e6f4f1;
+    --muted: #a9c6c1;
+    --bg: #0e1a19;
+    --card: #172a28;
+    --line: #2f4b47;
+    --soft: #1c3532;
+    --warn: #fbbf24;
+    --shadow: 0 2px 14px rgba(0, 0, 0, .35);
+    --blue: #7dd3fc;
+    --blue-dark: #38bdf8;
+    --lcd: #0c2b2e;
+    --lcd-ink: #8df9d6;
+    --ok: #34d399;
+    --danger: #fca5a5;
+  }
+  body, .topbar, .hero, .card, .wrap, .panel, .metric, .box, .lang-btn, input, select, textarea {
+    color-scheme: dark;
+  }
+  .topbar, .lang-btn, .card, .panel, .metric, .box {
+    background: #172a28;
+    border-color: #2f4b47;
+  }
+  .topbar {
+    background: rgba(14, 26, 25, .94);
+  }
+  .hero {
+    background: linear-gradient(135deg, #0b3b37, #0b2e2c);
+  }
+  .lang-btn { color: #2dd4bf; border-color: #2dd4bf; }
+  a, .brand { color: #2dd4bf; }
+  .site-footer, footer { background: #0b2e2c; color: #e6f4f1; }
+}

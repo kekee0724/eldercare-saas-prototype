@@ -80,6 +80,8 @@ class MainActivity : ComponentActivity() {
         btnBrowse = findViewById(R.id.btnBrowse)
         btnAdmin = findViewById(R.id.btnAdmin)
         applyEdgeToEdgeInsets()
+        ThemeManager.applySystemUi(this)
+        applyThemeChrome()
         btnBrowse.setOnClickListener {
             errorView.visibility = View.GONE
             webView.loadUrl(BASE_URL)
@@ -234,6 +236,8 @@ class MainActivity : ComponentActivity() {
             assets.open("safe-area-shim.js").bufferedReader().use { it.readText() }
         }.getOrDefault("")
         return "window.__ELDERCARE_SAFE_AREA_MODE__='admin';" +
+            "window.__ELDERCARE_THEME__='" + (if (ThemeManager.isDark(this)) "dark" else "light") + "';" +
+            "document.documentElement.setAttribute('data-ec-theme', window.__ELDERCARE_THEME__);" +
             "window.__ELDERCARE_SAFE_AREA_NATIVE__={" +
             "top:$safeTop,bottom:$safeBottom,left:$safeLeft,right:$safeRight};" +
             shim
@@ -280,7 +284,20 @@ class MainActivity : ComponentActivity() {
         R.id.menu_check_update -> { checkUpdate(manual = true); true }
         R.id.menu_history -> { showHistory(); true }
         R.id.menu_about -> { showAbout(); true }
+        R.id.menu_theme -> {
+            ThemeManager.showChooser(this) { applyThemeChrome(); injectSafeAreaShim(webView) }
+            true
+        }
         else -> super.onOptionsItemSelected(item)
+    }
+
+    /** 顶部安全区底色与系统状态栏同色，深色/浅色主题切换无白条/黑条断层。 */
+    private fun applyThemeChrome() {
+        val dark = ThemeManager.isDark(this)
+        safeTopBar.setBackgroundColor(if (dark) 0xFF0B2E2C.toInt() else 0xFF115E59.toInt())
+        browseBar.setBackgroundColor(if (dark) 0xFF172A28.toInt() else 0xFFFFFFFF.toInt())
+        findViewById<FrameLayout>(R.id.rootContainer)
+            .setBackgroundColor(if (dark) 0xFF0E1A19.toInt() else 0xFFF0FDFA.toInt())
     }
 
     override fun onBackPressed() {
@@ -302,6 +319,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        ThemeManager.applySystemUi(this)
+        applyThemeChrome()
+        injectSafeAreaShim(webView)
         webView.onResume()
     }
 
@@ -410,15 +430,15 @@ class MainActivity : ComponentActivity() {
     }
 
     private val currentVersion: String
-        get() = runCatching { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.5" }
-            .getOrDefault("1.0.5")
+        get() = runCatching { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.6" }
+            .getOrDefault("1.0.6")
 
     private val currentVersionCode: Long
         get() = runCatching {
             val info = packageManager.getPackageInfo(packageName, 0)
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) info.longVersionCode
             else info.versionCode.toLong()
-        }.getOrDefault(6L)
+        }.getOrDefault(7L)
 
     private data class RawInsets(
         val status: Int, val nav: Int, val left: Int, val right: Int, val cutoutTop: Int

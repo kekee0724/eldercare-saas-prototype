@@ -3,6 +3,8 @@ package com.eldercare.uniapp
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
 import android.webkit.JavascriptInterface
 import android.webkit.MimeTypeMap
 import android.webkit.WebResourceResponse
@@ -26,6 +28,7 @@ class MainActivity : Activity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ThemeManager.applySystemUi(this)
         webView = WebView(this).apply {
             settings.apply {
                 javaScriptEnabled = true
@@ -43,7 +46,7 @@ class MainActivity : Activity() {
             }, "eldercareNativeBridge")
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(view: WebView?, url: String?) {
-                    view?.evaluateJavascript(NATIVE_SHELL_INJECT, null)
+                    view?.evaluateJavascript(shellInjectScript(), null)
                 }
 
                 override fun shouldInterceptRequest(
@@ -80,7 +83,34 @@ class MainActivity : Activity() {
         setContentView(webView)
         val indexHtml = assets.open("app/index.html").bufferedReader(Charsets.UTF_8).use { it.readText() }
         webView.loadDataWithBaseURL(BASE_URL, indexHtml, "text/html", "UTF-8", BASE_URL)
-        webView.evaluateJavascript(NATIVE_SHELL_INJECT, null)
+        webView.evaluateJavascript(shellInjectScript(), null)
+    }
+
+    private fun shellInjectScript(): String {
+        val shim = runCatching { assets.open("safe-area-shim.js").bufferedReader().use { it.readText() } }.getOrDefault("")
+        return NATIVE_SHELL_INJECT +
+            "window.__ELDERCARE_THEME__='" + (if (ThemeManager.isDark(this)) "dark" else "light") + "';" +
+            "document.documentElement.setAttribute('data-ec-theme', window.__ELDERCARE_THEME__);" +
+            shim
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ThemeManager.applySystemUi(this)
+        webView.evaluateJavascript(shellInjectScript(), null)
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.theme_menu, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
+        R.id.menu_theme -> {
+            ThemeManager.showChooser(this) { webView.evaluateJavascript(shellInjectScript(), null) }
+            true
+        }
+        else -> super.onOptionsItemSelected(item)
     }
 
     override fun onBackPressed() {

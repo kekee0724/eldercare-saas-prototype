@@ -12,8 +12,12 @@ import { resolve } from 'node:path'
 
 export const BASE = process.env.ELDERCARE_BASE || 'https://eldercare.0520888.xyz'
 export const REPO = process.cwd()
-export const CURRENT_APPS = { anban: '2.0.9', health: '1.1.4', service: '1.0.7', admin: '1.0.5' }
+export const CURRENT_APPS = { anban: '2.0.10', health: '1.1.5', service: '1.0.8', admin: '1.0.6' }
 export const APK_FILES = [
+  ['/download/anban-2.0.10.apk', '.runtime/apks/anban-2.0.10.apk', 'anban-2.0.10.apk'],
+  ['/download/anban-health-1.1.5.apk', '.runtime/apks/anban-health-1.1.5.apk', 'anban-health-1.1.5.apk'],
+  ['/download/anban-service-1.0.8.apk', '.runtime/apks/anban-service-1.0.8.apk', 'anban-service-1.0.8.apk'],
+  ['/download/anban-guanjia-1.0.6.apk', '.runtime/apks/anban-guanjia-1.0.6.apk', 'anban-guanjia-1.0.6.apk'],
   ['/download/anban-2.0.9.apk', '.runtime/apks/anban-2.0.9.apk', 'anban-2.0.9.apk'],
   ['/download/anban-health-1.1.4.apk', '.runtime/apks/anban-health-1.1.4.apk', 'anban-health-1.1.4.apk'],
   ['/download/anban-service-1.0.7.apk', '.runtime/apks/anban-service-1.0.7.apk', 'anban-service-1.0.7.apk'],

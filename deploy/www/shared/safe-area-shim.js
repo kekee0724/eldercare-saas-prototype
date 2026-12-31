@@ -48,6 +48,18 @@
       mode: mode, viewportFit: 'cover', ready: true
     }
     window.__ELDERCARE_SAFE_AREA_READY__ = true
+
+    /* 后台网页 prefers-color-scheme 同步：与原生状态栏/顶栏同色，无白条/黑条断层 */
+    if (isAdmin) {
+      var injected = window.__ELDERCARE_THEME__
+      var dark = injected === 'dark' || (!injected && typeof matchMedia === 'function' &&
+        matchMedia('(prefers-color-scheme: dark)').matches)
+      root.setAttribute('data-ec-theme', dark ? 'dark' : 'light')
+      document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+        if (!m.media || m.media.indexOf('dark') >= 0) m.setAttribute('content', dark ? '#0B2E2C' : '#0F766E')
+        else m.setAttribute('content', dark ? '#0B2E2C' : '#0F766E')
+      })
+    }
   }
 
   var styleId = 'eldercare-safe-area-shim'
@@ -72,7 +84,12 @@
         '.cdk-overlay-container>*,.ant-modal-wrap,.ant-drawer{pointer-events:auto}',
         '.preloader-hidden,.preloader-hidden *{pointer-events:none!important;visibility:hidden!important}',
         /* 原生壳底部操作栏之上不出现重复遮罩 */
-        '.eldercare-native-bar{pointer-events:auto}'
+        '.eldercare-native-bar{pointer-events:auto}',
+        /* 后台网页跟随系统深色：顶栏/侧栏/表单/卡片深色可读，图标与文字高对比 */
+        'html[data-ec-theme="dark"] body,html[data-ec-theme="dark"] .lp-page,html[data-ec-theme="dark"] .lp-side,html[data-ec-theme="dark"] .lp-side-nav{background:#0E1A19!important;color:#E6F4F1!important}',
+        'html[data-ec-theme="dark"] .lp-side-nav-actions,html[data-ec-theme="dark"] .lp-nav-btn,html[data-ec-theme="dark"] input,html[data-ec-theme="dark"] .ant-input,html[data-ec-theme="dark"] .ant-input-affix-wrapper{background:#172A28!important;color:#E6F4F1!important;border-color:#2F4B47!important}',
+        'html[data-ec-theme="dark"] .lp-side-brand-name,html[data-ec-theme="dark"] h1,html[data-ec-theme="dark"] p,html[data-ec-theme="dark"] label{color:#E6F4F1!important}',
+        'html[data-ec-theme="dark"] .ant-btn-primary{background:#2DD4BF!important;color:#0B2E2C!important;border-color:#2DD4BF!important}'
       ].join('\n')
     : [
         'html{box-sizing:border-box;padding-top:var(--ec-safe-top);padding-bottom:var(--ec-safe-bottom);padding-left:var(--ec-safe-left);padding-right:var(--ec-safe-right)}',
@@ -91,5 +108,9 @@
     insets.right = num(next.right, insets.right)
     apply()
     return true
+  }
+
+  if (isAdmin && typeof matchMedia === 'function') {
+    matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', apply)
   }
 })()

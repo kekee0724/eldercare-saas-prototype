@@ -3,6 +3,7 @@ package com.eldercare.robot.ui.theme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
@@ -49,9 +50,40 @@ private fun typography(largeText: Boolean): Typography {
     )
 }
 
+/** 夜间高对比但不刺眼：深青灰底 + 浅青白文字，保留大字比例，图表/卡片/弹窗/输入框可读。 */
+object NightTokens {
+    val Brand = Color(0xFF2DD4BF)
+    val BrandDark = Color(0xFF0B2E2C)
+    val Ink = Color(0xFFE6F4F1)
+    val Muted = Color(0xFFA9C6C1)
+    val Bg = Color(0xFF0E1A19)
+    val Card = Color(0xFF172A28)
+    val Line = Color(0xFF2F4B47)
+    val Soft = Color(0xFF1C3532)
+    val Warn = Color(0xFFFBBF24)
+    val WarnSoft = Color(0xFF3B2E16)
+}
+
 @Composable
-fun ElderCareTheme(largeText: Boolean = true, content: @Composable () -> Unit) {
-    val colors = lightColorScheme(
+fun ElderCareTheme(largeText: Boolean = true, dark: Boolean = false, content: @Composable () -> Unit) {
+    val colors = if (dark) darkColorScheme(
+        primary = NightTokens.Brand,
+        onPrimary = NightTokens.BrandDark,
+        primaryContainer = NightTokens.Soft,
+        onPrimaryContainer = NightTokens.Ink,
+        secondary = NightTokens.Brand,
+        onSecondary = NightTokens.BrandDark,
+        tertiary = NightTokens.Warn,
+        onTertiary = NightTokens.BrandDark,
+        background = NightTokens.Bg,
+        onBackground = NightTokens.Ink,
+        surface = NightTokens.Card,
+        onSurface = NightTokens.Ink,
+        surfaceVariant = NightTokens.Soft,
+        onSurfaceVariant = NightTokens.Muted,
+        outline = NightTokens.Line,
+        error = NightTokens.Warn,
+    ) else lightColorScheme(
         primary = ElderCareTokens.Brand,
         onPrimary = Color.White,
         primaryContainer = ElderCareTokens.Soft,

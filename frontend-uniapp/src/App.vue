@@ -3,10 +3,12 @@ import { onLaunch } from '@dcloudio/uni-app'
 import { initElderMode } from './api/elder-mode'
 import { initI18n, locale, t } from './i18n'
 import { detectAppRuntime, fetchLatestVersion, rememberUpdateLater, shouldPromptUpdate } from './api/app-version'
+import { initTheme } from './api/theme'
 
 onLaunch(() => {
   initElderMode()
   initI18n()
+  initTheme()
   // 网页环境（官网/H5/管理后台/IoT 面板）一律不检查 App 更新、不弹下载提示
   if (!detectAppRuntime()) return
   // 仅原生 App 读取版本公告再决定是否提示：强制更新（低于最低支持版）不受 24h「稍后再说」抑制
@@ -56,9 +58,45 @@ onLaunch(() => {
   --fs-small: 14px;
   --btn-pad: 12px 18px;
   --card-pad: 18px;
+  --input-bg: #FFFFFF;
+  --input-text: #1B2B2A;
+  --danger: #B91C1C;
+  --on-brand: #FFFFFF;
 }
 
-/* 大字适老模式：字号放大、对比度增强、按钮加大 */
+/* 夜间模式：深青灰底 + 浅青白文字，大字高对比不刺眼，卡片/弹窗/输入框可读 */
+:root[data-ec-theme="dark"] {
+  --brand: #2DD4BF;
+  --brand-dark: #0B2E2C;
+  --accent: #FBBF24;
+  --bg: #0E1A19;
+  --card: #172A28;
+  --text: #E6F4F1;
+  --subtext: #A9C6C1;
+  --border: #2F4B47;
+  --input-bg: #1C3532;
+  --input-text: #E6F4F1;
+  --danger: #FCA5A5;
+  --on-brand: #0B2E2C;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-ec-theme="light"]) {
+    --brand: #2DD4BF;
+    --brand-dark: #0B2E2C;
+    --accent: #FBBF24;
+    --bg: #0E1A19;
+    --card: #172A28;
+    --text: #E6F4F1;
+    --subtext: #A9C6C1;
+    --border: #2F4B47;
+    --input-bg: #1C3532;
+    --input-text: #E6F4F1;
+    --danger: #FCA5A5;
+  }
+}
+
+/* 大字适老模式：字号放大、对比度增强、按钮加大（夜间同样保持字号） */
 .elder-mode {
   --brand: #0B4F47;
   --brand-dark: #073A34;
@@ -76,7 +114,39 @@ onLaunch(() => {
   --card-pad: 24px;
 }
 
-page {
+/* 大字 + 夜间：字号保持适老放大，配色切为高对比深色 */
+:root.elder-mode[data-ec-theme="dark"] {
+  --brand: #2DD4BF;
+  --brand-dark: #0B2E2C;
+  --accent: #FBBF24;
+  --bg: #0E1A19;
+  --card: #172A28;
+  --text: #E6F4F1;
+  --subtext: #A9C6C1;
+  --border: #2F4B47;
+  --input-bg: #1C3532;
+  --input-text: #E6F4F1;
+  --danger: #FCA5A5;
+  --on-brand: #0B2E2C;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root.elder-mode:not([data-ec-theme="light"]) {
+    --brand: #2DD4BF;
+    --brand-dark: #0B2E2C;
+    --accent: #FBBF24;
+    --bg: #0E1A19;
+    --card: #172A28;
+    --text: #E6F4F1;
+    --subtext: #A9C6C1;
+    --border: #2F4B47;
+    --input-bg: #1C3532;
+    --input-text: #E6F4F1;
+    --danger: #FCA5A5;
+  }
+}
+
+body, page {
   background: var(--bg);
   color: var(--text);
   font-size: var(--fs-body);
@@ -122,7 +192,7 @@ page {
 
 .btn {
   background: var(--brand);
-  color: #FFFFFF;
+  color: var(--on-brand);
   border-radius: 12px;
   padding: var(--btn-pad);
   font-size: var(--fs-body);
@@ -134,7 +204,7 @@ page {
 }
 
 .btn.secondary {
-  background: #FFFFFF;
+  background: var(--card);
   color: var(--brand);
   border: 2px solid var(--brand);
 }
@@ -194,7 +264,7 @@ page {
   border-radius: 999px;
   font-size: var(--fs-small);
   font-weight: 700;
-  color: #FFFFFF;
+  color: var(--on-brand);
   background: var(--brand);
 }
 .badge.PENDING, .badge.ASSIGNED { background: #D97706; }
@@ -203,9 +273,9 @@ page {
 .badge.COMPLETED { background: #15803D; }
 
 .error-box {
-  background: #FDECEA;
-  border: 2px solid #E6B0AA;
-  color: #922B21;
+  background: var(--card);
+  border: 2px solid var(--danger);
+  color: var(--danger);
   border-radius: 12px;
   padding: 14px;
   font-size: var(--fs-body);
@@ -224,3 +294,28 @@ page {
   padding: 20px;
 }
 </style>
+
+/* 夜间模式：图表/卡片/AI 回答/输入框/弹窗可读，图标与文字高对比 */
+:root[data-ec-theme="dark"] .voice-result,
+:root[data-ec-theme="dark"] .ai-note,
+:root[data-ec-theme="dark"] .family-call-note {
+  background: #1C3532;
+  color: #E6F4F1;
+  border-color: #2F4B47;
+}
+:root[data-ec-theme="dark"] .ai-answer,
+:root[data-ec-theme="dark"] .ai-card-title {
+  color: #E6F4F1;
+}
+:root[data-ec-theme="dark"] input,
+:root[data-ec-theme="dark"] textarea,
+:root[data-ec-theme="dark"] .input {
+  background: var(--input-bg);
+  color: var(--input-text);
+  border-color: var(--border);
+}
+:root[data-ec-theme="dark"] .theme-grid .btn.active {
+  background: #2DD4BF;
+  color: #0B2E2C;
+  border-color: #2DD4BF;
+}
