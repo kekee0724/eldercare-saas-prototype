@@ -52,6 +52,28 @@
 ### 9. AI 辅助开发，但把关不外包
 开发方式上我用 AI 辅助编码提速（Vibe Coding），但**架构选型、模块边界、代码审查、测试设计与上线验收由我负责**：后端测试、全流程脚本（建租户→下单→接单→五指标上报→语音查询，含 401/403/409 异常路径）、发布门禁与截图查重都在仓库里可复现。我的判断是：AI 时代工程师的价值不在打字速度，而在**知道该做什么、不该做什么、做到什么程度算对**——这个仓库的每一处取舍，就是我交的答卷。
 
+### 10. 开发思路：先描述需求，再限定技术边界
+我用 AI 开发的顺序不是"帮我写个养老系统"，而是先把需求描述清楚——谁用（老人/家属/护理员/机构）、核心闭环（预约→接单→服务记录→健康上报→语音查询）、不能错的地方（租户隔离、健康数值）——再把技术边界钉死：**Java 17 + Spring Boot 3.5 + MyBatis-Plus + 多租户**，让 AI 在边界内实现。需求不清时 AI 写得越快错得越远；边界先行，产出才可审查、可测试。这也是我理解的 AI 时代开发方式：人负责把问题定义对，AI 负责把代码写快，测试同样可以交 AI 生成、人来定验收标准。
+
+### 11. 工具与模型分工：各用所长，人做调度与审查
+- **ChatGPT / Gemini（网页版）**：方案对比、设计评审、第二意见——写代码之前先让两个模型互相挑刺；
+- **WorkBuddy（本地）**：真正落代码、跑构建、跑测试、提交推送，因为它能在本机执行；
+- **Muse**：任务拆解与调度、验收核对、文档沉淀；
+- **DeepSeek（国产模型，运行时）**：产品里的 AI 意图理解用它——量大、便宜、中文好，适合高频调用；海外模型网页版则用来在开发期把关设计质量。
+我自己的位置是调度与审查：分工表是我定的，每份产出过我的验收才算数。选模型和选技术栈一样，是成本、能力、场景的取舍，不是追新。
+
+### 12. 单体先行：演示阶段不拆微服务，上生产再按压力调整
+这个系统现在是**模块化单体**：一个后端进程内按领域分包，另有独立的 Erupt 后台与 IoT 模拟器。理由很简单——演示与早期阶段，拆微服务只会把部署、联调、分布式一致性的成本提前引爆，而业务边界还在验证。我的做法是先把领域边界在代码里划清（见下一条），将来上生产、真有流量压力时，再沿着现成的领域边界拆服务、加缓存与队列。架构为演进留口，不为想象中的规模买单。
+
+### 13. 数据库选型：MySQL 先入为主，但知道什么时候该换
+选 MySQL 8 说实话有"先入为主"：我最熟、生态最全、演示环境最省事。但我清楚它的边界——**真做多租户 SaaS 上生产，我会认真评估 PostgreSQL**（行级安全策略 RLS 天然适合租户隔离、JSON 与扩展能力更强）；**面向国内政企/信创场景，则选国产金仓数据库**，这正是我做过的事：SMIS 系统 MySQL→金仓百余表迁移并在麒麟系统上线。选型不是信仰，是场景、合规与团队熟悉度的加权。
+
+### 14. 表按领域划分，而不是按页面划分
+13 张表按业务领域组织：租户与账号（sys_tenant、sys_account、elder_tenant_binding）、订单与任务（service_order、appointment、care_task）、健康数据（health_record、iot_device）、沟通（family_contact、family_call_record、notification）、审计（sys_audit_log）。页面会改版，领域相对稳定；按领域分表，后面拆服务、做数据迁移、定保留策略都有清晰的切分线。这套划分也来自我过去的迁移经验——表结构乱的系统，迁移时每一张表都是考古。
+
+### 15. 迁移经验关联：从 .NET 到 Java，我做过真正的系统搬家
+我不是只会写新系统：尚安项目做过 **.NET→Java 的信创改造**（金仓数据库 + 麒麟系统），SMIS 做过 MySQL→金仓迁移。迁移教会我的事直接用在了这里：先划清领域与数据边界再动手、隔离与权限要在数据层兜底、任何"先上线再说"的欠账最后都要连本带利还。AI 能帮我写新代码，但判断一个系统将来好不好改、好不好迁，靠的是这些踩过坑的经验——这也是我认为自己在 AI 时代的价值所在。
+
 ### Design Rationale (English summary)
 
 This project was built with heavy AI coding assistance, but **product judgment, architecture choices, boundary decisions, code review and test acceptance are mine**. AI writes code fast; it does not decide *why*. Key trade-offs:
@@ -65,6 +87,13 @@ This project was built with heavy AI coding assistance, but **product judgment, 
 7. **Update prompts only inside native apps** — runtime-environment detection means the web build (always current) never shows an update popup; native apps check versionCode with SHA-256-verified downloads.
 8. **One public entry point, data services loopback-only** — Nginx + Cloudflare Tunnel in front; MySQL/Redis/backend bind to loopback, secrets live in a local 0600 env file, never in the repo. RTC calls, production SMS and WeChat OAuth are honestly labelled as not yet connected.
 9. **AI-assisted, human-accountable** — architecture, review, test design and release gates (backend tests, full-flow scripts including 401/403/409 paths, screenshot de-duplication) are mine and reproducible in this repo. The value is knowing what to build, what not to build, and what "correct" means.
+10. **Requirements first, boundaries second, code last** — I describe the users, the core loop and the must-not-fail points first, then pin the stack (Java 17 / Spring Boot 3.5 / MyBatis-Plus / multi-tenancy) and let AI implement inside those boundaries. Tests can be AI-generated too; acceptance criteria are mine.
+11. **Tool/model division of labour** — ChatGPT/Gemini (web) for design review and second opinions, WorkBuddy locally for code/build/test/commit, Muse for task orchestration and verification, DeepSeek (domestic, high-volume, low-cost) for runtime intent understanding. I schedule and review; nothing ships unaccepted.
+12. **Modular monolith first** — no microservices for a demo/early product; domain boundaries are drawn in code so services can be split later under real production pressure.
+13. **Database choice with eyes open** — MySQL 8 for familiarity and ecosystem here; PostgreSQL (row-level security fits multi-tenancy) for production SaaS; domestic Kingbase for XinChuang/government scenarios — I have migrated 100+ tables MySQL→Kingbase onto Kylin OS in a real project.
+14. **Tables by domain, not by page** — tenancy/accounts, orders/tasks, health/IoT, communication, audit. Pages change; domains endure, and domain lines are where future splits and migrations cut.
+15. **Migration experience** — I have done real .NET→Java XinChuang migration (Kingbase + Kylin). It taught me: draw domain/data boundaries first, enforce isolation in the data layer, and never borrow against "fix it after launch". AI writes new code; judging whether a system will stay changeable and migratable is the human value.
+
 
 ---
 
