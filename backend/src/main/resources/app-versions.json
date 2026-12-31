@@ -1,7 +1,20 @@
 [
-  {
-    "appKey": "anban",
-    "versionName": "2.0.12",
+ {
+  "appKey": "anban",
+  "versionName": "2.0.13",
+  "versionCode": 15,
+  "releaseDate": "2026-12-31",
+  "forceUpdate": false,
+  "minSupportedVersion": "1.0.0",
+  "minSupportedVersionCode": 1,
+  "downloadUrl": "/download/anban-2.0.13.apk",
+  "sha256": "d679e97f66da98a92ff2b4d7d678ffa4017a414c65694a0940a70c90f79b469f",
+  "fileSize": 18815287,
+  "changelog": "健康记录修复：历史记录按记录类型显示真实设备来源（血压计/心率监测/血糖仪/血氧仪/体温计），补齐血氧、体温数值显示与单位，过滤无数值空记录并去重防换行，最新值卡片来源同步按类型判定"
+ },
+ {
+  "appKey": "anban",
+  "versionName": "2.0.12",
     "versionCode": 14,
     "releaseDate": "2026-12-31",
     "forceUpdate": false,

@@ -41,8 +41,8 @@
 .latest .src{font-size:16px;color:var(--muted)}
 .rec-card{display:flex;align-items:center;gap:14px;padding:16px}
 .rec-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none}
-.rec-main{flex:1}.rec-title{font-size:20px;font-weight:700}.rec-sub{font-size:16px;color:var(--muted);margin-top:2px}
-.rec-val{font-size:20px;font-weight:700;color:var(--brand-dark)}
+.rec-main{flex:1;min-width:0}.rec-title{font-size:20px;font-weight:700}.rec-sub{font-size:16px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden}
+.rec-val{font-size:20px;font-weight:700;color:var(--brand-dark);white-space:nowrap}
 .voice-intro{font-size:20px;color:var(--muted);line-height:1.45}
 .mic-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0}
 .mic{width:104px;height:104px;border-radius:999px;background:var(--brand);display:grid;place-items:center}
@@ -107,17 +107,17 @@ body.capture .toolbar{display:none}body.capture .phone{margin:0;box-shadow:none}
   <div class="rec-card">
     <div class="rec-icon" style="background:var(--soft);color:var(--brand)"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0F766E" aria-hidden="true"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg></div>
     <div class="rec-main">
-      <div class="rec-title">健康记录</div>
-      <div class="rec-sub">2026-12-31 04:37 · 血压计</div>
+      <div class="rec-title">血氧</div>
+      <div class="rec-sub">2026-12-31 11:00 · 血氧仪</div>
     </div>
-    <div class="rec-val">null mmol/L</div>
+    <div class="rec-val">91 %</div>
   </div>
 
   <div class="rec-card">
     <div class="rec-icon" style="background:var(--soft);color:var(--brand)"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0F766E" aria-hidden="true"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg></div>
     <div class="rec-main">
       <div class="rec-title">心率</div>
-      <div class="rec-sub">2026-12-31 04:37 · 血压计</div>
+      <div class="rec-sub">2026-12-31 11:00 · 心率监测</div>
     </div>
     <div class="rec-val">72 次/分</div>
   </div>
@@ -125,26 +125,26 @@ body.capture .toolbar{display:none}body.capture .phone{margin:0;box-shadow:none}
   <div class="rec-card">
     <div class="rec-icon" style="background:var(--soft);color:var(--brand)"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0F766E" aria-hidden="true"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg></div>
     <div class="rec-main">
-      <div class="rec-title">健康记录</div>
-      <div class="rec-sub">2026-12-31 04:37 · 血压计</div>
+      <div class="rec-title">体温</div>
+      <div class="rec-sub">2026-12-31 11:00 · 体温计</div>
     </div>
-    <div class="rec-val">null mmol/L</div>
+    <div class="rec-val">36.6 ℃</div>
   </div>
 
   <div class="rec-card">
     <div class="rec-icon" style="background:var(--soft);color:var(--brand)"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0F766E" aria-hidden="true"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg></div>
     <div class="rec-main">
-      <div class="rec-title">健康记录</div>
-      <div class="rec-sub">2026-12-31 04:37 · 血压计</div>
+      <div class="rec-title">血氧</div>
+      <div class="rec-sub">2026-12-31 11:00 · 血氧仪</div>
     </div>
-    <div class="rec-val">null mmol/L</div>
+    <div class="rec-val">97 %</div>
   </div>
 
   <div class="rec-card">
     <div class="rec-icon" style="background:var(--soft);color:var(--brand)"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0F766E" aria-hidden="true"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg></div>
     <div class="rec-main">
       <div class="rec-title">血糖</div>
-      <div class="rec-sub">2026-12-31 04:37 · 血压计</div>
+      <div class="rec-sub">2026-12-31 11:00 · 血糖仪</div>
     </div>
     <div class="rec-val">6.2 mmol/L</div>
   </div>
@@ -152,17 +152,17 @@ body.capture .toolbar{display:none}body.capture .phone{margin:0;box-shadow:none}
   <div class="rec-card">
     <div class="rec-icon" style="background:var(--soft);color:var(--brand)"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0F766E" aria-hidden="true"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg></div>
     <div class="rec-main">
-      <div class="rec-title">健康记录</div>
-      <div class="rec-sub">2026-12-31 04:03 · 血压计</div>
+      <div class="rec-title">血氧</div>
+      <div class="rec-sub">2026-12-31 08:49 · 血氧仪</div>
     </div>
-    <div class="rec-val">null mmol/L</div>
+    <div class="rec-val">91 %</div>
   </div>
 
   <div class="rec-card">
     <div class="rec-icon" style="background:var(--soft);color:var(--brand)"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0F766E" aria-hidden="true"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg></div>
     <div class="rec-main">
       <div class="rec-title">心率</div>
-      <div class="rec-sub">2026-12-31 04:03 · 血压计</div>
+      <div class="rec-sub">2026-12-31 08:49 · 心率监测</div>
     </div>
     <div class="rec-val">72 次/分</div>
   </div>
@@ -170,10 +170,10 @@ body.capture .toolbar{display:none}body.capture .phone{margin:0;box-shadow:none}
   <div class="rec-card">
     <div class="rec-icon" style="background:var(--soft);color:var(--brand)"><svg width="26" height="26" viewBox="0 0 24 24" fill="#0F766E" aria-hidden="true"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg></div>
     <div class="rec-main">
-      <div class="rec-title">健康记录</div>
-      <div class="rec-sub">2026-12-31 04:03 · 血压计</div>
+      <div class="rec-title">体温</div>
+      <div class="rec-sub">2026-12-31 08:49 · 体温计</div>
     </div>
-    <div class="rec-val">null mmol/L</div>
+    <div class="rec-val">36.6 ℃</div>
   </div>
   </div>
 </div>
@@ -186,7 +186,7 @@ body.capture .toolbar{display:none}body.capture .phone{margin:0;box-shadow:none}
     <div class="input"><div class="ph">也可以直接输入查询内容</div>帮我查一下上次量的血压</div>
     <div class="big-btn"><svg width="24" height="24" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg><span>查询并播报</span></div>
     <div class="hint">查询已完成，并已为您读出结果</div>
-    <div class="card result"><div class="lab">查询结果</div><div class="ans">您最近一次血压是 138 比 86 毫米汞柱，测量时间是 2026年12月31日 02:40。</div></div>
+    <div class="card result"><div class="lab">查询结果</div><div class="ans">您最近一次血压是138比86毫米汞柱，测量时间是2026年12月31日凌晨2点40分。</div></div>
   </div>
 </div>
 </div>

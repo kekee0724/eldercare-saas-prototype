@@ -48,9 +48,16 @@ object UserFacingError {
         if (code != 0) throw IllegalStateException("服务返回异常")
     }
 
-    fun friendlySource(source: String?): String = when {
+    fun friendlySource(source: String?, recordType: String? = null): String = when {
         source == null -> "健康设备"
-        source.startsWith("IOT:") -> "血压计"
+        source.startsWith("IOT:") -> when (recordType) {
+            "BLOOD_PRESSURE" -> "血压计"
+            "HEART_RATE" -> "心率监测"
+            "BLOOD_GLUCOSE" -> "血糖仪"
+            "BLOOD_OXYGEN" -> "血氧仪"
+            "BODY_TEMPERATURE" -> "体温计"
+            else -> "健康设备"
+        }
         source == "DEMO" -> "演示记录"
         source == "VOICE" -> "语音记录"
         source == "MANUAL" -> "手动录入"
@@ -64,13 +71,26 @@ object UserFacingError {
         "BLOOD_PRESSURE" -> "血压"
         "HEART_RATE" -> "心率"
         "BLOOD_GLUCOSE" -> "血糖"
+        "BLOOD_OXYGEN" -> "血氧"
+        "BODY_TEMPERATURE" -> "体温"
         else -> "健康记录"
+    }
+
+    fun hasDisplayValue(dto: HealthRecordDto): Boolean = when (dto.recordType) {
+        "BLOOD_PRESSURE" -> dto.systolic != null && dto.diastolic != null
+        "HEART_RATE" -> dto.heartRate != null
+        "BLOOD_GLUCOSE" -> dto.glucoseValue != null
+        "BLOOD_OXYGEN" -> dto.spo2 != null
+        "BODY_TEMPERATURE" -> dto.temperature != null
+        else -> false
     }
 
     fun friendlyRecordValue(dto: HealthRecordDto): String = when (dto.recordType) {
         "BLOOD_PRESSURE" -> "${dto.systolic ?: "-"} / ${dto.diastolic ?: "-"} mmHg"
         "HEART_RATE" -> "${dto.heartRate ?: "-"} 次/分"
         "BLOOD_GLUCOSE" -> "${dto.glucoseValue ?: "-"} mmol/L"
+        "BLOOD_OXYGEN" -> "${dto.spo2 ?: "-"} %"
+        "BODY_TEMPERATURE" -> "${dto.temperature ?: "-"} ℃"
         else -> "暂无数值"
     }
 }

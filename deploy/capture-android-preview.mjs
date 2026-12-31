@@ -38,11 +38,23 @@ const voice = (await api('/api/voice/query', {
 })).data
 
 const friendlyTime = s => (s || '').trim().replace('T', ' ').slice(0, 16)
-const friendlySource = s => s?.startsWith('IOT:') ? '血压计' : s === 'DEMO' ? '档案记录' : '健康设备'
-const titleOf = t => ({ BLOOD_PRESSURE: '血压', HEART_RATE: '心率', BLOOD_GLUCOSE: '血糖' }[t] || '健康记录')
+const friendlySource = (s, recordType = null) => s?.startsWith('IOT:')
+  ? ({ BLOOD_PRESSURE: '血压计', HEART_RATE: '心率监测', BLOOD_GLUCOSE: '血糖仪', BLOOD_OXYGEN: '血氧仪', BODY_TEMPERATURE: '体温计' }[recordType] || '健康设备')
+  : s === 'DEMO' ? '演示记录' : s === 'VOICE' ? '语音记录' : s === 'MANUAL' ? '手动录入' : '健康设备'
+const titleOf = t => ({ BLOOD_PRESSURE: '血压', HEART_RATE: '心率', BLOOD_GLUCOSE: '血糖', BLOOD_OXYGEN: '血氧', BODY_TEMPERATURE: '体温' }[t] || '健康记录')
+const hasDisplayValue = r => r.recordType === 'BLOOD_PRESSURE' ? r.systolic != null && r.diastolic != null
+  : r.recordType === 'HEART_RATE' ? r.heartRate != null
+  : r.recordType === 'BLOOD_GLUCOSE' ? r.glucoseValue != null
+  : r.recordType === 'BLOOD_OXYGEN' ? r.spo2 != null
+  : r.recordType === 'BODY_TEMPERATURE' ? r.temperature != null
+  : false
 const valueOf = r => r.recordType === 'BLOOD_PRESSURE'
-  ? `${r.systolic} / ${r.diastolic} mmHg`
-  : r.recordType === 'HEART_RATE' ? `${r.heartRate} 次/分` : `${r.glucoseValue} mmol/L`
+  ? `${r.systolic ?? '-'} / ${r.diastolic ?? '-'} mmHg`
+  : r.recordType === 'HEART_RATE' ? `${r.heartRate ?? '-'} 次/分`
+  : r.recordType === 'BLOOD_GLUCOSE' ? `${r.glucoseValue ?? '-'} mmol/L`
+  : r.recordType === 'BLOOD_OXYGEN' ? `${r.spo2 ?? '-'} %`
+  : r.recordType === 'BODY_TEMPERATURE' ? `${r.temperature ?? '-'} ℃`
+  : '暂无数值'
 
 const icons = {
   health: '<path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/>',
@@ -60,12 +72,16 @@ const icons = {
 const ico = (name, size = 28, color = 'currentColor') =>
   `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="${color}" aria-hidden="true">${icons[name]}</svg>`
 
-const recordRows = records.map(r => `
+const seen = new Set()
+const recordRows = records
+  .filter(hasDisplayValue)
+  .filter(r => { const k = [r.recordType, r.measuredAt, r.systolic, r.diastolic, r.heartRate, r.glucoseValue, r.spo2, r.temperature].join('|'); if (seen.has(k)) return false; seen.add(k); return true })
+  .map(r => `
   <div class="rec-card">
     <div class="rec-icon" style="background:var(--soft);color:var(--brand)">${ico('heart', 26, '#0F766E')}</div>
     <div class="rec-main">
       <div class="rec-title">${titleOf(r.recordType)}</div>
-      <div class="rec-sub">${friendlyTime(r.measuredAt)} · ${friendlySource(r.source)}</div>
+      <div class="rec-sub">${friendlyTime(r.measuredAt)} · ${friendlySource(r.source, r.recordType)}</div>
     </div>
     <div class="rec-val">${valueOf(r)}</div>
   </div>`).join('\n')
@@ -113,8 +129,8 @@ const html = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
 .latest .src{font-size:16px;color:var(--muted)}
 .rec-card{display:flex;align-items:center;gap:14px;padding:16px}
 .rec-icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;flex:none}
-.rec-main{flex:1}.rec-title{font-size:20px;font-weight:700}.rec-sub{font-size:16px;color:var(--muted);margin-top:2px}
-.rec-val{font-size:20px;font-weight:700;color:var(--brand-dark)}
+.rec-main{flex:1;min-width:0}.rec-title{font-size:20px;font-weight:700}.rec-sub{font-size:16px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden}
+.rec-val{font-size:20px;font-weight:700;color:var(--brand-dark);white-space:nowrap}
 .voice-intro{font-size:20px;color:var(--muted);line-height:1.45}
 .mic-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0}
 .mic{width:104px;height:104px;border-radius:999px;background:var(--brand);display:grid;place-items:center}
@@ -172,7 +188,7 @@ body.capture .toolbar{display:none}body.capture .phone{margin:0;box-shadow:none}
       <div class="lab">${ico('monitor', 30, '#0F766E')}<span>最近一次血压</span></div>
       <div class="num">${latest.systolic} / ${latest.diastolic}<small>mmHg</small></div>
       <div class="meta">测量时间：${friendlyTime(latest.measuredAt)}</div>
-      <div class="src">来源：${friendlySource(latest.source)}</div>
+      <div class="src">来源：${friendlySource(latest.source, latest.recordType)}</div>
     </div>
     <div class="section-label">历史记录</div>
     ${recordRows}
@@ -212,7 +228,9 @@ console.log('预览稿已生成:', HTML)
 console.log('公网真实数据:', voice.answer)
 
 const screens = ['home', 'dialog', 'health', 'voice']
-for (const [i, s] of screens.entries()) {
+const captureList = (process.env.CAPTURE || screens.join(',')).split(',')
+for (const s of captureList) {
+  const i = screens.indexOf(s)
   const png = resolve(OUT, `${String(i + 1).padStart(2, '0')}-${s}.png`)
   const args = [
     '--headless=new', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage',

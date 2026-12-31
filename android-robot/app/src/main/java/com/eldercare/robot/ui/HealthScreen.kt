@@ -130,7 +130,7 @@ fun HealthScreen(
                         }
                         Spacer(Modifier.height(10.dp))
                         Text("测量时间：${UserFacingError.friendlyTime(latest.measuredAt)}", style = MaterialTheme.typography.bodyMedium, color = tokens.Ink)
-                        Text("来源：${UserFacingError.friendlySource(latest.source)}", style = MaterialTheme.typography.labelMedium, color = tokens.Muted)
+                        Text("来源：${UserFacingError.friendlySource(latest.source, latest.recordType)}", style = MaterialTheme.typography.labelMedium, color = tokens.Muted)
                         Spacer(Modifier.height(6.dp))
                         Text("非医疗诊断", style = MaterialTheme.typography.labelMedium, color = tokens.Warn)
                     }
@@ -172,7 +172,7 @@ fun HealthScreen(
                 }
             }
 
-            state.records.forEach { item -> RecordCard(item) }
+            state.records.filter { UserFacingError.hasDisplayValue(it) }.distinctBy { listOf(it.recordType, it.measuredAt, it.systolic, it.diastolic, it.heartRate, it.glucoseValue, it.spo2, it.temperature) }.forEach { item -> RecordCard(item) }
             Spacer(Modifier.height(12.dp))
         }
     }
@@ -201,9 +201,11 @@ private fun RecordCard(record: HealthRecordDto) {
                 Text(UserFacingError.friendlyRecordTitle(record.recordType), style = MaterialTheme.typography.titleMedium, color = tokens.Ink)
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    "${UserFacingError.friendlyTime(record.measuredAt)} · ${UserFacingError.friendlySource(record.source)}",
+                    "${UserFacingError.friendlyTime(record.measuredAt)} · ${UserFacingError.friendlySource(record.source, record.recordType)}",
                     style = MaterialTheme.typography.labelMedium,
                     color = tokens.Muted,
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
             Text(
@@ -211,6 +213,8 @@ private fun RecordCard(record: HealthRecordDto) {
                 style = MaterialTheme.typography.titleMedium,
                 color = tokens.BrandDark,
                 fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                softWrap = false,
             )
         }
         Text(
