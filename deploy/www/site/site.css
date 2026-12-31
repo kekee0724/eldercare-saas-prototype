@@ -67,6 +67,7 @@ a { color: var(--brand); }
 .hero-actions .btn-primary { min-width: 268px; }
 .hero-actions small { display: block; font-size: 12px; font-weight: 500; opacity: .88; line-height: 1.4; margin-top: 3px; }
 .hero-versions { margin: 12px 0 0; font-size: 13px; opacity: .92; }
+.hero-device-note { margin: 6px 0 0; font-size: 12px; opacity: .8; }
 .btn-primary, .btn-ghost, .btn-outline {
   display: inline-block; text-decoration: none; text-align: center; font-weight: 700;
   border-radius: 12px; padding: 13px 26px; font-size: 16px; transition: transform .12s ease, filter .12s ease;
