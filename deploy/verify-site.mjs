@@ -107,7 +107,7 @@ try {
     if (info.images.some(i => !i.src.includes('-' + lang + '.png'))) violations.push('截图语言未同步')
     return { info, violations }
   }
-  const SECTIONS = ['highlights', 'features', 'gallery', 'requirements', 'demo']
+  const SECTIONS = ['highlights', 'features', 'gallery', 'ai-capabilities', 'demo']
 
   await send('Page.enable')
   await send('Runtime.enable')

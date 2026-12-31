@@ -64,6 +64,8 @@ a { color: var(--brand); }
 .hero h1 { font-size: clamp(30px, 4.4vw, 52px); line-height: 1.22; margin: 20px 0 14px; letter-spacing: -.5px; }
 .hero-sub { font-size: clamp(15px, 1.6vw, 18px); max-width: 780px; opacity: .94; margin: 0 0 18px; }
 .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+.hero-actions small { display: block; font-size: 12px; font-weight: 500; opacity: .88; line-height: 1.4; margin-top: 3px; }
+.hero-versions { margin: 12px 0 0; font-size: 13px; opacity: .92; }
 .btn-primary, .btn-ghost, .btn-outline {
   display: inline-block; text-decoration: none; text-align: center; font-weight: 700;
   border-radius: 12px; padding: 13px 26px; font-size: 16px; transition: transform .12s ease, filter .12s ease;
@@ -75,7 +77,7 @@ a { color: var(--brand); }
 .btn-outline { background: #fff; color: var(--brand); border: 2px solid var(--brand); }
 .btn-outline:hover { background: var(--soft); }
 .full { display: block; width: 100%; }
-.hero-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 26px; }
+.hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 26px; }
 .hero-stats > div { background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .18); border-radius: 14px; padding: 14px 16px; }
 .hero-stats strong { display: block; font-size: 30px; line-height: 1.2; }
 .hero-stats span { font-size: 13px; opacity: .9; }
@@ -246,7 +248,11 @@ td:first-child { width: 46px; font-weight: 800; color: var(--brand); }
   .topbar-inner { padding: 10px 16px; gap: 10px; }
   .topbar-download { font-size: 12px; padding: 7px 10px; }
   .brand { font-size: 15px; }
-  .hero { padding: 46px 18px 40px; }
+  .hero { padding: 28px 18px 40px; }
+  .hero-actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .hero-actions a { padding: 10px 10px; font-size: 14px; }
+  .hero-actions small { font-size: 11px; }
+  .hero-versions { font-size: 12px; }
   .section { padding: 46px 0; }
   .grid-3, .grid-2, .gallery { grid-template-columns: 1fr; }
   .shot-frame { height: 380px; }
