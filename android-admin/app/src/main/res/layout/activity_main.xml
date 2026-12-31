@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootContainer"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F0FDFA">
@@ -8,6 +9,15 @@
         android:id="@+id/webView"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
+
+    <!-- 状态栏/刘海安全区底色，随日夜主题同步，避免网页顶到状态栏或出现白条/黑条断层 -->
+    <View
+        android:id="@+id/safeTopBar"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="top"
+        android:background="#115E59"
+        android:visibility="gone" />
 
     <ProgressBar
         android:id="@+id/progressBar"

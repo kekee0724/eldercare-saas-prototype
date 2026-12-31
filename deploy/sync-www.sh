@@ -25,7 +25,7 @@ APKS="$REPO/.runtime/apks"
 for F in anban-2.0.9.apk anban-2.0.8.apk anban-2.0.7.apk anban-2.0.6.apk anban-2.0.5.apk anban-2.0.4.apk anban-2.0.3.apk anban-2.0.2.apk anban-2.0.1.apk \
          anban-health-1.1.4.apk anban-health-1.1.3.apk anban-health-1.1.2.apk anban-health-1.1.1.apk anban-health-1.1.0.apk \
          anban-service-1.0.7.apk anban-service-1.0.6.apk anban-service-1.0.5.apk anban-service-1.0.3.apk \
-         anban-guanjia-1.0.4.apk anban-guanjia-1.0.3.apk anban-guanjia-1.0.2.apk anban-guanjia-1.0.1.apk anban-guanjia-1.0.0.apk \
+         anban-guanjia-1.0.5.apk anban-guanjia-1.0.4.apk anban-guanjia-1.0.3.apk anban-guanjia-1.0.2.apk anban-guanjia-1.0.1.apk anban-guanjia-1.0.0.apk \
          eldercare-uniapp-1.0.1.apk eldercare-uniapp-1.0.0.apk; do
   test -f "$APKS/$F" || { echo "missing $APKS/$F" >&2; exit 1; }
   cp "$APKS/$F" "$WWW/download/$F"
@@ -40,7 +40,7 @@ echo "www synced: site / h5 / robot / iot / download / shared ($(ls "$WWW/site/s
 for F in anban-2.0.9.apk anban-2.0.8.apk anban-2.0.7.apk anban-2.0.6.apk anban-2.0.5.apk anban-2.0.4.apk anban-2.0.3.apk anban-2.0.2.apk anban-2.0.1.apk \
          anban-health-1.1.4.apk anban-health-1.1.3.apk anban-health-1.1.2.apk anban-health-1.1.1.apk anban-health-1.1.0.apk \
          anban-service-1.0.7.apk anban-service-1.0.6.apk anban-service-1.0.5.apk anban-service-1.0.3.apk \
-         anban-guanjia-1.0.4.apk anban-guanjia-1.0.3.apk anban-guanjia-1.0.2.apk anban-guanjia-1.0.1.apk anban-guanjia-1.0.0.apk \
+         anban-guanjia-1.0.5.apk anban-guanjia-1.0.4.apk anban-guanjia-1.0.3.apk anban-guanjia-1.0.2.apk anban-guanjia-1.0.1.apk anban-guanjia-1.0.0.apk \
          eldercare-uniapp-1.0.1.apk eldercare-uniapp-1.0.0.apk anban-bp-simulator-1.0.0.apk; do
   echo "$F sha256: $(shasum -a 256 "$WWW/download/$F" | awk '{print $1}')"
 done

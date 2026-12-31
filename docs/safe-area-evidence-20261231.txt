@@ -1,0 +1,62 @@
+安伴管家后台安全区与侧边菜单点测证据（脱敏，2026-12-31）
+页面来源：公网真实 /admin/ 登录页 + /shared/safe-area-shim.js；状态栏/手势条/侧边菜单为原生壳模拟渲染示意 · 非真机实拍
+[PASS 1] 共享安全区资源可访问 /shared/safe-area-shim.js · HTTP 200
+[PASS 2] 共享安全区资源可访问 /shared/safe-area.css · HTTP 200
+[PASS 3] 公网 /admin/ HTML 已注入安全区 shim
+[PASS 4] 公网 /admin/ 已具备 viewport-fit=cover 适配（shim 运行时补全）
+[PASS 5] 竖屏 430×900：viewport-fit=cover 生效
+[PASS 6] 竖屏 430×900：原生 insets 注入生效 · top=44 bottom=34 left=0 right=0
+[PASS 7] 竖屏 430×900：html 顶部避让状态栏/刘海 · padding-top=44px
+[PASS 8] 竖屏 430×900：html 底部避让手势条 · padding-bottom=34px
+[PASS 9] 竖屏 430×900：侧边菜单 6 项齐全 · count=6
+[PASS 10] 竖屏 430×900：菜单「首页概览」位于安全区内 · rect=[120,164] safe=[44,866]
+[PASS 11] 竖屏 430×900：菜单「首页概览」z-index 与 pointer-events 正常 · z=40 pe=auto
+[PASS 12] 竖屏 430×900：菜单「首页概览」中心点未被顶栏或遮罩盖住 · hit=DIV.ant-menu-item
+[PASS 13] 竖屏 430×900：菜单「老人档案」位于安全区内 · rect=[170,214] safe=[44,866]
+[PASS 14] 竖屏 430×900：菜单「老人档案」z-index 与 pointer-events 正常 · z=40 pe=auto
+[PASS 15] 竖屏 430×900：菜单「老人档案」中心点未被顶栏或遮罩盖住 · hit=DIV.ant-menu-item
+[PASS 16] 竖屏 430×900：菜单「服务订单」位于安全区内 · rect=[220,264] safe=[44,866]
+[PASS 17] 竖屏 430×900：菜单「服务订单」z-index 与 pointer-events 正常 · z=40 pe=auto
+[PASS 18] 竖屏 430×900：菜单「服务订单」中心点未被顶栏或遮罩盖住 · hit=DIV.ant-menu-item
+[PASS 19] 竖屏 430×900：菜单「护理任务」位于安全区内 · rect=[270,314] safe=[44,866]
+[PASS 20] 竖屏 430×900：菜单「护理任务」z-index 与 pointer-events 正常 · z=40 pe=auto
+[PASS 21] 竖屏 430×900：菜单「护理任务」中心点未被顶栏或遮罩盖住 · hit=DIV.ant-menu-item
+[PASS 22] 竖屏 430×900：菜单「健康数据」位于安全区内 · rect=[320,364] safe=[44,866]
+[PASS 23] 竖屏 430×900：菜单「健康数据」z-index 与 pointer-events 正常 · z=40 pe=auto
+[PASS 24] 竖屏 430×900：菜单「健康数据」中心点未被顶栏或遮罩盖住 · hit=DIV.ant-menu-item
+[PASS 25] 竖屏 430×900：菜单「系统设置」位于安全区内 · rect=[370,414] safe=[44,866]
+[PASS 26] 竖屏 430×900：菜单「系统设置」z-index 与 pointer-events 正常 · z=40 pe=auto
+[PASS 27] 竖屏 430×900：菜单「系统设置」中心点未被顶栏或遮罩盖住 · hit=DIV.ant-menu-item
+[PASS 28] 竖屏 430×900：侧边菜单 6 项逐项真实点击全部命中 · clicks=[0,1,2,3,4,5]
+[PASS 29] 竖屏 430×900：带状态栏截图已生成 · 01-admin-portrait-statusbar.png
+[PASS 30] 竖屏 430×900：真实后台登录页导航按钮未被遮挡（排除模拟侧栏覆盖区） · count=4 blocked=[]
+[PASS 31] 横屏刘海 900×430：viewport-fit=cover 生效
+[PASS 32] 横屏刘海 900×430：原生 insets 注入生效 · top=0 bottom=24 left=44 right=44
+[PASS 33] 横屏刘海 900×430：html 顶部避让状态栏/刘海 · padding-top=0px
+[PASS 34] 横屏刘海 900×430：html 底部避让手势条 · padding-bottom=24px
+[PASS 35] 横屏刘海 900×430：html 左侧避让刘海 · padding-left=44px
+[PASS 36] 横屏刘海 900×430：html 右侧避让刘海 · padding-right=44px
+[PASS 37] 横屏刘海 900×430：侧边菜单 6 项齐全 · count=6
+[PASS 38] 横屏刘海 900×430：菜单「首页概览」位于安全区内 · rect=[76,120] safe=[0,406]
+[PASS 39] 横屏刘海 900×430：菜单「首页概览」z-index 与 pointer-events 正常 · z=40 pe=auto
+[PASS 40] 横屏刘海 900×430：菜单「首页概览」中心点未被顶栏或遮罩盖住 · hit=DIV.ant-menu-item
+[PASS 41] 横屏刘海 900×430：菜单「老人档案」位于安全区内 · rect=[126,170] safe=[0,406]
+[PASS 42] 横屏刘海 900×430：菜单「老人档案」z-index 与 pointer-events 正常 · z=40 pe=auto
+[PASS 43] 横屏刘海 900×430：菜单「老人档案」中心点未被顶栏或遮罩盖住 · hit=DIV.ant-menu-item
+[PASS 44] 横屏刘海 900×430：菜单「服务订单」位于安全区内 · rect=[176,220] safe=[0,406]
+[PASS 45] 横屏刘海 900×430：菜单「服务订单」z-index 与 pointer-events 正常 · z=40 pe=auto
+[PASS 46] 横屏刘海 900×430：菜单「服务订单」中心点未被顶栏或遮罩盖住 · hit=DIV.ant-menu-item
+[PASS 47] 横屏刘海 900×430：菜单「护理任务」位于安全区内 · rect=[226,270] safe=[0,406]
+[PASS 48] 横屏刘海 900×430：菜单「护理任务」z-index 与 pointer-events 正常 · z=40 pe=auto
+[PASS 49] 横屏刘海 900×430：菜单「护理任务」中心点未被顶栏或遮罩盖住 · hit=DIV.ant-menu-item
+[PASS 50] 横屏刘海 900×430：菜单「健康数据」位于安全区内 · rect=[276,320] safe=[0,406]
+[PASS 51] 横屏刘海 900×430：菜单「健康数据」z-index 与 pointer-events 正常 · z=40 pe=auto
+[PASS 52] 横屏刘海 900×430：菜单「健康数据」中心点未被顶栏或遮罩盖住 · hit=DIV.ant-menu-item
+[PASS 53] 横屏刘海 900×430：菜单「系统设置」位于安全区内 · rect=[326,370] safe=[0,406]
+[PASS 54] 横屏刘海 900×430：菜单「系统设置」z-index 与 pointer-events 正常 · z=40 pe=auto
+[PASS 55] 横屏刘海 900×430：菜单「系统设置」中心点未被顶栏或遮罩盖住 · hit=DIV.ant-menu-item
+[PASS 56] 横屏刘海 900×430：侧边菜单 6 项逐项真实点击全部命中 · clicks=[0,1,2,3,4,5]
+[PASS 57] 横屏刘海 900×430：带状态栏截图已生成 · 02-admin-landscape-notch.png
+[PASS 58] 横屏刘海 900×430：真实后台登录页导航按钮未被遮挡（排除模拟侧栏覆盖区） · count=5 blocked=[]
+
+结论：58 PASS / 0 FAIL

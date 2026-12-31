@@ -5,12 +5,16 @@ import android.app.AlertDialog
 import android.app.DownloadManager
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.WindowInsets
+import android.view.WindowManager
 import android.webkit.CookieManager
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -21,6 +25,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.ProgressBar
 import androidx.activity.ComponentActivity
 import okhttp3.OkHttpClient
@@ -43,7 +48,12 @@ class MainActivity : ComponentActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var splashView: View
     private lateinit var errorView: View
+    private lateinit var safeTopBar: View
     private lateinit var browseBar: View
+    private var safeTop = 0
+    private var safeBottom = 0
+    private var safeLeft = 0
+    private var safeRight = 0
     private lateinit var btnBrowse: Button
     private lateinit var btnAdmin: Button
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
@@ -65,9 +75,11 @@ class MainActivity : ComponentActivity() {
         progressBar = findViewById(R.id.progressBar)
         splashView = findViewById(R.id.splashView)
         errorView = findViewById(R.id.errorView)
+        safeTopBar = findViewById(R.id.safeTopBar)
         browseBar = findViewById(R.id.browseBar)
         btnBrowse = findViewById(R.id.btnBrowse)
         btnAdmin = findViewById(R.id.btnAdmin)
+        applyEdgeToEdgeInsets()
         btnBrowse.setOnClickListener {
             errorView.visibility = View.GONE
             webView.loadUrl(BASE_URL)
@@ -111,6 +123,7 @@ class MainActivity : ComponentActivity() {
                 splashView.visibility = View.GONE
                 progressBar.visibility = View.GONE
                 CookieManager.getInstance().flush()
+                injectSafeAreaShim(view)
                 val inAdmin = url.orEmpty().contains("/admin/")
                 browseBar.visibility = View.VISIBLE
                 btnAdmin.text = if (inAdmin) "后台管理 · 已进入" else "后台管理 · 需登录"
@@ -158,6 +171,77 @@ class MainActivity : ComponentActivity() {
 
         webView.loadUrl(BASE_URL)
         checkUpdateOnStartup()
+    }
+
+    /**
+     * 安全区适配：WebView 边缘到边缘铺满，原生状态栏/刘海/手势条由 insets 实测预留。
+     * - 顶部安全区由 safeTopBar 绘制与主题一致的状态栏底色，网页内容通过 shim 下移；
+     * - 底部操作栏避开手势条，网页内容通过 shim 避开底部操作栏 + 手势条；
+     * - 横竖屏与刘海屏旋转时 insets 回调实时更新并重新注入 shim。
+     */
+    private fun applyEdgeToEdgeInsets() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            window.setDecorFitsSystemWindows(false)
+        } else {
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = (
+                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                    or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+                )
+        }
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        window.decorView.setOnApplyWindowInsetsListener { _, insets ->
+            val raw = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val cutout = insets.displayCutout
+                RawInsets(
+                    insets.getInsets(WindowInsets.Type.statusBars()).top,
+                    insets.getInsets(WindowInsets.Type.navigationBars()).bottom,
+                    cutout?.safeInsetLeft ?: 0,
+                    cutout?.safeInsetRight ?: 0,
+                    cutout?.safeInsetTop ?: 0
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                val cutout = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) insets.displayCutout else null
+                @Suppress("DEPRECATION")
+                RawInsets(
+                    insets.systemWindowInsetTop,
+                    insets.systemWindowInsetBottom,
+                    cutout?.safeInsetLeft ?: 0,
+                    cutout?.safeInsetRight ?: 0,
+                    cutout?.safeInsetTop ?: 0
+                )
+            }
+            safeTop = maxOf(raw.status, raw.cutoutTop)
+            safeLeft = raw.left
+            safeRight = raw.right
+            val basePad = (10 * resources.displayMetrics.density).toInt()
+            safeBottom = raw.nav + basePad * 2 + (52 * resources.displayMetrics.density).toInt()
+            safeTopBar.visibility = View.VISIBLE
+            safeTopBar.layoutParams = safeTopBar.layoutParams.apply { height = safeTop }
+            browseBar.setPadding(safeLeft, basePad, safeRight, raw.nav + basePad)
+            (progressBar.layoutParams as FrameLayout.LayoutParams).topMargin = safeTop
+            injectSafeAreaShim(webView)
+            insets
+        }
+    }
+
+    private fun safeAreaScript(): String {
+        val shim = runCatching {
+            assets.open("safe-area-shim.js").bufferedReader().use { it.readText() }
+        }.getOrDefault("")
+        return "window.__ELDERCARE_SAFE_AREA_MODE__='admin';" +
+            "window.__ELDERCARE_SAFE_AREA_NATIVE__={" +
+            "top:$safeTop,bottom:$safeBottom,left:$safeLeft,right:$safeRight};" +
+            shim
+    }
+
+    private fun injectSafeAreaShim(view: WebView) {
+        if (!::webView.isInitialized) return
+        runCatching { view.evaluateJavascript(safeAreaScript(), null) }
     }
 
     /** 关键功能「后台管理」点击时先提示登录，确认后直达管理后台登录页，不丢当前上下文。 */
@@ -326,15 +410,19 @@ class MainActivity : ComponentActivity() {
     }
 
     private val currentVersion: String
-        get() = runCatching { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.4" }
-            .getOrDefault("1.0.4")
+        get() = runCatching { packageManager.getPackageInfo(packageName, 0).versionName ?: "1.0.5" }
+            .getOrDefault("1.0.5")
 
     private val currentVersionCode: Long
         get() = runCatching {
             val info = packageManager.getPackageInfo(packageName, 0)
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) info.longVersionCode
             else info.versionCode.toLong()
-        }.getOrDefault(5L)
+        }.getOrDefault(6L)
+
+    private data class RawInsets(
+        val status: Int, val nav: Int, val left: Int, val right: Int, val cutoutTop: Int
+    )
 
     companion object {
         private const val HOST = "eldercare.0520888.xyz"

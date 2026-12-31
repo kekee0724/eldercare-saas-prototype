@@ -311,7 +311,7 @@ try {
       confirmTitle: '确认拨打家属', confirmBody: '再次确认后写入通话记录（RTC 未接通，不会真切拨打）。',
       cancel: '再想想', confirm: '确认拨打', latest: '最近血压', voiceHint: '查询梁秀兰的最近血压',
       metrics: [['血压', `${sys}/${dia} mmHg`], ['心率', '72 次/分'], ['血糖', '5.6 mmol/L'], ['血氧', '98%'], ['体温', '36.5 ℃']],
-      versions: '安伴 2.0.9 · 安伴健康 1.1.4 · 安伴服务 1.0.7 · 安伴管家 1.0.4',
+      versions: '安伴 2.0.9 · 安伴健康 1.1.4 · 安伴服务 1.0.7 · 安伴管家 1.0.5',
     },
     en: {
       note: 'Rendered illustration · not a device capture · figures from live public APIs',
@@ -324,7 +324,7 @@ try {
       confirmTitle: 'Confirm family call', confirmBody: 'Confirming writes a call log only (RTC not connected; no real call).',
       cancel: 'Go back', confirm: 'Confirm', latest: 'Latest BP', voiceHint: 'Look up Liang Xiulan’s latest blood pressure',
       metrics: [['Blood pressure', `${sys}/${dia} mmHg`], ['Heart rate', '72 bpm'], ['Glucose', '5.6 mmol/L'], ['SpO2', '98%'], ['Temperature', '36.5 C']],
-      versions: 'Anban 2.0.9 · Anban Health 1.1.4 · Anban Service 1.0.7 · Anban Manager 1.0.4',
+      versions: 'Anban 2.0.9 · Anban Health 1.1.4 · Anban Service 1.0.7 · Anban Manager 1.0.5',
     }
   }
   const shell = (lang, title, body, icon = ICON_ANBAN) => {

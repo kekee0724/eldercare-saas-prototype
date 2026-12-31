@@ -26,10 +26,10 @@ Base: https://eldercare.0520888.xyz
 [PASS 23] service 兼容旧调用方：versionName 等于最新版 hasUpdate=false
 [PASS 24] service 兼容旧调用方：versionName 低于最新版 hasUpdate=true
 [PASS 25] service 非法 currentVersionCode=0 → 400
-[PASS 26] admin 清单最新版本 1.0.4 | code=5 minCode=1
+[PASS 26] admin 清单最新版本 1.0.5 | code=6 minCode=1
 [PASS 27] admin 刚下载最新版（versionCode 等于/versionName 等于）不提示更新 | hasUpdate=false forceUpdate=false
 [PASS 28] admin 高于最新版（含跨大版本）不提示更新
-[PASS 29] admin 低于最新版但高于最低支持版：提示更新但不强制 | current=4 hasUpdate=true forceUpdate=false
+[PASS 29] admin 低于最新版但高于最低支持版：提示更新但不强制 | current=5 hasUpdate=true forceUpdate=false
 [PASS 30] admin 接口暴露最低支持版本码 | minCode=1
 [PASS 31] admin 兼容旧调用方：versionName 等于最新版 hasUpdate=false
 [PASS 32] admin 兼容旧调用方：versionName 低于最新版 hasUpdate=true

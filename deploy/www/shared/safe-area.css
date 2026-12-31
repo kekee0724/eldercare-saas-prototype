@@ -1,0 +1,28 @@
+/* 全站安全区适配（2026-12-31）：配合 viewport-fit=cover 与 env(safe-area-inset-*) */
+:root {
+  --ec-safe-top: env(safe-area-inset-top, 0px);
+  --ec-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --ec-safe-left: env(safe-area-inset-left, 0px);
+  --ec-safe-right: env(safe-area-inset-right, 0px);
+}
+
+html {
+  box-sizing: border-box;
+  padding-top: var(--ec-safe-top);
+  padding-bottom: var(--ec-safe-bottom);
+  padding-left: var(--ec-safe-left);
+  padding-right: var(--ec-safe-right);
+}
+
+.topbar, .hero, header, nav {
+  padding-left: max(var(--ec-safe-left), 16px);
+  padding-right: max(var(--ec-safe-right), 16px);
+}
+
+.topbar, header {
+  padding-top: max(var(--ec-safe-top), 12px);
+}
+
+footer, .bottom-bar {
+  padding-bottom: max(var(--ec-safe-bottom), 12px);
+}

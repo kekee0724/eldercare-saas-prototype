@@ -24,7 +24,7 @@ Base: https://eldercare.0520888.xyz
 [PASS 20] service 非法平台标识 → WEB 不弹
 [PASS 21] service 原生壳凭证不匹配 → WEB 不弹
 [PASS 22] admin 浏览器网页（极低版本参数）不弹更新、不提示下载 | runtimeEnv=WEB hasUpdate=false forceUpdate=false
-[PASS 23] admin 网页仍可展示版本公告元数据（下载页同源） | latest=1.0.4
+[PASS 23] admin 网页仍可展示版本公告元数据（下载页同源） | latest=1.0.5
 [PASS 24] admin 网页伪装 Android/原生壳 UA 仍不弹更新
 [PASS 25] admin 仅声明 APP 环境头、缺平台/桥接/凭证 → WEB 不弹
 [PASS 26] admin 非法桥接标识 → WEB 不弹
@@ -43,10 +43,10 @@ Base: https://eldercare.0520888.xyz
 [PASS 39] service 原生 App 低于最新版但高于最低支持版：弹更新、不强制 | current=7 hasUpdate=true forceUpdate=false
 [PASS 40] service 原生 App 高于最新版不弹更新
 [PASS 41] service 清单最新版本与校验内核同源 | 1.0.7
-[PASS 42] admin 原生 App 等于最新版（code 5）不弹更新 | runtimeEnv=APP hasUpdate=false
-[PASS 43] admin 原生 App 低于最新版但高于最低支持版：弹更新、不强制 | current=4 hasUpdate=true forceUpdate=false
+[PASS 42] admin 原生 App 等于最新版（code 6）不弹更新 | runtimeEnv=APP hasUpdate=false
+[PASS 43] admin 原生 App 低于最新版但高于最低支持版：弹更新、不强制 | current=5 hasUpdate=true forceUpdate=false
 [PASS 44] admin 原生 App 高于最新版不弹更新
-[PASS 45] admin 清单最新版本与校验内核同源 | 1.0.4
+[PASS 45] admin 清单最新版本与校验内核同源 | 1.0.5
 [PASS 46] uni-app 打包 App 等于最新版不弹更新
 [PASS 47] uni-app 打包 App 低于最新版才弹更新
 [PASS 48] APP 环境跨大版本数值比较 currentVersion=2.0.9 不误报更新

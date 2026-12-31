@@ -274,6 +274,19 @@
   },
   {
     "appKey": "admin",
+    "versionName": "1.0.5",
+    "versionCode": 6,
+    "releaseDate": "2026-12-31",
+    "forceUpdate": false,
+    "minSupportedVersion": "1.0.0",
+    "minSupportedVersionCode": 1,
+    "downloadUrl": "/download/anban-guanjia-1.0.5.apk",
+    "sha256": "16f72232659e463cb52d8daf4fe11f54b310443cdf5dadb0103202a265cf3705",
+    "fileSize": 2841261,
+    "changelog": "安全区适配：WebView 预留状态栏/刘海/手势条并注入 safe-area shim，后台顶栏与侧边菜单避开遮挡可点"
+  },
+  {
+    "appKey": "admin",
     "versionName": "1.0.4",
     "versionCode": 5,
     "releaseDate": "2026-12-31",
