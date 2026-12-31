@@ -265,3 +265,8 @@ td:first-child { width: 46px; font-weight: 800; color: var(--brand); }
   .shot-frame { height: 380px; }
   .wrap { padding: 0 16px; }
 }
+
+/* 证据区中英双语默认只显示当前语言：无 JS / 首帧不并排；JS inline style 仍可覆盖 */
+body [data-visible-lang="en"] { display: none; }
+html[lang="en"] [data-visible-lang="en"] { display: block; }
+html[lang="en"] [data-visible-lang="zh"] { display: none; }
