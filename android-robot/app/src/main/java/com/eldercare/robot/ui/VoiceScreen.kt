@@ -258,34 +258,6 @@ fun VoiceScreen(
         }
     }
 
-    val startAudioCapture = {
-        val file = File(context.cacheDir, "eldercare-voice-${System.currentTimeMillis()}.m4a")
-        val started = try {
-            val rec = MediaRecorder()
-            rec.setAudioSource(MediaRecorder.AudioSource.MIC)
-            rec.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
-            rec.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
-            rec.setAudioSamplingRate(16000)
-            rec.setAudioChannels(1)
-            rec.setOutputFile(file.absolutePath)
-            rec.prepare()
-            rec.start()
-            recorder = rec
-            audioFile = file
-            true
-        } catch (_: Exception) {
-            file.delete()
-            false
-        }
-        if (started) {
-            usingSystemSpeech = false
-            listeningStartAt = SystemClock.elapsedRealtime()
-            viewModel.startVoiceCapture("audio-upload")
-        } else {
-            viewModel.setAsrUnavailable("录音无法启动，请检查麦克风权限；当前设备不支持语音识别，可打字输入")
-        }
-    }
-
     var startVoice: () -> Unit = {}
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
@@ -306,7 +278,9 @@ fun VoiceScreen(
         } else if (SpeechRecognizer.isRecognitionAvailable(context)) {
             startSystemSpeech()
         } else {
-            startAudioCapture()
+            // 服务端转写未接入（后端 NoopVoiceAsrService），录音上传必然失败；
+            // 录音前就明确降级，不让老人录完才被告知不可用。
+            viewModel.setAsrUnavailable("这台手机没有系统语音识别，服务端转写也未接入，请在下方打字查询")
         }
     }
 

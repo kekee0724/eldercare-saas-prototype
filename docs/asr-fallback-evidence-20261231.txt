@@ -1,0 +1,62 @@
+# ASR 降级修复验收证据（2026-12-31）
+
+--- 1. 安伴 VoiceScreen.kt 源码复核 ---
+
+[PASS] 已定位 startVoice 点击入口
+[PASS] 已移除录音上传分支 startAudioCapture（无死代码）
+[PASS] startVoice 不再创建 MediaRecorder，不存在录完才提示
+[PASS] startVoice 自身不进入 RECORDING 状态
+[PASS] 点按后先判断系统语音识别是否可用
+[PASS] 系统识别可用时仍走 startSystemSpeech
+[PASS] 无系统识别时直接 setAsrUnavailable（录音前降级） | 这台手机没有系统语音识别，服务端转写也未接入，请在下方打字查询
+[PASS] 降级提示分支位于识别可用性判断之后、早于任何录音动作
+[PASS] 降级后状态文案为「语音识别不可用」（非「正在录音」）
+[PASS] 降级提示卡在 ASR_UNAVAILABLE 状态渲染
+[PASS] 降级时文字输入区橙色高亮兜底
+[PASS] 旧「录音无法启动」兜底文案随录音分支一并移除
+
+--- 2. 后端 VoiceController / NoopVoiceAsrService / 测试 ---
+
+[PASS] VoiceController 不可用文案已更新 | 服务端语音转写未接入，可打字输入
+[PASS] 未接入 ASR 时返回 asrAvailable=false、transcript=null、不伪造文本
+[PASS] NoopVoiceAsrService 保持不可用且不生成假转写
+[PASS] NoopVoiceAsrService 注释与新文案一致
+[PASS] 后端集成测试断言 asrAvailable=false 与新的诚实文案
+
+--- 3. 版本递增、APK 产物与下载页快照 ---
+
+[PASS] 安伴 versionCode = 14
+[PASS] 安伴 versionName = 2.0.12
+[PASS] .runtime/apks/anban-2.0.12.apk 存在
+[PASS] APK 体积正常 | 18815287 字节
+[PASS] app-versions.json 最新 anban 为 2.0.12 / 14
+[PASS] app-versions.json 的 SHA-256 与字节数和 APK 一致 | 9b662e1bf30bc74cd00fc4391c7b0928094745059816ac99b88a1143c5f74b76 / 18815287
+[PASS] app-versions.json downloadUrl 指向 2.0.12
+[PASS] 下载页快照版本为 2.0.12
+[PASS] 下载页主按钮指向 /download/anban-2.0.12.apk
+[PASS] 下载页快照 SHA-256 与 APK 一致
+[PASS] 下载页快照 versionCode 14
+[PASS] 下载页快照精确字节 18,815,287
+[PASS] 下载页 CURRENT.anban = 2.0.12
+[PASS] 下载页历史区保留 2.0.11 条目（原最新版降为历史）
+[PASS] nginx 白名单已登记 2.0.12 直链
+[PASS] sync-www.sh 定向同步清单已含 2.0.12
+
+--- 4. 截图（Compose 令牌 1:1 渲染，非真机实拍）---
+
+[PASS] 01 点按前空闲态截图存在 | 82162 字节
+[PASS] 02 点按后降级态截图存在 | 82444 字节
+[PASS] 空闲态与降级态截图内容不同（确有状态变化）
+
+--- 5. 公网实测 ---
+
+[PASS] 公网 latest 接口返回 2.0.12 / 14 | 2.0.12 (14)
+[PASS] 公网 latest 接口 SHA-256/字节与本地 APK 一致
+[PASS] 公网 latest 接口 downloadUrl 指向 2.0.12
+[PASS] 公网下载页展示 2.0.12 版本、直链与 SHA-256
+[PASS] 公网 2.0.12 APK 直链可下载且字节/类型一致 | HTTP 200, 18815287 字节, application/vnd.android.package-archive
+[PASS] 公网 /api/voice/asr 未登录被拒绝 | HTTP 401
+[PASS] 公网 demo-login 取得临时演示令牌（不落盘不打印）
+[PASS] 公网 /api/voice/asr 真调返回 asrAvailable=false、不伪造转写、新文案 | {"asrAvailable":false,"transcript":null,"message":"服务端语音转写未接入，可打字输入"}
+
+总计: 44 PASS / 0 FAIL

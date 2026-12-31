@@ -22,7 +22,7 @@ cp -R "$REPO/docs/design/." "$WWW/site/design/"
 cp "$REPO/docs/gemini-design-20261230.md" "$WWW/site/design/gemini-design-20261230.md"
 # 定向同步发布 APK：不以构建目录 app-debug.apk 覆盖下载目录，防止版本/字节漂移
 APKS="$REPO/.runtime/apks"
-for F in anban-2.0.11.apk anban-2.0.10.apk anban-2.0.9.apk anban-2.0.8.apk anban-2.0.7.apk anban-2.0.6.apk anban-2.0.5.apk anban-2.0.4.apk anban-2.0.3.apk anban-2.0.2.apk anban-2.0.1.apk \
+for F in anban-2.0.12.apk anban-2.0.11.apk anban-2.0.10.apk anban-2.0.9.apk anban-2.0.8.apk anban-2.0.7.apk anban-2.0.6.apk anban-2.0.5.apk anban-2.0.4.apk anban-2.0.3.apk anban-2.0.2.apk anban-2.0.1.apk \
          anban-health-1.1.6.apk anban-health-1.1.5.apk anban-health-1.1.4.apk anban-health-1.1.3.apk anban-health-1.1.2.apk anban-health-1.1.1.apk anban-health-1.1.0.apk \
          anban-service-1.0.8.apk anban-service-1.0.7.apk anban-service-1.0.6.apk anban-service-1.0.5.apk anban-service-1.0.3.apk \
          anban-guanjia-1.0.7.apk anban-guanjia-1.0.6.apk anban-guanjia-1.0.5.apk anban-guanjia-1.0.4.apk anban-guanjia-1.0.3.apk anban-guanjia-1.0.2.apk anban-guanjia-1.0.1.apk anban-guanjia-1.0.0.apk \
@@ -37,7 +37,7 @@ test "$HIST_SHA" = "cc89c21cafbd1065c48e786ef37986b10068a04e02beb6c8eaadb8a4d8c7
   echo "anban-2.0.1.apk bytes changed unexpectedly: $HIST_SHA" >&2; exit 1;
 }
 echo "www synced: site / h5 / robot / iot / download / shared ($(ls "$WWW/site/shots" | wc -l | tr -d ' ') bilingual shots)"
-for F in anban-2.0.11.apk anban-2.0.10.apk anban-2.0.9.apk anban-2.0.8.apk anban-2.0.7.apk anban-2.0.6.apk anban-2.0.5.apk anban-2.0.4.apk anban-2.0.3.apk anban-2.0.2.apk anban-2.0.1.apk \
+for F in anban-2.0.12.apk anban-2.0.11.apk anban-2.0.10.apk anban-2.0.9.apk anban-2.0.8.apk anban-2.0.7.apk anban-2.0.6.apk anban-2.0.5.apk anban-2.0.4.apk anban-2.0.3.apk anban-2.0.2.apk anban-2.0.1.apk \
          anban-health-1.1.6.apk anban-health-1.1.5.apk anban-health-1.1.4.apk anban-health-1.1.3.apk anban-health-1.1.2.apk anban-health-1.1.1.apk anban-health-1.1.0.apk \
          anban-service-1.0.8.apk anban-service-1.0.7.apk anban-service-1.0.6.apk anban-service-1.0.5.apk anban-service-1.0.3.apk \
          anban-guanjia-1.0.7.apk anban-guanjia-1.0.6.apk anban-guanjia-1.0.5.apk anban-guanjia-1.0.4.apk anban-guanjia-1.0.3.apk anban-guanjia-1.0.2.apk anban-guanjia-1.0.1.apk anban-guanjia-1.0.0.apk \

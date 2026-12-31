@@ -1,6 +1,19 @@
 [
   {
     "appKey": "anban",
+    "versionName": "2.0.12",
+    "versionCode": 14,
+    "releaseDate": "2026-12-31",
+    "forceUpdate": false,
+    "minSupportedVersion": "1.0.0",
+    "minSupportedVersionCode": 1,
+    "downloadUrl": "/download/anban-2.0.12.apk",
+    "sha256": "9b662e1bf30bc74cd00fc4391c7b0928094745059816ac99b88a1143c5f74b76",
+    "fileSize": 18815287,
+    "changelog": "语音识别降级修复：无系统语音识别的手机点按「点我说话」不再先录音后上传，直接在录音前提示「语音识别不可用」并高亮文字输入；服务端转写未接入时如实说明，不伪造识别文本"
+  },
+  {
+    "appKey": "anban",
     "versionName": "2.0.11",
     "versionCode": 13,
     "releaseDate": "2026-12-31",

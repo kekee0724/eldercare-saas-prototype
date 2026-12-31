@@ -18,7 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RequestMapping("/api/voice")
 public class VoiceController {
     private static final long MAX_AUDIO_BYTES = 10L * 1024 * 1024;
-    public static final String ASR_UNAVAILABLE_MESSAGE = "当前设备不支持语音识别，可打字输入";
+    public static final String ASR_UNAVAILABLE_MESSAGE = "服务端语音转写未接入，可打字输入";
 
     private final VoiceIntentService voiceIntentService;
     private final VoiceAsrService voiceAsrService;
