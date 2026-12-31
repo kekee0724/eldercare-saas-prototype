@@ -1,47 +1,35 @@
-# 智慧养老 SaaS JD 原型（eldercare-saas-prototype）
+# 安伴 · 智慧养老 SaaS（eldercare-saas-prototype）
 
-> **本仓库是为「智慧养老 SaaS」岗位 JD 逐条定制的面试展示原型**：JD 11 条要求逐条对应实现位置与演示方式（见第 2 节对照表），技术栈按 JD 版本一一对应（见第 3 节），非通用模板堆砌。
->
-> **P0 更名与口径说明（2026-12-30）**：官网岗位要求对照按 **12 条**合并口径呈现（含多租户 SaaS 登录边界），本 README 第 2 节按原始 JD 11 条 + 补充 2 条（共 13 条）逐项展开，仅为拆分粒度不同，全站数字口径已统一。演示机构与老人姓名已全面更名：青松社区养老站 → **榕安邻里照护站**、康宁养老机构 → **松和长者颐养中心**、安悦居家服务商 → **邻悦居家照护服务社**、旧演示社区养老站 → **和顺社区照护站**；演示老人甲/丁、顾秋兰等旧代号 → **梁秀兰、郑瑞昌、邱国安、顾秋兰、许玉琴**（家属同姓、护工陈素琴/林晓燕），姓名旁由前端展示「演示」胶囊，不写入姓名字段。下文与历史报告中的旧名仅作历史记录，线上可见处已清零。
+为老人、家属、护理员与机构做的一套已上线智慧养老全栈应用：Java 多租户 SaaS 后台、uni-app 家属预约端、Android 大字体语音端与 IoT 健康指标上报。
 
-- **产品官网与真实可写公网演示入口（Nginx 单入口 + Cloudflare Tunnel，Mac 本机回环隔离）**：https://eldercare.0520888.xyz/
-  - `/` 产品官网（卖点 / 功能矩阵 / 界面实拍 / 岗位要求对照 / 一键进真实演示）· `/app/` H5 家属与护理端 · `/api/` 业务后端 · `/admin/` Erupt 管理后台 · `/iot/` IoT 血压计面板 · `/robot/` 机器人模拟器 · `/download/` APK 下载页
-  - 官网与业务界面均支持中英二选一、默认中文不混排（技术专有名词保留原文）、同源语言同步；点击官网「一键进入真实演示」即直达 `/app/` 真实可操作界面并连真实后端（非静态快照）。
-  - 演示租户业务账号：`demo` / `ElderDemo@2026`（H5 自动登录）；后台只读账号 `demo` / `ElderDemo@2026`；后端只读角色账号 `viewer` / `ElderView@2026`。演示数据每 6 小时自动重置，真实租户隔离不受影响。详见 §12。
-  - 公网真操作验收（`/app/` 下单 / 语音查血压 / IoT 上报写库回读全通过）：`docs/public-live-evidence.txt`，截图 `docs/screenshots/11~13-public-live-*.png`；复现 `node deploy/verify-public-live.mjs`。
-  - 官网逐页/逐区块中英截图与视觉规范验收：`docs/site-evidence.txt`、`docs/screenshots/site/`；复现 `node deploy/verify-site.mjs`。
-  - 官网演示按钮全部指向 `https://eldercare.0520888.xyz/...` 真实部署地址，6 个唯一入口逐个公网可达性验收 PASS：`docs/site-links-evidence.txt`、`docs/screenshots/site/14~15-demo-links-*.png`；复现 `node deploy/verify-site-links.mjs`。
-  - 双审同批 MVP 闭环验收（登录权限 / 预约接单记录写库 / Redis 防重 409 / 语音同源 / 跨端状态变化 / 401·403·409 证据）与 CI 转绿：`docs/mvp-loop-evidence.txt`、`docs/screenshots/mvp/`、`REPORT-deploy.md` §17；复现 `node deploy/verify-mvp-loop.mjs`。
-- **5 分钟演示脚本**：[docs/demo-script.md](docs/demo-script.md)（时间轴、逐条命令、预期输出、常见追问应答、故障兜底）
-- **源码双仓**：[GitHub kekee0724](https://github.com/kekee0724/eldercare-saas-prototype) · [Gitee kekeeTop](https://gitee.com/kekeeTop/eldercare-saas-prototype)
+**演示**：[官网](https://eldercare.0520888.xyz/) · [下载四 App](https://eldercare.0520888.xyz/download/) · [家属/护理端](https://eldercare.0520888.xyz/app/) · [机构后台](https://eldercare.0520888.xyz/admin/) · [IoT 面板](https://eldercare.0520888.xyz/iot/)
+**源码**：[GitHub](https://github.com/kekee0724/eldercare-saas-prototype) · [Gitee](https://gitee.com/kekeeTop/eldercare-saas-prototype) · [5 分钟演示脚本](docs/demo-script.md) · [验收证据](docs/evidence.md)
 
-技术栈：Java 17 + Spring Boot 3.5 + MyBatis（**业务后端零 JPA/Hibernate**）+ MySQL 8 + Redis；uni-app（Vue3 + Vite）一套代码覆盖微信小程序 / 支付宝小程序 / H5；Android 原生 Kotlin 助老机器人工程 + Web 机器人模拟器语音查血压；另以独立模块集成 Erupt 2.5.0 管理后台承担后台 CRUD 与权限。
-
-> **数据与安全口径**：全站统一说明仅置于官网首屏（演示数据 · AI 基于演示数据库查询不编造 · 非医疗诊断）；其余页面、卡片与截图不重复声明数据性质，仅保留老人名旁「演示」身份标识与健康数值旁「非医疗诊断」安全标注。公网已接通 DeepSeek 真调，负责意图理解与回答组织，数值经数字守卫校验，远端不可用时自动降级关键词规则引擎。亲情通话从梁秀兰的 3 位家属（梁志远·儿子、梁秀英·女儿、梁晓梅·孙女）中列表点选，显示姓名、关系与身份标识，防误触确认后仅写入通话记录，入口占位、RTC 未接通；微信登录未接通，仅展示绑定流程预览。
+三个核心取舍：**AI 只理解意图、健康数值永远查库并经数字守卫校验**；**先手机号验证码确认身份、再选已绑定机构**；**按用户分端**——老人端原生大字体防误触，家属/护理员共用 uni-app。技术栈 Java 17 + Spring Boot 3.5 + MyBatis-Plus + MySQL 8 + Redis，AI 用 erupt-ai（基于 langchain4j）+ Spring AI。
 
 ---
 
 ## 设计思路：为什么这样设计（Design Rationale）
 
-> 这个项目大量使用 AI 辅助编码，但**产品判断、架构选型、边界划分、代码审查与测试验收由我负责**。AI 能把代码写快，写不出"为什么这样取舍"——下面每一条都是我先定方向、再让 AI 落地、最后用测试和真机/公网证据验收的决策。功能清单在第 2 节，这里只讲取舍与理由。
+> AI 辅助编码提速，产品判断、架构选型、边界划分、代码审查与测试验收由我负责。下面只讲取舍与理由，功能对照在第 2 节，验收证据见 [docs/evidence.md](docs/evidence.md)。
 
-### 1. 多租户隔离先行，而不是先做功能再补权限
-养老 SaaS 的第一性问题不是页面多少，而是**机构之间绝不能串数据**：老人档案、健康记录、订单都属于某个机构（租户）。所以我把租户上下文放在数据访问层统一过滤，业务表带租户标识，越权访问返回 403/404 并写进测试，而不是靠前端隐藏菜单。取舍：前期每张表、每个接口都要多想一层，开发慢一点；换来的是后面加任何功能都不用回头补隔离，这也是 SaaS 和单机演示的本质区别。
+### 1. AI 语音只做意图理解，数值永远查库，并可降级
+"帮我查一下上次量的血压"——大模型擅长听懂人话，不擅长记住数值，更不能编造健康数据。我的链路是：**语音/文字 → erupt-ai（基于 langchain4j）+ Spring AI 理解意图 → 数值从 MySQL 健康记录查出形成事实 → 模型只负责组织口语回答 → 数字守卫校验回答里的数值与库中一致 → TTS 播报**。模型不可用时自动降级关键词规则引擎，照样能查；设备语音识别不可用时保留打字输入兜底。取舍：多一层校验和降级逻辑；换来的是 AI 再聪明也改不了血压值——健康场景里，可信比聪明重要。
 
 ### 2. 先手机号验证码、再选机构，而不是先选机构再登录
 一个老人/家属可能同时绑定多家机构（社区站 + 颐养中心）。如果先选机构，用户还没证明自己是谁，就要先在一堆机构里找自己——既难用，也会把机构列表暴露给未验证的人。我的顺序是：**先用手机号验证码确认身份 → 系统只列出你已绑定的机构 → 默认上次/最近一家、可切换并显示距离**。老人端更进一步：只输手机号，自动带出绑定机构，不让老人理解"租户"这个概念。取舍：多一次绑定关系查询；换来的是登录流程符合真实使用顺序，且未授权者看不到任何机构信息。
 
-### 3. 老人端原生大字体防误触，而不是一套 H5 打天下
+### 3. 多租户隔离先行，而不是先做功能再补权限
+养老 SaaS 的第一性问题不是页面多少，而是**机构之间绝不能串数据**：老人档案、健康记录、订单都属于某个机构（租户）。所以我把租户上下文放在数据访问层统一过滤，业务表带租户标识，越权访问返回 403/404 并写进测试，而不是靠前端隐藏菜单。取舍：前期每张表、每个接口都要多想一层，开发慢一点；换来的是后面加任何功能都不用回头补隔离，这也是 SaaS 和单机演示的本质区别。
+
+### 4. 老人端原生大字体防误触，而不是一套 H5 打天下
 老人端（安伴）是给长辈在机器人/平板上用的：视力、手指精度、误触率和年轻人完全不同。所以老人端用**原生 Android（Kotlin）**：大字体、高对比、入口少而大、亲情通话二次确认+长按防误触、语音查血压。取舍：多维护一个原生工程；换来的是系统级 TTS/录音能力、桌面图标与更新体验可控，也避免 WebView 在低端设备上的卡顿和字体缩放失控。家属和护理员是年轻人，才适合跨端方案（见下一条）——**按用户分端，不按技术喜好分端**。
 
-### 4. 家属与护理员共用一个 uni-app，而不是拆两个 App
+### 5. 家属与护理员共用一个 uni-app，而不是拆两个 App
 家属（预约下单、看健康记录）和护理员（接任务、填服务记录）看的是**同一批订单和任务的两面**，数据模型同源，拆两个 App 只会让状态同步和版本维护翻倍。所以安伴服务用 uni-app 一套代码出 H5/Android/小程序，登录后按角色切换界面，家属可自注册、护理员由机构添加不自注册（护理员身份必须由机构背书，这是业务规则不是技术限制）。取舍：角色切换的界面复杂度上升；换来的是订单状态机只有一处实现，家属下单、护理员接单天然一致。
 
-### 5. 健康五指标独立上报，而不是一张大表塞所有数值
+### 6. 健康五指标独立上报，而不是一张大表塞所有数值
 血压、血糖、血氧、体温、心率来自不同设备、不同频率、不同单位和异常阈值。塞进一张宽表会出现大量空字段，且"上次量的血压"这类查询要在一堆空值里捞。我的设计是**每项指标独立记录、独立上报通道（MQTT+HTTP）、独立异常判断**，最新值进 Redis 缓存供语音查询快速读取。取舍：记录条数更多、查询要按指标过滤；换来的是加新设备/新指标不用改表结构，异常告警也能按指标定阈值。安伴健康就是按这个思路做的多指标模拟上报端。
-
-### 6. AI 语音只做意图理解，数值永远查库，并可降级
-"帮我查一下上次量的血压"——大模型擅长听懂人话，不擅长记住数值，更不能编造健康数据。我的链路是：**语音/文字 → erupt-ai（基于 langchain4j）+ Spring AI 理解意图 → 数值从 MySQL 健康记录查出形成事实 → 模型只负责组织口语回答 → 数字守卫校验回答里的数值与库中一致 → TTS 播报**。模型不可用时自动降级关键词规则引擎，照样能查；设备语音识别不可用时保留打字输入兜底。取舍：多一层校验和降级逻辑；换来的是 AI 再聪明也改不了血压值——健康场景里，可信比聪明重要。
 
 ### 7. 版本更新只在 App 弹、网页不弹
 四 App 有版本检查与更新提醒，但网页版打开就弹"下载新版"是骚扰：网页永远是最新版，根本不存在更新。我的设计是**运行时环境判定**：原生 App 才检查 versionCode 并提示更新（附历史版本与 SHA-256 校验），网页环境直接判定为不适用、永不弹窗。取舍：要维护环境判定与版本比较逻辑（还修过一次版本比较 bug 并写了回归测试）；换来的是用户在任何入口都不会被无意义的弹窗打断。
@@ -49,51 +37,59 @@
 ### 8. 公网只开一个入口，数据库与缓存只在内网
 演示要公网可达，但 MySQL、Redis、后台进程绝不能裸奔。部署上用 **Nginx 单入口 + Cloudflare Tunnel** 对外，后端、Erupt 后台、IoT 面板全部绑回环地址，MySQL 与 Redis 只在内网/回环可达，密钥只进本机环境变量文件（0600）不进仓库。取舍：多一层反代配置、排查链路长一点；换来的是公网攻击面只有一个入口，演示数据每 6 小时重置也不影响隔离。诚实边界：亲情通话 RTC、正式短信、微信 OAuth 未接通，页面上明确标注，不假装已实现。
 
-### 9. AI 辅助开发，但把关不外包
-开发方式上我用 AI 辅助编码提速（Vibe Coding），但**架构选型、模块边界、代码审查、测试设计与上线验收由我负责**：后端测试、全流程脚本（建租户→下单→接单→五指标上报→语音查询，含 401/403/409 异常路径）、发布门禁与截图查重都在仓库里可复现。我的判断是：AI 时代工程师的价值不在打字速度，而在**知道该做什么、不该做什么、做到什么程度算对**——这个仓库的每一处取舍，就是我交的答卷。
-
-### 10. 开发思路：先描述需求，再限定技术边界
-我用 AI 开发的顺序不是"帮我写个养老系统"，而是先把需求描述清楚——谁用（老人/家属/护理员/机构）、核心闭环（预约→接单→服务记录→健康上报→语音查询）、不能错的地方（租户隔离、健康数值）——再把技术边界钉死：**Java 17 + Spring Boot 3.5 + MyBatis-Plus + 多租户**，让 AI 在边界内实现。需求不清时 AI 写得越快错得越远；边界先行，产出才可审查、可测试。这也是我理解的 AI 时代开发方式：人负责把问题定义对，AI 负责把代码写快，测试同样可以交 AI 生成、人来定验收标准。
-
-### 11. 工具与模型分工：各用所长，人做调度与审查
-- **ChatGPT / Gemini（网页版）**：方案对比、设计评审、第二意见——写代码之前先让两个模型互相挑刺；
-- **WorkBuddy（本地）**：真正落代码、跑构建、跑测试、提交推送，因为它能在本机执行；
-- **Muse**：任务拆解与调度、验收核对、文档沉淀；
-- **DeepSeek（国产模型，运行时）**：产品里的 AI 意图理解用它——量大、便宜、中文好，适合高频调用；海外模型网页版则用来在开发期把关设计质量。
-我自己的位置是调度与审查：分工表是我定的，每份产出过我的验收才算数。选模型和选技术栈一样，是成本、能力、场景的取舍，不是追新。
-
-### 12. 单体先行：演示阶段不拆微服务，上生产再按压力调整
+### 9. 单体先行：演示阶段不拆微服务，上生产再按压力调整
 这个系统现在是**模块化单体**：一个后端进程内按领域分包，另有独立的 Erupt 后台与 IoT 模拟器。理由很简单——演示与早期阶段，拆微服务只会把部署、联调、分布式一致性的成本提前引爆，而业务边界还在验证。我的做法是先把领域边界在代码里划清（见下一条），将来上生产、真有流量压力时，再沿着现成的领域边界拆服务、加缓存与队列。架构为演进留口，不为想象中的规模买单。
 
-### 13. 数据库选型：MySQL 先入为主，但知道什么时候该换
-选 MySQL 8 说实话有"先入为主"：我最熟、生态最全、演示环境最省事。但我清楚它的边界——**真做多租户 SaaS 上生产，我会认真评估 PostgreSQL**（行级安全策略 RLS 天然适合租户隔离、JSON 与扩展能力更强）；**面向国内政企/信创场景，则选国产金仓数据库**，这正是我做过的事：SMIS 系统 MySQL→金仓百余表迁移并在麒麟系统上线。选型不是信仰，是场景、合规与团队熟悉度的加权。
+### 10. 数据库选型：MySQL 先入为主，但知道什么时候该换
+选 MySQL 8 基于熟悉度与生态：我最熟、生态最全、演示环境最省事。但我清楚它的边界——**真做多租户 SaaS 上生产，我会认真评估 PostgreSQL**（行级安全策略 RLS 天然适合租户隔离、JSON 与扩展能力更强）；**面向国内政企/信创场景，则选国产金仓数据库**，这正是我做过的事：SMIS 系统 MySQL→金仓百余表迁移并在麒麟系统上线。选型不是信仰，是场景、合规与团队熟悉度的加权。
 
-### 14. 表按领域划分，而不是按页面划分
+### 11. 表按领域划分，而不是按页面划分
 13 张表按业务领域组织：租户与账号（sys_tenant、sys_account、elder_tenant_binding）、订单与任务（service_order、appointment、care_task）、健康数据（health_record、iot_device）、沟通（family_contact、family_call_record、notification）、审计（sys_audit_log）。页面会改版，领域相对稳定；按领域分表，后面拆服务、做数据迁移、定保留策略都有清晰的切分线。这套划分也来自我过去的迁移经验——表结构乱的系统，迁移时每一张表都是考古。
 
-### 15. 迁移经验关联：从 .NET 到 Java，我做过真正的系统搬家
+### 12. 迁移经验关联：从 .NET 到 Java，我做过真正的系统搬家
 我不是只会写新系统：尚安项目做过 **.NET→Java 的信创改造**（金仓数据库 + 麒麟系统），SMIS 做过 MySQL→金仓迁移。迁移教会我的事直接用在了这里：先划清领域与数据边界再动手、隔离与权限要在数据层兜底、任何"先上线再说"的欠账最后都要连本带利还。AI 能帮我写新代码，但判断一个系统将来好不好改、好不好迁，靠的是这些踩过坑的经验——这也是我认为自己在 AI 时代的价值所在。
+
+### 13. AI 辅助开发，但把关不外包：先定需求与边界，再分工落地
+我用 AI 开发的顺序不是"帮我写个养老系统"，而是先把需求描述清楚——谁用（老人/家属/护理员/机构）、核心闭环（预约→接单→服务记录→健康上报→语音查询）、不能错的地方（租户隔离、健康数值）——再把技术边界钉死：**Java 17 + Spring Boot 3.5 + MyBatis-Plus + 多租户**，让 AI 在边界内实现。需求不清时 AI 写得越快错得越远；边界先行，产出才可审查、可测试。这也是我理解的 AI 时代开发方式：人负责把问题定义对，AI 负责把代码写快，测试同样可以交 AI 生成、人来定验收标准。
+
+工具分工上，ChatGPT/Gemini 网页版做方案对比与设计评审，WorkBuddy 本地落代码、跑构建测试，Muse 做任务拆解与验收核对，DeepSeek 做运行时意图理解（量大、便宜、中文好）；海外模型网页版在开发期把关设计质量。开发方式上我用 AI 辅助编码提速（Vibe Coding），但**架构选型、模块边界、代码审查、测试设计与上线验收由我负责**：后端测试、全流程脚本（建租户→下单→接单→五指标上报→语音查询，含 401/403/409 异常路径）、发布门禁与截图查重都在仓库里可复现。我的判断是：AI 时代工程师的价值不在打字速度，而在**知道该做什么、不该做什么、做到什么程度算对**——这个仓库的每一处取舍，就是我交的答卷。
+
+### 核心链路
+
+```mermaid
+flowchart LR
+  A[老人语音/打字] --> B[erupt-ai + Spring AI 意图理解]
+  B --> C[MySQL 健康记录查事实]
+  C --> D[数字守卫校验] --> E[TTS 播报]
+  F[IoT 五指标上报 MQTT/HTTP] --> C
+  G[家属预约 uni-app] --> H[订单状态机] --> I[护理员接单/服务记录]
+  H --> C
+```
+
+### 下一步
+
+若继续做一周：服务端流式 ASR 实时转写、亲情通话 RTC、正式短信与微信 OAuth、健康记录页数据映射收尾；上线前先补多租户压测、审计与备份恢复演练、PostgreSQL RLS 评估。
 
 ### Design Rationale (English summary)
 
-This project was built with heavy AI coding assistance, but **product judgment, architecture choices, boundary decisions, code review and test acceptance are mine**. AI writes code fast; it does not decide *why*. Key trade-offs:
+AI-assisted coding, human-owned product judgment, architecture, review and acceptance. Key trade-offs:
 
-1. **Multi-tenancy first** — institution isolation is enforced in the data layer with 403/404 tests, not by hiding menus in the UI. Slower up front, but no feature added later can leak data across institutions.
+1. **AI understands intent, the database owns the numbers** — erupt-ai (built on langchain4j) + Spring AI parse the request, values are read from MySQL, the model only phrases the answer, a numeric guard verifies it, and a rule engine takes over when the model is unavailable. In health care, trustworthy beats clever.
 2. **Phone verification before institution selection** — verify identity first, then list only the institutions already bound to you (default: last/nearest, switchable with distance). Elders just enter a phone number; they never see the word "tenant".
-3. **Native elder app, cross-platform for everyone else** — the elder-facing app is native Android (Kotlin) with large type, high contrast and anti-mistouch confirmation, because elders' vision and motor precision differ. Family/caregiver flows use uni-app. Split by user, not by tech preference.
-4. **One uni-app for family + caregiver** — they are two sides of the same orders/tasks; one codebase keeps the order state machine in exactly one place. Caregivers are added by institutions, never self-registered — identity must be vouched for.
-5. **Five health metrics reported independently** — blood pressure, glucose, SpO2, temperature and heart rate come from different devices at different rates; independent records/channels/thresholds beat one wide table full of nulls.
-6. **AI understands intent, the database owns the numbers** — erupt-ai (built on langchain4j) + Spring AI parse the request, values are read from MySQL, the model only phrases the answer, a numeric guard verifies it, and a rule engine takes over when the model is unavailable. In health care, trustworthy beats clever.
+3. **Multi-tenancy first** — institution isolation is enforced in the data layer with 403/404 tests, not by hiding menus in the UI. Slower up front, but no feature added later can leak data across institutions.
+4. **Native elder app, cross-platform for everyone else** — the elder-facing app is native Android (Kotlin) with large type, high contrast and anti-mistouch confirmation, because elders' vision and motor precision differ. Family/caregiver flows use uni-app. Split by user, not by tech preference.
+5. **One uni-app for family + caregiver** — they are two sides of the same orders/tasks; one codebase keeps the order state machine in exactly one place. Caregivers are added by institutions, never self-registered — identity must be vouched for.
+6. **Five health metrics reported independently** — blood pressure, glucose, SpO2, temperature and heart rate come from different devices at different rates; independent records/channels/thresholds beat one wide table full of nulls.
 7. **Update prompts only inside native apps** — runtime-environment detection means the web build (always current) never shows an update popup; native apps check versionCode with SHA-256-verified downloads.
 8. **One public entry point, data services loopback-only** — Nginx + Cloudflare Tunnel in front; MySQL/Redis/backend bind to loopback, secrets live in a local 0600 env file, never in the repo. RTC calls, production SMS and WeChat OAuth are honestly labelled as not yet connected.
-9. **AI-assisted, human-accountable** — architecture, review, test design and release gates (backend tests, full-flow scripts including 401/403/409 paths, screenshot de-duplication) are mine and reproducible in this repo. The value is knowing what to build, what not to build, and what "correct" means.
-10. **Requirements first, boundaries second, code last** — I describe the users, the core loop and the must-not-fail points first, then pin the stack (Java 17 / Spring Boot 3.5 / MyBatis-Plus / multi-tenancy) and let AI implement inside those boundaries. Tests can be AI-generated too; acceptance criteria are mine.
-11. **Tool/model division of labour** — ChatGPT/Gemini (web) for design review and second opinions, WorkBuddy locally for code/build/test/commit, Muse for task orchestration and verification, DeepSeek (domestic, high-volume, low-cost) for runtime intent understanding. I schedule and review; nothing ships unaccepted.
-12. **Modular monolith first** — no microservices for a demo/early product; domain boundaries are drawn in code so services can be split later under real production pressure.
-13. **Database choice with eyes open** — MySQL 8 for familiarity and ecosystem here; PostgreSQL (row-level security fits multi-tenancy) for production SaaS; domestic Kingbase for XinChuang/government scenarios — I have migrated 100+ tables MySQL→Kingbase onto Kylin OS in a real project.
-14. **Tables by domain, not by page** — tenancy/accounts, orders/tasks, health/IoT, communication, audit. Pages change; domains endure, and domain lines are where future splits and migrations cut.
-15. **Migration experience** — I have done real .NET→Java XinChuang migration (Kingbase + Kylin). It taught me: draw domain/data boundaries first, enforce isolation in the data layer, and never borrow against "fix it after launch". AI writes new code; judging whether a system will stay changeable and migratable is the human value.
+9. **Modular monolith first** — no microservices for a demo/early product; domain boundaries are drawn in code so services can be split later under real production pressure.
+10. **Database choice with eyes open** — MySQL 8 for familiarity and ecosystem here; PostgreSQL (row-level security fits multi-tenancy) for production SaaS; domestic Kingbase for XinChuang/government scenarios — I have migrated 100+ tables MySQL→Kingbase onto Kylin OS in a real project.
+11. **Tables by domain, not by page** — tenancy/accounts, orders/tasks, health/IoT, communication, audit. Pages change; domains endure, and domain lines are where future splits and migrations cut.
+12. **Migration experience** — I have done real .NET→Java XinChuang migration (Kingbase + Kylin). It taught me: draw domain/data boundaries first, enforce isolation in the data layer, and never borrow against "fix it after launch". AI writes new code; judging whether a system will stay changeable and migratable is the human value.
 
+
+---
+13. **AI-assisted, human-accountable** — requirements and boundaries first (Java 17 / Spring Boot 3.5 / MyBatis-Plus / multi-tenancy), ChatGPT/Gemini for design review, WorkBuddy for local code/build/test, Muse for orchestration, DeepSeek for runtime intent. Architecture, review, test design and release acceptance are mine.
 
 ---
 
