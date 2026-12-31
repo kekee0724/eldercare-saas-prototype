@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Python 辅助工具：ASR 接口骨架联调 + 语音查询与数据库同值校验。
+"""Python 辅助工具：服务端本地 whisper ASR 真转写联调 + 语音查询与数据库同值校验。
 
 用法：
   python3 scripts/python/voice_query_check.py
   python3 scripts/python/voice_query_check.py --text '帮我查一下最近一次血糖'
 
-诚实边界：未配置外部 ASR 服务时 /api/voice/asr 返回 asrAvailable=false，
-不伪造识别文本；文本意图查询走真实 /api/voice/query 与数据库同值比对。
+诚实边界：ASR 为服务端本地 whisper.cpp 转写（音频不出机器、转写后删临时文件）；
+未启用时返回 asrAvailable=false 不伪造文本。文本意图查询走真实 /api/voice/query 与数据库同值比对。
 """
 
 import argparse
@@ -27,7 +27,7 @@ PROBE_WAV = (
 )
 
 
-def probe_asr(token):
+def probe_asr(token, audio_path=None):
     boundary = "----AnbanAsrProbe"
     head = (
         f"--{boundary}\r\n"
@@ -35,7 +35,8 @@ def probe_asr(token):
         "Content-Type: audio/wav\r\n\r\n"
     ).encode("utf-8")
     tail = f"\r\n--{boundary}--\r\n".encode("utf-8")
-    body = head + PROBE_WAV + tail
+    payload = Path(audio_path).read_bytes() if audio_path else PROBE_WAV
+    body = head + payload + tail
     req = urllib.request.Request(
         BASE + "/api/voice/asr", data=body,
         headers={"Content-Type": f"multipart/form-data; boundary={boundary}",
@@ -44,8 +45,12 @@ def probe_asr(token):
         method="POST",
     )
     try:
-        with OPENER.open(req, timeout=30) as resp:
-            return resp.status, json.loads(resp.read().decode("utf-8"))
+        with OPENER.open(req, timeout=90) as resp:
+            try:
+                raw = resp.read()
+            except http.client.IncompleteRead as err:
+                raw = err.partial  # Cloudflare 分块偶发截断，partial 为完整 JSON 时可解析
+            return resp.status, json.loads(raw.decode("utf-8"))
     except urllib.error.HTTPError as err:
         try:
             return err.code, json.loads(err.read().decode("utf-8"))
@@ -57,17 +62,24 @@ def main():
     parser = argparse.ArgumentParser(description="ASR 与语音查询联调校验")
     parser.add_argument("--text", default="帮我查一下最近一次血糖")
     parser.add_argument("--output", default="docs/evidence/scripts-tooling-20261231/python-voice-check.txt")
+    parser.add_argument("--audio", default=None, help="真实语音 wav 文件，断言转写含血压")
     args = parser.parse_args()
 
     c = Checker("Python 辅助 ASR / 语音查询联调运行证据")
     token, _ = demo_login()
 
-    asr_status, asr = probe_asr(token)
+    asr_status, asr = probe_asr(token, args.audio)
     asr_data = (asr or {}).get("data") or {}
-    c.ok(asr_status == 200 and asr_data.get("asrAvailable") is False
-         and asr_data.get("transcript") is None and "不支持语音识别" in str(asr_data.get("message")),
-         "POST /api/voice/asr 骨架联调：asrAvailable=false，不伪造识别文本",
-         str(asr_data.get("message")))
+    if args.audio:
+        c.ok(asr_status == 200 and asr_data.get("asrAvailable") is True
+             and "血压" in str(asr_data.get("transcript")),
+             "POST /api/voice/asr 本地 whisper 真转写中文",
+             str(asr_data.get("transcript")))
+    else:
+        c.ok(asr_status == 200 and asr_data.get("asrAvailable") is True
+             and asr_data.get("transcript") is None,
+             "POST /api/voice/asr 空音频：asrAvailable=true 且不伪造识别文本",
+             str(asr_data.get("message")))
 
     cases = [
         ("BLOOD_GLUCOSE", "glucoseValue", "LATEST_BLOOD_GLUCOSE", args.text, "血糖"),

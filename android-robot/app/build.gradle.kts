@@ -14,8 +14,8 @@ android {
         applicationId = "com.eldercare.robot"
         minSdk = 26
         targetSdk = 35
-        versionCode = 15
-        versionName = "2.0.13"
+        versionCode = 16
+        versionName = "2.0.14"
     }
 
     compileOptions {

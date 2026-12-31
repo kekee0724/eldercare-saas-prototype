@@ -1,6 +1,19 @@
 [
  {
   "appKey": "anban",
+  "versionName": "2.0.14",
+  "versionCode": 16,
+  "releaseDate": "2027-01-01",
+  "forceUpdate": false,
+  "minSupportedVersion": "1.0.0",
+  "minSupportedVersionCode": 1,
+  "downloadUrl": "/download/anban-2.0.14.apk",
+  "sha256": "4b9ba7cd251d031dc361266fa82c69d3ce8fa85b3a9a9826009009873b42f546",
+  "fileSize": 18815287,
+  "changelog": "服务端语音转写接入：无系统语音识别的手机录音上传服务端本地 whisper 转写中文后自动查询，失败仍可打字；音频转写后即删、不出服务器"
+ },
+ {
+  "appKey": "anban",
   "versionName": "2.0.13",
   "versionCode": 15,
   "releaseDate": "2026-12-31",

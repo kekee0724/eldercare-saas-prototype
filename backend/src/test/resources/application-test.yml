@@ -1,5 +1,8 @@
 # 仅测试 profile 属性：固定测试密钥与限流阈值，绝不与运行时 ~/.eldercare-demo/env 共用
 app:
+  asr:
+    # 测试固定关闭本地 ASR，诚实不可用路径可复现（不受部署 env 影响）
+    enabled: false
   security:
     jwt-secret: test-only-jwt-secret-key-at-least-32-chars-2026
     demo-admin-token: test-only-admin-token-not-used-in-production

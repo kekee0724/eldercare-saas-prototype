@@ -20,20 +20,20 @@ class VoiceRepository @Inject constructor(
         val offline: Boolean,
     )
 
-    /** 录音上传 ASR 骨架；后端未接入 ASR 时返回诚实不可用提示，绝不伪造转写文本。 */
+    /** 录音上传服务端本地 whisper 转写；不可用时返回诚实提示，绝不伪造转写文本。 */
     suspend fun uploadAudio(file: File, elderUserId: Long?, tenantId: String?): VoiceAsrData {
         return try {
             val part = MultipartBody.Part.createFormData(
-                "audio", file.name, file.asRequestBody("audio/mp4".toMediaType()))
+                "audio", file.name, file.asRequestBody((if (file.extension.equals("wav", true)) "audio/wav" else "audio/mp4").toMediaType()))
             val envelope = api.voiceAsr(part, elderUserId, tenantId)
             UserFacingError.requireSuccess(envelope.code)
-            envelope.data ?: VoiceAsrData(false, null, "当前设备不支持语音识别，可打字输入")
+            envelope.data ?: VoiceAsrData(false, null, "语音转写未成功，可打字输入")
         } catch (error: Exception) {
             val friendly = when (error) {
                 is HttpException -> UserFacingError.httpMessage(error.code())
                 else -> UserFacingError.message(error)
             }
-            VoiceAsrData(false, null, "录音未能转写（$friendly）。当前设备不支持语音识别，可打字输入")
+            VoiceAsrData(false, null, "录音未能转写（$friendly），可打字输入")
         }
     }
 

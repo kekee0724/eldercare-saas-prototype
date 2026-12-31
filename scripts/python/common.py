@@ -44,8 +44,12 @@ def request_json(method, path, body=None, token=None, base=BASE, timeout=30, ret
     for attempt in range(retries):
         try:
             with OPENER.open(req, timeout=timeout) as resp:
-                return resp.status, json.loads(resp.read().decode("utf-8"))
-        except (http.client.IncompleteRead, ConnectionError, TimeoutError, urllib.error.URLError):
+                try:
+                    raw = resp.read()
+                except http.client.IncompleteRead as err:
+                    raw = err.partial
+                return resp.status, json.loads(raw.decode("utf-8"))
+        except (http.client.IncompleteRead, ConnectionError, TimeoutError, urllib.error.URLError, json.JSONDecodeError):
             if attempt == retries - 1:
                 raise
         except urllib.error.HTTPError as err:

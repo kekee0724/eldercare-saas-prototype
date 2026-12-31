@@ -77,3 +77,12 @@ app:
     write-per-minute: ${RL_WRITE:40}
     auth-per-minute: ${RL_AUTH:30}
     window-seconds: 60
+  asr:
+    # 本地 whisper.cpp 服务端转写（免费、音频不出机器）；模型文件不入库，路径由环境注入
+    enabled: ${ASR_ENABLED:false}
+    binary: ${ASR_BINARY:whisper-cli}
+    model: ${ASR_MODEL:}
+    language: ${ASR_LANGUAGE:zh}
+    prompt: ${ASR_PROMPT:养老健康查询，血压，血糖，心率，血氧，体温，预约，护理员，健康摘要}
+    threads: ${ASR_THREADS:4}
+    timeout-seconds: ${ASR_TIMEOUT_SECONDS:60}

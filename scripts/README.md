@@ -36,7 +36,7 @@ node scripts/node/iot-report.mjs --gateway http://127.0.0.1:18090
 | --- | --- | --- |
 | `scripts/python/common.py` | 共享接口访问、演示身份、指标范围校验与脱敏断言 | 由下述脚本导入 |
 | `scripts/python/mock_health_report.py` | 血压/血糖/血氧/体温/心率 Mock 上报，范围校验、最新缓存与历史读回比对 | `python3 scripts/python/mock_health_report.py` |
-| `scripts/python/voice_query_check.py` | `/api/voice/asr` 骨架联调（诚实返回 `asrAvailable=false`），`/api/voice/query` 与数据库同值校验 | `python3 scripts/python/voice_query_check.py` |
+| `scripts/python/voice_query_check.py` | `/api/voice/asr` 本地 whisper 真转写联调（`--audio` 传真实 wav 断言转写），`/api/voice/query` 与数据库同值校验 | `python3 scripts/python/voice_query_check.py` |
 
 参数示例：
 

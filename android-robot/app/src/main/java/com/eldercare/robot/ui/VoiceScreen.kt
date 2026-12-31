@@ -5,6 +5,7 @@ import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.MediaRecorder
+import android.os.Build
 import android.net.Uri
 import android.os.Bundle
 import android.os.SystemClock
@@ -169,7 +170,7 @@ fun VoiceScreen(
                             runQuery(transcript)
                         } else {
                             viewModel.setAsrUnavailable(
-                                asr.message ?: "当前设备不支持语音识别，可打字输入")
+                                asr.message ?: "语音转写未成功，可打字输入")
                         }
                     } finally {
                         file.delete()
@@ -177,7 +178,7 @@ fun VoiceScreen(
                 }
             } else {
                 file?.delete()
-                viewModel.setAsrUnavailable("没有录到声音。当前设备不支持语音识别，可打字输入")
+                viewModel.setAsrUnavailable("没有录到声音，请再说一次，或打字输入")
             }
         }
     }
@@ -258,6 +259,38 @@ fun VoiceScreen(
         }
     }
 
+    // 无系统语音识别时：录 m4a 上传服务端本地 whisper 转写（音频转写后服务端即删）
+    val startRecorder = {
+        usingSystemSpeech = false
+        val file = File(context.cacheDir, "voice-${System.currentTimeMillis()}.m4a")
+        val rec = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(context) else @Suppress("DEPRECATION") MediaRecorder()
+        val started = try {
+            rec.setAudioSource(MediaRecorder.AudioSource.MIC)
+            rec.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            rec.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
+            rec.setAudioSamplingRate(16000)
+            rec.setAudioChannels(1)
+            rec.setAudioEncodingBitRate(64000)
+            rec.setMaxDuration(MAX_RECORD_SECONDS * 1000)
+            rec.setOutputFile(file.absolutePath)
+            rec.prepare()
+            rec.start()
+            true
+        } catch (_: Exception) {
+            try { rec.release() } catch (_: Exception) {}
+            file.delete()
+            false
+        }
+        if (started) {
+            recorder = rec
+            audioFile = file
+            listeningStartAt = SystemClock.elapsedRealtime()
+            viewModel.startVoiceCapture("server")
+        } else {
+            viewModel.setAsrUnavailable("录音启动失败，请在下方打字查询")
+        }
+    }
+
     var startVoice: () -> Unit = {}
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) {
@@ -278,9 +311,8 @@ fun VoiceScreen(
         } else if (SpeechRecognizer.isRecognitionAvailable(context)) {
             startSystemSpeech()
         } else {
-            // 服务端转写未接入（后端 NoopVoiceAsrService），录音上传必然失败；
-            // 录音前就明确降级，不让老人录完才被告知不可用。
-            viewModel.setAsrUnavailable("这台手机没有系统语音识别，服务端转写也未接入，请在下方打字查询")
+            // 无系统识别：录音上传服务端本地 whisper 转写；失败时再诚实降级打字
+            startRecorder()
         }
     }
 
