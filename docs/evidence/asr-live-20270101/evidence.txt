@@ -1,0 +1,69 @@
+# ASR 实测录屏证据（2027-01-01）
+
+- 时间：2027-01-01 09:24–09:27（GMT+8）
+- 目标公网：https://eldercare.0520888.xyz
+- ASR 引擎：服务端本地 whisper.cpp 1.9.6 + ggml-large-v3-turbo-q5_0（547MB，本机免费模型，非云 API）
+- 费用：本次未绑定任何支付方式、未开通/未调用任何付费服务；无云额度账户可查，积分/额度信息读取不到（如实记录）。
+
+## 实测录屏（主证据）
+
+产物：
+- `asr-live-demo-20270101.mp4` — 21.7 秒，1280×797，H.264，735 KB（130 帧 CDP 截图按 6fps 合成）
+- `asr-live.html` — 实测台页面源码（页面不显示 token/密钥/验证码；token 仅存于页面内存）
+- `frames/01-prepare.png` … `06-final-page.png` — 录制关键帧
+
+链路（视频内可见全部步骤）：
+1. Chromium 159（headless）以伪麦克风设备注入 `/tmp/asr-live.wav`（macOS `say -v Tingting "帮我查一下上次量的血压"` 生成的 16 kHz 单声道 WAV，前后加静音）。
+2. 页面 `getUserMedia` + `AudioContext(16000)` 采集 6.0 秒 PCM → 编码 16bit 单声道 WAV 184.0 KB。
+3. `POST https://eldercare.0520888.xyz/api/voice/asr?elderUserId=1`（multipart，Bearer 由 `/api/auth/demo-login` 在页面内存获取，不输出）。
+   返回：`asrAvailable=true`、`message=识别完成`、`transcript="帮我查一下上次量的血压"`，上传+转写耗时 7086 ms。
+4. `POST /api/voice/query`：`intent=LATEST_BLOOD_PRESSURE`、`engine=deepseek-intent-and-answer`，耗时 2034 ms；
+   回答："您最近一次血压是138比86毫米汞柱，测量时间是2026年12月31日凌晨2点40分。"
+5. 录屏中页面状态依次为：录音中（6.0s 计时/波形）→ 录音完成·正在上传公网 /api/voice/asr → 转写文本 → AI 回答 → 实测完成。
+
+独立复核（同一时段接口探针，脚本未入库）：
+- `POST /api/voice/asr`（3.03s WAV）：HTTP 200，3822 ms，`transcript="帮我查一下上次量的血压"`，`asrAvailable=true`。
+- `POST /api/voice/query`：`intent=LATEST_BLOOD_PRESSURE`，`engine=deepseek-intent-and-answer`。
+
+复现命令（本机）：
+```bash
+say -v Tingting -o /tmp/asr-probe.aiff '帮我查一下上次量的血压'
+afconvert -f WAVE -d LEI16@16000 -c 1 /tmp/asr-probe.aiff /tmp/asr-probe.wav
+python3 - <<'PY'   # 1s 静音 + 语音 + 8s 静音 → /tmp/asr-live.wav
+import wave
+w=wave.open('/tmp/asr-probe.wav','rb'); p=w.getparams(); f=w.readframes(w.getnframes()); w.close()
+o=wave.open('/tmp/asr-live.wav','wb'); o.setnchannels(1); o.setsampwidth(2); o.setframerate(p.framerate)
+o.writeframes(b'\x00\x00'*p.framerate + f + b'\x00\x00'*int(p.framerate*8)); o.close()
+PY
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-sandbox --disable-gpu \
+  --disable-dev-shm-usage --user-data-dir=/tmp/chrome-asr-hl3 --no-first-run --no-default-browser-check \
+  --use-fake-ui-for-media-stream --use-fake-device-for-media-stream \
+  --use-file-for-fake-audio-capture=/tmp/asr-live.wav --autoplay-policy=no-user-gesture-required \
+  --disable-background-timer-throttling --disable-renderer-backgrounding \
+  --disable-web-security --allow-file-access-from-files --window-size=1280,940 \
+  --remote-debugging-port=9334 "file:///tmp/asr-live.html?delay=3500" &
+NO_PROXY=127.0.0.1 no_proxy=127.0.0.1 node cdp_record.mjs        # 逐帧截图 → /tmp/asr-frames
+swiftc -O frames2mp4.swift -o frames2mp4 && ./frames2mp4 /tmp/asr-frames 6 /tmp/asr-live-demo.mp4
+```
+
+## Android 模拟器补充实测（如实记录的边界）
+
+- 环境：本机 Android SDK 37.3.10 + AOSP `system-images;android-35;default;arm64-v8a`，headless 启动，`-no-window`。
+- 操作：安装 `.runtime/apks/anban-2.0.14.apk`（versionCode 16）；`pm grant RECORD_AUDIO`；浏览页点「AI 语音查数据」→ 去登录 →
+  演示手机号 `13800000001` + 演示验证码（界面回显，不记录）→ 默认机构「榕安邻里照护站」→ 进入语音页 → 点「点我说话」
+  进入「正在录音 00:08 / 00:30」→ 点「完成」→ 真实上传公网 `/api/voice/asr`。
+- 限制：模拟器虚拟声卡（VirtIO SoundCard）未把宿主音频输入接入 guest。模拟器内 `tinycap` 录音 4 秒实测 rms≈5/32768（静音），
+  尝试宿主默认输入切到 OrayVirtualAudioDevice（回环）、物理扬声器→USB 摄像头麦克风路径、`-audio coreaudio`、窗口模式均无效。
+  因此服务端 whisper 对静音产生幻觉文本（如「谢谢」），无法在模拟器上完成"说一句→转写正确"的端到端演示；
+  真机麦克风实测待有安卓真机时补做。
+- 结论：App→公网 `/api/voice/asr`→`/api/voice/query` 的调用链路与降级路径在模拟器中已验证连通；"转写正确"由上方录屏实测台证明。
+
+## 证据文件
+
+| 文件 | 说明 |
+| --- | --- |
+| `asr-live-demo-20270101.mp4` | 实测录屏（21.7s，1280×797） |
+| `asr-live.html` | 实测台页面 |
+| `cdp_record.mjs` | 无头 Chrome CDP 逐帧抓取脚本（110ms 间隔） |
+| `frames2mp4.swift` | 帧序列 → H.264 MP4 合成工具 |
+| `frames/01…06*.png` | 关键帧：准备 / 录音中 / 上传中 / 上传中 / 转写+回答 / 最终页 |

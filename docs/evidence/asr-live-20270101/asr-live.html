@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>安伴 ASR 实测台</title>
+<style>
+  :root{--brand:#0F766E;--brand2:#14B8A6;--ink:#0F172A;--muted:#5B6B7A;--bg:#F4F7F6;--card:#FFFFFF;--line:#D8E5E1;--soft:#E7F5F2;--warn:#B45309}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  .wrap{max-width:1180px;margin:0 auto;padding:34px 40px 28px}
+  header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:18px}
+  h1{font-size:34px;margin:0;color:#0B5A54;letter-spacing:.5px}
+  .tag{font-size:15px;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 26px;margin-bottom:16px}
+  .note{font-size:15px;line-height:1.65;color:var(--muted)}
+  .note b{color:#0B5A54}
+  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+  .step{border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+  .step .k{font-size:13px;color:var(--muted);margin-bottom:6px}
+  .step .v{font-size:18px;font-weight:700;color:#0B5A54;line-height:1.35;word-break:break-all}
+  .step.active{border-color:var(--brand);background:var(--soft)}
+  .step.done{border-color:var(--brand2)}
+  .row{display:flex;align-items:center;gap:16px}
+  .mic{width:74px;height:74px;border-radius:50%;background:var(--brand);display:grid;place-items:center;flex:0 0 auto}
+  .mic.rec{animation:pulse 1s infinite;background:#DC2626}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}100%{box-shadow:0 0 0 18px rgba(220,38,38,0)}}
+  .status{font-size:24px;font-weight:800;color:#0B5A54}
+  .sub{font-size:15px;color:var(--muted);margin-top:4px}
+  .timer{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;margin-left:auto;color:var(--brand)}
+  .wave{display:flex;gap:4px;align-items:flex-end;height:44px;margin-left:18px}
+  .wave i{width:5px;background:var(--brand2);border-radius:3px;height:8px;transition:height .12s}
+  .transcript{font-size:34px;font-weight:800;color:#0F172A;line-height:1.4;min-height:48px;word-break:break-all}
+  .transcript.empty{color:#94A3B8;font-weight:600}
+  .answer{font-size:26px;font-weight:700;color:#0B5A54;line-height:1.55;min-height:40px}
+  .answer.empty{color:#94A3B8;font-weight:600;font-size:20px}
+  .meta{font-size:15px;color:var(--muted);margin-top:10px;line-height:1.7}
+  .meta code{background:var(--soft);color:#0B5A54;border-radius:6px;padding:2px 7px}
+  .foot{font-size:13px;color:#7C8B98;margin-top:6px}
+  .raw{font-size:13px;color:#64748B;margin-top:6px;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>安伴 ASR 实测台</h1>
+    <div class="tag">公网接口 · 本地 whisper.cpp 免费模型 · 无付费 / 无云额度</div>
+  </header>
+
+  <div class="card">
+    <div class="note">
+      实测链路：<b>浏览器采集麦克风音频</b>（本次用 Chromium 伪麦克风注入一段真实 WAV 语音）
+      → <b>上传公网</b> <code>POST /api/voice/asr</code> → 服务端 <b>whisper.cpp large-v3-turbo 量化模型</b> 转写
+      → <b>POST /api/voice/query</b> 生成回答。界面不显示 token / 密钥 / 验证码。
+    </div>
+    <div class="flow">
+      <div class="step" id="st-rec"><div class="k">① 采集音频</div><div class="v" id="v-rec">等待开始</div></div>
+      <div class="step" id="st-up"><div class="k">② 上传并转写</div><div class="v" id="v-up">—</div></div>
+      <div class="step" id="st-tr"><div class="k">③ 转写文本</div><div class="v" id="v-tr">—</div></div>
+      <div class="step" id="st-an"><div class="k">④ 语音查询回答</div><div class="v" id="v-an">—</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div class="mic" id="mic">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="#fff"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+      </div>
+      <div>
+        <div class="status" id="status">准备就绪</div>
+        <div class="sub" id="sub">点击下方按钮开始录音（最长 8 秒）</div>
+      </div>
+      <div class="wave" id="wave"></div>
+      <div class="timer" id="timer">00.0s</div>
+    </div>
+    <div style="margin-top:16px">
+      <div class="transcript empty" id="transcript">转写文本将显示在这里</div>
+      <div class="meta" id="asrMeta"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="answer empty" id="answer">AI 回答将显示在这里</div>
+    <div class="meta" id="queryMeta"></div>
+  </div>
+
+  <div class="foot">说明：本页为实测台，非安伴 App 原生界面；调用的是安伴公网真实接口（/api/voice/asr、/api/voice/query）与同一后端服务。</div>
+</div>
+
+<script>
+const BASE = 'https://eldercare.0520888.xyz';
+const $ = (id) => document.getElementById(id);
+const waveEl = $('wave');
+for (let i = 0; i < 22; i++) { const b = document.createElement('i'); waveEl.appendChild(b); }
+const bars = [...waveEl.children];
+
+let token = null;
+let stream = null, ctx = null, proc = null, srcNode = null;
+let chunks = [], recStart = 0, recording = false, timerId = null, maxTimer = null;
+let audioCtx = null;
+
+function setStatus(t, s) { $('status').textContent = t; if (s) $('sub').textContent = s; }
+function setStep(name, cls, val) {
+  const st = $('st-' + name);
+  st.classList.remove('active', 'done');
+  if (cls) st.classList.add(cls);
+  if (val !== undefined) $('v-' + name).textContent = val;
+}
+function fmt(ms) { return (ms / 1000).toFixed(1) + 's'; }
+
+async function ensureToken() {
+  if (token) return token;
+  const r = await fetch(BASE + '/api/auth/demo-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+  const j = await r.json();
+  token = j?.data?.accessToken || null;
+  if (!token) throw new Error('demo-login 失败');
+  return token;
+}
+
+function pickMime() {
+  const cands = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm'];
+  for (const m of cands) { if (window.MediaRecorder && MediaRecorder.isTypeSupported(m)) return m; }
+  return '';
+}
+
+async function start() {
+  if (recording) return;
+  $('transcript').textContent = '转写文本将显示在这里'; $('transcript').classList.add('empty');
+  $('answer').textContent = 'AI 回答将显示在这里'; $('answer').classList.add('empty');
+  $('asrMeta').textContent = ''; $('queryMeta').textContent = '';
+  setStep('rec', 'active', '录音中…'); setStep('up', '', '—'); setStep('tr', '', '—'); setStep('an', '', '—');
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    setStatus('麦克风不可用', String(e)); return;
+  }
+  ctx = new AudioContext({ sampleRate: 16000 });
+  srcNode = ctx.createMediaStreamSource(stream);
+  proc = ctx.createScriptProcessor(2048, 1, 1);
+  chunks = [];
+  proc.onaudioprocess = (ev) => {
+    if (!recording) return;
+    chunks.push(new Float32Array(ev.inputBuffer.getChannelData(0)));
+    const rms = Math.sqrt(chunks[chunks.length - 1].reduce((s, v) => s + v * v, 0) / 2048);
+    bars.forEach((b, i) => { const h = 6 + Math.min(38, Math.round(rms * 400 + Math.random() * 6)); b.style.height = h + 'px'; });
+  };
+  srcNode.connect(proc); proc.connect(ctx.destination);
+  recording = true; recStart = performance.now();
+  $('mic').classList.add('rec');
+  setStatus('正在录音', '请说话…（最长 8 秒，本次 6 秒自动结束）');
+  timerId = setInterval(() => {
+    $('timer').textContent = fmt(performance.now() - recStart);
+  }, 100);
+  maxTimer = setTimeout(stop, 6000);
+}
+
+function encodeWav(floatChunks, rate) {
+  let total = 0; for (const c of floatChunks) total += c.length;
+  const buf = new ArrayBuffer(44 + total * 2); const dv = new DataView(buf);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) dv.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); dv.setUint32(4, 36 + total * 2, true); w(8, 'WAVE'); w(12, 'fmt ');
+  dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, 1, true);
+  dv.setUint32(24, rate, true); dv.setUint32(28, rate * 2, true); dv.setUint16(32, 2, true); dv.setUint16(34, 16, true);
+  w(36, 'data'); dv.setUint32(40, total * 2, true);
+  let off = 44;
+  for (const c of floatChunks) for (let i = 0; i < c.length; i++) { const s = Math.max(-1, Math.min(1, c[i])); dv.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7FFF, true); off += 2; }
+  return new Blob([buf], { type: 'audio/wav' });
+}
+
+async function stop() {
+  if (!recording) return;
+  recording = false;
+  clearInterval(timerId); clearTimeout(maxTimer);
+  $('mic').classList.remove('rec');
+  const dur = Math.round(performance.now() - recStart);
+  $('timer').textContent = fmt(dur);
+  try { proc.disconnect(); srcNode.disconnect(); } catch {}
+  try { stream.getTracks().forEach(t => t.stop()); } catch {}
+  try { await ctx.close(); } catch {}
+  bars.forEach(b => b.style.height = '8px');
+  const wav = encodeWav(chunks, 16000);
+  setStep('rec', 'done', fmt(dur) + ' · ' + (wav.size / 1024).toFixed(1) + ' KB WAV');
+  setStatus('录音完成', '正在上传公网 /api/voice/asr …');
+  await upload(wav, dur);
+}
+
+async function upload(wav, dur) {
+  setStep('up', 'active', '上传中…');
+  const t0 = performance.now();
+  try {
+    const tk = await ensureToken();
+    const fd = new FormData();
+    fd.append('audio', wav, 'asr-live.wav');
+    const r = await fetch(BASE + '/api/voice/asr?elderUserId=1', { method: 'POST', headers: { Authorization: 'Bearer ' + tk }, body: fd });
+    const j = await r.json();
+    const el = Math.round(performance.now() - t0);
+    const d = j?.data || {};
+    if (r.status !== 200 || j.code !== 0) { setStep('up', 'done', '失败 HTTP ' + r.status); setStatus('转写失败', d.message || j.message || '接口异常'); return; }
+    setStep('up', 'done', el + ' ms');
+    $('asrMeta').textContent = 'asrAvailable=' + d.asrAvailable + ' · message=' + (d.message || '') + ' · 上传耗时 ' + el + ' ms · 音频 ' + fmt(dur);
+    if (d.asrAvailable && d.transcript) {
+      $('transcript').textContent = d.transcript;
+      $('transcript').classList.remove('empty');
+      setStep('tr', 'done', '‘' + d.transcript + '’');
+      setStatus('转写成功', '上游 whisper.cpp 返回文本，正在查询…');
+      await query(d.transcript);
+    } else {
+      $('transcript').textContent = d.message || '未识别到语音';
+      $('transcript').classList.remove('empty');
+      setStep('tr', 'done', '无文本');
+      setStatus('未转写成功', d.message || '');
+    }
+  } catch (e) {
+    setStep('up', 'done', '异常'); setStatus('上传失败', String(e));
+  }
+}
+
+async function query(text) {
+  setStep('an', 'active', '查询中…');
+  const t0 = performance.now();
+  try {
+    const tk = await ensureToken();
+    const r = await fetch(BASE + '/api/voice/query', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk },
+      body: JSON.stringify({ text: text, elderUserId: 1, mode: 'auto' })
+    });
+    const j = await r.json();
+    const el = Math.round(performance.now() - t0);
+    const d = j?.data || {};
+    if (r.status !== 200 || j.code !== 0) { setStep('an', 'done', '失败'); setStatus('查询失败', d.message || j.message || ''); return; }
+    $('answer').textContent = d.answer || '（空回答）';
+    $('answer').classList.remove('empty');
+    $('queryMeta').textContent = 'intent=' + d.intent + ' · engine=' + d.engine + ' · 耗时 ' + el + ' ms' + (d.disclaimer ? ' · ' + d.disclaimer : '');
+    setStep('an', 'done', '已返回回答');
+    setStatus('实测完成', '整条链路：录音 → 公网 ASR 转写 → 语音查询 → 回答');
+    window.__result = { durationMs: el, transcript: $('transcript').textContent, answer: d.answer, intent: d.intent, engine: d.engine, asrMeta: $('asrMeta').textContent };
+  } catch (e) {
+    setStep('an', 'done', '异常'); setStatus('查询失败', String(e));
+  }
+}
+
+// 自动演示：页面加载后开始，默认 1.2s；录屏时可用 ?delay=3500
+const delay = +(new URLSearchParams(location.search).get('delay') || 1200);
+setTimeout(start, delay);
+</script>
+</body>
+</html>
