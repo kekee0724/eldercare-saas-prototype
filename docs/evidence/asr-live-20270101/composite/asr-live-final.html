@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>eldercare ASR 实测（合成出片）</title>
+<style>
+  :root{--brand:#0F766E;--warn:#B91C1C;--ink:#0F172A;--muted:#5B6B7A;--bg:#F4F7F6}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow:hidden}
+  .scene{position:absolute;inset:0;display:none;flex-direction:column}
+  .scene.on{display:flex}
+  .bar{display:flex;align-items:center;gap:14px;padding:14px 28px;background:#fff;border-bottom:2px solid #E2E8F0;flex:0 0 auto}
+  .badge{font-size:15px;font-weight:800;color:#fff;background:var(--warn);border-radius:999px;padding:5px 14px;letter-spacing:.5px}
+  .badge.ok{background:#0F766E}
+  .bar h2{font-size:22px;margin:0;font-weight:800}
+  .bar .sub{font-size:14px;color:var(--muted);margin-left:auto}
+  .body{flex:1 1 auto;display:flex;align-items:center;justify-content:center;gap:40px;padding:20px 40px;min-height:0}
+  .shot-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0}
+  .shot-wrap img{max-height:calc(100vh - 200px);max-width:100%;border-radius:18px;border:1px solid #CBD5E1;box-shadow:0 8px 24px rgba(15,23,42,.12);background:#fff}
+  .shot-wrap .cap{font-size:13px;color:var(--muted);font-family:ui-monospace,Menlo,monospace}
+  .side{max-width:340px;font-size:16px;line-height:1.8;color:#334155}
+  .side b{color:#0B5A54}
+  .side code{background:#E2E8F0;border-radius:6px;padding:1px 6px;font-size:13px}
+  .dl-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0}
+  .dl-wrap img{max-height:calc(100vh - 150px);max-width:96vw;border-radius:12px;border:2px solid #0F766E;box-shadow:0 8px 24px rgba(15,23,42,.18)}
+  .dl-wrap .cap{font-size:14px;color:#0B5A54;font-weight:700}
+  #stage3 iframe{flex:1 1 auto;border:0;width:100%;background:var(--bg)}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+
+<!-- ① 仓库语音页截图 -->
+<section class="scene on" id="stage1">
+  <div class="bar">
+    <span class="badge">非真机画面</span>
+    <h2>① 语音页界面：仓库已有截图</h2>
+    <span class="sub">无安卓真机 · 截图取自仓库 docs/screenshots（非本次实拍）</span>
+  </div>
+  <div class="body">
+    <div class="shot-wrap">
+      <img src="file:///Users/xiaole/eldercare-saas-prototype/docs/screenshots/android-preview/04-voice.png" alt="voice">
+      <div class="cap">docs/screenshots/android-preview/04-voice.png</div>
+    </div>
+    <div class="shot-wrap">
+      <img src="file:///Users/xiaole/eldercare-saas-prototype/docs/screenshots/asr-fallback-20261231/01-voice-idle.png" alt="voice idle">
+      <div class="cap">docs/screenshots/asr-fallback-20261231/01-voice-idle.png</div>
+    </div>
+    <div class="side">
+      <p><b>诚实标注</b>：当前没有 Android 真机，未在真机上跑「点我说话」；以上两张为仓库里既有的语音页截图，仅用于展示界面形态。</p>
+      <p>真实发生的部分见第 ③ 段：浏览器真实采集（伪麦克风注入测试语音）→ 公网 <code>POST /api/voice/asr</code> → whisper.cpp 转写 → <code>/api/voice/query</code> 回答。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ② 浏览器下载页 -->
+<section class="scene" id="stage2">
+  <div class="bar">
+    <span class="badge ok">浏览器实测截图</span>
+    <h2>② 公网下载页 /download/（无头浏览器现场打开）</h2>
+    <span class="sub">https://eldercare.0520888.xyz/download/ · 2027-01-01</span>
+  </div>
+  <div class="body">
+    <div class="dl-wrap">
+      <img src="file:///tmp/ec-download.png" alt="download page">
+      <div class="cap">安伴 2.0.14 · 17.94 MB · 页面由无头 Chrome 现场打开并截图</div>
+    </div>
+  </div>
+</section>
+
+<!-- ③ 公网 ASR 真调用 -->
+<section class="scene" id="stage3">
+  <div class="bar">
+    <span class="badge ok">真实调用</span>
+    <h2>③ 公网 ASR 真实调用（实测台 · 非 App 原生界面）</h2>
+    <span class="sub">浏览器采集（伪麦克风注入测试语音）→ 公网 /api/voice/asr → /api/voice/query</span>
+  </div>
+  <iframe id="lab" title="asr lab"></iframe>
+</section>
+
+<div id="status" class="hidden"></div>
+
+<script>
+  const show = (id) => {
+    document.querySelectorAll('.scene').forEach(s => s.classList.toggle('on', s.id === id));
+  };
+  // 时间轴：段1 4.0s → 段2 4.0s → 段3 启动实测台
+  setTimeout(() => show('stage2'), 4200);
+  setTimeout(() => {
+    show('stage3');
+    const f = document.getElementById('lab');
+    f.src = 'asr-live.html?delay=700';
+    // 把 iframe 内状态与结果映射到顶层，供录屏脚本读取
+    setInterval(() => {
+      try {
+        const d = f.contentDocument;
+        if (!d) return;
+        const st = d.getElementById('status');
+        if (st) document.getElementById('status').textContent = st.textContent;
+        if (f.contentWindow.__result) window.__result = f.contentWindow.__result;
+      } catch (e) {}
+    }, 200);
+  }, 8400);
+</script>
+</body>
+</html>

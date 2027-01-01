@@ -5,6 +5,29 @@
 - ASR 引擎：服务端本地 whisper.cpp 1.9.6 + ggml-large-v3-turbo-q5_0（547MB，本机免费模型，非云 API）
 - 费用：本次未绑定任何支付方式、未开通/未调用任何付费服务；无云额度账户可查，积分/额度信息读取不到（如实记录）。
 
+## 合成版录屏（2027-01-01 09:28–09:29，无真机 · 不下载模拟器镜像）
+
+产物：
+- `asr-live-demo-20270101-composite.mp4` — 34.8 秒，1280×797，H.264，1.3 MB（209 帧 CDP 截图按 6fps 合成）
+- `composite/asr-live-final.html` — 合成页源码（三段时间轴 + iframe 实测台）
+- `composite/download-page-20270101.png` — 公网 `/download/` 无头浏览器现场截图
+- `composite/frames/01…06*.png` — 关键帧
+
+三段画面（每段顶部均有诚实标注横幅）：
+1. **0–4.2s 仓库语音页截图**：`docs/screenshots/android-preview/04-voice.png` 与
+   `docs/screenshots/asr-fallback-20261231/01-voice-idle.png` 并排展示；红色徽标
+   「非真机画面 · 截图取自仓库 docs/screenshots（非本次实拍）」，并注明无安卓真机、未在真机跑「点我说话」。
+2. **4.2–8.4s 公网下载页**：无头 Chrome 现场打开 `https://eldercare.0520888.xyz/download/` 并截图；
+   绿色徽标「浏览器实测截图」；页面显示安伴 2.0.14 · 17.94 MB。
+3. **8.4s 起 公网 ASR 真实调用**：实测台 iframe（`asr-live.html?delay=700`），横幅「真实调用 · 非 App 原生界面」。
+   浏览器采集 6.0s（184.0 KB WAV）→ `POST /api/voice/asr` 上传+转写 **13391 ms**，
+   `asrAvailable=true`、`transcript="帮我查一下上次量的血压"` → `POST /api/voice/query` **2347 ms**，
+   `intent=LATEST_BLOOD_PRESSURE`、`engine=deepseek-intent-and-answer`，
+   回答「您最近一次血压是138比86毫米汞柱，测量时间是2026年12月31日凌晨2点40分。」
+
+说明：本版按用户补充要求，不下载/不使用 Android 模拟器系统镜像（1–2 GB），无真机条件下以「仓库语音页截图 +
+浏览器下载页 + 公网接口真调用」合成，所有非真机画面均在视频内显式标注。
+
 ## 实测录屏（主证据）
 
 产物：
