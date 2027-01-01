@@ -7,6 +7,7 @@ import com.eldercare.security.AuthService;
 import com.eldercare.security.Principal;
 import com.eldercare.security.SecurityContext;
 import com.eldercare.service.HealthService;
+import com.eldercare.service.AiHealthReportService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,10 +20,20 @@ import java.util.List;
 public class HealthController {
     private final HealthService healthService;
     private final AuthService authService;
+    private final AiHealthReportService aiHealthReportService;
 
-    public HealthController(HealthService healthService, AuthService authService) {
+    public HealthController(HealthService healthService, AuthService authService,
+                            AiHealthReportService aiHealthReportService) {
         this.healthService = healthService;
         this.authService = authService;
+        this.aiHealthReportService = aiHealthReportService;
+    }
+
+    /** AI 健康报告：只读统计量生成，数字校验，降级模板标注来源，家属可见。 */
+    @GetMapping("/elder/{elderId}/ai-report")
+    public ApiResponse<AiHealthReportService.AiReport> aiReport(
+            @PathVariable Long elderId, @RequestParam(required = false) Integer days) {
+        return ApiResponse.ok(aiHealthReportService.report(boundElderId(elderId), days));
     }
 
     /** 老人本人身份只读本人绑定档案，忽略客户端传入的其他 elderUserId；租户隔离由鉴权与 MyBatis-Plus 保证。 */

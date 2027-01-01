@@ -6,6 +6,8 @@ import com.eldercare.mapper.UserMapper;
 import com.eldercare.security.AuthService;
 import com.eldercare.security.Principal;
 import com.eldercare.security.SecurityContext;
+import com.eldercare.service.DeepSeekIntentClient;
+import com.eldercare.service.VoiceAsrService;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -24,13 +26,33 @@ public class SystemController {
     private final StringRedisTemplate redisTemplate;
     private final UserMapper userMapper;
     private final AuthService authService;
+    private final DeepSeekIntentClient deepSeek;
+    private final VoiceAsrService voiceAsrService;
 
     public SystemController(JdbcTemplate jdbcTemplate, StringRedisTemplate redisTemplate,
-                            UserMapper userMapper, AuthService authService) {
+                            UserMapper userMapper, AuthService authService,
+                            DeepSeekIntentClient deepSeek, VoiceAsrService voiceAsrService) {
         this.jdbcTemplate = jdbcTemplate;
         this.redisTemplate = redisTemplate;
         this.userMapper = userMapper;
         this.authService = authService;
+        this.deepSeek = deepSeek;
+        this.voiceAsrService = voiceAsrService;
+    }
+
+    /** AI 组件状态：只报可用性与降级方式，不报密钥/模型地址细节。AI 不可用不拖垮整体健康。 */
+    private Map<String, Object> aiComponents() {
+        Map<String, Object> ai = new LinkedHashMap<>();
+        ai.put("deepSeekIntent", Map.of(
+                "status", deepSeek.enabled() ? "UP" : "DEGRADED",
+                "fallback", "rule-engine"));
+        ai.put("asr", Map.of(
+                "status", voiceAsrService.isAvailable() ? "UP" : "DEGRADED",
+                "fallback", "text-input"));
+        ai.put("aiReport", Map.of(
+                "status", deepSeek.enabled() ? "UP" : "DEGRADED",
+                "fallback", "template"));
+        return ai;
     }
 
     @GetMapping("/ping")
@@ -44,7 +66,8 @@ public class SystemController {
         info.put("redis", cache.get("status"));
         info.put("mysqlVersion", db.get("detail"));
         info.put("redisPong", cache.get("detail"));
-        info.put("components", Map.of("database", db, "cache", cache));
+        info.put("ai", aiComponents());
+        info.put("components", Map.of("database", db, "cache", cache, "ai", aiComponents()));
         return ApiResponse.ok(info);
     }
 
@@ -61,6 +84,7 @@ public class SystemController {
         info.put("redis", cache.get("status"));
         info.put("mysqlVersion", db.get("detail"));
         info.put("redisPong", cache.get("detail"));
+        info.put("ai", aiComponents());
         if ("1".equals(debug)) {
             info.put("auth", "JWT+Refresh/RBAC enabled");
             info.put("tenantInterceptor", "MyBatis-Plus TenantLineInnerInterceptor");

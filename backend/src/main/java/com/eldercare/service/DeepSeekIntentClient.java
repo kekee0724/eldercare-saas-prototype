@@ -96,6 +96,32 @@ public class DeepSeekIntentClient {
         return result;
     }
 
+    /**
+     * AI 健康报告：只接收服务端算好的统计量文本，不接收原始记录/姓名/联系方式。
+     * 输出数字必须全部来自统计量，否则拒绝，调用方降级模板。
+     */
+    public DeepSeekResult report(String statisticsText) {
+        if (!enabled() || statisticsText == null || statisticsText.isBlank()) {
+            return DeepSeekResult.failure("disabled");
+        }
+        String system = "你是健康报告撰写助手。只能依据用户提供的【统计量】写一段给家属看的中文小结，"
+                + "不超过 300 字。严禁出现统计量中未出现的阿拉伯数字，严禁医疗诊断、用药建议与风险定级，"
+                + "只描述记录次数、平均与最近值等统计事实。";
+        DeepSeekResult result = call(system, "【统计量】" + statisticsText.trim(), "report");
+        if (!result.ok()) return result;
+        String text = result.value();
+        if (text.isBlank() || text.length() > 600) {
+            return DeepSeekResult.failure("length_guard_rejected", result.model(), result.elapsedMs());
+        }
+        if (!numbersGrounded(text, statisticsText)) {
+            return DeepSeekResult.failure("numeric_guard_rejected", result.model(), result.elapsedMs());
+        }
+        if (text.contains("诊断") || text.contains("用药") || text.contains("处方")) {
+            return DeepSeekResult.failure("policy_guard_rejected", result.model(), result.elapsedMs());
+        }
+        return result;
+    }
+
     /** 数字守卫：回答中出现的每个数字都必须已经存在于数据库事实中。 */
     static boolean numbersGrounded(String answer, String facts) {
         Set<String> grounded = new HashSet<>();

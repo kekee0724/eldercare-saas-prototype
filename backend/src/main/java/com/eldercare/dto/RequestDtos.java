@@ -93,5 +93,6 @@ public final class RequestDtos {
             @DecimalMin("34.0") @DecimalMax("43.0") BigDecimal temperature,
             @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss") LocalDateTime measuredAt,
             @Pattern(regexp = "HTTP|MQTT", message = "protocol 必须是 HTTP 或 MQTT") String protocol,
-            @Size(max = 64) String model) {}
+            @Size(max = 64) String model,
+            @Size(max = 128) String requestId) {}
 }

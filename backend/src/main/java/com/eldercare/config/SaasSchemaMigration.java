@@ -99,6 +99,39 @@ public class SaasSchemaMigration implements ApplicationRunner {
         ensureColumn("sys_tenant_directory", "longitude", "DOUBLE DEFAULT NULL COMMENT '演示机构公开经度'");
         ensureColumn("app_version", "min_supported_version_code",
                 "INT NOT NULL DEFAULT 1 COMMENT '最低支持版本码，强制更新唯一依据'");
+        jdbc.execute("""
+                CREATE TABLE IF NOT EXISTS iot_ingest_request (
+                  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                  tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001',
+                  request_id VARCHAR(128) NOT NULL,
+                  payload_digest VARCHAR(64) NOT NULL,
+                  device_id VARCHAR(64) NOT NULL,
+                  elder_user_id BIGINT NOT NULL,
+                  health_record_id BIGINT DEFAULT NULL,
+                  status VARCHAR(20) NOT NULL DEFAULT 'ACCEPTED',
+                  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  UNIQUE KEY uk_iot_ingest_tenant_request (tenant_id, request_id),
+                  INDEX idx_iot_ingest_device (tenant_id, device_id, created_at DESC)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """);
+        jdbc.execute("""
+                CREATE TABLE IF NOT EXISTS iot_exception_ticket (
+                  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                  tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001',
+                  request_id VARCHAR(128) NOT NULL,
+                  device_id VARCHAR(64) NOT NULL,
+                  elder_user_id BIGINT NOT NULL,
+                  reason VARCHAR(64) NOT NULL,
+                  expected_digest VARCHAR(64) NOT NULL,
+                  actual_digest VARCHAR(64) NOT NULL,
+                  status VARCHAR(20) NOT NULL DEFAULT 'OPEN',
+                  resolution VARCHAR(500) DEFAULT NULL,
+                  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                  resolved_at DATETIME DEFAULT NULL,
+                  UNIQUE KEY uk_iot_ticket_conflict (tenant_id, request_id, actual_digest),
+                  INDEX idx_iot_ticket_status (tenant_id, status, created_at DESC)
+                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+                """);
         seedTenants();
         seedDirectory();
         seedAccounts();

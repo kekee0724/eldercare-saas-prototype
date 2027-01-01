@@ -162,3 +162,35 @@ CREATE TABLE IF NOT EXISTS elder_tenant_binding (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 生产级 SaaS 表（租户/账号 RBAC/审计日志）见同目录 production.sql，初始化时一并执行
+
+-- IoT 上报幂等：requestId + 载荷摘要；同键同摘要重放不产生副作用，同键异摘要建异常工单
+CREATE TABLE IF NOT EXISTS iot_ingest_request (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001',
+  request_id VARCHAR(128) NOT NULL,
+  payload_digest VARCHAR(64) NOT NULL COMMENT '规范化载荷 SHA-256',
+  device_id VARCHAR(64) NOT NULL,
+  elder_user_id BIGINT NOT NULL,
+  health_record_id BIGINT DEFAULT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'ACCEPTED' COMMENT 'ACCEPTED/CONFLICT',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_iot_ingest_tenant_request (tenant_id, request_id),
+  INDEX idx_iot_ingest_device (tenant_id, device_id, created_at DESC)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS iot_exception_ticket (
+  id BIGINT AUTO_INCREMENT PRIMARY KEY,
+  tenant_id VARCHAR(32) NOT NULL DEFAULT 'T-DEMO-001',
+  request_id VARCHAR(128) NOT NULL,
+  device_id VARCHAR(64) NOT NULL,
+  elder_user_id BIGINT NOT NULL,
+  reason VARCHAR(64) NOT NULL COMMENT 'REQUEST_ID_PAYLOAD_CONFLICT',
+  expected_digest VARCHAR(64) NOT NULL,
+  actual_digest VARCHAR(64) NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'OPEN' COMMENT 'OPEN/RESOLVED',
+  resolution VARCHAR(500) DEFAULT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  resolved_at DATETIME DEFAULT NULL,
+  UNIQUE KEY uk_iot_ticket_conflict (tenant_id, request_id, actual_digest),
+  INDEX idx_iot_ticket_status (tenant_id, status, created_at DESC)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
