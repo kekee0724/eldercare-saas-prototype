@@ -5,6 +5,14 @@
 **演示**：[官网](https://eldercare.0520888.xyz/) · [下载四 App](https://eldercare.0520888.xyz/download/) · [家属/护理端](https://eldercare.0520888.xyz/app/) · [机构后台](https://eldercare.0520888.xyz/admin/) · [IoT 面板](https://eldercare.0520888.xyz/iot/)
 **源码**：[GitHub](https://github.com/kekee0724/eldercare-saas-prototype) · [Gitee](https://gitee.com/kekeeTop/eldercare-saas-prototype) · [5 分钟演示脚本](docs/demo-script.md) · [验收证据](docs/evidence.md)
 
+### ASR 实测录屏（34.8s，2027-01-01）
+
+[![ASR 实测录屏封面：浏览器采集 6.0s 语音 → 公网 /api/voice/asr 上传转写 → 识别文本「帮我查一下上次量的血压」→ 语音查询回答 138/86](docs/evidence/asr-live-20270101/composite/frames/06-transcript-answer.png)](docs/evidence/asr-live-20270101/asr-live-demo-20270101-composite.mp4)
+
+▶ [点击观看录屏（MP4，34.8 秒，1.3 MB）](docs/evidence/asr-live-20270101/asr-live-demo-20270101-composite.mp4) · 证据说明见 [evidence.txt](docs/evidence/asr-live-20270101/evidence.txt)
+
+> **诚实标注**：本录屏**非真机画面**——由仓库语音页截图、公网 `/download/` 下载页无头浏览器截图与浏览器实测台三段合成，未在 Android 真机上录制，**真机麦克风实测待补**；录屏中的真实部分是公网接口调用：浏览器采集 6.0 秒语音（Chromium 伪麦克风注入合成语音 WAV）→ `POST https://eldercare.0520888.xyz/api/voice/asr` → **服务端本地 whisper.cpp**（ggml-large-v3-turbo-q5_0，免费开源模型，非云 API、无付费）真转写为「帮我查一下上次量的血压」→ `/api/voice/query` 返回 138/86。实测台页面不是安伴 App 原生界面。
+
 三个核心取舍：**AI 只理解意图、健康数值永远查库并经数字守卫校验**；**先手机号验证码确认身份、再选已绑定机构**；**按用户分端**——老人端原生大字体防误触，家属/护理员共用 uni-app。技术栈 Java 17 + Spring Boot 3.5 + MyBatis-Plus + MySQL 8 + Redis，AI 用 erupt-ai（基于 langchain4j）+ Spring AI。
 
 ---
